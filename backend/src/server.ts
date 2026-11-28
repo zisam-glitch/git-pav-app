@@ -350,7 +350,7 @@ if (require.main === module) {
     void bootstrapAdminFromEnv();
 
     // Start background jobs (slot hold sweeper and notification dispatcher)
-    startBackgroundJobs();
+    void startBackgroundJobs();
 
     // Probe the van-coverage backend (PostGIS vs JS fallback), backfill
     // polygon geometry when PostGIS is available, and defuse the derived-

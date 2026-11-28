@@ -1,7 +1,6 @@
 import { PrismaClient } from "@prisma/client";
 import {
   withJobLease,
-  JOB_LOCK_IDS,
   runRetentionSweepWithLock,
   checkPushReceiptsWithLock,
   awardMissedVisitPointsWithLock,
@@ -13,7 +12,7 @@ describe("BE-23 (AUD-13, ADR-0002): Background job leadership via leases", () =>
   describe("withJobLease primitives", () => {
     it("acquires lock and executes runner when not locked", async () => {
       let executed = false;
-      const res = await withJobLease(JOB_LOCK_IDS.SLOT_EXPIRY, async () => {
+      const res = await withJobLease(29989, async () => {
         executed = true;
         return "ok";
       });

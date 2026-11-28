@@ -1,5 +1,6 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { createTestQueryClient } from "./query-test-client";
 import { Alert } from "react-native";
 import { renderScreen } from "./test-utils";
 import RxDispense from "@/app/(clinician)/rx-dispense";
@@ -37,7 +38,7 @@ beforeEach(() => {
 it("issues the prescription without ending the visit or writing a summary for the dentist", async () => {
   const alertSpy = jest.spyOn(Alert, "alert").mockImplementation(() => {});
   renderScreen(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+    <QueryClientProvider client={createTestQueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <RxDispense />
     </QueryClientProvider>,
   );

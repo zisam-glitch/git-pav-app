@@ -571,9 +571,9 @@ async function runE2ESuite() {
     );
     console.log(`✓ PASSED: Route Optimization (${opt.message})`);
 
-    // Cleanup: complete the extra stops so later steps start from a clean queue.
-    // A queued stop has to go through every phase; skipping one is refused.
-    for (const id of extraIds) {
+    // Complete the stops in the order returned by the optimizer. Dispatch
+    // refuses to start a stop ahead of another stop or skip a visit phase.
+    for (const id of opt.order) {
       for (const phase of ["en_route", "on_site", "in_treatment", "completed"]) {
         const cleanupRes = await fetch(`${baseUrl}/api/van/requests/${id}/phase`, {
           method: "POST",

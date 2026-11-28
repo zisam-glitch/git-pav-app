@@ -1,5 +1,6 @@
 import { Alert } from "react-native";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { createTestQueryClient } from "./query-test-client";
 import { act, fireEvent, screen } from "@testing-library/react-native";
 import { renderScreen } from "./test-utils";
 import OperatorRouteScreen from "@/app/(operator)/route";
@@ -34,7 +35,7 @@ jest.mock("@tanstack/react-query", () => {
 
 const renderRoute = () =>
   renderScreen(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+    <QueryClientProvider client={createTestQueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <OperatorRouteScreen />
     </QueryClientProvider>
   );

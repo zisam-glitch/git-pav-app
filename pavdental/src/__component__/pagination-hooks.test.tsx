@@ -1,6 +1,7 @@
 import React from "react";
 import { act, renderHook, waitFor } from "@testing-library/react-native";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { type QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { createTestQueryClient } from "./query-test-client";
 import { useDocumentVault, useMyAppointments } from "@/features/hooks/use-dental-api";
 import { APPOINTMENT_PAGE_SIZE } from "@/features/booking/booking-api";
 import { DOCUMENT_PAGE_SIZE } from "@/features/records/records-api";
@@ -21,7 +22,7 @@ function wrapperFor(client: QueryClient) {
 }
 
 function makeClient() {
-  return new QueryClient({
+  return createTestQueryClient({
     defaultOptions: {
       queries: { retry: false },
     },

@@ -2,6 +2,8 @@
 // patient's map. Google is never called: fetch is replaced in each test, and
 // the module is loaded fresh because the key is read when it loads.
 
+jest.mock("dotenv", () => ({ config: jest.fn() }));
+
 type VanEta = typeof import("../lib/van-eta");
 
 const VAN = { lat: 51.5033, lng: -0.1196 };

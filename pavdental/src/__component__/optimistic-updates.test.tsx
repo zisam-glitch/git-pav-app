@@ -1,6 +1,7 @@
 import React from "react";
 import { act, renderHook } from "@testing-library/react-native";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { type QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { createTestQueryClient } from "./query-test-client";
 import {
   useCancelAppointmentMutation,
   useMarkMessageThreadReadMutation,
@@ -19,7 +20,7 @@ jest.mock("@/features/auth/auth-store", () => ({
 }));
 
 function makeClient() {
-  return new QueryClient({
+  return createTestQueryClient({
     defaultOptions: {
       queries: { retry: false },
       mutations: { retry: false },

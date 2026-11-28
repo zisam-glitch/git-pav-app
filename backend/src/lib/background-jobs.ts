@@ -715,14 +715,16 @@ let retentionSweepTimer: NodeJS.Timeout | null = null;
 const PUSH_RECEIPT_INTERVAL_MS = 15 * 60 * 1000;
 let pushReceiptTimer: NodeJS.Timeout | null = null;
 
-export function startBackgroundJobs(): void {
+export function startBackgroundJobs(): Promise<void> {
   logger.info("[BACKGROUND JOBS] Starting background workers with lease coordination");
 
   // Run immediately on boot
-  processExpiredSlotHoldsWithLock().catch(logFailure("slot hold expiry job"));
-  processDueScheduledNotificationsWithLock().catch(logFailure("reminder dispatch job"));
-  processExpiredVanRequestsWithLock().catch(logFailure("van request expiry job"));
-  retryFailedVanDepositReleasesWithLock().catch(logFailure("van deposit retry job"));
+  const startupJobs = [
+    processExpiredSlotHoldsWithLock().catch(logFailure("slot hold expiry job")),
+    processDueScheduledNotificationsWithLock().catch(logFailure("reminder dispatch job")),
+    processExpiredVanRequestsWithLock().catch(logFailure("van request expiry job")),
+    retryFailedVanDepositReleasesWithLock().catch(logFailure("van deposit retry job")),
+  ];
 
   // Recurring timers
   slotExpiryTimer = setInterval(() => {
@@ -764,6 +766,8 @@ export function startBackgroundJobs(): void {
       });
     });
   }, PUSH_RECEIPT_INTERVAL_MS);
+
+  return Promise.all(startupJobs).then(() => undefined);
 }
 
 /**

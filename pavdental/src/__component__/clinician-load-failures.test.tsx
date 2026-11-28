@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react-native";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { createTestQueryClient } from "./query-test-client";
 import { renderScreen } from "./test-utils";
 import OdontogramEditor from "@/app/(clinician)/odontogram-editor";
 import AppointmentNotes from "@/app/(clinician)/appointment-notes";
@@ -47,7 +48,7 @@ describe("Examination notes", () => {
   it("does not offer the form when the saved notes failed to load", async () => {
     mockFetchNotes.mockRejectedValue(new Error("Could not load clinical notes"));
     renderScreen(
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={createTestQueryClient()}>
         <AppointmentNotes />
       </QueryClientProvider>,
     );
@@ -59,7 +60,7 @@ describe("Examination notes", () => {
   it("shows the form, empty, when there are no notes yet", async () => {
     mockFetchNotes.mockResolvedValue(null);
     renderScreen(
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={createTestQueryClient()}>
         <AppointmentNotes />
       </QueryClientProvider>,
     );

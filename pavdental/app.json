@@ -144,6 +144,12 @@
     },
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "637e1fdd-b08c-4de8-8719-f4528d5f98f7"
+      }
+    },
+    "owner": "zisamss-team"
   }
 }

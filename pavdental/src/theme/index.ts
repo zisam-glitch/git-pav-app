@@ -8,3 +8,6 @@ export { radius } from "./radius";
 export { shadows } from "./shadows";
 export { motion, spring, easing } from "./motion";
 
+
+export { controlMetrics } from "./controls";
+export { uiFontFamily } from "./typography";

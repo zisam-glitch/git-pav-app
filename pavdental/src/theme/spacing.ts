@@ -21,6 +21,6 @@ export const sizes = {
   buttonSmall: 36, // inline pills ("Change", "Send"); still ≥44pt hit area via hitSlop
   iconButton: 44, // round back / close / profile buttons
   iconTile: 48, // round outlined icon at the start of list rows
-  input: 52, // bordered text field
+  input: 48, // bordered text field
   row: 72, // list row with icon, title and subtitle
 } as const;

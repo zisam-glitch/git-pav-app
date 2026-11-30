@@ -84,7 +84,8 @@ export const useAppLockStore = create<AppLockState>((set, get) => ({
       });
 
       if (result.success) {
-        set({ isLocked: false });
+        // The system prompt can keep iOS inactive longer than the lock timeout.
+        set({ isLocked: false, backgroundedAt: null });
         useAuthStore.getState().setBiometricUnlocked(true);
         return true;
       }

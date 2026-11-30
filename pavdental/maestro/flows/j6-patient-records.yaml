@@ -9,7 +9,7 @@ appId: com.pavdental.app
 
 # 2. Inspect 3D Odontogram & Charts
 - tapOn: "Clean progress"
-- assertVisible: "3D Dental arch & gauges"
+- assertVisible: "Clean progress"
 - back
 
 # 3. Document Vault

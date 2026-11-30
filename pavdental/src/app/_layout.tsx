@@ -1,3 +1,4 @@
+import { useFonts } from "expo-font";
 import { UpdateGate } from "@/features/app-config/update-gate";
 import { loadBookingPolicies } from "@/features/booking/policies";
 import { useEffect } from "react";
@@ -92,6 +93,12 @@ const errorStyles = StyleSheet.create({
 // Hydrates auth state from SecureStore before rendering any route.
 // Shows nothing (splash continues) until hydration is complete.
 export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({
+    'Inter-Regular': require('../../assets/fonts/Inter-Regular.otf'),
+    'Inter-Medium': require('../../assets/fonts/Inter-Medium.otf'),
+    'Inter-SemiBold': require('../../assets/fonts/Inter-SemiBold.otf'),
+    'Inter-Bold': require('../../assets/fonts/Inter-Bold.otf'),
+  });
   const { isHydrating, setHydrating } = useAuthStore();
   const { setBackgrounded, setForegrounded, isLocked } = useAppLockStore();
 
@@ -154,7 +161,7 @@ export default function RootLayout() {
   }, [setBackgrounded, setForegrounded]);
 
   // ── Gate on hydration — splash continues while this is true ─────────────
-  if (isHydrating) return null;
+  if (isHydrating || (!fontsLoaded && !fontError)) return <View style={{ flex: 1, backgroundColor: colors.accent }} />;
 
   // ── Show app lock screen if locked ───────────────────────────────────────
   if (isLocked) {

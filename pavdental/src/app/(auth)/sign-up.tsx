@@ -1,23 +1,46 @@
-import { useState, useMemo } from "react";
-import { View, StyleSheet, KeyboardAvoidingView, Platform, ScrollView, Pressable, Linking } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter, useLocalSearchParams } from "expo-router";
-import { ThemedText, Input, Button, IconButton, AppIcon } from "@/components";
-import { colors, spacing, radius } from "@/theme";
-import { authApi } from "@/features/auth/auth-api";
-import { passwordLengthProblem, passwordMeter, PASSWORD_HINT } from "@/features/auth/password-rules";
-import { authErrorCode, friendlyAuthMessage, parseVerificationEmailStatus } from "@/features/auth/auth-errors";
-import { LEGAL_URLS } from "@/config/legal";
+import { useState, useMemo, useRef } from 'react';
+import {
+  View,
+  StyleSheet,
+  KeyboardAvoidingView,
+  Platform,
+  Keyboard,
+  ScrollView,
+  Pressable,
+  Linking,
+  TextInput,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter, useLocalSearchParams } from 'expo-router';
+import { ThemedText, Button, IconButton, AppIcon } from '@/components';
+import { colors, spacing, radius, controlMetrics } from '@/theme';
+import { AuthInput as Input, authFormStyles, useAuthKeyboard } from '@/features/auth/auth-form';
+import { authVisuals } from '@/features/auth/auth-visuals';
+import { authApi } from '@/features/auth/auth-api';
+import {
+  passwordLengthProblem,
+  passwordMeter,
+  PASSWORD_HINT,
+} from '@/features/auth/password-rules';
+import {
+  authErrorCode,
+  friendlyAuthMessage,
+  parseVerificationEmailStatus,
+} from '@/features/auth/auth-errors';
+import { LEGAL_URLS } from '@/config/legal';
 
 export default function SignUpScreen() {
   const router = useRouter();
+  const keyboard = useAuthKeyboard();
+  const lastNameRef = useRef<TextInput>(null);
   const params = useLocalSearchParams<{ email?: string }>();
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [email, setEmail] = useState(params.email || "");
-  const [phone, setPhone] = useState("");
-  const [referralCode, setReferralCode] = useState("");
-  const [password, setPassword] = useState("");
+  const [step, setStep] = useState(0);
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [email, setEmail] = useState(params.email || '');
+  const [phone, setPhone] = useState('');
+  const [referralCode, setReferralCode] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [alreadyRegistered, setAlreadyRegistered] = useState(false);
@@ -25,19 +48,42 @@ export default function SignUpScreen() {
 
   const passwordStrength = useMemo(() => {
     const { level, label } = passwordMeter(password);
-    const color = level === 3 ? colors.success : level === 2 ? colors.warning : level === 1 ? colors.danger : colors.separator;
+    const color =
+      level === 3
+        ? colors.success
+        : level === 2
+          ? colors.warning
+          : level === 1
+            ? colors.danger
+            : colors.separator;
     return { level, label, color };
   }, [password]);
 
+  const continueRegistration = () => {
+    if (loading) return;
+    setError(null);
+    if (step === 0 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError('Please enter a valid email address.');
+      return;
+    }
+    if (step === 1 && (!firstName.trim() || !lastName.trim())) {
+      setError('Please enter your first and last name.');
+      return;
+    }
+    Keyboard.dismiss();
+    setStep(step + 1);
+  };
+
   const handleRegister = async () => {
+    if (loading) return;
     if (!firstName.trim() || !lastName.trim() || !email.trim() || !password) {
-      setError("Please fill out all required fields.");
+      setError('Please fill out all required fields.');
       return;
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email.trim())) {
-      setError("Please enter a valid email address.");
+      setError('Please enter a valid email address.');
       return;
     }
 
@@ -63,48 +109,64 @@ export default function SignUpScreen() {
 
       // Navigate to email verification screen
       router.push({
-        pathname: "/(auth)/verify-email",
-        params: { email: email.trim(), sent: parseVerificationEmailStatus(created?.verificationEmail) ?? "" },
+        pathname: '/(auth)/verify-email',
+        params: {
+          email: email.trim(),
+          sent: parseVerificationEmailStatus(created?.verificationEmail) ?? '',
+        },
       });
     } catch (err: unknown) {
-      setAlreadyRegistered(authErrorCode(err) === "EMAIL_REGISTERED");
-      setError(friendlyAuthMessage(err, "Registration failed. Please try again."));
+      setAlreadyRegistered(authErrorCode(err) === 'EMAIL_REGISTERED');
+      setError(friendlyAuthMessage(err, 'Registration failed. Please try again.'));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={styles.safe} edges={['top']}>
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.flex}
       >
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="interactive"
+          showsVerticalScrollIndicator={false}
         >
           {/* Top Bar with circular back button */}
           <View style={styles.topNav}>
             <IconButton
-              icon="arrowLeft"
+              icon={step === 0 ? 'close' : 'arrowLeft'}
               label="Go back"
               variant="soft"
-              size={22}
-              onPress={() => router.back()}
+              size={step === 0 ? 28 : 24}
+              style={authFormStyles.control}
+              disabled={loading}
+              onPress={() => {
+                if (step > 0) {
+                  setStep(step - 1);
+                  setError(null);
+                } else router.back();
+              }}
             />
           </View>
 
           <View style={styles.header}>
-            <ThemedText variant="largeTitle" style={styles.title}>
-              Create account
-            </ThemedText>
-            <ThemedText variant="subhead" style={styles.subtitle}>
-              Complete registration details for{" "}
-              <ThemedText variant="subhead" style={styles.emailHighlight}>
-                {email || "your account"}
-              </ThemedText>
-              .
+            <ThemedText
+              testID="registration-heading"
+              variant="largeTitle"
+              style={[styles.title, authFormStyles.title]}
+            >
+              {
+                [
+                  'Enter your email address',
+                  "What's your name?",
+                  'Your contact details',
+                  'Create a password',
+                ][step]
+              }
             </ThemedText>
           </View>
 
@@ -117,7 +179,9 @@ export default function SignUpScreen() {
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel="Sign in with this email"
-                  onPress={() => router.push({ pathname: "/(auth)/sign-in", params: { email: email.trim() } })}
+                  onPress={() =>
+                    router.push({ pathname: '/(auth)/sign-in', params: { email: email.trim() } })
+                  }
                 >
                   <ThemedText variant="caption" style={styles.errorLink}>
                     Sign in with this email
@@ -128,147 +192,203 @@ export default function SignUpScreen() {
           ) : null}
 
           <View style={styles.form}>
-            <View style={styles.row}>
-              <View style={styles.flex}>
-                <Input
-                  label="First name"
-                  placeholder="Jane"
-                  value={firstName}
-                  onChangeText={(val) => {
-                    setFirstName(val);
-                    if (error) {
-                  setError(null);
-                  setAlreadyRegistered(false);
-                }
-                  }}
-                />
-              </View>
-              <View style={styles.flex}>
-                <Input
-                  label="Last name"
-                  placeholder="Doe"
-                  value={lastName}
-                  onChangeText={(val) => {
-                    setLastName(val);
-                    if (error) {
-                  setError(null);
-                  setAlreadyRegistered(false);
-                }
-                  }}
-                />
-              </View>
-            </View>
-
-            <Input
-              label="Email address"
-              placeholder="jane.doe@example.co.uk"
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoComplete="email"
-              value={email}
-              onChangeText={(val) => {
-                setEmail(val);
-                if (error) {
-                  setError(null);
-                  setAlreadyRegistered(false);
-                }
-              }}
-            />
-
-            <Input
-              label="UK mobile number (optional)"
-              placeholder="+44 7123 456789"
-              keyboardType="phone-pad"
-              value={phone}
-              onChangeText={(val) => {
-                setPhone(val);
-                if (error) {
-                  setError(null);
-                  setAlreadyRegistered(false);
-                }
-              }}
-            />
-
-            <Input
-              label="Referral code (optional)"
-              placeholder="From a friend who uses Pav Dental"
-              autoCapitalize="characters"
-              autoCorrect={false}
-              value={referralCode}
-              onChangeText={(val) => {
-                setReferralCode(val);
-                if (error) {
-                  setError(null);
-                  setAlreadyRegistered(false);
-                }
-              }}
-            />
-
-            <Input
-              label="Password"
-              placeholder="At least 15 characters"
-              secureTextEntry={!showPassword}
-              autoCapitalize="none"
-              value={password}
-              onChangeText={(val) => {
-                setPassword(val);
-                if (error) {
-                  setError(null);
-                  setAlreadyRegistered(false);
-                }
-              }}
-              rightSlot={
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={showPassword ? "Hide password" : "Show password"}
-                  onPress={() => setShowPassword((prev) => !prev)}
-                  hitSlop={8}
-                >
-                  <AppIcon
-                    name={showPassword ? "eyeOff" : "eye"}
-                    size={18}
-                    color={colors.tertiaryLabel}
+            {step === 1 && (
+              <View style={styles.row}>
+                <View style={styles.flex}>
+                  <Input
+                    label="First name"
+                    textContentType="givenName"
+                    autoComplete="given-name"
+                    autoCorrect={false}
+                    returnKeyType="next"
+                    submitBehavior="submit"
+                    onSubmitEditing={() => lastNameRef.current?.focus()}
+                    value={firstName}
+                    onChangeText={(val) => {
+                      setFirstName(val);
+                      if (error) {
+                        setError(null);
+                        setAlreadyRegistered(false);
+                      }
+                    }}
                   />
-                </Pressable>
-              }
-            />
-
-            <ThemedText variant="caption" style={styles.passwordHint}>
-              {PASSWORD_HINT}
-            </ThemedText>
-            {/* Neo Financial 3-segment password strength indicator */}
-            {password.length > 0 ? (
-              <View style={styles.strengthContainer}>
-                <View style={styles.strengthBars}>
-                  {[1, 2, 3].map((bar) => (
-                    <View
-                      key={bar}
-                      style={[
-                        styles.strengthBar,
-                        {
-                          backgroundColor:
-                            bar <= passwordStrength.level
-                              ? passwordStrength.color
-                              : colors.separator,
-                        },
-                      ]}
-                    />
-                  ))}
                 </View>
-                <ThemedText
-                  variant="caption"
-                  style={[styles.strengthLabel, { color: passwordStrength.color }]}
-                >
-                  {passwordStrength.label}
-                </ThemedText>
+                <View style={styles.flex}>
+                  <Input
+                    label="Last name"
+                    inputRef={lastNameRef}
+                    textContentType="familyName"
+                    autoComplete="family-name"
+                    autoCorrect={false}
+                    returnKeyType="next"
+                    onSubmitEditing={continueRegistration}
+                    value={lastName}
+                    onChangeText={(val) => {
+                      setLastName(val);
+                      if (error) {
+                        setError(null);
+                        setAlreadyRegistered(false);
+                      }
+                    }}
+                  />
+                </View>
               </View>
-            ) : null}
-          </View>
+            )}
 
-          <View style={styles.actions}>
+            {step === 0 && (
+              <Input
+                label="Your email"
+                accessibilityLabel="Email address"
+                returnKeyType="next"
+                onSubmitEditing={continueRegistration}
+                textContentType="emailAddress"
+                autoCorrect={false}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoComplete="email"
+                value={email}
+                onChangeText={(val) => {
+                  setEmail(val);
+                  if (error) {
+                    setError(null);
+                    setAlreadyRegistered(false);
+                  }
+                }}
+              />
+            )}
+
+            {step === 2 && (
+              <>
+                <View style={styles.phoneSection}>
+                  <ThemedText variant="footnote" style={styles.phoneLabel}>
+                    UK mobile number (optional)
+                  </ThemedText>
+                  <View style={styles.phoneRow}>
+                    <View
+                      style={styles.countryCode}
+                      accessible
+                      accessibilityLabel="Country code plus 44"
+                    >
+                      <ThemedText>+44</ThemedText>
+                    </View>
+                    <Input
+                      accessibilityLabel="UK mobile number (optional)"
+                      containerStyle={styles.flex}
+                      keyboardType="number-pad"
+                      textContentType="telephoneNumber"
+                      autoComplete="tel"
+                      value={phone.replace(/^\+44\s?/, '')}
+                      onChangeText={(value) => {
+                        setPhone(
+                          value
+                            ? value.startsWith('+')
+                              ? value
+                              : `+44${value.replace(/^0/, '')}`
+                            : ''
+                        );
+                        setError(null);
+                        setAlreadyRegistered(false);
+                      }}
+                    />
+                  </View>
+                </View>
+
+                <Input
+                  label="Referral code (optional)"
+                  autoCapitalize="characters"
+                  autoCorrect={false}
+                  value={referralCode}
+                  onChangeText={(val) => {
+                    setReferralCode(val);
+                    if (error) {
+                      setError(null);
+                      setAlreadyRegistered(false);
+                    }
+                  }}
+                />
+              </>
+            )}
+            {step === 3 && (
+              <>
+                <Input
+                  label="Password"
+                  textContentType="newPassword"
+                  autoComplete="new-password"
+                  autoCorrect={false}
+                  returnKeyType="go"
+                  onSubmitEditing={handleRegister}
+                  secureTextEntry={!showPassword}
+                  autoCapitalize="none"
+                  value={password}
+                  onChangeText={(val) => {
+                    setPassword(val);
+                    if (error) {
+                      setError(null);
+                      setAlreadyRegistered(false);
+                    }
+                  }}
+                  rightSlot={
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
+                      onPress={() => setShowPassword((prev) => !prev)}
+                      hitSlop={8}
+                    >
+                      <AppIcon
+                        name={showPassword ? 'eyeOff' : 'eye'}
+                        size={20}
+                        color={colors.ink}
+                      />
+                    </Pressable>
+                  }
+                />
+
+                <ThemedText variant="caption" style={styles.passwordHint}>
+                  {PASSWORD_HINT}
+                </ThemedText>
+                {/* Neo Financial 3-segment password strength indicator */}
+                {password.length > 0 ? (
+                  <View style={styles.strengthContainer}>
+                    <View style={styles.strengthBars}>
+                      {[1, 2, 3].map((bar) => (
+                        <View
+                          key={bar}
+                          style={[
+                            styles.strengthBar,
+                            {
+                              backgroundColor:
+                                bar <= passwordStrength.level
+                                  ? passwordStrength.color
+                                  : colors.separator,
+                            },
+                          ]}
+                        />
+                      ))}
+                    </View>
+                    <ThemedText
+                      variant="caption"
+                      style={[styles.strengthLabel, { color: passwordStrength.color }]}
+                    >
+                      {passwordStrength.label}
+                    </ThemedText>
+                  </View>
+                ) : null}
+              </>
+            )}
+          </View>
+        </ScrollView>
+
+        <View
+          style={[
+            styles.actions,
+            { paddingBottom: keyboard.bottom },
+            keyboard.visible && styles.keyboardActions,
+          ]}
+        >
+          {(step === 0 || step === 3) && (
             <View style={styles.legalNotice}>
               <ThemedText variant="caption" style={styles.legalText}>
-                By creating an account, you agree to our{" "}
+                By creating an account, you agree to our{' '}
                 <ThemedText
                   variant="caption"
                   style={styles.legalLink}
@@ -276,8 +396,8 @@ export default function SignUpScreen() {
                   onPress={() => Linking.openURL(LEGAL_URLS.terms).catch(() => {})}
                 >
                   Terms of service
-                </ThemedText>{" "}
-                and acknowledge our{" "}
+                </ThemedText>{' '}
+                and acknowledge our{' '}
                 <ThemedText
                   variant="caption"
                   style={styles.legalLink}
@@ -285,31 +405,38 @@ export default function SignUpScreen() {
                   onPress={() => Linking.openURL(LEGAL_URLS.privacy).catch(() => {})}
                 >
                   Privacy notice
-                </ThemedText>.
+                </ThemedText>
+                .
               </ThemedText>
             </View>
+          )}
 
-            <Button
-              testID="sign-up-submit"
-              title="Create account"
-              size="lg"
-              arrow
-              loading={loading}
-              onPress={handleRegister}
-            />
+          <Button
+            testID="sign-up-submit"
+            title={step === 3 ? 'Create account' : 'Continue'}
+            size="lg"
+            style={[authFormStyles.button, keyboard.visible && authFormStyles.keyboardButton]}
+            loading={loading}
+            onPress={step === 3 ? handleRegister : continueRegistration}
+          />
 
+          {step === 0 && !keyboard.visible && (
             <View style={styles.footerRow}>
               <ThemedText variant="subhead" style={styles.footerLabel}>
-                Already registered?{" "}
+                Already registered?{' '}
               </ThemedText>
-              <Pressable accessibilityRole="link" accessibilityLabel="Sign in" onPress={() => router.push("/(auth)/sign-in")}>
+              <Pressable
+                accessibilityRole="link"
+                accessibilityLabel="Sign in"
+                onPress={() => router.push('/(auth)/sign-in')}
+              >
                 <ThemedText variant="subhead" style={styles.footerLink}>
                   Sign in
                 </ThemedText>
               </Pressable>
             </View>
-          </View>
-        </ScrollView>
+          )}
+        </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -317,27 +444,39 @@ export default function SignUpScreen() {
 
 const styles = StyleSheet.create({
   actions: {
-    marginTop: "auto",
+    backgroundColor: authVisuals.canvas,
+    paddingHorizontal: spacing.gutter,
+    paddingVertical: spacing.xs,
     gap: spacing.sm,
   },
-  emailHighlight: {
-    color: colors.label,
-    fontWeight: "600",
+  phoneSection: { gap: spacing.xxs },
+  phoneLabel: { color: colors.label, fontWeight: '600' },
+  phoneRow: { flexDirection: 'row', gap: spacing.sm },
+  countryCode: {
+    width: 76,
+    minHeight: controlMetrics.field.height,
+    borderWidth: controlMetrics.field.focusBorderWidth,
+    borderColor: colors.ink,
+    borderRadius: controlMetrics.field.radius,
+    borderCurve: "continuous",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
+  keyboardActions: { paddingHorizontal: 0, paddingTop: 0 },
   errorBox: {
-    backgroundColor: colors.dangerSubtle,
+    backgroundColor: 'transparent',
     borderRadius: radius.sm,
     marginBottom: spacing.md,
-    padding: spacing.sm,
+    padding: 0,
   },
   errorText: {
     color: colors.danger,
   },
   errorLink: {
     color: colors.danger,
-    fontWeight: "700",
+    fontWeight: '700',
     marginTop: spacing.xs,
-    textDecorationLine: "underline",
+    textDecorationLine: 'underline',
   },
   flex: {
     flex: 1,
@@ -347,12 +486,12 @@ const styles = StyleSheet.create({
   },
   footerLink: {
     color: colors.info,
-    fontWeight: "600",
+    fontWeight: '600',
   },
   footerRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "center",
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'center',
     marginTop: spacing.sm,
   },
   form: {
@@ -360,24 +499,24 @@ const styles = StyleSheet.create({
   },
   header: {
     gap: spacing.xs,
-    marginBottom: spacing.lg,
+    marginBottom: spacing.md,
   },
   topNav: {
-    marginBottom: spacing.md,
+    marginBottom: spacing.lg,
   },
   passwordHint: {
     color: colors.secondaryLabel,
     marginBottom: spacing.xs,
   },
   strengthContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     marginTop: -4,
   },
   strengthBars: {
     flex: 1,
-    flexDirection: "row",
+    flexDirection: 'row',
     gap: 6,
     marginRight: spacing.md,
   },
@@ -387,45 +526,44 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
   },
   strengthLabel: {
-    fontWeight: "600",
+    fontWeight: '600',
     minWidth: 50,
-    textAlign: "right",
+    textAlign: 'right',
   },
   row: {
-    flexDirection: "row",
-    gap: spacing.sm,
+    gap: spacing.md,
   },
   safe: {
-    backgroundColor: colors.background,
+    backgroundColor: authVisuals.canvas,
     flex: 1,
   },
   scrollContent: {
     flexGrow: 1,
-    justifyContent: "flex-start",
+    justifyContent: 'flex-start',
     paddingBottom: spacing.lg,
     paddingHorizontal: spacing.gutter,
     paddingTop: spacing.xs,
   },
-  subtitle: {
-    color: colors.secondaryLabel,
-  },
   title: {
+    fontSize: 30,
+    lineHeight: 34,
+    fontWeight: '600',
     color: colors.label,
   },
   legalNotice: {
-    marginBottom: spacing.md,
-    marginTop: spacing.sm,
-    paddingHorizontal: spacing.xs,
+    marginBottom: spacing.sm,
+    marginTop: spacing.xs,
+    paddingHorizontal: spacing.gutter,
   },
   legalText: {
     color: colors.secondaryLabel,
-    textAlign: "center",
-    lineHeight: 18,
+    textAlign: 'center',
+    fontSize: 12,
+    lineHeight: 16,
   },
   legalLink: {
     color: colors.info,
-    fontWeight: "600",
-    textDecorationLine: "underline",
+    fontWeight: '600',
+    textDecorationLine: 'underline',
   },
 });
-

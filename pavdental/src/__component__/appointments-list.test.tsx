@@ -55,8 +55,12 @@ describe("Bookings list", () => {
     expect(screen.getByText("Upcoming")).toBeTruthy();
     expect(screen.getByText("Past")).toBeTruthy();
     expect(screen.getByText("Treatment up1")).toBeTruthy();
-    expect(screen.getByText("Treatment done1")).toBeTruthy();
+    expect(screen.queryByText("Treatment done1")).toBeNull();
     expect(screen.getAllByText("Cancel booking", { includeHiddenElements: true }).length).toBe(1);
+    fireEvent.press(screen.getByRole("tab", { name: "Past" }));
+    expect(screen.getByText("Treatment done1")).toBeTruthy();
+    expect(screen.queryByText("Treatment up1")).toBeNull();
+    expect(screen.queryByText("Cancel booking")).toBeNull();
   });
 
   it("opens the visit that was tapped", () => {
@@ -88,7 +92,73 @@ describe("Bookings list", () => {
   it("only draws the rows near the top of a long history", () => {
     withData(Array.from({ length: 200 }, (_, i) => appt(`h${i}`, { status: "completed", startTimeUtc: hours(-(i + 24)), endTimeUtc: hours(-(i + 23)) })));
     renderScreen(<PatientAppointmentsScreen />);
+    fireEvent.press(screen.getByRole("tab", { name: "Past" }));
     expect(screen.queryByText("Treatment h199")).toBeNull();
     expect(screen.getByText("Treatment h0")).toBeTruthy();
+  });
+});
+
+
+describe("Wise-style booking controls", () => {
+  it("opens new booking from the header and the empty state", () => {
+    withData([]);
+    renderScreen(<PatientAppointmentsScreen />);
+    fireEvent.press(screen.getByLabelText("Book a new appointment"));
+    fireEvent.press(screen.getByRole("button", { name: "Book an appointment" }));
+    expect(mockPush).toHaveBeenCalledTimes(2);
+    expect(mockPush).toHaveBeenLastCalledWith("/(patient)/booking/service-catalog");
+  });
+
+  it("keeps cached visits visible after a failed refresh", () => {
+    const retry = jest.fn();
+    mockUseMyAppointments.mockReturnValue({ data: [appt("cached")], isLoading: false, isError: true, refetch: retry });
+    renderScreen(<PatientAppointmentsScreen />);
+    expect(screen.getByText("Treatment cached")).toBeTruthy();
+    expect(screen.getByText(/Showing the last update/)).toBeTruthy();
+    fireEvent.press(screen.getByText("Try again"));
+    expect(retry).toHaveBeenCalled();
+  });
+
+  it("keeps cancelled, completed and missed visits in Past, even with future dates", () => {
+    withData([appt("cancelled", { status: "cancelled" }), appt("completed", { status: "completed" }), appt("missed", { status: "no_show" })]);
+    renderScreen(<PatientAppointmentsScreen />);
+    expect(screen.getByText("No upcoming visits")).toBeTruthy();
+    fireEvent.press(screen.getByRole("tab", { name: "Past" }));
+    for (const label of ["Treatment cancelled", "Treatment completed", "Treatment missed", "Cancelled", "Completed", "Missed"]) expect(screen.getByText(label)).toBeTruthy();
+    expect(screen.queryByText("Cancel booking")).toBeNull();
+  });
+
+  it("keeps an in-progress visit in Upcoming and retains family and channel details", () => {
+    withData([appt("active", { status: "in_progress", startTimeUtc: hours(-1), channel: "van", dependant: { firstName: "Jamie", lastName: "Example" } })]);
+    renderScreen(<PatientAppointmentsScreen />);
+    expect(screen.getByText("In progress")).toBeTruthy();
+    expect(screen.getByText(/For Jamie Example/)).toBeTruthy();
+    expect(screen.getByText(/· Van/)).toBeTruthy();
+  });
+
+  it("retains pagination when the selected tab has no loaded matches", () => {
+    const more = jest.fn();
+    mockUseMyAppointments.mockReturnValue({ data: [appt("done", {status: "completed"})], isLoading: false, isError: false, hasNextPage: true, fetchNextPage: more });
+    renderScreen(<PatientAppointmentsScreen />);
+    fireEvent.press(screen.getByRole("button", { name: "Load more visits" }));
+    expect(more).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not send cancellation when the confirmation is dismissed", () => {
+    withData([appt("keep")]);
+    renderScreen(<PatientAppointmentsScreen />);
+    fireEvent.press(screen.getByLabelText(/Cancel Treatment keep on/));
+    expect(screen.getByText("Cancel this appointment?")).toBeTruthy();
+    fireEvent.press(screen.getByRole("button", { name: "Keep booking" }));
+    expect(mockCancel).not.toHaveBeenCalled();
+  });
+
+  it("sends the selected id only after confirming cancellation", () => {
+    withData([appt("cancel")]);
+    renderScreen(<PatientAppointmentsScreen />);
+    fireEvent.press(screen.getByLabelText(/Cancel Treatment cancel on/));
+    expect(mockCancel).not.toHaveBeenCalled();
+    fireEvent.press(screen.getByRole("button", { name: "Cancel appointment" }));
+    expect(mockCancel).toHaveBeenCalledWith("cancel", expect.objectContaining({onSuccess: expect.any(Function),onError:expect.any(Function)}));
   });
 });

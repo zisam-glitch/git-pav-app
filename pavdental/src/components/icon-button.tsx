@@ -1,7 +1,7 @@
-import { Pressable, StyleSheet, StyleProp, ViewStyle } from "react-native";
-import { safeHaptics } from "@/lib/haptics";
-import { colors, radius, sizes } from "@/theme";
-import { AppIcon, type AppIconName } from "./app-icon";
+import { Pressable, StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import { safeHaptics } from '@/lib/haptics';
+import { colors, radius, controlMetrics } from '@/theme';
+import { AppIcon, type AppIconName } from './app-icon';
 
 interface IconButtonProps {
   icon: AppIconName;
@@ -13,16 +13,16 @@ interface IconButtonProps {
   size?: number;
   color?: string;
   /** Filled ink, soft grey fill (reference back/close buttons), or transparent */
-  variant?: "solid" | "plain" | "soft";
+  variant?: 'solid' | 'plain' | 'soft';
   /** Circle (Wise default) or rounded square */
-  shape?: "square" | "circle";
+  shape?: 'square' | 'circle';
   disabled?: boolean;
   haptic?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
 /**
- * IconButton — 44pt round icon action, as used for back, close and profile
+ * IconButton — 40pt round icon action, as used for back, close and profile
  * buttons in Wise (soft grey circle, forest icon).
  * Always pass a label; icon-only buttons are invisible to screen readers otherwise.
  */
@@ -33,18 +33,21 @@ export function IconButton({
   onPress,
   size = 20,
   color = colors.ink,
-  variant = "plain",
-  shape = "circle",
+  variant = 'plain',
+  shape = 'circle',
   disabled = false,
   haptic = true,
   style,
 }: IconButtonProps) {
-  const diameter = Math.max(sizes.iconButton, size + 20);
+  const diameter = Math.max(
+    controlMetrics.iconButton.diameter,
+    size + controlMetrics.iconButton.inset * 2
+  );
 
   const handlePress = () => {
     if (disabled) return;
     if (haptic) {
-      safeHaptics.impactAsync("light").catch(() => {});
+      safeHaptics.impactAsync('light').catch(() => {});
     }
     onPress?.();
   };
@@ -60,32 +63,25 @@ export function IconButton({
       hitSlop={6}
       style={({ pressed }) => [
         styles.base,
-        variant === "solid" && styles.solid,
-        variant === "soft" && styles.soft,
+        variant === 'solid' && styles.solid,
+        variant === 'soft' && styles.soft,
         { width: diameter, height: diameter },
-        shape === "circle" && styles.circle,
+        shape === 'circle' && { borderRadius: diameter / 2, borderCurve: 'circular' },
         pressed && !disabled && styles.pressed,
         style,
       ]}
     >
-      <AppIcon
-        name={icon}
-        size={size}
-        color={variant === "solid" ? colors.onInk : color}
-      />
+      <AppIcon name={icon} size={size} color={variant === 'solid' ? colors.onInk : color} />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   base: {
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
     borderRadius: radius.lg,
-    borderCurve: "continuous",
-  },
-  circle: {
-    borderRadius: radius.full,
+    borderCurve: 'continuous',
   },
   solid: {
     backgroundColor: colors.ink,

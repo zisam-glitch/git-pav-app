@@ -1,21 +1,55 @@
-import { useState, useRef } from "react";
-import { View, StyleSheet, KeyboardAvoidingView, Platform, ScrollView, Pressable, TextInput } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useEffect, useState } from "react";
+import {
+  View,
+  StyleSheet,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  Pressable,
+  Keyboard,
+} from "react-native";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { ThemedText, Input, Button, IconButton } from "@/components";
-import { colors, spacing, radius } from "@/theme";
+import { ThemedText, Input, Button, IconButton, OtpInput } from "@/components";
+import { colors, spacing, radius, controlMetrics } from "@/theme";
 import { authApi } from "@/features/auth/auth-api";
+import { authVisuals } from "@/features/auth/auth-visuals";
 
 export default function OtpScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   const [step, setStep] = useState<"phone" | "code">("phone");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const hiddenInputRef = useRef<TextInput>(null);
+  const [showAlternatives, setShowAlternatives] = useState(false);
+  const [keyboardVisible, setKeyboardVisible] = useState(Keyboard.isVisible());
+
+  useEffect(() => {
+    const show = Keyboard.addListener(
+      Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow",
+      () => setKeyboardVisible(true)
+    );
+    const hide = Keyboard.addListener(
+      Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide",
+      () => setKeyboardVisible(false)
+    );
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+
+  const changeNumber = () => {
+    setCode("");
+    setError(null);
+    setShowAlternatives(false);
+    setStep("phone");
+  };
 
   const handleSendCode = async () => {
+    if (loading) return;
     if (!phone.trim()) {
       setError("Please enter your UK mobile number.");
       return;
@@ -25,6 +59,8 @@ export default function OtpScreen() {
       setLoading(true);
       setError(null);
       await authApi.requestPhoneOtp(phone.trim());
+      setCode("");
+      setShowAlternatives(false);
       setStep("code");
     } catch (err: any) {
       setError(err?.message || "Failed to send code. Please check your number.");
@@ -34,6 +70,7 @@ export default function OtpScreen() {
   };
 
   const handleVerifyCode = async () => {
+    if (loading) return;
     if (!code.trim() || code.length < 6) {
       setError("Please enter the 6-digit verification code.");
       return;
@@ -52,25 +89,32 @@ export default function OtpScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={styles.safe} edges={["top"]}>
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={styles.flex}
       >
         <ScrollView
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[
+            styles.scrollContent,
+            { paddingBottom: keyboardVisible ? spacing.xs : Math.max(spacing.lg, insets.bottom) },
+          ]}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="interactive"
+          showsVerticalScrollIndicator={false}
         >
           {/* Top Bar with circular back button */}
           <View style={styles.topNav}>
             <IconButton
-              icon="arrowLeft"
-              label="Go back"
+              icon={step === "code" ? "close" : "arrowLeft"}
+              label={step === "code" ? "Close verification" : "Go back"}
               variant="soft"
-              size={22}
+              disabled={loading}
+              size={step === "code" ? 28 : 24}
+              style={styles.backButton}
               onPress={() => {
                 if (step === "code") {
-                  setStep("phone");
+                  changeNumber();
                 } else {
                   router.back();
                 }
@@ -80,12 +124,14 @@ export default function OtpScreen() {
 
           <View style={styles.header}>
             <ThemedText variant="largeTitle" style={styles.title}>
-              {step === "phone" ? "Phone sign in" : "Verification"}
+              {step === "phone"
+                ? "Verify your phone number with a code"
+                : "We just sent you an SMS"}
             </ThemedText>
             <ThemedText variant="subhead" style={styles.subtitle}>
               {step === "phone"
-                ? "We'll text you a one-time 6-digit security code."
-                : `Enter the 6-digit code sent to ${phone}`}
+                ? "We'll send you a code — it helps us keep your account secure."
+                : `Enter the security code we sent to\n••••••${phone.replace(/\D/g, "").slice(-4)}.`}
             </ThemedText>
           </View>
 
@@ -99,110 +145,119 @@ export default function OtpScreen() {
 
           <View style={styles.form}>
             {step === "phone" ? (
-              <Input
-                label="UK mobile phone"
-                placeholder="+44 7123 456789"
-                keyboardType="phone-pad"
-                autoComplete="tel"
-                value={phone}
-                onChangeText={(val) => {
-                  setPhone(val);
-                  if (error) setError(null);
-                }}
-              />
-            ) : (
-              <View style={styles.otpSection}>
-                <ThemedText variant="subhead" style={styles.otpLabel}>
-                  Security code
+              <View style={styles.phoneSection}>
+                <ThemedText variant="footnote" style={styles.phoneLabel}>
+                  Your phone number
                 </ThemedText>
-
-                {/* Neo Financial 6-box OTP digits */}
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Tap to enter 6 digit verification code"
-                  onPress={() => hiddenInputRef.current?.focus()}
-                  style={styles.otpBoxesRow}
-                >
-                  {[0, 1, 2, 3, 4, 5].map((index) => {
-                    const digit = code[index] || "";
-                    const isCurrent = code.length === index;
-                    return (
-                      <View
-                        key={index}
-                        style={[
-                          styles.otpBox,
-                          isCurrent && styles.otpBoxActive,
-                          digit ? styles.otpBoxFilled : null,
-                        ]}
-                      >
-                        <ThemedText variant="title" style={styles.otpDigit}>
-                          {digit}
-                        </ThemedText>
-                      </View>
-                    );
-                  })}
-                </Pressable>
-
-                {/* Hidden input to capture numeric pad */}
-                <TextInput
-                  ref={hiddenInputRef}
-                  value={code}
-                  onChangeText={(val) => {
-                    const cleaned = val.replace(/[^0-9]/g, "").slice(0, 6);
-                    setCode(cleaned);
-                    if (error) setError(null);
-                  }}
-                  keyboardType="number-pad"
-                  autoComplete="one-time-code"
-                  textContentType="oneTimeCode"
-                  maxLength={6}
-                  style={styles.hiddenInput}
-                  accessibilityLabel="6-Digit Verification Code"
-                />
-
-                <View style={styles.otpLinksRow}>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Resend code"
-                    onPress={handleSendCode}
+                <View style={styles.phoneRow}>
+                  <View
+                    style={styles.countryCode}
+                    accessibilityLabel="United Kingdom country code +44"
                   >
-                    <ThemedText variant="caption" style={styles.resendText}>
-                      Resend code
-                    </ThemedText>
-                  </Pressable>
-
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Change phone number"
-                    onPress={() => setStep("phone")}
-                    style={styles.changePhonePressable}
-                  >
-                    <ThemedText variant="caption" style={styles.changePhoneText}>
-                      Change number
-                    </ThemedText>
-                  </Pressable>
+                    <ThemedText variant="body">+44</ThemedText>
+                  </View>
+                  <Input
+                    accessibilityLabel="UK mobile phone"
+                    containerStyle={styles.phoneNumber}
+                    autoFocus
+                    fieldStyle={styles.phoneField}
+                    textStyle={styles.phoneInput}
+                    disabled={loading}
+                    keyboardType="number-pad"
+                    autoComplete="tel"
+                    textContentType="telephoneNumber"
+                    value={phone.replace(/^\+44\s?/, "")}
+                    onChangeText={(val) => {
+                      setPhone(val && !val.startsWith("+") ? `+44 ${val.replace(/^0/, "")}` : val);
+                      if (error) setError(null);
+                    }}
+                  />
                 </View>
               </View>
+            ) : (
+              <View style={styles.otpSection}>
+                <OtpInput
+                  variant="login"
+                  value={code}
+                  invalid={Boolean(error)}
+                  disabled={loading}
+                  label="Security code"
+                  onChange={(value) => {
+                    setCode(value);
+                    setError(null);
+                  }}
+                />
+
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Try another way"
+                  accessibilityState={{ expanded: showAlternatives }}
+                  disabled={loading}
+                  onPress={() => setShowAlternatives((shown) => !shown)}
+                  style={styles.emailLink}
+                >
+                  <ThemedText variant="headline" style={styles.resendText}>
+                    Try another way
+                  </ThemedText>
+                </Pressable>
+
+                {showAlternatives ? (
+                  <View style={styles.otpLinksRow}>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Resend code"
+                      disabled={loading}
+                      onPress={handleSendCode}
+                    >
+                      <ThemedText variant="caption" style={styles.resendText}>
+                        Resend code
+                      </ThemedText>
+                    </Pressable>
+
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Change phone number"
+                      disabled={loading}
+                      onPress={changeNumber}
+                      style={styles.changePhonePressable}
+                    >
+                      <ThemedText variant="caption" style={styles.changePhoneText}>
+                        Change number
+                      </ThemedText>
+                    </Pressable>
+                  </View>
+                ) : null}
+              </View>
             )}
-          </View>
-
-          <View style={styles.actions}>
-            <Button
-              title={step === "phone" ? "Send code" : "Verify & continue"}
-              size="lg"
-              arrow
-              loading={loading}
-              onPress={step === "phone" ? handleSendCode : handleVerifyCode}
-            />
-
-            <Button
-              title="Back to email sign in"
-              variant="ghost"
-              size="md"
-              onPress={() => router.push("/(auth)/sign-in")}
-            />
+            {step === "phone" ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Back to email sign in"
+                onPress={() => router.navigate("/(auth)/sign-in")}
+                style={styles.emailLink}
+              >
+                <ThemedText variant="headline" style={styles.emailLinkText}>
+                  Back to email sign in
+                </ThemedText>
+              </Pressable>
+            ) : null}
           </View>
         </ScrollView>
+        <View
+          style={[
+            styles.actions,
+            { paddingBottom: keyboardVisible ? 0 : Math.max(spacing.lg, insets.bottom) },
+            keyboardVisible && styles.keyboardActions,
+          ]}
+        >
+          <Button
+            title={step === "phone" ? "Send code" : "Done"}
+            style={keyboardVisible ? styles.keyboardButton : undefined}
+            size="lg"
+            loading={loading}
+            onPress={step === "phone" ? handleSendCode : handleVerifyCode}
+          />
+        </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -210,54 +265,60 @@ export default function OtpScreen() {
 
 const styles = StyleSheet.create({
   actions: {
-    marginTop: "auto",
-    gap: spacing.sm,
+    paddingHorizontal: spacing.gutter,
+    paddingTop: spacing.md,
   },
   topNav: {
     marginBottom: spacing.md,
   },
+  backButton: {
+    backgroundColor: authVisuals.control,
+    width: 40,
+    height: 40,
+  },
+  emailLink: {
+    minHeight: 44,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  emailLinkText: {
+    color: colors.ink,
+  },
   otpSection: {
     gap: spacing.sm,
   },
-  otpLabel: {
-    color: colors.label,
-    fontWeight: "500",
+  phoneField: {
+    backgroundColor: authVisuals.canvas,
+    minHeight: 48,
   },
-  otpBoxesRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginVertical: spacing.xs,
+  phoneInput: {
+    paddingVertical: 0,
+    includeFontPadding: false,
+    textAlignVertical: "center",
+    // Let the native single-line input center its own font metrics.
+    lineHeight: undefined,
+    alignSelf: "stretch",
   },
-  // Wise code entry: white boxes with a grey border, forest when active
-  otpBox: {
-    width: 48,
-    height: 56,
-    borderRadius: radius.sm,
-    backgroundColor: colors.tertiaryBackground,
-    borderWidth: 1,
-    borderColor: colors.inputUnderline,
+  phoneSection: { gap: spacing.xs },
+  phoneLabel: { color: colors.label, fontWeight: "600" },
+  phoneRow: { flexDirection: "row", gap: spacing.sm },
+  phoneNumber: { flex: 1 },
+  countryCode: {
+    minHeight: controlMetrics.field.height,
+    minWidth: 76,
+    borderWidth: controlMetrics.field.focusBorderWidth,
+    borderColor: colors.ink,
+    borderRadius: controlMetrics.field.radius,
+    borderCurve: "continuous",
     alignItems: "center",
     justifyContent: "center",
   },
-  otpBoxActive: {
-    borderColor: colors.ink,
-    borderWidth: 2,
-    backgroundColor: colors.tertiaryBackground,
+  keyboardActions: {
+    paddingHorizontal: 0,
   },
-  otpBoxFilled: {
-    backgroundColor: colors.inkSubtle,
-    borderColor: colors.separator,
-  },
-  otpDigit: {
-    fontSize: 22,
-    fontWeight: "700",
-    color: colors.ink,
-  },
-  hiddenInput: {
-    height: 0,
-    width: 0,
-    opacity: 0,
-    position: "absolute",
+  keyboardButton: {
+    borderRadius: 0,
+    minHeight: controlMetrics.button.height,
   },
   otpLinksRow: {
     flexDirection: "row",
@@ -268,6 +329,7 @@ const styles = StyleSheet.create({
   resendText: {
     color: colors.info,
     fontWeight: "600",
+    textDecorationLine: "underline",
   },
   changePhonePressable: {
     paddingVertical: spacing.xxs,
@@ -289,14 +351,14 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   form: {
-    gap: spacing.md,
+    gap: spacing.xxs,
   },
   header: {
     gap: spacing.xs,
     marginBottom: spacing.xl,
   },
   safe: {
-    backgroundColor: colors.background,
+    backgroundColor: authVisuals.canvas,
     flex: 1,
   },
   scrollContent: {
@@ -311,6 +373,7 @@ const styles = StyleSheet.create({
   },
   title: {
     color: colors.label,
+    fontWeight: "600",
+    letterSpacing: -0.7,
   },
 });
-

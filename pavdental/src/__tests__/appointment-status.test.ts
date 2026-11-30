@@ -123,7 +123,7 @@ assert(!home.includes('nextAppointment ? "Confirmed"'), "Home doesn't hard-code 
   assert(!isUpcomingBooking(visit("d", "confirmed", "2026-11-03T10:00:00Z"), now), "a confirmed visit already over is not upcoming");
   const list = src("app/(patient)/(tabs)/appointments.tsx");
   assert(list.includes("isUpcomingBooking(b, now)"), "the Bookings list groups with the shared rule");
-  assert(list.includes("<Badge {...appointmentBadge(booking)}"), "past rows show Completed / Missed / Past");
+  assert(list.includes("const status = appointmentBadge(booking)") && list.includes("{status.label}"), "past rows show the shared Completed / Missed / Past label");
   assert(!src("app/(patient)/booking/clinic-picker.tsx").includes("CQC-registered"), "the clinic screen makes no unverified registration claim");
 }
 

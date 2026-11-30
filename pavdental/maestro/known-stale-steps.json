@@ -1,23 +1,8 @@
 [
   {
     "flow": "j1-auth-signup-signin.yaml",
-    "step": "assertVisible",
-    "text": "Dental care, designed around you"
-  },
-  {
-    "flow": "j1-auth-signup-signin.yaml",
-    "step": "assertVisible",
-    "text": "Join Pav Dental"
-  },
-  {
-    "flow": "j1-auth-signup-signin.yaml",
     "step": "tapOn",
     "text": "At least 8 characters"
-  },
-  {
-    "flow": "j1-auth-signup-signin.yaml",
-    "step": "assertVisible",
-    "text": "Enter verification code"
   },
   {
     "flow": "j2-booking-clinic.yaml",

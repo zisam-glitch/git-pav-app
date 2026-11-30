@@ -1,4 +1,4 @@
-import { Stack, useRouter, useSegments } from "expo-router";
+import { Stack, useGlobalSearchParams, useRouter, useSegments } from "expo-router";
 import { useIsAuthenticated, useCurrentUser } from "@/features/auth/auth-store";
 import { useEffect } from "react";
 import { getMobilePortalPath } from "@/features/auth/auth-routing";
@@ -10,6 +10,7 @@ export default function AuthLayout() {
   const user = useCurrentUser();
   const router = useRouter();
   const segments = useSegments();
+  const { setupProfile } = useGlobalSearchParams<{ setupProfile?: string }>();
 
   useEffect(() => {
     if (isAuthenticated && user) {
@@ -23,13 +24,18 @@ export default function AuthLayout() {
         return;
       }
 
+      if (currentScreen === "sign-in" && setupProfile === "1" && user.role === "patient") {
+        router.replace("/onboarding/profile");
+        return;
+      }
+
       // Admins are intentionally excluded from the mobile client. They use the
       // separate web dashboard and must not fall through to patient routes.
       if (!isAdmin(user) || segments.join("/") !== "(auth)/access-denied") {
         router.replace(getMobilePortalPath(user.role) as never);
       }
     }
-  }, [isAuthenticated, user, router, segments]);
+  }, [isAuthenticated, user, router, segments, setupProfile]);
 
   return (
     <Stack

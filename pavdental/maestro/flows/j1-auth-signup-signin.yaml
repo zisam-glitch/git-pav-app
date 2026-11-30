@@ -5,26 +5,39 @@ appId: com.pavdental.app
     clearState: true
 
 # 1. Welcome Screen
-- assertVisible: "Dental care, designed around you"
-- tapOn: "Create account"
+- assertVisible: "Clinic, video or van. Your dental care."
+- tapOn: "Get started"
+- assertVisible: "Your next visit starts here."
+- tapOn: "Get started"
+- assertVisible: "Dental care that comes to your area."
+- tapOn: "Sign up"
 
 # 2. Registration Form
-- assertVisible: "Join Pav Dental"
-- tapOn: "Jane"
-- inputText: "Maestro"
-- tapOn: "Doe"
-- inputText: "Tester"
-- tapOn: "jane.doe@example.co.uk"
+- tapOn: "Email address"
 - inputText: "patient.maestro@example.test"
-- tapOn: "+44 7123 456789"
+- hideKeyboard
+- tapOn: "Continue"
+- assertVisible: "First name"
+- tapOn: "First name"
+- inputText: "Maestro"
+- tapOn: "Last name"
+- inputText: "Tester"
+- hideKeyboard
+- tapOn: "Continue"
+- tapOn: "UK mobile number (optional)"
 - inputText: "+447700900123"
-- tapOn: "At least 8 characters"
-- inputText: "StrongPass123!"
+- hideKeyboard
+- tapOn: "Continue"
+- tapOn: "Password"
+- inputText: "StrongPass123!Example"
 - tapOn: "Create account"
 
 # 3. Email Verification OTP Step
-- assertVisible: "Enter verification code"
+- assertVisible: "Check your email"
+- tapOn: "Enter verification code"
+- assertVisible: "Enter your verification code"
 - inputText: "123456"
+- tapOn: "Confirm code"
 
 # 4. Sign In Flow
 - launchApp
@@ -34,8 +47,11 @@ appId: com.pavdental.app
     id: "sign-in-email"
 - inputText: "patient.maestro@example.test"
 - tapOn:
+    id: "sign-in-submit"
+- assertVisible: "Password"
+- tapOn:
     id: "sign-in-password"
-- inputText: "StrongPass123!"
+- inputText: "StrongPass123!Example"
 - tapOn:
     id: "sign-in-submit"
 

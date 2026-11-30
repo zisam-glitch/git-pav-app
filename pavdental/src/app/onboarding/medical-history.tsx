@@ -1,19 +1,75 @@
-import { useState } from "react";
-import { View, StyleSheet, KeyboardAvoidingView, Platform, ScrollView, Switch } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
-import { ThemedText, Input, Button, FlowHeader } from "@/components";
-import { colors, spacing, radius } from "@/theme";
-import { useOnboardingStore } from "@/features/onboarding/onboarding-store";
+import { SetupDetailSheet } from '@/features/onboarding/setup-detail-sheet';
+import { SetupChoice } from '@/features/onboarding/setup-choice';
+import { authVisuals } from '@/features/auth/auth-visuals';
+import { AuthInput as Input, authFormStyles } from '@/features/auth/auth-form';
+import { useState } from 'react';
+import { View, StyleSheet, KeyboardAvoidingView, Platform, ScrollView, Switch } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import { ThemedText, Button, FlowHeader } from '@/components';
+import { colors, spacing } from '@/theme';
+import { useOnboardingStore } from '@/features/onboarding/onboarding-store';
 
 export default function OnboardingMedicalHistoryScreen() {
   const router = useRouter();
   const [hasAllergies, setHasAllergies] = useState(false);
-  const [allergyDetails, setAllergyDetails] = useState("");
+  const [allergyDetails, setAllergyDetails] = useState('');
   const [isTakingMeds, setIsTakingMeds] = useState(false);
-  const [medDetails, setMedDetails] = useState("");
+  const [medDetails, setMedDetails] = useState('');
   const [isBleedingRisk, setIsBleedingRisk] = useState(false);
-  const [gpSurgery, setGpSurgery] = useState("");
+  const [gpSurgery, setGpSurgery] = useState('');
+  type Detail = 'allergies' | 'medications' | 'bleeding' | 'gp';
+  const [detail, setDetail] = useState<Detail | null>(null);
+  const [draftEnabled, setDraftEnabled] = useState(false);
+  const [draftText, setDraftText] = useState('');
+  const [reviewed, setReviewed] = useState<Partial<Record<Detail, boolean>>>({});
+  const details = {
+    allergies: {
+      title: 'Known allergies',
+      description: 'e.g. Latex, Penicillin, Anaesthetics',
+      label: 'Known Allergies',
+    },
+    medications: {
+      title: 'Regular medications',
+      description: 'Prescription or regular over-the-counter',
+      label: 'Regular Medications',
+    },
+    bleeding: {
+      title: 'Blood thinners / bleeding',
+      description: 'e.g. Warfarin, Apixaban, Clopidogrel',
+      label: 'Blood Thinners or Bleeding Disorders',
+    },
+    gp: {
+      title: 'GP surgery',
+      description: 'Add your GP surgery or practice name.',
+      label: 'GP surgery / practice name',
+    },
+  };
+  const openDetail = (next: Detail) => {
+    setDraftEnabled(
+      next === 'allergies' ? hasAllergies : next === 'medications' ? isTakingMeds : isBleedingRisk
+    );
+    setDraftText(
+      next === 'allergies' ? allergyDetails : next === 'medications' ? medDetails : gpSurgery
+    );
+    setDetail(next);
+  };
+  const saveDetail = () => {
+    if (detail === 'allergies') {
+      setHasAllergies(draftEnabled);
+      setAllergyDetails(draftText);
+    }
+    if (detail === 'medications') {
+      setIsTakingMeds(draftEnabled);
+      setMedDetails(draftText);
+    }
+    if (detail === 'bleeding') setIsBleedingRisk(draftEnabled);
+    if (detail === 'gp') setGpSurgery(draftText);
+    if (detail) setReviewed((previous) => ({ ...previous, [detail]: true }));
+    setDetail(null);
+  };
+  const answer = (key: Detail, enabled: boolean) =>
+    reviewed[key] ? (enabled ? 'Yes' : 'No') : undefined;
   const setMedicalHistory = useOnboardingStore((s) => s.setMedicalHistory);
 
   const handleNext = () => {
@@ -25,17 +81,17 @@ export default function OnboardingMedicalHistoryScreen() {
       isBleedingRisk,
       gpSurgery: gpSurgery.trim(),
     });
-    router.push("/onboarding/consents");
+    router.push('/onboarding/consents');
   };
 
   return (
     <SafeAreaView style={styles.safe}>
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.flex}
       >
         <View style={styles.topNav}>
-          <FlowHeader step={{ current: 3, total: 4 }} insetHandled />
+          <FlowHeader controlStyle={authFormStyles.control} iconSize={24} insetHandled />
         </View>
 
         <ScrollView
@@ -44,186 +100,149 @@ export default function OnboardingMedicalHistoryScreen() {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.header}>
-            <ThemedText variant="largeTitle" style={styles.title}>
+            <ThemedText variant="largeTitle" style={[authFormStyles.formTitle, styles.title]}>
               Medical history
             </ThemedText>
             <ThemedText variant="subhead" style={styles.subtitle}>
-              Essential clinical questions to keep you safe during dental treatments and anaesthetics.
+              Essential clinical questions to keep you safe during dental treatments and
+              anaesthetics.
             </ThemedText>
           </View>
 
           <View style={styles.form}>
-            {/* Allergies */}
-            <View style={styles.card}>
-              <View style={styles.switchRow}>
-                <View style={styles.switchLabelBox}>
-                  <ThemedText variant="headline" style={styles.cardTitle}>Known allergies</ThemedText>
-                  <ThemedText variant="caption" style={styles.switchSub}>
-                    e.g. Latex, Penicillin, Anaesthetics
-                  </ThemedText>
-                </View>
-                <Switch
-                  value={hasAllergies}
-                  onValueChange={setHasAllergies}
-                  trackColor={{ true: colors.successFill, false: colors.inkSubtle }}
-                  accessibilityRole="switch"
-                  accessibilityLabel="Known Allergies"
-                />
-              </View>
-
-              {hasAllergies ? (
-                <View style={styles.inputWrap}>
-                  <Input
-                    label="Allergy details"
-                    placeholder="List your allergies"
-                    value={allergyDetails}
-                    onChangeText={setAllergyDetails}
-                  />
-                </View>
-              ) : null}
-            </View>
-
-            {/* Medications */}
-            <View style={styles.card}>
-              <View style={styles.switchRow}>
-                <View style={styles.switchLabelBox}>
-                  <ThemedText variant="headline" style={styles.cardTitle}>Regular medications</ThemedText>
-                  <ThemedText variant="caption" style={styles.switchSub}>
-                    Prescription or regular over-the-counter
-                  </ThemedText>
-                </View>
-                <Switch
-                  value={isTakingMeds}
-                  onValueChange={setIsTakingMeds}
-                  trackColor={{ true: colors.successFill, false: colors.inkSubtle }}
-                  accessibilityRole="switch"
-                  accessibilityLabel="Regular Medications"
-                />
-              </View>
-
-              {isTakingMeds ? (
-                <View style={styles.inputWrap}>
-                  <Input
-                    label="Medication details"
-                    placeholder="List medications & dosages"
-                    value={medDetails}
-                    onChangeText={setMedDetails}
-                  />
-                </View>
-              ) : null}
-            </View>
-
-            {/* Blood thinners / bleeding */}
-            <View style={styles.card}>
-              <View style={styles.switchRow}>
-                <View style={styles.switchLabelBox}>
-                  <ThemedText variant="headline" style={styles.cardTitle}>Blood thinners / bleeding</ThemedText>
-                  <ThemedText variant="caption" style={styles.switchSub}>
-                    e.g. Warfarin, Apixaban, Clopidogrel
-                  </ThemedText>
-                </View>
-                <Switch
-                  value={isBleedingRisk}
-                  onValueChange={setIsBleedingRisk}
-                  trackColor={{ true: colors.successFill, false: colors.inkSubtle }}
-                  accessibilityRole="switch"
-                  accessibilityLabel="Blood Thinners or Bleeding Disorders"
-                />
-              </View>
-            </View>
-
-            {/* GP Surgery */}
-            <Input
+            <SetupChoice
+              icon="shield"
+              title="Known allergies"
+              description="Allergies and any relevant details."
+              status={answer('allergies', hasAllergies)}
+              onPress={() => openDetail('allergies')}
+              label="Known Allergies"
+            />
+            <SetupChoice
+              icon="pill"
+              title="Regular medications"
+              description="Prescription or over-the-counter."
+              status={answer('medications', isTakingMeds)}
+              onPress={() => openDetail('medications')}
+              label="Regular Medications"
+            />
+            <SetupChoice
+              icon="heart"
+              title="Blood thinners / bleeding"
+              description="Blood thinners or bleeding disorders."
+              status={answer('bleeding', isBleedingRisk)}
+              onPress={() => openDetail('bleeding')}
+              label="Blood Thinners or Bleeding Disorders"
+            />
+            <SetupChoice
+              icon="stethoscope"
+              title="GP surgery"
+              description={gpSurgery || 'Your GP surgery or practice name.'}
+              onPress={() => openDetail('gp')}
               label="GP surgery / practice name"
-              placeholder="e.g. High Street Medical Centre"
-              value={gpSurgery}
-              onChangeText={setGpSurgery}
             />
           </View>
 
           <View style={styles.actions}>
-            <Button
-              title="Continue to consents"
-              size="lg"
-              arrow={true}
-              onPress={handleNext}
-            />
+            <Button title="Continue to consents" size="lg" onPress={handleNext} />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+      <SetupDetailSheet
+        visible={detail !== null}
+        title={detail ? details[detail].title : ''}
+        description={detail ? details[detail].description : ''}
+        onClose={() => setDetail(null)}
+        onSave={saveDetail}
+      >
+        {detail && detail !== 'gp' && (
+          <View style={styles.toggleRow}>
+            <ThemedText style={styles.toggleTitle}>{details[detail].title}</ThemedText>
+            <Switch
+              value={draftEnabled}
+              onValueChange={setDraftEnabled}
+              trackColor={{ true: colors.successFill, false: colors.inkSubtle }}
+              accessibilityRole="switch"
+              accessibilityLabel={details[detail].label}
+            />
+          </View>
+        )}
+        {detail === 'allergies' && draftEnabled && (
+          <Input
+            label="Allergy details"
+            placeholder="List your allergies"
+            value={draftText}
+            onChangeText={setDraftText}
+          />
+        )}
+        {detail === 'medications' && draftEnabled && (
+          <Input
+            label="Medication details"
+            placeholder="List medications & dosages"
+            value={draftText}
+            onChangeText={setDraftText}
+          />
+        )}
+        {detail === 'gp' && (
+          <Input
+            label="GP surgery / practice name"
+            placeholder="e.g. High Street Medical Centre"
+            value={draftText}
+            onChangeText={setDraftText}
+          />
+        )}
+      </SetupDetailSheet>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   actions: {
-    marginTop: "auto",
+    marginTop: 'auto',
     paddingTop: spacing.sm,
-  },
-  card: {
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.lg,
-    padding: spacing.md,
-  },
-  cardTitle: {
-    fontWeight: "700",
   },
   flex: {
     flex: 1,
   },
   form: {
-    gap: spacing.md,
+    gap: 8,
   },
   header: {
-    gap: spacing.xs,
-    marginBottom: spacing.xl,
-    marginTop: spacing.xs,
+    gap: 16,
+    marginBottom: 24,
+    marginTop: 12,
   },
-  inputWrap: {
-    marginTop: spacing.sm,
-    paddingTop: spacing.xs,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.separator,
-  },
+  toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+  toggleTitle: { flex: 1, fontSize: 16, lineHeight: 22, fontWeight: '600', color: colors.label },
   safe: {
-    backgroundColor: colors.background,
+    backgroundColor: authVisuals.canvas,
     flex: 1,
   },
   scrollContent: {
     flexGrow: 1,
-    justifyContent: "flex-start",
+    justifyContent: 'flex-start',
     paddingBottom: spacing.lg,
     paddingHorizontal: spacing.gutter,
     paddingTop: spacing.xs,
   },
   subtitle: {
     color: colors.secondaryLabel,
-    fontSize: 15,
-    lineHeight: 21,
-  },
-  switchLabelBox: {
-    flex: 1,
-    gap: 2,
-    paddingRight: spacing.md,
-  },
-  switchRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  switchSub: {
-    color: colors.secondaryLabel,
-    fontSize: 13,
+    fontSize: 16,
+    lineHeight: 24,
   },
   title: {
     color: colors.label,
     fontSize: 30,
-    fontWeight: "700",
-    letterSpacing: -0.5,
+    lineHeight: 34,
+    fontWeight: '600',
+    letterSpacing: -0.7,
   },
   topNav: {
+    zIndex: 1,
+    flexShrink: 0,
+    backgroundColor: authVisuals.canvas,
     paddingHorizontal: spacing.gutter,
-    paddingTop: spacing.xs,
-    paddingBottom: spacing.xs,
+    paddingTop: 0,
+    paddingBottom: 0,
   },
 });

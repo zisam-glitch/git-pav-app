@@ -1,0 +1,90 @@
+{
+  "workflow": "Gemini reference-led generation \u2192 OpenAI transparent extraction and edge finishing",
+  "geminiConversation": "https://gemini.google.com/app/e5a44b5bcce571ab",
+  "primaryReference": "../references/wise-10.webp",
+  "primaryReferenceSha256": "5c9d5ed258f16bcc30eb0ea1661dc561da59ecde8463620072b1c8ef03660f87",
+  "referenceSource": "https://mobbin.com/flows/7848a738-e6f7-4d92-8e6d-70b40270fd9d",
+  "attachmentVerified": "Actual Wise Do more screenshot thumbnail inspected in BG Chrome before submitting second prompt.",
+  "geminiSource": "gemini-wise-six.jpeg",
+  "geminiPrompt": "gemini-wise-six-prompt.txt",
+  "earlierSource": "gemini-dental-pair.jpeg",
+  "earlierSourceStatus": "Superseded when owner requested all six regenerated using actual Wise artwork.",
+  "finalAssets": [
+    {
+      "id": "chart",
+      "path": "assets/home-dental-chart.png",
+      "openaiSource": "exec-675b629e-2e40-4012-ae4c-222797acf54c.png",
+      "tool": "Built-in OpenAI image_gen",
+      "transparentBackground": true,
+      "prompt": "Create the final standalone transparent PNG of ONLY the LEFT complete sculpted dental arch, cobalt/lavender base and all three magenta curved accents in the attached Gemini artwork. Preserve the exact new concept, proportions, geometry, angle, faceted painted plaster material and mottled vivid colors. Exclude the other illustration completely. Remove the entire white background, ALL white inside the arch/heart and between the separate accents/profiles. Retain intended ivory tooth surfaces. Clean precise antialiased outer edges, no white fringe, stray opaque specks or shadow. Center the complete group at 82% of a square transparent canvas with even clear margins. No cropping, added symbols, text, logos, UI, checkerboard or background. This is a final production asset, not a mockup.",
+      "sha256": "c1f4ba8feca3ffaf220f510921babcc60d71e75d72cffb42784a97adb39e2f83",
+      "source": "gemini-unique-first-two.jpeg",
+      "concept": "Sculpted dental arch with magenta orbit accents",
+      "note": "Owner requested unique first two artwork concepts after six-image regeneration."
+    },
+    {
+      "id": "family",
+      "path": "assets/home-family-care.png",
+      "openaiSource": "exec-ba464dc7-5c4a-42ce-b7d2-7eb2ed3b6930.png",
+      "tool": "Built-in OpenAI image_gen",
+      "transparentBackground": true,
+      "prompt": "Create the final standalone transparent PNG of ONLY the RIGHT complete open golden heart ribbon and all three cyan/lavender/magenta family silhouettes in the attached Gemini artwork. Preserve the exact new concept, proportions, geometry, angle, faceted painted plaster material and mottled vivid colors. Exclude the other illustration completely. Remove the entire white background, ALL white inside the arch/heart and between the separate accents/profiles. Retain intended ivory tooth surfaces. Clean precise antialiased outer edges, no white fringe, stray opaque specks or shadow. Center the complete group at 82% of a square transparent canvas with even clear margins. No cropping, added symbols, text, logos, UI, checkerboard or background. This is a final production asset, not a mockup.",
+      "sha256": "d419e6352f275ce02f65d071bfa60eedc99c6381f8dea6e96c19a21a4aa123c1",
+      "source": "gemini-unique-first-two.jpeg",
+      "concept": "Golden open heart with three abstract family profiles",
+      "note": "Owner requested unique first two artwork concepts after six-image regeneration."
+    },
+    {
+      "id": "records",
+      "path": "assets/home-dental-records.png",
+      "openaiSource": "exec-7b52c6d0-cca8-4b05-be8a-039f68b7b6ae.png",
+      "tool": "Built-in OpenAI image_gen",
+      "transparentBackground": true,
+      "prompt": "Finalize ONLY the TOP RIGHT cyan open records folder with ivory raised-line documents from the supplied Gemini six-artwork source sheet as one standalone production transparent PNG. This is extraction and edge finishing, NOT redesign. Preserve exactly that group's complete silhouette, faceted geometry, proportions, three-quarter angle, vivid mottled painted-paper/plaster texture and source colors. Exclude ALL other five groups. Remove the entire white canvas and ground shadow, including white inside any openings (handles, tooth-root gaps, gaps between separate objects). Make outside pixels truly transparent: no white fringe, no detached specks, no stray islands or remnants of neighboring artwork. Keep intended light-colored object surfaces opaque. Center the complete selected group at 80\u201384% of a square canvas, generous clean transparent margins, no cropping, added words, UI, logos, invented marks, backdrop or checkerboard. Match this source faithfully for a Pav Dental feature card.",
+      "sha256": "6f7f3d9b7b6f311cdfa3e74002981fab2972ba023fc463ccd1c8c7ba6aad2da5"
+    },
+    {
+      "id": "urgent",
+      "path": "assets/home-urgent-help.png",
+      "openaiSource": "exec-d7bc3ef9-d724-4b26-8c67-20527a87a4e2.png",
+      "tool": "Built-in OpenAI image_gen",
+      "transparentBackground": true,
+      "prompt": "Finalize ONLY the BOTTOM LEFT golden first-aid case with the purple plus symbol and handle from the supplied Gemini six-artwork source sheet as one standalone production transparent PNG. This is extraction and edge finishing, NOT redesign. Preserve exactly that group's complete silhouette, faceted geometry, proportions, three-quarter angle, vivid mottled painted-paper/plaster texture and source colors. Exclude ALL other five groups. Remove the entire white canvas and ground shadow, including white inside any openings (handles, tooth-root gaps, gaps between separate objects). Make outside pixels truly transparent: no white fringe, no detached specks, no stray islands or remnants of neighboring artwork. Keep intended light-colored object surfaces opaque. Center the complete selected group at 80\u201384% of a square canvas, generous clean transparent margins, no cropping, added words, UI, logos, invented marks, backdrop or checkerboard. Match this source faithfully for a Pav Dental feature card.",
+      "sha256": "26048e4ff26f5fdf6c2692e6e991af536c3063d2019b19a093efd10436c27f97"
+    },
+    {
+      "id": "contact",
+      "path": "assets/home-contact.png",
+      "openaiSource": "exec-fe3200e4-3ec5-41b8-9626-8509329aa7fe.png",
+      "tool": "Built-in OpenAI image_gen",
+      "transparentBackground": true,
+      "prompt": "Finalize ONLY the BOTTOM MIDDLE lavender/magenta telephone handset and separate cyan speech bubble together from the supplied Gemini six-artwork source sheet as one standalone production transparent PNG. This is extraction and edge finishing, NOT redesign. Preserve exactly that group's complete silhouette, faceted geometry, proportions, three-quarter angle, vivid mottled painted-paper/plaster texture and source colors. Exclude ALL other five groups. Remove the entire white canvas and ground shadow, including white inside any openings (handles, tooth-root gaps, gaps between separate objects). Make outside pixels truly transparent: no white fringe, no detached specks, no stray islands or remnants of neighboring artwork. Keep intended light-colored object surfaces opaque. Center the complete selected group at 80\u201384% of a square canvas, generous clean transparent margins, no cropping, added words, UI, logos, invented marks, backdrop or checkerboard. Match this source faithfully for a Pav Dental feature card.",
+      "sha256": "89eb8af3958a8f4e99825c08a8292069ef98754fd3b8cd06730c431c8644ae85"
+    },
+    {
+      "id": "van",
+      "path": "assets/home-dental-van.png",
+      "openaiSource": "exec-1ac5f6a4-c891-46b6-825b-33067179fa6e.png",
+      "tool": "Built-in OpenAI image_gen",
+      "transparentBackground": true,
+      "prompt": "Finalize ONLY the BOTTOM RIGHT turquoise dental van with cobalt windows, two complete wheels and purple side plus from the supplied Gemini six-artwork source sheet as one standalone production transparent PNG. This is extraction and edge finishing, NOT redesign. Preserve exactly that group's complete silhouette, faceted geometry, proportions, three-quarter angle, vivid mottled painted-paper/plaster texture and source colors. Exclude ALL other five groups. Remove the entire white canvas and ground shadow, including white inside any openings (handles, tooth-root gaps, gaps between separate objects). Make outside pixels truly transparent: no white fringe, no detached specks, no stray islands or remnants of neighboring artwork. Keep intended light-colored object surfaces opaque. Center the complete selected group at 80\u201384% of a square canvas, generous clean transparent margins, no cropping, added words, UI, logos, invented marks, backdrop or checkerboard. Match this source faithfully for a Pav Dental feature card.",
+      "sha256": "359dd75c599e6d377b7ca855483205e530a37eeb9759f1c9fa30566e3cd3239d"
+    }
+  ],
+  "uniqueFirstTwoSource": "gemini-unique-first-two.jpeg",
+  "supersededFirstTwo": [
+    {
+      "id": "chart",
+      "source": "gemini-wise-six.jpeg",
+      "status": "Superseded concept; final PNG/hash recorded only in finalAssets.",
+      "prompt": "Finalize ONLY the TOP LEFT faceted cyan molar and cobalt dental chart card from the supplied Gemini six-artwork source sheet as one standalone production transparent PNG. This is extraction and edge finishing, NOT redesign. Preserve exactly that group's complete silhouette, faceted geometry, proportions, three-quarter angle, vivid mottled painted-paper/plaster texture and source colors. Exclude ALL other five groups. Remove the entire white canvas and ground shadow, including white inside any openings (handles, tooth-root gaps, gaps between separate objects). Make outside pixels truly transparent: no white fringe, no detached specks, no stray islands or remnants of neighboring artwork. Keep intended light-colored object surfaces opaque. Center the complete selected group at 80\u201384% of a square canvas, generous clean transparent margins, no cropping, added words, UI, logos, invented marks, backdrop or checkerboard. Match this source faithfully for a Pav Dental feature card."
+    },
+    {
+      "id": "family",
+      "source": "gemini-wise-six.jpeg",
+      "status": "Superseded concept; final PNG/hash recorded only in finalAssets.",
+      "prompt": "Finalize ONLY the TOP MIDDLE pair of faceted turquoise and lavender molars with the magenta heart from the supplied Gemini six-artwork source sheet as one standalone production transparent PNG. This is extraction and edge finishing, NOT redesign. Preserve exactly that group's complete silhouette, faceted geometry, proportions, three-quarter angle, vivid mottled painted-paper/plaster texture and source colors. Exclude ALL other five groups. Remove the entire white canvas and ground shadow, including white inside any openings (handles, tooth-root gaps, gaps between separate objects). Make outside pixels truly transparent: no white fringe, no detached specks, no stray islands or remnants of neighboring artwork. Keep intended light-colored object surfaces opaque. Center the complete selected group at 80\u201384% of a square canvas, generous clean transparent margins, no cropping, added words, UI, logos, invented marks, backdrop or checkerboard. Match this source faithfully for a Pav Dental feature card."
+    }
+  ],
+  "uniqueFirstTwoPrompt": "gemini-unique-first-two-prompt.txt"
+}

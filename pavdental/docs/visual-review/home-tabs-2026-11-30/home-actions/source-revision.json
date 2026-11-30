@@ -1,0 +1,14 @@
+{
+  "buildId": "home-cards-v3-e11e83ebe22b",
+  "files": {
+    "src/app/(patient)/(tabs)/home.tsx": "15af2f6fb8e2c5ece8a3e6116c72590f917db9179f98913bdaed9669434e09b5",
+    "src/app/(patient)/(tabs)/profile/_layout.tsx": "3eaa1227086ff8f22266ab7b00da0370a5ffaacacdbc9525b4fde1ebea7896b8",
+    "src/app/(auth)/account-created.tsx": "00461a2c28c01b1841868457cd5a2679abb868f854ac801d6ef53dedebb855d3",
+    "src/features/onboarding/home-actions.ts": "9d673870d110f21dc82e83a1817efe3b102b60dfe977989494fd7eecf8673241",
+    "src/features/onboarding/home-setup-actions.tsx": "519a0a8e7b60166bd3a9982e98325e12a5f4ce9abbaa9a93baef45e297d7a225",
+    "src/features/onboarding/home-action-progress.ts": "25b9a4a348142d44341bea5fd20964f276eef1d29b3e971b54c86b84045ff7f5",
+    "src/features/notifications/notification-hooks.ts": "2014cafb3899cbef18e1448a60a3dc7fd6b998a2d2db046a8362c822b57fcf80",
+    "src/app/onboarding/verify-phone.tsx": "a95b316850b656078532f46bd9209b6376cba976028d9ba1b5e57562f332be5a",
+    "src/features/onboarding/home-action-icon.tsx": "419fee3cb5c9b95e848be94f54d0dd62b8131ec1dbf6a93889ef1f4841f7f626"
+  }
+}

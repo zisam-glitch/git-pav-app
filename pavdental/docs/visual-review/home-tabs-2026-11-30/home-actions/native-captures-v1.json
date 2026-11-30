@@ -1,0 +1,32 @@
+{
+  "actions-required": {
+    "capturedAt": "2026-11-29T21:32:01.542Z",
+    "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.32.02\u202fAM.png",
+    "sha256": "d35dba9f581253bfe853d386c1fa25567aba95adf46c6a907ade89e820a40f7e"
+  },
+  "actions-optional": {
+    "capturedAt": "2026-11-29T21:32:12.097Z",
+    "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.32.12\u202fAM.png",
+    "sha256": "bbe875a3d6094b63b203afb11d3e8421cc270102596959bf0d61266bc7733f21"
+  },
+  "resumed-profile-introduction": {
+    "capturedAt": "2026-11-29T21:32:34.145Z",
+    "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.32.34\u202fAM.png",
+    "sha256": "f497542de445892c60ef0f2f8a90268353a7c89b98649f36c4e6c48d51975712"
+  },
+  "only-phone-required": {
+    "capturedAt": "2026-11-29T21:33:37.776Z",
+    "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.33.38\u202fAM.png",
+    "sha256": "1c78ffa798257d704171c15e9c09c795c70954c5408ee5b75ddb1d065bc35980"
+  },
+  "phone-code-native-keyboard": {
+    "capturedAt": "2026-11-29T21:34:01.557Z",
+    "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.34.02\u202fAM.png",
+    "sha256": "96dd6215511da276d62f96cbbf36cefc7ec5a77499a41c626717640fb8adedfd"
+  },
+  "required-complete-section-hidden": {
+    "capturedAt": "2026-11-29T21:34:14.824Z",
+    "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.34.15\u202fAM.png",
+    "sha256": "8de6901ccf7cc7952fee721d9bf341526adfd8f779bd5e4c7c850b8b9293f339"
+  }
+}

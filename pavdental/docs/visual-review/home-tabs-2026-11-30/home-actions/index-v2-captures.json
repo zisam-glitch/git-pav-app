@@ -1,0 +1,262 @@
+{
+  "generator": "pav-native-design-match",
+  "spec": "review-spec-v2.json",
+  "title": "Earlier card styling · before Wise refinement",
+  "buildLabel": "Native prebuild · iPhone 17 Pro · iOS 26.5 · home-actions-v2-19451d99d165",
+  "pairs": [
+    {
+      "id": "mixed-actions-three",
+      "title": "Actions · three cards maximum",
+      "state": "Two required actions + one optional",
+      "note": "Required tasks come first; optional profile suggestions fill the remaining places. The greeting, header and tab shell are unchanged.",
+      "reference": {
+        "path": "references/wise-actions-user-reference.png",
+        "scale": 1.5,
+        "role": "User-supplied Wise card reference · estimated crop scale",
+        "status": "unknown",
+        "pixelWidth": 570,
+        "pointWidth": 380.0,
+        "sha256": "dce129db2ce65e5f98b57307253b2525cdf4ffb23ee4c4f4328d10eca471011f",
+        "url": "references/wise-actions-user-reference.png?v=dce129db2ce6"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T21:48:16.719Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.48.17 AM.png",
+        "sha256": "66ad4fae593ada19783c91cdaf3aedd52893c374372886dbadf0af6f045d972c",
+        "path": "mixed-actions-three.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "home-actions-v2-19451d99d165",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "mixed-actions-three.png?v=66ad4fae593a"
+      }
+    },
+    {
+      "id": "optional-profile-suggestions",
+      "title": "Optional · profile suggestions",
+      "state": "Emergency contact, notifications, child and payment method",
+      "note": "The full Optional list uses existing Profile destinations. Passcode is covered by the combined ordered setup action in this state.",
+      "reference": {
+        "path": "references/wise-actions-user-reference.png",
+        "scale": 1.5,
+        "role": "User-supplied Wise card reference · estimated crop scale",
+        "status": "unknown",
+        "pixelWidth": 570,
+        "pointWidth": 380.0,
+        "sha256": "dce129db2ce65e5f98b57307253b2525cdf4ffb23ee4c4f4328d10eca471011f",
+        "url": "references/wise-actions-user-reference.png?v=dce129db2ce6"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T21:48:27.760Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.48.28 AM.png",
+        "sha256": "20c1a998fa85b753c8754fc6a05da1a2a04a7fbce8c3940d711e368954c5a00a",
+        "path": "optional-profile-suggestions.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "home-actions-v2-19451d99d165",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "optional-profile-suggestions.png?v=20c1a998fa85"
+      }
+    },
+    {
+      "id": "optional-opened-no-save",
+      "title": "Opened optional · no save needed",
+      "state": "Emergency contact opened, then Go back",
+      "note": "The unsaved emergency-contact suggestion disappears. Actions refills with notification preferences while required verification and setup remain.",
+      "reference": {
+        "path": "mixed-actions-three.png",
+        "scale": 3,
+        "role": "Pav · before opening emergency contact",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "66ad4fae593ada19783c91cdaf3aedd52893c374372886dbadf0af6f045d972c",
+        "url": "mixed-actions-three.png?v=66ad4fae593a"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T21:48:43.836Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.48.45 AM.png",
+        "sha256": "e59828a79725f64bc5c9f3785b5098fe72fb756a630c86839a25bdf46df9c629",
+        "path": "optional-opened-no-save.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "home-actions-v2-19451d99d165",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "optional-opened-no-save.png?v=e59828a79725"
+      }
+    },
+    {
+      "id": "existing-details-filtered",
+      "title": "Existing details · omitted",
+      "state": "Saved emergency contact, preferences and payment method",
+      "note": "Already-saved items do not appear. Remaining passcode and child suggestions fill the two places after required phone verification.",
+      "reference": {
+        "path": "references/wise-actions-user-reference.png",
+        "scale": 1.5,
+        "role": "User-supplied Wise card reference · estimated crop scale",
+        "status": "unknown",
+        "pixelWidth": 570,
+        "pointWidth": 380.0,
+        "sha256": "dce129db2ce65e5f98b57307253b2525cdf4ffb23ee4c4f4328d10eca471011f",
+        "url": "references/wise-actions-user-reference.png?v=dce129db2ce6"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T21:49:44.934Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.49.45 AM.png",
+        "sha256": "915c08f3808f802c866ce6d388869744bf42aaafca56339d689664649d2904ae",
+        "path": "existing-details-filtered.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "home-actions-v2-19451d99d165",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "existing-details-filtered.png?v=915c08f3808f"
+      }
+    },
+    {
+      "id": "required-done-optional-unseen",
+      "title": "Required done · section remains",
+      "state": "Phone verified; Optional has not been opened",
+      "note": "Unlike the earlier rule, completing required work alone does not hide the section. Optional suggestions remain in Actions.",
+      "reference": {
+        "path": "existing-details-filtered.png",
+        "scale": 3,
+        "role": "Pav · before required phone verification",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "915c08f3808f802c866ce6d388869744bf42aaafca56339d689664649d2904ae",
+        "url": "existing-details-filtered.png?v=915c08f3808f"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T21:50:07.844Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.50.08 AM.png",
+        "sha256": "8b7d7594f74a01ecb0c6f0095dd6300fbcdab89f559548d6501575266fbb19fb",
+        "path": "required-done-optional-unseen.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "home-actions-v2-19451d99d165",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "required-done-optional-unseen.png?v=8b7d7594f74a"
+      }
+    },
+    {
+      "id": "optional-acknowledged-readable",
+      "title": "Optional opened · stays readable",
+      "state": "Required work complete; Optional opened once",
+      "note": "Acknowledgement is recorded per account. The open list stays visible for this visit so it can actually be read.",
+      "reference": {
+        "path": "required-done-optional-unseen.png",
+        "scale": 3,
+        "role": "Pav · before opening Optional",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "8b7d7594f74a01ecb0c6f0095dd6300fbcdab89f559548d6501575266fbb19fb",
+        "url": "required-done-optional-unseen.png?v=8b7d7594f74a"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T21:50:17.065Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.50.17 AM.png",
+        "sha256": "a8c1898e60c83fcce448c9e1c9c31588009f8a26398d2d3e37a79a0ae8418b61",
+        "path": "optional-acknowledged-readable.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "home-actions-v2-19451d99d165",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "optional-acknowledged-readable.png?v=a8c1898e60c8"
+      }
+    },
+    {
+      "id": "required-done-optional-seen-hidden",
+      "title": "Acknowledged · hidden on return",
+      "state": "Required done + Optional seen; left Home and returned",
+      "note": "The section is now hidden. Optional passcode and child setup were not saved. Required completion uses synthetic API responses; no live SMS or payment.",
+      "reference": {
+        "path": "optional-acknowledged-readable.png",
+        "scale": 3,
+        "role": "Pav · Optional just acknowledged",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "a8c1898e60c83fcce448c9e1c9c31588009f8a26398d2d3e37a79a0ae8418b61",
+        "url": "optional-acknowledged-readable.png?v=a8c1898e60c8"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T21:50:31.290Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.50.32 AM.png",
+        "sha256": "8de6901ccf7cc7952fee721d9bf341526adfd8f779bd5e4c7c850b8b9293f339",
+        "path": "required-done-optional-seen-hidden.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "home-actions-v2-19451d99d165",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "required-done-optional-seen-hidden.png?v=8de6901ccf7c"
+      }
+    }
+  ],
+  "details": [
+    {
+      "id": "cards-crop",
+      "title": "Three action cards · enlarged",
+      "state": "Reference beside fresh native crop",
+      "note": "Shared card geometry is retained. Source reference crop scale is estimated; native screenshots are 3x. No screenshot was retouched.",
+      "reference": {
+        "path": "references/wise-actions-user-reference.png",
+        "scale": 1.5,
+        "role": "User-supplied Wise card reference · estimated crop scale",
+        "status": "unknown",
+        "pixelWidth": 570,
+        "pointWidth": 380.0,
+        "sha256": "dce129db2ce65e5f98b57307253b2525cdf4ffb23ee4c4f4328d10eca471011f",
+        "url": "references/wise-actions-user-reference.png?v=dce129db2ce6"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T21:48:16.719Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.48.17 AM.png",
+        "sha256": "62d4f761ccd8ca91cb867519206bec4beda82aa9cb754198e71f2de0dec9a6be",
+        "path": "crops/v2-required-section.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "home-actions-v2-19451d99d165",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "crops/v2-required-section.png?v=62d4f761ccd8"
+      }
+    },
+    {
+      "id": "header-preserved-v2",
+      "title": "Approved header · unchanged",
+      "state": "First 180pt",
+      "note": "Real pixel comparison reports zero changed pixels in the approved header and greeting.",
+      "reference": {
+        "path": "crops/approved-header.png",
+        "scale": 3,
+        "role": "Pav · approved header",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "53fabd32907516af730b844cb7829a3b6f26986845ffdb37461ce66260afe5b4",
+        "url": "crops/approved-header.png?v=53fabd329075"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T21:48:16.719Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.48.17 AM.png",
+        "sha256": "53fabd32907516af730b844cb7829a3b6f26986845ffdb37461ce66260afe5b4",
+        "path": "crops/v2-header.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "home-actions-v2-19451d99d165",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "crops/v2-header.png?v=53fabd329075"
+      }
+    }
+  ]
+}

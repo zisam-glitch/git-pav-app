@@ -1,0 +1,4 @@
+interface:
+  display_name: "Pav Native Design Match"
+  short_description: "Match mobile flows with references and native QA"
+  default_prompt: "Use $pav-native-design-match to refine the requested Pav Dental flow using references, Gemini and OpenAI artwork where needed, native prebuild verification, and a shared comparison page."

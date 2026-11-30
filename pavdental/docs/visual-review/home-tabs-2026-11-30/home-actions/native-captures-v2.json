@@ -1,0 +1,37 @@
+{
+  "mixed-actions-three": {
+    "capturedAt": "2026-11-29T21:48:16.719Z",
+    "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.48.17\u202fAM.png",
+    "sha256": "66ad4fae593ada19783c91cdaf3aedd52893c374372886dbadf0af6f045d972c"
+  },
+  "optional-profile-suggestions": {
+    "capturedAt": "2026-11-29T21:48:27.760Z",
+    "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.48.28\u202fAM.png",
+    "sha256": "20c1a998fa85b753c8754fc6a05da1a2a04a7fbce8c3940d711e368954c5a00a"
+  },
+  "optional-opened-no-save": {
+    "capturedAt": "2026-11-29T21:48:43.836Z",
+    "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.48.45\u202fAM.png",
+    "sha256": "e59828a79725f64bc5c9f3785b5098fe72fb756a630c86839a25bdf46df9c629"
+  },
+  "existing-details-filtered": {
+    "capturedAt": "2026-11-29T21:49:44.934Z",
+    "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.49.45\u202fAM.png",
+    "sha256": "915c08f3808f802c866ce6d388869744bf42aaafca56339d689664649d2904ae"
+  },
+  "required-done-optional-unseen": {
+    "capturedAt": "2026-11-29T21:50:07.844Z",
+    "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.50.08\u202fAM.png",
+    "sha256": "8b7d7594f74a01ecb0c6f0095dd6300fbcdab89f559548d6501575266fbb19fb"
+  },
+  "optional-acknowledged-readable": {
+    "capturedAt": "2026-11-29T21:50:17.065Z",
+    "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.50.17\u202fAM.png",
+    "sha256": "a8c1898e60c83fcce448c9e1c9c31588009f8a26398d2d3e37a79a0ae8418b61"
+  },
+  "required-done-optional-seen-hidden": {
+    "capturedAt": "2026-11-29T21:50:31.290Z",
+    "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.50.32\u202fAM.png",
+    "sha256": "8de6901ccf7cc7952fee721d9bf341526adfd8f779bd5e4c7c850b8b9293f339"
+  }
+}

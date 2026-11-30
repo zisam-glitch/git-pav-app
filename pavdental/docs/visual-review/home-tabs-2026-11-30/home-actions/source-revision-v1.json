@@ -1,0 +1,10 @@
+{
+  "buildId": "home-actions-242fb841bb9e",
+  "files": {
+    "src/app/(patient)/(tabs)/home.tsx": "4f3ceb65e0b29b30de142d1bc7725ee1d81b12227ff9b199af9f8d4b602ad8d6",
+    "src/app/(auth)/account-created.tsx": "435a41333e2e7c92dc9df35ef4994987f0440e0cb8070ec4c4c914a5bd92fe91",
+    "src/app/onboarding/verify-phone.tsx": "a95b316850b656078532f46bd9209b6376cba976028d9ba1b5e57562f332be5a",
+    "src/features/onboarding/home-actions.ts": "65cbbca663305ef4aaf1602b90f2288c7ef9c0bc063d931dbdb30193dc7db265",
+    "src/features/onboarding/home-setup-actions.tsx": "35f1162df879b6a09a0d557f395f57c8fb6c97f2e0f2df7031f3022c40da7512"
+  }
+}

@@ -1,0 +1,44 @@
+[
+  {
+    "file": "references/wise-bookings-01.webp",
+    "sourceUrl": "https://mobbin.com/screens/fbc2e7c1-2b32-4a3f-b464-47538434590c",
+    "sha256": "6f10411cde633ceff417bd4ae9e3821b8872a77bc4c6f50ab84395ccd24f3af9",
+    "role": "Inspected alternative"
+  },
+  {
+    "file": "references/wise-bookings-02.webp",
+    "sourceUrl": "https://mobbin.com/screens/e75ba2cf-5d85-48fd-bc5f-80c6302d242c",
+    "sha256": "9b1ff9fec84013f7668ae59f9bb6ff790319aca8df21279bed2c6d1b0bd5a078",
+    "role": "Inspected alternative"
+  },
+  {
+    "file": "references/wise-bookings-03.webp",
+    "sourceUrl": "https://mobbin.com/screens/de5c22f1-16eb-4741-8c68-444af663e769",
+    "sha256": "32a718074372a03f4f6dd6f240a92f097b4229f13ae81781adbde40d43875b02",
+    "role": "Inspected alternative"
+  },
+  {
+    "file": "references/wise-bookings-04.webp",
+    "sourceUrl": "https://mobbin.com/screens/db8670cd-2c24-4da9-83cb-2c72d81dab19",
+    "sha256": "357353fdc5351ac515d7bc95e2702f3ac63d7c808deef7e2b915d6ff68a62c53",
+    "role": "Inspected alternative"
+  },
+  {
+    "file": "references/wise-bookings-05.webp",
+    "sourceUrl": "https://mobbin.com/screens/dad183c2-80c8-4fa5-9efa-10766f8fd940",
+    "sha256": "73b6d1ffef57bf6f43eb81cb629d74faa84a9e48234c900e69005e68a330ae0e",
+    "role": "Inspected alternative"
+  },
+  {
+    "file": "references/wise-bookings-06.webp",
+    "sourceUrl": "https://mobbin.com/screens/da0c60b4-8280-4cff-8c8a-40accb15fe2b",
+    "sha256": "f847f7d44a8efd1df62549b208cecc87a3e5b2882803c45ee984f03b4e8dce5b",
+    "role": "Primary layout"
+  },
+  {
+    "file": "references/wise-empty.webp",
+    "sourceUrl": "https://mobbin.com/screens/5ffb4e15-d8ca-4c25-9553-6ddd67241969",
+    "sha256": "fa642680f212f90d37b1d92b7684661db60a81891e5080c69f1b882fa1edaef3",
+    "role": "Empty artwork style"
+  }
+]

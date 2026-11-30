@@ -1,0 +1,211 @@
+{
+  "generator": "pav-native-design-match",
+  "spec": "review-spec-v1.json",
+  "title": "Earlier homepage · superseded",
+  "buildLabel": "Native iOS prebuild · iPhone 17 Pro · iOS 26.5 · 30 November 2026",
+  "pairs": [
+    {
+      "id": "before-after",
+      "title": "Before / after · new user",
+      "state": "Earlier native capture · superseded",
+      "note": "Actual earlier native screenshot at left; final native screen at right. Header changes are authorized for this redesign.",
+      "reference": {
+        "path": "home-before.png",
+        "scale": 3,
+        "role": "Earlier Pav native homepage",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "e1936054fba6c4e73b88d78f3572327227623c9f155b87b21dc7491325ad0dbf",
+        "url": "home-before.png?v=e1936054fba6"
+      },
+      "app": {
+        "path": "new-user-home.png",
+        "scale": 3,
+        "status": "earlier",
+        "capturedAt": "2026-11-29T22:37:03.897Z",
+        "buildId": "home-safe-area-final",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.37.04 AM.png",
+        "sha256": "491b8d38f74eb11ce335fd6ac7793a6fdef4c35b0d1058c584a53e59c2e49b26",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "new-user-home.png?v=491b8d38f74e"
+      }
+    },
+    {
+      "id": "new",
+      "title": "New user · setup actions",
+      "state": "Earlier native capture · superseded",
+      "note": "Pav booking actions and ordered setup cards. At most three action cards; required completion and optional acknowledgement rules retained.",
+      "reference": {
+        "path": "references/wise-01.webp",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/flows/7848a738-e6f7-4d92-8e6d-70b40270fd9d",
+        "status": "unknown",
+        "pixelWidth": 1180,
+        "pointWidth": 393.3333333333333,
+        "sha256": "108f22ea939c6bac028e19ad743b6cd481594f58f82e7c484831ddb49aa382f3",
+        "url": "references/wise-01.webp?v=108f22ea939c"
+      },
+      "app": {
+        "path": "new-user-home.png",
+        "scale": 3,
+        "status": "earlier",
+        "capturedAt": "2026-11-29T22:37:03.897Z",
+        "buildId": "home-safe-area-final",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.37.04 AM.png",
+        "sha256": "491b8d38f74eb11ce335fd6ac7793a6fdef4c35b0d1058c584a53e59c2e49b26",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "new-user-home.png?v=491b8d38f74e"
+      }
+    },
+    {
+      "id": "populated",
+      "title": "Next visit and appointments",
+      "state": "Earlier native capture · superseded",
+      "note": "Compact controls, gray horizontal overview and flat activity rows. Appointment, points and clinic are synthetic fixtures.",
+      "reference": {
+        "path": "references/wise-05.webp",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/flows/7848a738-e6f7-4d92-8e6d-70b40270fd9d",
+        "status": "unknown",
+        "pixelWidth": 1179,
+        "pointWidth": 393.0,
+        "sha256": "6f314e3f83c6f7a827a1144877c2d5d8d0c2cb912e158a543fa42708497428fb",
+        "url": "references/wise-05.webp?v=6f314e3f83c6"
+      },
+      "app": {
+        "path": "existing-home.png",
+        "scale": 3,
+        "status": "earlier",
+        "capturedAt": "2026-11-29T22:34:21.876Z",
+        "buildId": "home-safe-area-final",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.34.24 AM.png",
+        "sha256": "13addc0798e277192c8232549108e634a8645cef6b305a2cc90a5ef5fd289660",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "existing-home.png?v=13addc0798e2"
+      }
+    },
+    {
+      "id": "feature",
+      "title": "Care at your door",
+      "state": "Earlier native capture · superseded",
+      "note": "Wise feature-panel hierarchy adapted to dental home visits; approved map artwork reused.",
+      "reference": {
+        "path": "references/wise-07.webp",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/flows/7848a738-e6f7-4d92-8e6d-70b40270fd9d",
+        "status": "unknown",
+        "pixelWidth": 1179,
+        "pointWidth": 393.0,
+        "sha256": "de5a26a6547860f717186c795d064ef79bbf4ad254533b705541e1edd6f2d5bd",
+        "url": "references/wise-07.webp?v=de5a26a65478"
+      },
+      "app": {
+        "path": "home-visit-feature.png",
+        "scale": 3,
+        "status": "earlier",
+        "capturedAt": "2026-11-29T22:34:49.937Z",
+        "buildId": "home-safe-area-final",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.34.50 AM.png",
+        "sha256": "be8f744506095221d4c9741e6b449b37957c50bfc17e5154e5fc6a2abe961376",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "home-visit-feature.png?v=be8f74450609"
+      }
+    },
+    {
+      "id": "treatments",
+      "title": "Treatments",
+      "state": "Earlier native capture · superseded",
+      "note": "Actual service category filters and booking routes. Synthetic prices are review data only.",
+      "reference": {
+        "path": "references/wise-10.webp",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/flows/7848a738-e6f7-4d92-8e6d-70b40270fd9d",
+        "status": "unknown",
+        "pixelWidth": 1179,
+        "pointWidth": 393.0,
+        "sha256": "5c9d5ed258f16bcc30eb0ea1661dc561da59ecde8463620072b1c8ef03660f87",
+        "url": "references/wise-10.webp?v=5c9d5ed258f1"
+      },
+      "app": {
+        "path": "treatments.png",
+        "scale": 3,
+        "status": "earlier",
+        "capturedAt": "2026-11-29T22:35:03.083Z",
+        "buildId": "home-safe-area-final",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.35.03 AM.png",
+        "sha256": "2a0641178f515b179e236203144430e2c40b344f360eca3153d38100b5d2fa6f",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "treatments.png?v=2a0641178f51"
+      }
+    },
+    {
+      "id": "records",
+      "title": "Records and support",
+      "state": "Earlier native capture · superseded",
+      "note": "Dental records, 3D chart, existing emergency triage and support remain reachable.",
+      "reference": {
+        "path": "references/wise-10.webp",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/flows/7848a738-e6f7-4d92-8e6d-70b40270fd9d",
+        "status": "unknown",
+        "pixelWidth": 1179,
+        "pointWidth": 393.0,
+        "sha256": "5c9d5ed258f16bcc30eb0ea1661dc561da59ecde8463620072b1c8ef03660f87",
+        "url": "references/wise-10.webp?v=5c9d5ed258f1"
+      },
+      "app": {
+        "path": "records-and-help.png",
+        "scale": 3,
+        "status": "earlier",
+        "capturedAt": "2026-11-29T22:35:16.770Z",
+        "buildId": "home-safe-area-final",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.35.17 AM.png",
+        "sha256": "69c1ef0803f0f65c049996fbbd0cf75c65226c63c2e6af3328afbaf24f7fc61c",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "records-and-help.png?v=69c1ef0803f0"
+      }
+    },
+    {
+      "id": "optional",
+      "title": "Optional setup suggestions",
+      "state": "Earlier native capture · superseded",
+      "note": "Opening an optional destination acknowledges it without requiring a save. Dependants & family wording retained.",
+      "reference": {
+        "path": "references/wise-01.webp",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/flows/7848a738-e6f7-4d92-8e6d-70b40270fd9d",
+        "status": "unknown",
+        "pixelWidth": 1180,
+        "pointWidth": 393.3333333333333,
+        "sha256": "108f22ea939c6bac028e19ad743b6cd481594f58f82e7c484831ddb49aa382f3",
+        "url": "references/wise-01.webp?v=108f22ea939c"
+      },
+      "app": {
+        "path": "new-user-optional.png",
+        "scale": 3,
+        "status": "earlier",
+        "capturedAt": "2026-11-29T22:37:13.013Z",
+        "buildId": "home-safe-area-final",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.37.13 AM.png",
+        "sha256": "b5d6edb81b4b15fb629fb31c9cf479862b52d90b244e4a66521f0a9863be6f26",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "new-user-optional.png?v=b5d6edb81b4b"
+      }
+    }
+  ],
+  "details": []
+}

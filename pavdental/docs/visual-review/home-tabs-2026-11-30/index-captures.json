@@ -1,0 +1,294 @@
+{
+  "generator": "pav-native-design-match",
+  "spec": "review-spec.json",
+  "title": "Pav · Homepage global tabs",
+  "buildLabel": "Native prebuild · iPhone 17 Pro · iOS 26.5",
+  "pairs": [
+    {
+      "id": "home",
+      "title": "Home · four global tabs",
+      "state": "Home selected",
+      "note": "Only the patient bottom tab shell changed. The approved homepage top remains identical; Wise financial content is a layout reference.",
+      "reference": {
+        "path": "references/wise-tabs-1e237f3b-36d3-428c-b5a2-e3155aefa070.webp",
+        "scale": 3,
+        "role": "Wise · tab style reference",
+        "sourceUrl": "https://mobbin.com/screens/1e237f3b-36d3-428c-b5a2-e3155aefa070",
+        "status": "unknown",
+        "pixelWidth": 1179,
+        "pointWidth": 393.0,
+        "sha256": "6f314e3f83c6f7a827a1144877c2d5d8d0c2cb912e158a543fa42708497428fb",
+        "url": "references/wise-tabs-1e237f3b-36d3-428c-b5a2-e3155aefa070.webp?v=6f314e3f83c6"
+      },
+      "app": {
+        "path": "home-after.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "patient-tabs-43f6c0ea9796",
+        "capturedAt": "2026-11-29T21:08:14.298Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.08.15 AM.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "2032de8fd4b27a0e2f2c924224d427b5643d5ef3db2f3e9a24ab74cc35162705",
+        "url": "home-after.png?v=2032de8fd4b2"
+      }
+    },
+    {
+      "id": "before-after",
+      "title": "Approved home · before / after",
+      "state": "Top preserved; bottom tabs refined",
+      "note": "Profile is removed from the tab bar and stays reachable from the unchanged top shortcut. Top 420pt pixel comparison: zero changed pixels.",
+      "reference": {
+        "path": "home-before.png",
+        "scale": 3,
+        "role": "Pav · before tab refinement",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "925ecdf03cdfa6d56509e16653e056a25bd73a3769b1604a30702a0434f605cb",
+        "url": "home-before.png?v=925ecdf03cdf"
+      },
+      "app": {
+        "path": "home-after.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "patient-tabs-43f6c0ea9796",
+        "capturedAt": "2026-11-29T21:08:14.298Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.08.15 AM.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "2032de8fd4b27a0e2f2c924224d427b5643d5ef3db2f3e9a24ab74cc35162705",
+        "url": "home-after.png?v=2032de8fd4b2"
+      }
+    },
+    {
+      "id": "bookings-active",
+      "title": "Bookings · selected tab",
+      "state": "Bookings selected",
+      "note": "Navigation and outlined selected-state styling verified in the native prebuild. Screen content was not redesigned.",
+      "reference": {
+        "path": "references/wise-tabs-1e237f3b-36d3-428c-b5a2-e3155aefa070.webp",
+        "scale": 3,
+        "role": "Wise · tab style reference",
+        "sourceUrl": "https://mobbin.com/screens/1e237f3b-36d3-428c-b5a2-e3155aefa070",
+        "status": "unknown",
+        "pixelWidth": 1179,
+        "pointWidth": 393.0,
+        "sha256": "6f314e3f83c6f7a827a1144877c2d5d8d0c2cb912e158a543fa42708497428fb",
+        "url": "references/wise-tabs-1e237f3b-36d3-428c-b5a2-e3155aefa070.webp?v=6f314e3f83c6"
+      },
+      "app": {
+        "path": "bookings-active.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "patient-tabs-43f6c0ea9796",
+        "capturedAt": "2026-11-29T21:08:22.751Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.08.23 AM.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "4dbbd6ff5bf4949ed2f63de8a6f345756421eca4b99c8f156c33d5411dcbae0c",
+        "url": "bookings-active.png?v=4dbbd6ff5bf4"
+      }
+    },
+    {
+      "id": "records-active",
+      "title": "Records · selected tab",
+      "state": "Records selected",
+      "note": "Navigation and outlined selected-state styling verified in the native prebuild. Screen content was not redesigned.",
+      "reference": {
+        "path": "references/wise-tabs-1e237f3b-36d3-428c-b5a2-e3155aefa070.webp",
+        "scale": 3,
+        "role": "Wise · tab style reference",
+        "sourceUrl": "https://mobbin.com/screens/1e237f3b-36d3-428c-b5a2-e3155aefa070",
+        "status": "unknown",
+        "pixelWidth": 1179,
+        "pointWidth": 393.0,
+        "sha256": "6f314e3f83c6f7a827a1144877c2d5d8d0c2cb912e158a543fa42708497428fb",
+        "url": "references/wise-tabs-1e237f3b-36d3-428c-b5a2-e3155aefa070.webp?v=6f314e3f83c6"
+      },
+      "app": {
+        "path": "records-active.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "patient-tabs-43f6c0ea9796",
+        "capturedAt": "2026-11-29T21:08:28.357Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.08.29 AM.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "d979d0effe983316fbf49f1832ff283d049005f0d2a135ae4f7fa0070a1cf13a",
+        "url": "records-active.png?v=d979d0effe98"
+      }
+    },
+    {
+      "id": "messages-active",
+      "title": "Messages · selected tab",
+      "state": "Messages selected",
+      "note": "Navigation and outlined selected-state styling verified in the native prebuild. Screen content was not redesigned.",
+      "reference": {
+        "path": "references/wise-tabs-1e237f3b-36d3-428c-b5a2-e3155aefa070.webp",
+        "scale": 3,
+        "role": "Wise · tab style reference",
+        "sourceUrl": "https://mobbin.com/screens/1e237f3b-36d3-428c-b5a2-e3155aefa070",
+        "status": "unknown",
+        "pixelWidth": 1179,
+        "pointWidth": 393.0,
+        "sha256": "6f314e3f83c6f7a827a1144877c2d5d8d0c2cb912e158a543fa42708497428fb",
+        "url": "references/wise-tabs-1e237f3b-36d3-428c-b5a2-e3155aefa070.webp?v=6f314e3f83c6"
+      },
+      "app": {
+        "path": "messages-active.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "patient-tabs-43f6c0ea9796",
+        "capturedAt": "2026-11-29T21:08:34.104Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.08.34 AM.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "6d99252478a41e200c23e4467eb3dbe34fa28e18277289cfa2f865cbbad85725",
+        "url": "messages-active.png?v=6d99252478a4"
+      }
+    },
+    {
+      "id": "profile-header",
+      "title": "Existing top Profile shortcut",
+      "state": "Profile opened from homepage header",
+      "note": "The profile route and settings remain available. Only the duplicate bottom tab is hidden.",
+      "reference": {
+        "path": "home-before.png",
+        "scale": 3,
+        "role": "Pav · existing top shortcut",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "925ecdf03cdfa6d56509e16653e056a25bd73a3769b1604a30702a0434f605cb",
+        "url": "home-before.png?v=925ecdf03cdf"
+      },
+      "app": {
+        "path": "profile-from-header.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "patient-tabs-43f6c0ea9796",
+        "capturedAt": "2026-11-29T21:08:44.361Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.08.45 AM.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "76275b61d09d204baaafc889c0e5794251d2228f7062cc989238f19252bdcc98",
+        "url": "profile-from-header.png?v=76275b61d09d"
+      }
+    }
+  ],
+  "details": [
+    {
+      "id": "wise-tabs",
+      "title": "Tab bar · equal point scale",
+      "state": "Home selected",
+      "note": "Full 110pt crop includes the 1pt top divider. Bar height: 67pt + bottom safe area; 24pt outline icons; 12/16pt labels.",
+      "reference": {
+        "path": "crops/wise-1e237f3b-36d3-428c-b5a2-e3155aefa070-bar.png",
+        "scale": 3,
+        "role": "Wise · tab style reference",
+        "sourceUrl": "https://mobbin.com/screens/1e237f3b-36d3-428c-b5a2-e3155aefa070",
+        "status": "unknown",
+        "pixelWidth": 1179,
+        "pointWidth": 393.0,
+        "sha256": "b247e9ffadc19a904241ee9e923d2ed05332f34452397cd790b56f5f5f6ba939",
+        "url": "crops/wise-1e237f3b-36d3-428c-b5a2-e3155aefa070-bar.png?v=b247e9ffadc1"
+      },
+      "app": {
+        "path": "crops/home-after-bar.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "patient-tabs-43f6c0ea9796",
+        "capturedAt": "2026-11-29T21:08:14.298Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.08.15 AM.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "d6b252eed82d0e1a5881a241a55b68e08ab43ad271e976441f71b5fe76b63bfd",
+        "url": "crops/home-after-bar.png?v=d6b252eed82d"
+      }
+    },
+    {
+      "id": "spacing-correction",
+      "title": "Spacing correction · before / after",
+      "state": "Four tabs, before and after this pass",
+      "note": "Earlier four-tab capture is retained as an older baseline. The fresh native capture adds the missing divider and measured top gap.",
+      "reference": {
+        "path": "crops/home-spacing-before-bar.png",
+        "scale": 3,
+        "role": "Pav · earlier four-tab spacing",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "695932aa2f77c35c70699c30f690edfee751b6b4b8673bf577edf56128fa170a",
+        "url": "crops/home-spacing-before-bar.png?v=695932aa2f77"
+      },
+      "app": {
+        "path": "crops/home-after-bar.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "patient-tabs-43f6c0ea9796",
+        "capturedAt": "2026-11-29T21:08:14.298Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.08.15 AM.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "d6b252eed82d0e1a5881a241a55b68e08ab43ad271e976441f71b5fe76b63bfd",
+        "url": "crops/home-after-bar.png?v=d6b252eed82d"
+      }
+    },
+    {
+      "id": "tabs-change",
+      "title": "Tab bar · before / after",
+      "state": "Five destinations → four",
+      "reference": {
+        "path": "crops/home-before-bar.png",
+        "scale": 3,
+        "role": "Pav · before",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "457bbdc6d9ec6bdbc5174d620d5393b685c12775d058251c0ea370290e0e0fa7",
+        "url": "crops/home-before-bar.png?v=457bbdc6d9ec"
+      },
+      "app": {
+        "path": "crops/home-after-bar.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "patient-tabs-43f6c0ea9796",
+        "capturedAt": "2026-11-29T21:08:14.298Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.08.15 AM.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "d6b252eed82d0e1a5881a241a55b68e08ab43ad271e976441f71b5fe76b63bfd",
+        "url": "crops/home-after-bar.png?v=d6b252eed82d"
+      }
+    },
+    {
+      "id": "top-preserved",
+      "title": "Approved top · unchanged",
+      "state": "First 420 layout points",
+      "note": "Actual screenshot crops, not retouched. Source file hash and pixel comparison both confirm the top is preserved.",
+      "reference": {
+        "path": "crops/home-before-top.png",
+        "scale": 3,
+        "role": "Pav · before",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "21383f3867774571888388284ee6639e5f27d629833d0c79e441cd45f2b615b8",
+        "url": "crops/home-before-top.png?v=21383f386777"
+      },
+      "app": {
+        "path": "crops/home-after-top.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "patient-tabs-43f6c0ea9796",
+        "capturedAt": "2026-11-29T21:08:14.298Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.08.15 AM.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "21383f3867774571888388284ee6639e5f27d629833d0c79e441cd45f2b615b8",
+        "url": "crops/home-after-top.png?v=21383f386777"
+      }
+    }
+  ]
+}

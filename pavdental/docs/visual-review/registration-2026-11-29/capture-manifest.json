@@ -1,0 +1,289 @@
+{
+  "device": "iPhone 17 Pro",
+  "os": "iOS 26.5",
+  "build": "native prebuild",
+  "date": "2026-11-30",
+  "nativeFaceIdVerified": true,
+  "nativeAddressSearchVerified": true,
+  "captures": {
+    "registration-email-rest": {
+      "sha256": "543e4d3546d8f1bb49923a784c1d55cfc725947a7e301bdbd5e2e354456c7544",
+      "reference": 2,
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 2.05.27\u202fAM.png",
+      "sharedControlRevision": "full-shared-style-refresh",
+      "capturedAt": "2026-11-29T20:05:28.244Z"
+    },
+    "registration-email": {
+      "sha256": "8860ce8c373b1568f29965883e8cd9f66e95ec2f11a0e402114f9903c9d086d4",
+      "reference": 3,
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 2.05.42\u202fAM.png",
+      "sharedControlRevision": "full-shared-style-refresh",
+      "capturedAt": "2026-11-29T20:05:42.780Z"
+    },
+    "registration-name": {
+      "sha256": "f48187f62bf1c2418b33cc6d97f39d62fcf3d4e5b7c796b93f099d127a1766ba",
+      "reference": 21,
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 1.46.43\u202fAM.png",
+      "sharedControlRevision": "full-shared-style-refresh",
+      "capturedAt": "2026-11-29T19:46:43.616Z"
+    },
+    "registration-contact": {
+      "sha256": "7cbe76db8529c1367cd7ea506ba2bc1c66f5ee07849e8b3e2ee92033b5ae1e6b",
+      "reference": 11,
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 2.12.42\u202fAM.png",
+      "sharedControlRevision": "full-shared-style-refresh",
+      "capturedAt": "2026-11-29T20:12:42.452Z"
+    },
+    "registration-password": {
+      "sha256": "442feae3af7c1773dbaea40175041be79c41d4f299d157397e7f57f1899de3b7",
+      "reference": 15,
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 1.47.15\u202fAM.png",
+      "sharedControlRevision": "full-shared-style-refresh",
+      "capturedAt": "2026-11-29T19:47:16.230Z"
+    },
+    "check-email": {
+      "sha256": "b0e4d15c9c7cbef1fecf73f4647cf7cfda8529c40b06e86ec82eb70136df455c",
+      "reference": 4,
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 2.10.42\u202fAM.png",
+      "sharedControlRevision": "full-shared-style-refresh",
+      "capturedAt": "2026-11-29T20:10:42.581Z"
+    },
+    "verify-email": {
+      "sha256": "68a386c55e6c758f7c470cf690e86ef8cb4d7e9cf8a46c564223c457320aaecd",
+      "reference": 13,
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 2.10.57\u202fAM.png",
+      "sharedControlRevision": "full-shared-style-refresh",
+      "capturedAt": "2026-11-29T20:10:57.760Z"
+    },
+    "verify-email-error": {
+      "sha256": "14040a9f36150cfc12c496b52b2ab0fadb1fc9fe8f013426e71b698952cb9cbd",
+      "reference": 12,
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 2.11.02\u202fAM.png",
+      "sharedControlRevision": "full-shared-style-refresh",
+      "capturedAt": "2026-11-29T20:11:02.856Z"
+    },
+    "email-verified": {
+      "sha256": "142b17f7cbcaee023f68fa1c35d0f51143b3890a27f53259c49d45312396990f",
+      "reference": 16,
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 1.50.34\u202fAM.png",
+      "capturedDate": "2026-11-30",
+      "sharedControlRevision": "full-shared-style-refresh",
+      "capturedAt": "2026-11-29T19:50:35.167Z"
+    },
+    "set-passcode": {
+      "sha256": "2499382e0e27cd4776bfa0773c9f5cf0306fdaf5cbfe12aaecf76bc32e033792",
+      "reference": 17,
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 2.00.54\u202fAM.png",
+      "capturedDate": "2026-11-30",
+      "appReference": "email-verified",
+      "sharedControlRevision": "full-shared-style-refresh",
+      "capturedAt": "2026-11-29T20:00:55.097Z"
+    },
+    "face-id": {
+      "sha256": "07db650016f4633dc0c30a93c76b8c6c157c90b1a98a66ac3262bcedb20c58a7",
+      "reference": 17,
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 2.00.57\u202fAM.png",
+      "sharedControlRevision": "full-shared-style-refresh",
+      "capturedAt": "2026-11-29T20:00:58.024Z"
+    },
+    "app-lock-enabled": {
+      "sha256": "5d27a3a96c1c71003f7693acb677f080c9e12856b39e2c9cbb259ff9a60fd5b6",
+      "reference": 19,
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 1.51.08\u202fAM.png",
+      "sharedControlRevision": "full-shared-style-refresh",
+      "capturedAt": "2026-11-29T19:51:08.660Z"
+    },
+    "profile-intro": {
+      "sha256": "f497542de445892c60ef0f2f8a90268353a7c89b98649f36c4e6c48d51975712",
+      "reference": 20,
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 2.01.24\u202fAM.png",
+      "capturedDate": "2026-11-30",
+      "appReference": "email-verified",
+      "sharedControlRevision": "full-shared-style-refresh",
+      "capturedAt": "2026-11-29T20:01:24.617Z"
+    },
+    "profile-details": {
+      "sha256": "0d4adcffe1c5b22cfeaec662ed00749dd56e57ed841cc0c47bcf7ed843f1dfd8",
+      "reference": 28,
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 1.51.33\u202fAM.png",
+      "capturedDate": "2026-11-30",
+      "sharedControlRevision": "full-shared-style-refresh",
+      "capturedAt": "2026-11-29T19:51:33.658Z"
+    },
+    "profile-month-picker": {
+      "sha256": "08beead850136a1990530b0a0c6e0fbdf22e6d97c8a124e635c66100a9be8bd7",
+      "reference": 25,
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 2.01.41\u202fAM.png",
+      "capturedDate": "2026-11-30",
+      "sharedControlRevision": "full-shared-style-refresh",
+      "capturedAt": "2026-11-29T20:01:41.848Z"
+    },
+    "profile-date-keyboard": {
+      "sha256": "b2d186e8faa9790f953dbb34268bba370d5a7a068978982ed89064f494bdbb62",
+      "reference": 23,
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 1.57.16\u202fAM.png",
+      "capturedDate": "2026-11-30",
+      "sharedControlRevision": "full-shared-style-refresh",
+      "capturedAt": "2026-11-29T19:57:17.076Z"
+    },
+    "address-search": {
+      "sha256": "31e84944073d9320467bc1c87625a582eaba14a92b31240485ca0b80d3565d50",
+      "reference": 29,
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 1.52.39\u202fAM.png",
+      "capturedDate": "2026-11-30",
+      "sharedControlRevision": "full-shared-style-refresh",
+      "capturedAt": "2026-11-29T19:52:39.936Z"
+    },
+    "address-search-results": {
+      "sha256": "c67ced949860000c9cc2e9d6828d85086eb19b8456133d12fb33395527cf3278",
+      "reference": 30,
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 2.02.25\u202fAM.png",
+      "capturedDate": "2026-11-30",
+      "sharedControlRevision": "full-shared-style-refresh",
+      "capturedAt": "2026-11-29T20:02:26.529Z"
+    },
+    "address-confirm": {
+      "sha256": "52254d8e8f505c232ba8c694127bc5e28f7826213cacebef377506e502dfef28",
+      "reference": 31,
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 1.53.12\u202fAM.png",
+      "sharedControlRevision": "full-shared-style-refresh",
+      "capturedAt": "2026-11-29T19:53:13.453Z"
+    },
+    "home-address-keyboard": {
+      "sha256": "8b89b46845db34f0fb8122838d992910165dbd655f614b87f102a2f4090a9dd2",
+      "reference": 31,
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 1.53.24\u202fAM.png",
+      "sharedControlRevision": "full-shared-style-refresh",
+      "capturedAt": "2026-11-29T19:53:25.382Z"
+    },
+    "medical-history": {
+      "sha256": "c7ef2ae94676c04c870d370b095e91a7082413df71f1ed658fe613bdc296ddf0",
+      "reference": 6,
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 1.53.42\u202fAM.png",
+      "capturedDate": "2026-11-30",
+      "sharedControlRevision": "full-shared-style-refresh",
+      "capturedAt": "2026-11-29T19:53:42.935Z"
+    },
+    "privacy-consents": {
+      "sha256": "9834c4a303844154f2b189685d8b41db0628141700eb9b045c8ce8a075af1570",
+      "reference": 6,
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 1.54.29\u202fAM.png",
+      "capturedDate": "2026-11-30",
+      "sharedControlRevision": "full-shared-style-refresh",
+      "capturedAt": "2026-11-29T19:54:29.898Z"
+    },
+    "registration-complete": {
+      "sha256": "dd582ff5b290afd620700d284f702e34186d7e275200975d8242ba64961e1620",
+      "reference": 32,
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 2.04.26\u202fAM.png",
+      "sharedControlRevision": "full-shared-style-refresh",
+      "capturedAt": "2026-11-29T20:04:29.203Z"
+    },
+    "registration-home": {
+      "path": "registration-home.png",
+      "scale": 3,
+      "status": "current",
+      "capturedAt": "2026-11-30T00:08:23.744524+00:00",
+      "buildId": "optical-a885f140a697",
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 6.08.23\u202fAM.png",
+      "sha256": "6de280969b575a58c1f58a4aed2e1f2dfdff261d74175eaf9dc09bd30f348a20",
+      "reference": "Wise Home flow",
+      "revision": "optical-a885f140a697",
+      "note": "Current homepage after shared Wise icon migration. Accepted registration layouts are unchanged."
+    },
+    "check-email-warning": {
+      "sha256": "4711ade2477bfa5df6e040f9fc48ab9b52a7ccb01ff17ee514901ff22133c148",
+      "reference": 4,
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 2.00.27\u202fAM.png",
+      "sharedControlRevision": "full-shared-style-refresh",
+      "capturedAt": "2026-11-29T20:00:27.655Z"
+    },
+    "country-residence-dropdown": {
+      "sha256": "e4949529858e105a3c6a686d0ccc7b6a1a14d10feaaaddbc847f59f3d27fbdf2",
+      "reference": 25,
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 2.01.32\u202fAM.png",
+      "capturedDate": "2026-11-30",
+      "referenceImage": "references/wise-appearance.webp",
+      "sharedControlRevision": "full-shared-style-refresh",
+      "capturedAt": "2026-11-29T20:01:32.775Z"
+    },
+    "medical-history-details": {
+      "sha256": "a35274eaa023a04540d98fb8897f0480b55c13d12e78e56645bb8673b4693ad8",
+      "reference": 25,
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 2.02.44\u202fAM.png",
+      "capturedDate": "2026-11-30",
+      "referenceImage": "references/wise-edit-name.webp",
+      "sharedControlRevision": "full-shared-style-refresh",
+      "capturedAt": "2026-11-29T20:02:44.449Z"
+    },
+    "privacy-consent-details": {
+      "sha256": "c5f8f65c4f047e5f36a67bad64c96fc70a2dc8b61e6dd4182c4ae3ca5bb4b84d",
+      "reference": 25,
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 2.03.03\u202fAM.png",
+      "capturedDate": "2026-11-30",
+      "referenceImage": "references/wise-language.webp",
+      "sharedControlRevision": "full-shared-style-refresh",
+      "capturedAt": "2026-11-29T20:03:03.246Z"
+    },
+    "shared-field-sheet": {
+      "sha256": "e51fb1b1c6108f0813ee302cb60df27c91ef28436b133540c6b3f6d53da3ae78",
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 2.02.52\u202fAM.png",
+      "sharedControlRevision": "full-shared-style-refresh",
+      "purpose": "shared resting field and compact action geometry",
+      "capturedAt": "2026-11-29T20:02:53.023Z"
+    }
+  },
+  "updated": "2026-11-30",
+  "setupHeroesNativeVerified": true,
+  "addressSearchMotionNativeVerified": true,
+  "addressSearchMotionRecording": "address-search-motion.mp4",
+  "addressSearchMotionSource": "Screen Recording iPhone 17 Pro 11-30-2026 at 12.21.36\u202fAM.mp4",
+  "detailSheetsNativeVerified": true,
+  "ukCountrySelectionNativeVerified": true,
+  "sharedControlReview": {
+    "date": "2026-11-30",
+    "fieldHeight": 48,
+    "formButtonHeight": 52,
+    "sheetButtonHeight": 48,
+    "fieldOutline": {
+      "rest": 1,
+      "focus": 3
+    },
+    "fieldRadius": 10,
+    "font": "Inter static v4.1",
+    "note": "All 28 comparison screenshots and the additional GP input-sheet screenshot refreshed in the native prebuild. Earlier address-motion video is labelled separately.",
+    "revision": "full-shared-style-refresh",
+    "closeGlyph": {
+      "strokeAt24pt": 1.5,
+      "diagonalSpanAt24pt": 11,
+      "lineCap": "butt"
+    },
+    "verificationFocusBorder": 3,
+    "resendConfirmationRemoved": true,
+    "countryCodeAlwaysFocused": true
+  },
+  "refreshedReviewCards": 28,
+  "reviewedSources": {
+    "src/components/app-icon.tsx": "ecb6873e01ee9ed4f5c52fc2263681c17a060201d780f278a2a4b97159efa418",
+    "src/components/icon-button.tsx": "279d0013a70d53972c8b87485550cc2098c8eeaaaec43d70a5a7c79e8bfac0f4",
+    "src/components/input.tsx": "be19061fbd3d78d5dfb9254922bbf5caca4f68baa45526c70916a3d2274968d2",
+    "src/components/otp-input.tsx": "43b4bbe07ac44eb2da54c4d04dda447e18a5bc5796f0e5840da14703fed79e48",
+    "src/components/themed-text.tsx": "4ec08c2fbd11ddfaad853a48adf2df7535c462af9a4830751ba81cd98cc82411",
+    "src/components/button.tsx": "a1af1cb943be2e3a6df4cec3f7342aa3fa703fbdf929cad685cc8123e3606909",
+    "src/theme/controls.ts": "69fbf7d741f85768a6ce2260f1045b4e907544a0d75bbde028a882ea1bda1c9e",
+    "src/theme/typography.ts": "d91fa18bdfd9b1a0c76390f8621b9f56258704bf435bd64b78bd177119cf4d23",
+    "src/app/(auth)/verify-email.tsx": "295c3518e50da0045e84158da9a1bb9bb5839571ebb35b370d744eeae98bed12",
+    "src/app/(auth)/sign-up.tsx": "02628c4f197883bc92809c38577fa52cce9099ffd6966913e5ed9d4be8ed0907",
+    "src/app/(auth)/otp.tsx": "8ea8959c0e633673057418ec92eda687b461a88be35bf4a0d9ba7673202c11ed",
+    "src/app/(patient)/(tabs)/_layout.tsx": "43f6c0ea9796b4b7e80c5fa4f0940af341d51c062c90ab78c28c4875e85dea71",
+    "src/app/(patient)/(tabs)/home.tsx": "15af2f6fb8e2c5ece8a3e6116c72590f917db9179f98913bdaed9669434e09b5",
+    "src/app/(auth)/account-created.tsx": "00461a2c28c01b1841868457cd5a2679abb868f854ac801d6ef53dedebb855d3",
+    "src/app/onboarding/verify-phone.tsx": "a95b316850b656078532f46bd9209b6376cba976028d9ba1b5e57562f332be5a",
+    "src/features/onboarding/home-actions.ts": "9d673870d110f21dc82e83a1817efe3b102b60dfe977989494fd7eecf8673241",
+    "src/features/onboarding/home-setup-actions.tsx": "519a0a8e7b60166bd3a9982e98325e12a5f4ce9abbaa9a93baef45e297d7a225",
+    "src/app/(patient)/(tabs)/profile/_layout.tsx": "3eaa1227086ff8f22266ab7b00da0370a5ffaacacdbc9525b4fde1ebea7896b8",
+    "src/features/onboarding/home-action-progress.ts": "25b9a4a348142d44341bea5fd20964f276eef1d29b3e971b54c86b84045ff7f5",
+    "src/features/notifications/notification-hooks.ts": "2014cafb3899cbef18e1448a60a3dc7fd6b998a2d2db046a8362c822b57fcf80",
+    "src/features/onboarding/home-action-icon.tsx": "419fee3cb5c9b95e848be94f54d0dd62b8131ec1dbf6a93889ef1f4841f7f626"
+  }
+}

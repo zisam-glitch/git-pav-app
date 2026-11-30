@@ -1,0 +1,83 @@
+{
+  "revision": "optical-a885f140a697",
+  "device": "iPhone 17 Pro",
+  "os": "iOS 26.5",
+  "scale": 3,
+  "captures": {
+    "optical-discovery": {
+      "capturedAt": "2026-11-30T00:08:03.303748+00:00",
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 6.08.03\u202fAM.png",
+      "sha256": "ddc884380671edeca57ceb06cce289844131d2a417e9901cc63e2c8e5e5e6401"
+    },
+    "optical-home": {
+      "capturedAt": "2026-11-30T00:08:23.744524+00:00",
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 6.08.23\u202fAM.png",
+      "sha256": "6de280969b575a58c1f58a4aed2e1f2dfdff261d74175eaf9dc09bd30f348a20"
+    },
+    "optical-profile": {
+      "capturedAt": "2026-11-30T00:08:37.627450+00:00",
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 6.08.37\u202fAM.png",
+      "sha256": "890414698c1393ee39e426346aa51a8fd46aaea8be5e4c27ad2e213f7ec35206"
+    },
+    "optical-records": {
+      "capturedAt": "2026-11-30T00:09:49.473366+00:00",
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 6.09.49\u202fAM.png",
+      "sha256": "551c7f1a010146416ab7dab040d8386ae2f2439909b108937b242b6a41231737"
+    },
+    "optical-populated": {
+      "capturedAt": "2026-11-30T00:10:07.663392+00:00",
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 6.10.07\u202fAM.png",
+      "sha256": "9aceeba1e749e0d08af99056dc0e9f5898f9f6102f82c3ca220881e426947c55"
+    },
+    "optical-family": {
+      "capturedAt": "2026-11-30T00:11:06.925580+00:00",
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 6.11.06\u202fAM.png",
+      "sha256": "4ae9919309328a56bbfade584efca861ad9acd2d920b22b526c68a1a24f66dd7"
+    },
+    "optical-loading": {
+      "capturedAt": "2026-11-30T00:11:17.137722+00:00",
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 6.11.17\u202fAM.png",
+      "sha256": "38c255b47e8bab18201c2645997c7445a66574afd488521daf17ec50526c2340"
+    },
+    "optical-contact": {
+      "capturedAt": "2026-11-30T00:12:34.978751+00:00",
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 6.12.34\u202fAM.png",
+      "sha256": "ffb5e3d70b4e29918073e79c21f59c021155d2fe81e33350a7392c5a3276000f"
+    },
+    "optical-cached": {
+      "capturedAt": "2026-11-30T00:12:52.550826+00:00",
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 6.12.52\u202fAM.png",
+      "sha256": "e8884dc557ed9733ab3e573757cb306c7965c1d4137de5423f19eb29f531a9df"
+    },
+    "optical-van": {
+      "capturedAt": "2026-11-30T00:13:53.609276+00:00",
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 6.13.53\u202fAM.png",
+      "sha256": "6bfb7d81d5556fdd84d23c31aded1fdb260a37d1017f06c5d48dce9765bef5f2"
+    },
+    "optical-active-van": {
+      "capturedAt": "2026-11-30T00:14:09.978513+00:00",
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 6.14.09\u202fAM.png",
+      "sha256": "b6f02952e05fd094e137e51153cd6b35276d823b9adbf7612814e3d9c00b9294"
+    },
+    "optical-error": {
+      "capturedAt": "2026-11-30T07:58:10.536694+00:00",
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 1.58.10\u202fPM.png",
+      "sha256": "530f2192f391b3cc70af643df8d1884f9e6d99fc5916e33e01416318ec9bd2e1"
+    },
+    "optical-empty": {
+      "capturedAt": "2026-11-30T07:59:14.915093+00:00",
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 1.59.14\u202fPM.png",
+      "sha256": "8201bf521260ab0b21f8bc280a1bc5b3195cd7f0ba6166f26290a388a4364b85"
+    },
+    "optical-optional": {
+      "capturedAt": "2026-11-30T08:00:49.954905+00:00",
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 2.00.49\u202fPM.png",
+      "sha256": "88069d3213f446c05f93ea8e31f5f921809c3056cab55ca03f5675aa8be3a20b"
+    },
+    "optical-form": {
+      "capturedAt": "2026-11-30T08:01:46.313613+00:00",
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 2.01.46\u202fPM.png",
+      "sha256": "8fce2d1690351466dca9ea1bcdf1fb14db621d493d7d94730f80d314ead80eed"
+    }
+  }
+}

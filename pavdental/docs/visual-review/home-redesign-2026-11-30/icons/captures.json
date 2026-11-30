@@ -1,0 +1,69 @@
+{
+  "revision": "wise-icons-66d78a77a133",
+  "device": "iPhone 17 Pro",
+  "os": "iOS 26.5",
+  "prebuild": true,
+  "scale": 3,
+  "wiseSemanticNames": 81,
+  "specialistExceptions": {
+    "wifi": "Wifi",
+    "wifiOff": "CloudCross",
+    "truck": "Truck",
+    "phoneOff": "CallSlash",
+    "video": "Video",
+    "videoOff": "VideoSlash",
+    "mic": "Microphone2",
+    "micOff": "MicrophoneSlash",
+    "speaker": "VolumeHigh",
+    "earpiece": "VolumeLow",
+    "tooth": "Hospital",
+    "stethoscope": "Health",
+    "syringe": "Health",
+    "pill": "ChemicalGlass",
+    "flag": "Flag2"
+  },
+  "captures": {
+    "wise-atlas-01": {
+      "capturedAt": "2026-11-29T23:55:24.655306+00:00",
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 5.55.24\u202fAM.png",
+      "sha256": "09c13f082210a2d157edad6e355027367d06425d9a00cf2f32f9c8854c2e7a04"
+    },
+    "wise-atlas-02": {
+      "capturedAt": "2026-11-29T23:58:15.504136+00:00",
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 5.58.15\u202fAM.png",
+      "sha256": "0b6629b0701df4b3c5e6ddd300f898ddd4c5cc4125181449a9fd95a7265e9f33"
+    },
+    "wise-atlas-03": {
+      "capturedAt": "2026-11-29T23:59:05.120003+00:00",
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 5.59.05\u202fAM.png",
+      "sha256": "89d25b2e0a76f1b437839f1d7085a6e5227cca39ca926856582c22690fd46d72"
+    },
+    "wise-atlas-04": {
+      "capturedAt": "2026-11-30T00:00:24.013917+00:00",
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 6.00.24\u202fAM.png",
+      "sha256": "34cc44ac04a681bce2b32e46b14acf6181c653afacc795c07bda015ce507bc10"
+    },
+    "wise-discovery": {
+      "capturedAt": "2026-11-30T00:08:03.303748+00:00",
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 6.08.03\u202fAM.png",
+      "sha256": "ddc884380671edeca57ceb06cce289844131d2a417e9901cc63e2c8e5e5e6401"
+    },
+    "wise-home": {
+      "capturedAt": "2026-11-30T00:08:23.744524+00:00",
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 6.08.23\u202fAM.png",
+      "sha256": "6de280969b575a58c1f58a4aed2e1f2dfdff261d74175eaf9dc09bd30f348a20"
+    },
+    "wise-profile": {
+      "capturedAt": "2026-11-30T00:08:37.627450+00:00",
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 6.08.37\u202fAM.png",
+      "sha256": "890414698c1393ee39e426346aa51a8fd46aaea8be5e4c27ad2e213f7ec35206"
+    },
+    "wise-form": {
+      "capturedAt": "2026-11-30T08:01:46.313613+00:00",
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 2.01.46\u202fPM.png",
+      "sha256": "8fce2d1690351466dca9ea1bcdf1fb14db621d493d7d94730f80d314ead80eed"
+    }
+  },
+  "notes": "Actual native glyphs. Synthetic preview/account data. Atlas 1 precedes a nonvisual frame-style extraction; its first 24 mapped glyphs are unchanged. Other captures include final semantic corrections.",
+  "roleLayoutRevision": "optical-a885f140a697"
+}

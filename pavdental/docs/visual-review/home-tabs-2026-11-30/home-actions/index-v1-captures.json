@@ -1,0 +1,234 @@
+{
+  "generator": "pav-native-design-match",
+  "spec": "review-spec-v1.json",
+  "title": "Earlier homepage setup behavior · superseded",
+  "buildLabel": "Native prebuild · iPhone 17 Pro · iOS 26.5 · home-actions-242fb841bb9e",
+  "pairs": [
+    {
+      "id": "actions-required",
+      "title": "New user · Actions",
+      "state": "Phone unverified; passcode and profile skipped",
+      "note": "One setup action resumes passcode → profile in order; phone remains a separate required action. The header and greeting are unchanged.",
+      "reference": {
+        "path": "references/wise-actions-user-reference.png",
+        "scale": 1.5,
+        "role": "User-supplied Wise layout reference · estimated 1.5x crop",
+        "status": "unknown",
+        "pixelWidth": 570,
+        "pointWidth": 380.0,
+        "sha256": "dce129db2ce65e5f98b57307253b2525cdf4ffb23ee4c4f4328d10eca471011f",
+        "url": "references/wise-actions-user-reference.png?v=dce129db2ce6"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T21:32:01.542Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.32.02 AM.png",
+        "sha256": "d35dba9f581253bfe853d386c1fa25567aba95adf46c6a907ade89e820a40f7e",
+        "path": "actions-required.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "home-actions-242fb841bb9e",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "actions-required.png?v=d35dba9f5812"
+      }
+    },
+    {
+      "id": "actions-optional",
+      "title": "New user · Optional",
+      "state": "Optional filter selected",
+      "note": "Add a child is optional. Passcode is not duplicated while the combined account setup action already owns that sequence.",
+      "reference": {
+        "path": "references/wise-actions-user-reference.png",
+        "scale": 1.5,
+        "role": "User-supplied Wise layout reference · estimated 1.5x crop",
+        "status": "unknown",
+        "pixelWidth": 570,
+        "pointWidth": 380.0,
+        "sha256": "dce129db2ce65e5f98b57307253b2525cdf4ffb23ee4c4f4328d10eca471011f",
+        "url": "references/wise-actions-user-reference.png?v=dce129db2ce6"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T21:32:12.097Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.32.12 AM.png",
+        "sha256": "bbe875a3d6094b63b203afb11d3e8421cc270102596959bf0d61266bc7733f21",
+        "path": "actions-optional.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "home-actions-242fb841bb9e",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "actions-optional.png?v=bbe875a3d609"
+      }
+    },
+    {
+      "id": "only-phone-required",
+      "title": "Profile complete · one action left",
+      "state": "Profile and required consents saved; phone unverified",
+      "note": "Completed setup is removed. Optional passcode and child setup do not count as required actions.",
+      "reference": {
+        "path": "references/wise-actions-user-reference.png",
+        "scale": 1.5,
+        "role": "User-supplied Wise layout reference · estimated 1.5x crop",
+        "status": "unknown",
+        "pixelWidth": 570,
+        "pointWidth": 380.0,
+        "sha256": "dce129db2ce65e5f98b57307253b2525cdf4ffb23ee4c4f4328d10eca471011f",
+        "url": "references/wise-actions-user-reference.png?v=dce129db2ce6"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T21:33:37.776Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.33.38 AM.png",
+        "sha256": "1c78ffa798257d704171c15e9c09c795c70954c5408ee5b75ddb1d065bc35980",
+        "path": "only-phone-required.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "home-actions-242fb841bb9e",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "only-phone-required.png?v=1c78ffa79825"
+      }
+    },
+    {
+      "id": "required-complete-section-hidden",
+      "title": "Required setup complete · section removed",
+      "state": "Successful signed-in phone verification in the offline fixture",
+      "note": "The actual native section disappears after the final required action completes. Passcode remains disabled and no child was added. This verifies UI behavior with synthetic API responses; no live SMS or consent submission.",
+      "reference": {
+        "path": "only-phone-required.png",
+        "scale": 3,
+        "role": "Pav · immediately before verification",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "1c78ffa798257d704171c15e9c09c795c70954c5408ee5b75ddb1d065bc35980",
+        "url": "only-phone-required.png?v=1c78ffa79825"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T21:34:14.824Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.34.15 AM.png",
+        "sha256": "8de6901ccf7cc7952fee721d9bf341526adfd8f779bd5e4c7c850b8b9293f339",
+        "path": "required-complete-section-hidden.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "home-actions-242fb841bb9e",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "required-complete-section-hidden.png?v=8de6901ccf7c"
+      }
+    },
+    {
+      "id": "resumed-profile-introduction",
+      "title": "Skipped passcode → profile introduction",
+      "state": "Resumed from Home",
+      "note": "The native action opens passcode setup first. Skip advances to the accepted profile introduction; deferring it keeps the Home action outstanding.",
+      "reference": {
+        "path": "references/approved-profile-intro.png",
+        "scale": 3,
+        "role": "Approved Pav profile introduction",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "f497542de445892c60ef0f2f8a90268353a7c89b98649f36c4e6c48d51975712",
+        "url": "references/approved-profile-intro.png?v=f497542de445"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T21:32:34.145Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.32.34 AM.png",
+        "sha256": "f497542de445892c60ef0f2f8a90268353a7c89b98649f36c4e6c48d51975712",
+        "path": "resumed-profile-introduction.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "home-actions-242fb841bb9e",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "resumed-profile-introduction.png?v=f497542de445"
+      }
+    },
+    {
+      "id": "phone-code-native-keyboard",
+      "title": "Required phone action · native keyboard",
+      "state": "Signed-in verification; empty code",
+      "note": "Uses existing shared fields, buttons and OTP inputs. The account-specific verification endpoint preserves the current signed-in identity. Keyboard is native, with synthetic networking only.",
+      "reference": {
+        "path": "references/approved-code-entry.png",
+        "scale": 3,
+        "role": "Approved Pav code-entry control treatment",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "68a386c55e6c758f7c470cf690e86ef8cb4d7e9cf8a46c564223c457320aaecd",
+        "url": "references/approved-code-entry.png?v=68a386c55e6c"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T21:34:01.557Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.34.02 AM.png",
+        "sha256": "96dd6215511da276d62f96cbbf36cefc7ec5a77499a41c626717640fb8adedfd",
+        "path": "phone-code-native-keyboard.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "home-actions-242fb841bb9e",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "phone-code-native-keyboard.png?v=96dd6215511d"
+      }
+    }
+  ],
+  "details": [
+    {
+      "id": "required-crop",
+      "title": "Action cards · enlarged",
+      "state": "Dashed cards below the greeting",
+      "note": "16pt semibold labels, 48pt icon circles with 24pt outline glyphs, 18pt plus badges, 12pt corners and 1.5pt dashed borders. Source crop scale is estimated from the supplied screenshot; financial action wording is intentionally adapted.",
+      "reference": {
+        "path": "references/wise-actions-user-reference.png",
+        "scale": 1.5,
+        "role": "User-supplied Wise layout reference · estimated 1.5x crop",
+        "status": "unknown",
+        "pixelWidth": 570,
+        "pointWidth": 380.0,
+        "sha256": "dce129db2ce65e5f98b57307253b2525cdf4ffb23ee4c4f4328d10eca471011f",
+        "url": "references/wise-actions-user-reference.png?v=dce129db2ce6"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T21:32:01.542Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.32.02 AM.png",
+        "sha256": "2cc76b9303e9f00f9d24a7743ef6eb3ee3100a776c7f838dacf034ce613bf064",
+        "path": "crops/required-section.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "home-actions-242fb841bb9e",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "crops/required-section.png?v=2cc76b9303e9"
+      }
+    },
+    {
+      "id": "header-preserved",
+      "title": "Approved header · unchanged",
+      "state": "First 180pt",
+      "note": "Zero changed pixels in the captured header and greeting. The new section starts below it.",
+      "reference": {
+        "path": "crops/approved-header.png",
+        "scale": 3,
+        "role": "Pav · earlier approved header",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "53fabd32907516af730b844cb7829a3b6f26986845ffdb37461ce66260afe5b4",
+        "url": "crops/approved-header.png?v=53fabd329075"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T21:32:01.542Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.32.02 AM.png",
+        "sha256": "53fabd32907516af730b844cb7829a3b6f26986845ffdb37461ce66260afe5b4",
+        "path": "crops/new-header.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "home-actions-242fb841bb9e",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "crops/new-header.png?v=53fabd329075"
+      }
+    }
+  ]
+}

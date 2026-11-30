@@ -1,6 +1,7 @@
 import { Alert } from "react-native";
 import { act, fireEvent, screen } from "@testing-library/react-native";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { createTestQueryClient } from "./query-test-client";
 import { renderScreen } from "./test-utils";
 import VanLiveTrackScreen from "@/app/(patient)/van/live-track";
 
@@ -43,7 +44,7 @@ const request = (over: Record<string, unknown> = {}) => ({
 });
 
 function open() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false, refetchInterval: false } } });
+  const client = createTestQueryClient({ defaultOptions: { queries: { retry: false, refetchInterval: false } } });
   renderScreen(
     <QueryClientProvider client={client}>
       <VanLiveTrackScreen />

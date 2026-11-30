@@ -132,7 +132,7 @@
     "fails": []
   },
   "/services/virtual-dentistry": {
-    "coverage": 0.534,
+    "coverage": 0.562,
     "fails": []
   },
   "/services/whitening": {

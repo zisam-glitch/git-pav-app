@@ -44,9 +44,11 @@ export function VirtualDentistryRegistration() {
                 Registration Process
               </h2>
               <p className="mt-5 text-base leading-relaxed text-white/80">
-                Signing up for the Pav Dental video consultation service is quick, short, and easy.
-                Providing basic details helps our clinical team evaluate your needs before
-                connecting you with a dentist.
+                Signing up for Pav Dental virtual video consultation service is quick, short, and
+                easy. The process involves providing basic information such as name, email, phone
+                number, gender, address, health history, and dental history. This information is
+                used to evaluate the patient before connecting them with a provider for the
+                consultation.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Button asChild variant="gold" size="lg">

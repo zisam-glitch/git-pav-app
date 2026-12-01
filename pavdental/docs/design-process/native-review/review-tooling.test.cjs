@@ -31,8 +31,10 @@ class Node {
   scrollTo() {}
   showModal() { this.open = true; }
   close() { this.open = false; }
+  getContext() { return { drawImage() {} }; }
+  toBlob(callback, type) { callback(new Blob(['synthetic decoded pixels'], { type })); }
 }
-test('registration review renders all pairs and treats labels as text', () => {
+test('registration review renders safely, navigates and rasterizes uploads', async () => {
   const nodes = new Map();
   const document = { createElement: tag => new Node(tag), getElementById: id => {
     if (!nodes.has(id)) nodes.set(id, new Node('div'));
@@ -41,7 +43,7 @@ test('registration review renders all pairs and treats labels as text', () => {
   const page = fs.readFileSync(path.join(__dirname, '../../visual-review/registration-2026-11-29/index.html'), 'utf8');
   const script = page.match(/<script>([\s\S]*?)<\/script>/i)[1];
   assert.doesNotMatch(script, /\.innerHTML\s*=/);
-  const context = vm.createContext({ document, URL, requestAnimationFrame: callback => callback() });
+  const context = vm.createContext({ document, URL, createImageBitmap: async () => ({width:20,height:30,close(){}}), requestAnimationFrame: callback => callback() });
   vm.runInContext(script, context);
   const grid = nodes.get('grid');
   assert.equal(grid.children.length, 28);
@@ -59,6 +61,14 @@ test('registration review renders all pairs and treats labels as text', () => {
   assert.equal(nodes.get('ref').src, 'references/reg-23.webp');
   nodes.get('reference').onchange({ target: { value: '<script>alert(1)</script>' } });
   assert.equal(nodes.get('ref').src, 'references/reg-23.webp');
+  const beforeUpload = nodes.get('ref').src;
+  await nodes.get('upload').onchange({target:{files:[{type:'image/svg+xml',name:'unsupported.svg'}]}});
+  assert.equal(nodes.get('ref').src, beforeUpload);
+  await nodes.get('upload').onchange({target:{files:[{type:'image/png',name:'<b>reference</b>.png'}]}});
+  assert.match(nodes.get('ref').src, /^blob:/);
+  assert.equal(nodes.get('refLabel').textContent, '<b>reference</b>.png');
+  assert.equal((await fetch(nodes.get('ref').src)).headers.get('content-type'), 'image/png');
+  URL.revokeObjectURL(nodes.get('ref').src);
   nodes.get('close').onclick();
   assert.equal(nodes.get('viewer').open, false);
 });

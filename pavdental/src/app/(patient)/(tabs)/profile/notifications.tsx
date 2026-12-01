@@ -1,14 +1,14 @@
 import { useState, useEffect } from "react";
-import { View, StyleSheet, ScrollView, Alert } from "react-native";
+import { Alert } from "react-native";
 import * as Haptics from "expo-haptics";
-import { ThemedText, AppIcon, ErrorState, Skeleton } from "@/components";
+import { AppIcon, FormFrame, FormLoadError, FormLoading, FormSection } from "@/components";
 import { ToggleSwitch } from "@/components/settings/ToggleSwitch";
 import {
   useNotificationPreferences,
   useUpdateNotificationPreferences,
   useNotificationPermissions,
 } from "@/features/notifications/notification-hooks";
-import { colors, spacing, type } from "@/theme";
+import { colors } from "@/theme";
 
 export default function NotificationsScreen() {
   const { data: prefs, isLoading, isError, refetch } = useNotificationPreferences();
@@ -75,39 +75,29 @@ export default function NotificationsScreen() {
       appointmentConfirmations,
       marketingUpdates,
       ...updated,
+    }, {
+      // The switch is put back to what was saved; say so instead of leaving it
+      // looking as if the change worked.
+      onError: () => Alert.alert("Couldn't save that change", "Your notification settings are back to what was saved. Please try again."),
     });
   };
 
   if (isLoading) {
-    return (
-      <View style={styles.container}>
-        <View style={styles.content}>
-          <Skeleton height={76} />
-          <Skeleton height={76} />
-        </View>
-      </View>
-    );
+    return <FormFrame title="Notification preferences"><FormLoading label="Loading your notification settings" /></FormFrame>;
   }
 
   if (isError && prefs === undefined) {
     return (
-      <View style={styles.container}>
-        <ErrorState
-          message="We couldn't load your notification settings. Check your connection and try again."
-          onRetry={() => refetch()}
-        />
-      </View>
+      <FormFrame title="Notification preferences">
+        <FormLoadError message="We couldn't load your notification settings. Check your connection and try again." onRetry={() => refetch()} />
+      </FormFrame>
     );
   }
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <FormFrame title="Notification preferences">
       {/* Channels */}
-      <View style={styles.section}>
-        <ThemedText variant="subhead" style={styles.sectionTitle}>
-          Delivery channels
-        </ThemedText>
-
+      <FormSection title="Delivery channels">
         <ToggleSwitch
           label="Push notifications"
           description={!isPushAvailable ? "Not available in Expo Go - requires development build" : "Instant alerts for booking changes and arrival updates"}
@@ -129,14 +119,10 @@ export default function NotificationsScreen() {
         />
 
         {/* No SMS switch until text messages are built: a switch that does nothing is not shown. */}
-      </View>
+      </FormSection>
 
       {/* Appointment & Clinical Alerts */}
-      <View style={styles.section}>
-        <ThemedText variant="subhead" style={styles.sectionTitle}>
-          Appointments & clinical
-        </ThemedText>
-
+      <FormSection title="Appointments & clinical">
         <ToggleSwitch
           label="Appointment reminders"
           description="Receive notifications 24 hours and 2 hours before your slot"
@@ -158,14 +144,10 @@ export default function NotificationsScreen() {
           }}
           icon={<AppIcon name="calendarCheck" size={18} color={colors.label} />}
         />
-      </View>
+      </FormSection>
 
       {/* Preferences & Marketing */}
-      <View style={styles.section}>
-        <ThemedText variant="subhead" style={styles.sectionTitle}>
-          Marketing & updates
-        </ThemedText>
-
+      <FormSection title="Marketing & updates">
         <ToggleSwitch
           label="Oral health tips & promotions"
           description="Occasional updates on dental hygiene products & whitening"
@@ -176,27 +158,8 @@ export default function NotificationsScreen() {
           }}
           icon={<AppIcon name="sparkle" size={18} color={colors.label} />}
         />
-      </View>
-    </ScrollView>
+      </FormSection>
+    </FormFrame>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    backgroundColor: colors.background,
-    flex: 1,
-  },
-  content: {
-    gap: spacing.lg,
-    paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.md,
-    paddingBottom: spacing.xxl,
-  },
-  section: {
-    gap: spacing.xs,
-  },
-  sectionTitle: {
-    ...type.overline,
-  },
-});
 

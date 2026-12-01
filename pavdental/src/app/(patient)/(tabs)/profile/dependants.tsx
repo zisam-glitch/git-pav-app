@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { View, StyleSheet, ScrollView, Alert, Modal, TouchableOpacity } from "react-native";
+import { View, StyleSheet, Alert, Modal, TouchableOpacity } from "react-native";
 import * as Haptics from "expo-haptics";
-import { ThemedText, Card, Badge, Button, Input, EmptyState, CheckboxMark, AppIcon } from "@/components";
+import { ThemedText, Button, Input, EmptyState, CheckboxMark, AppIcon, FormFrame, FormLoadError, FormLoading } from "@/components";
 import {
   useDependants,
   useAddDependantMutation,
@@ -10,14 +10,15 @@ import {
 } from "@/features/account/account-hooks";
 import type { DependantItem, DependantRelationship } from "@/features/account/account-api";
 import { changedDependantFields } from "@/features/account/dependant-edits";
-import { colors, spacing, type, radius } from "@/theme";
+import { colors, spacing } from "@/theme";
 import { calendarDateLabel } from "@/features/booking/uk-time";
 
 // Only a parent or guardian adds a child under 16 (decisions log #17).
 const RELATIONSHIPS: DependantRelationship[] = ["Son", "Daughter", "Ward"];
 
 export default function DependantsScreen() {
-  const { data: dependants = [] } = useDependants();
+  const { data: dependantsData, isLoading, isError, refetch } = useDependants();
+  const dependants = dependantsData ?? [];
   const addDependant = useAddDependantMutation();
   const updateDependant = useUpdateDependantMutation();
   const removeDependant = useRemoveDependantMutation();
@@ -115,9 +116,9 @@ export default function DependantsScreen() {
       setModalVisible(false);
       resetForm();
       Alert.alert("Child Profile Linked", `${firstName}'s profile has been linked to your account.`);
-    } catch (err: any) {
+    } catch (err: unknown) {
       // The server explains age and guardian refusals in plain words.
-      Alert.alert("Could not add child", err?.message || "Could not link dependant profile.");
+      Alert.alert("Could not add child", (err instanceof Error && err.message) || "Could not link dependant profile.");
     }
   };
 
@@ -143,17 +144,24 @@ export default function DependantsScreen() {
     ]);
   };
 
-  return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <View style={styles.headerBox}>
-        <ThemedText variant="subhead" style={styles.headerSub}>
-          Family & dependant accounts
-        </ThemedText>
-        <ThemedText variant="caption" style={styles.headerDesc}>
-          Manage linked dental appointments and pediatric records for children under 16 where you hold legal parental responsibility.
-        </ThemedText>
-      </View>
+  // Until the list has loaded (or if it can't), don't say "No linked dependants":
+  // a parent could add the same child again.
+  if (isLoading) {
+    return <FormFrame title="Dependants & family"><FormLoading label="Loading your dependants" /></FormFrame>;
+  }
+  if (isError && dependantsData === undefined) {
+    return (
+      <FormFrame title="Dependants & family">
+        <FormLoadError message="We couldn't load your dependants. Check your connection and try again." onRetry={() => refetch()} />
+      </FormFrame>
+    );
+  }
 
+  return (
+    <FormFrame
+      title="Dependants & family"
+      summary="Manage linked dental appointments and pediatric records for children under 16 where you hold legal parental responsibility."
+    >
       <View style={styles.list}>
         {dependants.length === 0 ? (
           <EmptyState
@@ -171,83 +179,79 @@ export default function DependantsScreen() {
             );
 
             return (
-              <Card key={dep.id} style={styles.depCard}>
+              <View key={dep.id} style={styles.depRow}>
                 <View style={styles.depTop}>
                   <View style={styles.avatarCircle}>
-                    <ThemedText variant="headline" style={styles.avatarInitial}>{dep.firstName[0]}</ThemedText>
+                    <ThemedText style={styles.avatarInitial}>{dep.firstName[0]}</ThemedText>
                   </View>
                   <View style={styles.depInfo}>
-                    <View style={styles.nameRow}>
-                      <ThemedText variant="headline">{`${dep.firstName} ${dep.lastName}`}</ThemedText>
-                      <Badge variant="info" label={`${dep.relationship} · Age ${age}`} />
-                    </View>
-                    <ThemedText variant="caption" style={styles.dobText}>
-                      Date of Birth: {calendarDateLabel(String(dep.dob))}
-                    </ThemedText>
-                  </View>
-                </View>
-
-                <View style={styles.depBottom}>
-                  <View style={styles.consentBadge}>
-                    <ThemedText
-                      variant="caption"
-                      style={[styles.consentText, { color: dep.consentSigned ? colors.success : colors.warning }]}
-                    >
+                    <ThemedText style={styles.depName}>{`${dep.firstName} ${dep.lastName}`}</ThemedText>
+                    <ThemedText style={styles.muted}>{`${dep.relationship} · Age ${age}`}</ThemedText>
+                    <ThemedText style={styles.muted}>Date of Birth: {calendarDateLabel(String(dep.dob))}</ThemedText>
+                    <ThemedText style={[styles.consentText, { color: dep.consentSigned ? colors.success : colors.warning }]}>
                       {dep.consentSigned ? "Parental consent active" : "Consent pending"}
                     </ThemedText>
                   </View>
-
-                  <View style={styles.depActions}>
-                    <TouchableOpacity
-                      accessibilityRole="button"
-                      accessibilityLabel={`Edit ${dep.firstName}'s details`}
-                      onPress={() => openEdit(dep)}
-                    >
-                      <ThemedText variant="caption" style={styles.editText}>
-                        Edit
-                      </ThemedText>
-                    </TouchableOpacity>
-                    <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Unlink ${dep.firstName}`} onPress={() => handleRemove(dep.id, dep.firstName)}>
-                      <ThemedText variant="caption" style={styles.unlinkText}>
-                        Unlink
-                      </ThemedText>
-                    </TouchableOpacity>
-                  </View>
                 </View>
-              </Card>
+                <View style={styles.depActions}>
+                  <TouchableOpacity
+                    accessibilityRole="button"
+                    accessibilityLabel={`Edit ${dep.firstName}'s details`}
+                    onPress={() => openEdit(dep)}
+                    style={styles.linkTarget}
+                  >
+                    <ThemedText style={styles.editText}>Edit</ThemedText>
+                  </TouchableOpacity>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Unlink ${dep.firstName}`} onPress={() => handleRemove(dep.id, dep.firstName)} style={styles.linkTarget}>
+                    <ThemedText style={styles.unlinkText}>Unlink</ThemedText>
+                  </TouchableOpacity>
+                </View>
+              </View>
             );
           })
         )}
       </View>
 
       {dependants.length > 0 ? (
-        <Button
-          title="Add child / dependant profile"
-          icon={<AppIcon name="plus" size={18} color={colors.ink} />}
-          variant="secondary"
-          onPress={openAdd}
-        />
+        <View style={styles.addButton}>
+          <Button
+            title="Add child / dependant profile"
+            icon={<AppIcon name="plus" size={18} color={colors.ink} />}
+            variant="secondary"
+            onPress={openAdd}
+          />
+        </View>
       ) : null}
 
-      {/* Modal */}
+      {/* Full screen, so the keyboard never covers the save button */}
       <Modal
         visible={modalVisible}
         animationType="slide"
-        presentationStyle="pageSheet"
+        presentationStyle="fullScreen"
         onRequestClose={() => setModalVisible(false)}
       >
-        <View style={styles.modalContainer}>
-          <View style={styles.modalHeader}>
-            <ThemedText variant="headline">{editing ? "Edit child profile" : "Add child profile"}</ThemedText>
-            <Button
-              title="Close"
-              variant="ghost"
-              size="sm"
-              onPress={() => setModalVisible(false)}
-            />
-          </View>
-
-          <ScrollView contentContainerStyle={styles.modalContent} keyboardShouldPersistTaps="handled">
+        <FormFrame
+          title={editing ? "Edit child profile" : "Add child profile"}
+          onBack={() => setModalVisible(false)}
+          footer={
+            editing ? (
+              <Button
+                title={updateDependant.isPending ? "Saving..." : "Save changes"}
+                onPress={handleSaveEdit}
+                disabled={updateDependant.isPending || !firstName || !lastName || !dob}
+                loading={updateDependant.isPending}
+              />
+            ) : (
+              <Button
+                title={addDependant.isPending ? "Linking..." : "Link profile"}
+                onPress={handleAdd}
+                disabled={addDependant.isPending || !firstName || !lastName || !isGuardian}
+                loading={addDependant.isPending}
+              />
+            )
+          }
+        >
+          <View style={styles.modalContent}>
             <Input
               label="Child's first name *"
               placeholder="e.g. Leo"
@@ -269,24 +273,16 @@ export default function DependantsScreen() {
               onChangeText={setDob}
             />
 
-            <View style={styles.relSection}>
-              <ThemedText variant="subhead" style={styles.relLabel}>
-                Relationship *
-              </ThemedText>
+            <View style={styles.relSection} accessibilityRole="radiogroup" accessibilityLabel="Relationship">
+              <ThemedText style={styles.relLabel}>Relationship *</ThemedText>
               <View style={styles.relPills}>
                 {RELATIONSHIPS.map((r) => (
-                  <TouchableOpacity accessibilityRole="radio" accessibilityLabel={r} accessibilityState={{ selected: relationship === r }}
+                  <TouchableOpacity accessibilityRole="radio" accessibilityLabel={r} accessibilityState={{ selected: relationship === r, checked: relationship === r }}
                     key={r}
                     onPress={() => setRelationship(r)}
                     style={[styles.relPill, relationship === r && styles.relPillActive]}
-                    hitSlop={{ top: 4, bottom: 4 }}
                   >
-                    <ThemedText
-                      variant="caption"
-                      style={[styles.relPillText, relationship === r && styles.relPillTextActive]}
-                    >
-                      {r}
-                    </ThemedText>
+                    <ThemedText style={[styles.relPillText, relationship === r && styles.relPillTextActive]}>{r}</ThemedText>
                   </TouchableOpacity>
                 ))}
               </View>
@@ -300,171 +296,58 @@ export default function DependantsScreen() {
               style={styles.guardianRow}
             >
               <CheckboxMark checked={isGuardian} />
-              <ThemedText variant="caption" style={styles.guardianText}>
+              <ThemedText style={styles.guardianText}>
                 I am this child's parent or legal guardian. Children must be under 16; young people aged 16 or over
                 can create their own account.
               </ThemedText>
             </TouchableOpacity>
             )}
-
-            {editing ? (
-              <Button
-                title={updateDependant.isPending ? "Saving..." : "Save changes"}
-                onPress={handleSaveEdit}
-                disabled={updateDependant.isPending || !firstName || !lastName || !dob}
-                loading={updateDependant.isPending}
-              />
-            ) : (
-              <Button
-                title={addDependant.isPending ? "Linking..." : "Link profile"}
-                onPress={handleAdd}
-                disabled={addDependant.isPending || !firstName || !lastName || !isGuardian}
-                loading={addDependant.isPending}
-              />
-            )}
-          </ScrollView>
-        </View>
+          </View>
+        </FormFrame>
       </Modal>
-    </ScrollView>
+    </FormFrame>
   );
 }
 
 const styles = StyleSheet.create({
+  addButton: { marginTop: spacing.md },
   avatarCircle: {
     alignItems: "center",
-    backgroundColor: colors.inkSubtle,
-    borderRadius: radius.full,
-    height: 44,
+    borderColor: "#D6D6D3",
+    borderRadius: 24,
+    borderWidth: 1,
+    height: 48,
     justifyContent: "center",
-    width: 44,
+    width: 48,
   },
-  avatarInitial: {
-    color: colors.ink,
-  },
-  consentBadge: {},
-  depActions: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.md,
-  },
-  editText: {
-    color: colors.ink,
-    fontWeight: "600",
-  },
-  consentText: {
-    fontWeight: "600",
-  },
-  container: {
-    backgroundColor: colors.background,
-    flex: 1,
-  },
-  content: {
-    gap: spacing.lg,
-    paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.md,
-    paddingBottom: spacing.xxl,
-  },
-  depBottom: {
-    alignItems: "center",
-    borderTopColor: colors.separator,
-    borderTopWidth: 1,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingTop: spacing.xs,
-  },
-  depCard: {
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.lg,
-    gap: spacing.sm,
-    padding: spacing.md,
-  },
-  depInfo: {
-    flex: 1,
-    gap: 2,
-  },
-  depTop: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.sm,
-  },
-  dobText: {
-    color: colors.secondaryLabel,
-  },
-  headerBox: {
-    gap: spacing.xs,
-  },
-  headerDesc: {
-    color: colors.secondaryLabel,
-    lineHeight: 18,
-  },
-  headerSub: {
-    ...type.overline,
-  },
-  list: {
-    gap: spacing.sm,
-  },
-  modalContainer: {
-    backgroundColor: colors.background,
-    flex: 1,
-  },
-  modalContent: {
-    gap: spacing.lg,
-    padding: spacing.md,
-  },
-  modalHeader: {
-    alignItems: "center",
-    borderBottomColor: colors.separator,
-    borderBottomWidth: 1,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    padding: spacing.md,
-  },
-  nameRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: spacing.xs,
-  },
-  relLabel: {
-    color: colors.label,
-    fontWeight: "600",
-  },
+  avatarInitial: { fontSize: 18, lineHeight: 24, fontWeight: "600", color: colors.ink },
+  consentText: { fontSize: 14, lineHeight: 20, fontWeight: "600" },
+  depActions: { flexDirection: "row", gap: spacing.md, paddingLeft: 64 },
+  depInfo: { flex: 1, gap: 2 },
+  depName: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.label },
+  depRow: { paddingVertical: spacing.xs },
+  depTop: { flexDirection: "row", gap: 16 },
+  editText: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "600" },
+  guardianRow: { alignItems: "flex-start", flexDirection: "row", gap: spacing.sm },
+  guardianText: { color: colors.secondaryLabel, flex: 1, fontSize: 14, lineHeight: 20 },
+  linkTarget: { minHeight: 44, justifyContent: "center" },
+  list: { marginTop: 24 },
+  modalContent: { gap: spacing.lg, marginTop: 24 },
+  muted: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
+  relLabel: { color: colors.label, fontSize: 14, lineHeight: 20, fontWeight: "600" },
   relPill: {
     backgroundColor: colors.systemBackground,
-    borderRadius: radius.full,
-    paddingHorizontal: spacing.sm,
+    borderRadius: 22,
     justifyContent: "center",
-    minHeight: 36,
+    minHeight: 44,
+    paddingHorizontal: 16,
   },
   relPillActive: {
     backgroundColor: colors.accent,
   },
-  relPillText: {
-    color: colors.secondaryLabel,
-  },
-  relPillTextActive: {
-    color: colors.onAccent,
-    fontWeight: "700",
-  },
-  relPills: {
-    flexDirection: "row",
-    gap: spacing.xs,
-  },
-  guardianRow: {
-    alignItems: "flex-start",
-    flexDirection: "row",
-    gap: spacing.sm,
-  },
-  guardianText: {
-    color: colors.secondaryLabel,
-    flex: 1,
-  },
-  relSection: {
-    gap: spacing.xs,
-  },
-  unlinkText: {
-    color: colors.danger,
-    fontWeight: "500",
-  },
+  relPillText: { color: colors.secondaryLabel, fontSize: 14, lineHeight: 20 },
+  relPillTextActive: { color: colors.onAccent, fontWeight: "700" },
+  relPills: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
+  relSection: { gap: spacing.xs },
+  unlinkText: { color: colors.danger, fontSize: 14, lineHeight: 20, fontWeight: "600" },
 });
-

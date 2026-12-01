@@ -68,3 +68,7 @@ Stacked on the messages branch. `npx tsc --noEmit` passed. `npm run lint`: 0 err
 ## Profile security pass (2 December 2026)
 
 Stacked on the profile details branch. `npx tsc --noEmit` passed. `npm run lint`: 0 errors, 91 warnings (down from 94). All 83 `test:all` steps passed, including 59 component suites / 336 tests. New: `profile-security.test.tsx` (6 tests). The sessions capture depends on backend PR #237; the native capture models it with a fixture. Native captures are in `visual-review/profile-security-2026-12-02/`.
+
+## Profile preferences pass (2 December 2026)
+
+Stacked on the profile security branch. `npx tsc --noEmit` passed. `npm run lint`: 0 errors, 89 warnings (down from 91). All 83 `test:all` steps passed, including 60 component suites / 344 tests. New: `profile-preferences.test.tsx` (8 tests). Native captures are in `visual-review/profile-preferences-2026-12-02/`. Real Stripe card entry was not exercised.

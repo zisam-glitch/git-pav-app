@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { View, StyleSheet, ScrollView, Alert } from "react-native";
+import { View, StyleSheet, Alert } from "react-native";
 import { useRouter } from "expo-router";
 import * as Haptics from "expo-haptics";
-import { ThemedText, Card, Button, Input, AppIcon } from "@/components";
+import { ThemedText, Card, Button, Input, AppIcon, FormFrame, FormSection } from "@/components";
 import { useDeleteAccountMutation } from "@/features/account/account-hooks";
-import { colors, spacing, type, radius } from "@/theme";
+import { colors, spacing, radius } from "@/theme";
 
 export default function DeleteAccountScreen() {
   const router = useRouter();
@@ -12,6 +12,9 @@ export default function DeleteAccountScreen() {
   const [reason, setReason] = useState("");
   const [confirmText, setConfirmText] = useState("");
   const [password, setPassword] = useState("");
+
+  // The server asks for the password, so the button waits for it too.
+  const canDelete = confirmText === "DELETE" && password.length > 0 && !deleteAccount.isPending;
 
   const handleDelete = () => {
     if (confirmText !== "DELETE") {
@@ -69,53 +72,61 @@ export default function DeleteAccountScreen() {
   };
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <FormFrame
+      title="Delete account"
+      footer={
+        <View style={styles.actions}>
+          <Button
+            title={deleteAccount.isPending ? "Closing account..." : "Permanently delete account"}
+            variant="destructive"
+            onPress={handleDelete}
+            disabled={!canDelete}
+            loading={deleteAccount.isPending}
+          />
+          <Button
+            title="Keep my account"
+            variant="secondary"
+            onPress={() => router.back()}
+            disabled={deleteAccount.isPending}
+          />
+        </View>
+      }
+    >
       {/* Warning Banner */}
       <View style={styles.warningCard}>
         <AppIcon name="alert" size={24} color={colors.danger} />
         <View style={styles.warningTextWrap}>
-          <ThemedText variant="headline" style={styles.warningTitle}>
-            Irreversible account closure
-          </ThemedText>
-          <ThemedText variant="caption" style={styles.warningSub}>
+          <ThemedText style={styles.warningTitle}>Irreversible account closure</ThemedText>
+          <ThemedText style={styles.warningSub}>
             You'll be signed out on every device straight away. Please cancel any upcoming appointments first. We then erase your personal details within one month.
           </ThemedText>
         </View>
       </View>
 
       {/* Statutory Retention Notice */}
-      <View style={styles.section}>
-        <ThemedText variant="subhead" style={styles.sectionTitle}>
-          How long we keep dental records
-        </ThemedText>
+      <FormSection title="How long we keep dental records">
         <Card style={styles.retentionCard}>
-          <ThemedText variant="caption" style={styles.retentionText}>
+          <ThemedText style={styles.retentionText}>
             We must keep dental records for a period after your last treatment. Our privacy notice sets out how long; the draft periods are being reviewed by our legal adviser.
           </ThemedText>
-          <ThemedText variant="caption" style={styles.retentionText}>
+          <ThemedText style={styles.retentionText}>
             Your login, contact details, saved cards, notifications and rewards are erased. Your dental records are kept, securely, until the retention period ends.
           </ThemedText>
         </Card>
-      </View>
+      </FormSection>
 
       {/* Feedback / Reason */}
-      <View style={styles.section}>
-        <ThemedText variant="subhead" style={styles.sectionTitle}>
-          Reason for leaving (optional)
-        </ThemedText>
+      <FormSection title="Reason for leaving (optional)">
         <Input
           placeholder="Help us improve our service..."
           value={reason}
           onChangeText={setReason}
           multiline
         />
-      </View>
+      </FormSection>
 
       {/* Confirmation Input */}
-      <View style={styles.section}>
-        <ThemedText variant="subhead" style={styles.sectionTitle}>
-          Type "DELETE" to confirm
-        </ThemedText>
+      <FormSection title='Type "DELETE" to confirm'>
         <Input
           placeholder="DELETE"
           autoCapitalize="characters"
@@ -130,42 +141,14 @@ export default function DeleteAccountScreen() {
           value={password}
           onChangeText={setPassword}
         />
-      </View>
-
-      {/* Action Button */}
-      <View style={styles.actions}>
-        <Button
-          title={deleteAccount.isPending ? "Closing account..." : "Permanently delete account"}
-          variant="destructive"
-          onPress={handleDelete}
-          disabled={confirmText !== "DELETE" || deleteAccount.isPending}
-          loading={deleteAccount.isPending}
-        />
-        <Button
-          title="Keep my account"
-          variant="secondary"
-          onPress={() => router.back()}
-          disabled={deleteAccount.isPending}
-        />
-      </View>
-    </ScrollView>
+      </FormSection>
+    </FormFrame>
   );
 }
 
 const styles = StyleSheet.create({
   actions: {
     gap: spacing.sm,
-    marginTop: spacing.md,
-  },
-  container: {
-    backgroundColor: colors.background,
-    flex: 1,
-  },
-  content: {
-    gap: spacing.lg,
-    paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.md,
-    paddingBottom: spacing.xxl,
   },
   retentionCard: {
     backgroundColor: colors.systemBackground,
@@ -173,17 +156,9 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     padding: spacing.md,
   },
-  retentionText: {
-    color: colors.secondaryLabel,
-    lineHeight: 18,
-  },
-  section: {
-    gap: spacing.xs,
-  },
-  sectionTitle: {
-    ...type.overline,
-  },
+  retentionText: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
   warningCard: {
+    marginTop: 24,
     backgroundColor: colors.dangerSubtle,
     borderColor: colors.danger,
     borderRadius: radius.lg,
@@ -192,16 +167,11 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     padding: spacing.md,
   },
-  warningSub: {
-    color: colors.secondaryLabel,
-    lineHeight: 18,
-  },
+  warningSub: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
   warningTextWrap: {
     flex: 1,
     gap: 2,
   },
-  warningTitle: {
-    color: colors.danger,
-  },
+  warningTitle: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.danger },
 });
 

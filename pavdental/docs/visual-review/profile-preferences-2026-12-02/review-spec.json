@@ -1,0 +1,180 @@
+{
+ "title": "Pav Dental \u00b7 Profile preferences comparison",
+ "buildLabel": "Native iOS prebuild shell \u00b7 iPhone 17 Pro \u00b7 iOS 26.5 \u00b7 2 December 2026",
+ "note": "Wise settings and list patterns adapted to the last five Profile screens. References are financial; compare layout only. App screens are native captures with isolated synthetic data.",
+ "pairs": [
+  {
+   "id": "payment-before-after",
+   "title": "Payment methods before / after",
+   "state": "Two saved cards",
+   "note": "Before: grey card panels with a small \"Remove Card\" link. After: back circle, large title and Wise rows with 44pt actions. Wording and Stripe handling unchanged.",
+   "reference": {
+    "path": "native/payment-methods-before.png",
+    "scale": 3,
+    "role": "Earlier native capture (before this change)"
+   },
+   "app": {
+    "path": "native/payment-methods.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T20:04:33Z",
+    "buildId": "records-review bundle 1d9165b64807",
+    "sourceCapture": "payment-methods.png"
+   }
+  },
+  {
+   "id": "add-card-before-after",
+   "title": "Add card before / after",
+   "state": "Add card sheet",
+   "note": "Before: a page sheet with a Close link. After: full screen with a back circle and Save pinned above the keyboard.",
+   "reference": {
+    "path": "native/add-card-before.png",
+    "scale": 3,
+    "role": "Earlier native capture (before this change)"
+   },
+   "app": {
+    "path": "native/add-card.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T20:04:41Z",
+    "buildId": "records-review bundle 1d9165b64807",
+    "sourceCapture": "add-card.png"
+   }
+  },
+  {
+   "id": "dependants-before-after",
+   "title": "Dependants & family before / after",
+   "state": "One linked child",
+   "note": "Before: a card with a badge and Edit / Unlink in a footer. After: a Wise row with the same facts and 44pt actions. The duplicate \"Family & dependant accounts\" label is gone.",
+   "reference": {
+    "path": "native/dependants-before.png",
+    "scale": 3,
+    "role": "Earlier native capture (before this change)"
+   },
+   "app": {
+    "path": "native/dependants.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T20:05:08Z",
+    "buildId": "records-review bundle 71dd31d0fae3",
+    "sourceCapture": "dependants.png"
+   }
+  },
+  {
+   "id": "dependants-error-before-after",
+   "title": "Dependants load failure before / after",
+   "state": "Request fails",
+   "note": "Before: it said \"No linked dependants\" and invited adding a child, so a parent could add the same child twice. After: it says it couldn't load, with Try again.",
+   "reference": {
+    "path": "native/dependants-error-before.png",
+    "scale": 3,
+    "role": "Earlier native capture (before this change)"
+   },
+   "app": {
+    "path": "native/dependants-error.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T20:05:55Z",
+    "buildId": "records-review bundle 92eeb3435899",
+    "sourceCapture": "dependants-error.png"
+   }
+  },
+  {
+   "id": "add-dependant-before-after",
+   "title": "Add child profile before / after",
+   "state": "Add sheet",
+   "note": "Before: a page sheet with a Close link. After: full screen with a back circle and Link profile pinned. The guardian confirmation is unchanged.",
+   "reference": {
+    "path": "native/add-dependant-before.png",
+    "scale": 3,
+    "role": "Earlier native capture (before this change)"
+   },
+   "app": {
+    "path": "native/add-dependant.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T20:05:17Z",
+    "buildId": "records-review bundle 71dd31d0fae3",
+    "sourceCapture": "add-dependant.png"
+   }
+  },
+  {
+   "id": "notifications-before-after",
+   "title": "Notification preferences before / after",
+   "state": "Existing settings",
+   "note": "Before: small grey section labels. After: back circle, large title and 22/28 headings. A change that fails to save now says so instead of silently flipping back.",
+   "reference": {
+    "path": "native/notifications-before.png",
+    "scale": 3,
+    "role": "Earlier native capture (before this change)"
+   },
+   "app": {
+    "path": "native/notifications.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T20:06:22Z",
+    "buildId": "records-review bundle 1c3e11b85a22",
+    "sourceCapture": "notifications.png"
+   }
+  },
+  {
+   "id": "refer-before-after",
+   "title": "Refer a friend before / after",
+   "state": "Code and one voucher",
+   "note": "Before: system header and small grey labels. After: back circle, large title and a 22/28 \"Your vouchers\" heading. Referral rules and wording unchanged.",
+   "reference": {
+    "path": "native/refer-before.png",
+    "scale": 3,
+    "role": "Earlier native capture (before this change)"
+   },
+   "app": {
+    "path": "native/refer.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T20:06:50Z",
+    "buildId": "records-review bundle b98378a4643d",
+    "sourceCapture": "refer.png"
+   }
+  },
+  {
+   "id": "delete-before-after",
+   "title": "Delete account before / after",
+   "state": "Nothing entered",
+   "note": "Before: the button sat at the end of a long scroll and was enabled without a password. After: both buttons are pinned, and Delete stays disabled until DELETE is typed and the password entered. Warning and retention wording unchanged.",
+   "reference": {
+    "path": "native/delete-account-before.png",
+    "scale": 3,
+    "role": "Earlier native capture (before this change)"
+   },
+   "app": {
+    "path": "native/delete-account.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T20:07:31Z",
+    "buildId": "records-review bundle 7db5c59461e6",
+    "sourceCapture": "delete-account.png"
+   }
+  },
+  {
+   "id": "layout-ref",
+   "title": "Row and form layout",
+   "state": "Reference",
+   "note": "Wise account-details list rows and edit-details sections.",
+   "reference": {
+    "path": "references/wise-account-details.jpg",
+    "scale": 3,
+    "pixelWidth": 1179,
+    "role": "Layout reference \u00b7 Wise account details (Mobbin d3ec2182)",
+    "sourceUrl": "https://mobbin.com/screens/d3ec2182-0a47-45d7-a002-f35a6744036a"
+   },
+   "app": {
+    "path": "native/payment-methods.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T20:04:33Z",
+    "buildId": "records-review bundle 1d9165b64807",
+    "sourceCapture": "payment-methods.png"
+   }
+  }
+ ]
+}

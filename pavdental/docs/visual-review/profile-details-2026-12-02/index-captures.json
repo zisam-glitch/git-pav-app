@@ -1,0 +1,295 @@
+{
+  "generator": "pav-native-design-match",
+  "spec": "review-spec.json",
+  "title": "Pav Dental · Profile details comparison",
+  "buildLabel": "Native iOS prebuild shell · iPhone 17 Pro · iOS 26.5 · 2 December 2026",
+  "pairs": [
+    {
+      "id": "emergency-before-after",
+      "title": "Emergency contact before / after",
+      "state": "Contact with no relationship saved",
+      "note": "Before: a system header, \"Spouse / Partner\" pre-chosen although none was saved, and Cancel hidden under the tab bar. After: back circle and large title, nothing pre-chosen, and Save pinned above the tab bar.",
+      "reference": {
+        "path": "native/emergency-before.png",
+        "scale": 3,
+        "role": "Earlier native capture (before this change)",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "41840c010a63f945df0aa80376ca00e31861866052ec00cb609a20e050a63e30",
+        "url": "native/emergency-before.png?v=41840c010a63"
+      },
+      "app": {
+        "path": "native/emergency.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T19:00:22Z",
+        "buildId": "records-review bundle 057a2eb805d2",
+        "sourceCapture": "emergency.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "4bb8d76b73f409dabcf2c143df46b41b2216c289549022edcc11d668e9cddda7",
+        "url": "native/emergency.png?v=4bb8d76b73f4"
+      }
+    },
+    {
+      "id": "emergency-save",
+      "title": "Emergency contact save, before / after",
+      "state": "Friend chosen, Save tapped",
+      "note": "Before: every save failed with \"Could not save profile\" (the server rejected the relationship field). After: it saves, against a fixture that models backend PR #235.",
+      "reference": {
+        "path": "native/emergency-save-before.png",
+        "scale": 3,
+        "role": "Earlier native capture (before this change)",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "157bc6240edb30b6578eeff11214756aa8626407e51aa4e34dec856479fe0728",
+        "url": "native/emergency-save-before.png?v=157bc6240edb"
+      },
+      "app": {
+        "path": "native/emergency-saved.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T19:00:33Z",
+        "buildId": "records-review bundle 057a2eb805d2",
+        "sourceCapture": "emergency-saved.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "324de8710f165ba8e3b297554f1e6d3a99e840cef24d2b2bcf38f6b54de064e7",
+        "url": "native/emergency-saved.png?v=324de8710f16"
+      }
+    },
+    {
+      "id": "emergency-ref",
+      "title": "Emergency contact",
+      "state": "Form layout",
+      "note": "Wise business-details form: back circle, large title, labelled fields.",
+      "reference": {
+        "path": "references/wise-business-details.jpg",
+        "scale": 3,
+        "pixelWidth": 1180,
+        "role": "Layout reference · Wise business details form (Mobbin fe024deb)",
+        "sourceUrl": "https://mobbin.com/screens/fe024deb-7b16-461a-8e78-33f20fbe5c13",
+        "status": "unknown",
+        "pointWidth": 393.3333333333333,
+        "sha256": "392d7b7809d5ada64cc00a89efdd553f5ebb5757257b1963b1c185cadb49f118",
+        "url": "references/wise-business-details.jpg?v=392d7b7809d5"
+      },
+      "app": {
+        "path": "native/emergency.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T19:00:22Z",
+        "buildId": "records-review bundle 057a2eb805d2",
+        "sourceCapture": "emergency.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "4bb8d76b73f409dabcf2c143df46b41b2216c289549022edcc11d668e9cddda7",
+        "url": "native/emergency.png?v=4bb8d76b73f4"
+      }
+    },
+    {
+      "id": "personal-before-after",
+      "title": "Personal information before / after",
+      "state": "Existing patient",
+      "note": "Before: system header and small grey section labels. After: back circle, large title, 22/28 section headings, and Save pinned. All fields and wording unchanged.",
+      "reference": {
+        "path": "native/personal-before.png",
+        "scale": 3,
+        "role": "Earlier native capture (before this change)",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "bc618e7fd62f58e19743ea33afd5098b6c87abed9b8005402bff192164dee673",
+        "url": "native/personal-before.png?v=bc618e7fd62f"
+      },
+      "app": {
+        "path": "native/personal.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T19:00:53Z",
+        "buildId": "records-review bundle 22baa9b16f13",
+        "sourceCapture": "personal.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "56430ccd3040fef7f76bff280618b4edc23d3ad7e2af5ba5d9275e668e9198f4",
+        "url": "native/personal.png?v=56430ccd3040"
+      }
+    },
+    {
+      "id": "personal-ref",
+      "title": "Personal information",
+      "state": "Form layout",
+      "note": "Wise edit-details form with section headings and a pinned Save.",
+      "reference": {
+        "path": "references/wise-edit-personal-details.jpg",
+        "scale": 3,
+        "pixelWidth": 1179,
+        "role": "Layout reference · Wise edit personal details (Mobbin f16db631)",
+        "sourceUrl": "https://mobbin.com/screens/f16db631-ee39-4bf1-99bc-4a58eb00f421",
+        "status": "unknown",
+        "pointWidth": 393.0,
+        "sha256": "ca3f76a6c9839cf6b5e8fe2e3b3bed60a5e1076777ba6a42f97b76168a9df6f0",
+        "url": "references/wise-edit-personal-details.jpg?v=ca3f76a6c983"
+      },
+      "app": {
+        "path": "native/personal.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T19:00:53Z",
+        "buildId": "records-review bundle 22baa9b16f13",
+        "sourceCapture": "personal.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "56430ccd3040fef7f76bff280618b4edc23d3ad7e2af5ba5d9275e668e9198f4",
+        "url": "native/personal.png?v=56430ccd3040"
+      }
+    },
+    {
+      "id": "personal-keyboard",
+      "title": "Personal information, typing",
+      "state": "Keyboard up, not saved",
+      "note": "Save sits on the keyboard and the field being edited stays visible.",
+      "reference": {
+        "path": "references/wise-business-details.jpg",
+        "scale": 3,
+        "pixelWidth": 1180,
+        "role": "Layout reference · Wise business details form (Mobbin fe024deb)",
+        "sourceUrl": "https://mobbin.com/screens/fe024deb-7b16-461a-8e78-33f20fbe5c13",
+        "status": "unknown",
+        "pointWidth": 393.3333333333333,
+        "sha256": "392d7b7809d5ada64cc00a89efdd553f5ebb5757257b1963b1c185cadb49f118",
+        "url": "references/wise-business-details.jpg?v=392d7b7809d5"
+      },
+      "app": {
+        "path": "native/personal-keyboard.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T19:01:04Z",
+        "buildId": "records-review bundle 22baa9b16f13",
+        "sourceCapture": "personal-keyboard.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "3917aa382993d34e53ea5692eed7744147c9cbbf98f0f94191cd4e4ca5a15b89",
+        "url": "native/personal-keyboard.png?v=3917aa382993"
+      }
+    },
+    {
+      "id": "personal-loading",
+      "title": "Personal information, loading",
+      "state": "Profile request in flight",
+      "note": "Placeholders under the title, replacing a bare spinner with no title.",
+      "reference": {
+        "path": "references/wise-account-details.jpg",
+        "scale": 3,
+        "pixelWidth": 1179,
+        "role": "Layout reference · Wise account details (Mobbin d3ec2182)",
+        "sourceUrl": "https://mobbin.com/screens/d3ec2182-0a47-45d7-a002-f35a6744036a",
+        "status": "unknown",
+        "pointWidth": 393.0,
+        "sha256": "33280cf40486ddd9018bd3d12da8a8a45bcac6db16cb0e8792e86f49f49a4659",
+        "url": "references/wise-account-details.jpg?v=33280cf40486"
+      },
+      "app": {
+        "path": "native/personal-loading.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T19:01:45Z",
+        "buildId": "records-review bundle cd264cd88442",
+        "sourceCapture": "personal-loading.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "f22f3bf9bb271dcb1a91f6c1d8ee12b48401dc1915bb0310bb6c629e083824f7",
+        "url": "native/personal-loading.png?v=f22f3bf9bb27"
+      }
+    },
+    {
+      "id": "personal-error",
+      "title": "Personal information, initial error",
+      "state": "Request failed, nothing cached",
+      "note": "Inline alert with Try again; before there was no way to retry.",
+      "reference": {
+        "path": "references/wise-account-details.jpg",
+        "scale": 3,
+        "pixelWidth": 1179,
+        "role": "Layout reference · Wise account details (Mobbin d3ec2182)",
+        "sourceUrl": "https://mobbin.com/screens/d3ec2182-0a47-45d7-a002-f35a6744036a",
+        "status": "unknown",
+        "pointWidth": 393.0,
+        "sha256": "33280cf40486ddd9018bd3d12da8a8a45bcac6db16cb0e8792e86f49f49a4659",
+        "url": "references/wise-account-details.jpg?v=33280cf40486"
+      },
+      "app": {
+        "path": "native/personal-error.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T19:01:50Z",
+        "buildId": "records-review bundle cd264cd88442",
+        "sourceCapture": "personal-error.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "cc161f0d5d646616a7a2da29d432fee63c30b3e0e8ab8e28ffa8a745d663c1dc",
+        "url": "native/personal-error.png?v=cc161f0d5d64"
+      }
+    },
+    {
+      "id": "medical-before-after",
+      "title": "Medical history before / after",
+      "state": "Existing patient with a latex allergy",
+      "note": "Before: system header and small section labels. After: back circle, large title, 22/28 headings and Save pinned. Questions, options and clinical wording are unchanged.",
+      "reference": {
+        "path": "native/medical-before.png",
+        "scale": 3,
+        "role": "Earlier native capture (before this change)",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "566b5c064d243dd991ecc5dcda34ee88bc3c5ba7be50b5e2f4db0d89cb8ab902",
+        "url": "native/medical-before.png?v=566b5c064d24"
+      },
+      "app": {
+        "path": "native/medical.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T19:01:25Z",
+        "buildId": "records-review bundle 26a7ad1c5622",
+        "sourceCapture": "medical.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "f48e4d414a7c0f3b2ec0ee5d22676b41d75094268e434e7c6fc380945e02f632",
+        "url": "native/medical.png?v=f48e4d414a7c"
+      }
+    },
+    {
+      "id": "medical-ref",
+      "title": "Medical history",
+      "state": "Form layout",
+      "note": "Wise edit-details sections.",
+      "reference": {
+        "path": "references/wise-edit-personal-details.jpg",
+        "scale": 3,
+        "pixelWidth": 1179,
+        "role": "Layout reference · Wise edit personal details (Mobbin f16db631)",
+        "sourceUrl": "https://mobbin.com/screens/f16db631-ee39-4bf1-99bc-4a58eb00f421",
+        "status": "unknown",
+        "pointWidth": 393.0,
+        "sha256": "ca3f76a6c9839cf6b5e8fe2e3b3bed60a5e1076777ba6a42f97b76168a9df6f0",
+        "url": "references/wise-edit-personal-details.jpg?v=ca3f76a6c983"
+      },
+      "app": {
+        "path": "native/medical.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T19:01:25Z",
+        "buildId": "records-review bundle 26a7ad1c5622",
+        "sourceCapture": "medical.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "f48e4d414a7c0f3b2ec0ee5d22676b41d75094268e434e7c6fc380945e02f632",
+        "url": "native/medical.png?v=f48e4d414a7c"
+      }
+    }
+  ],
+  "details": []
+}

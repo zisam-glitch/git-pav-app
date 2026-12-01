@@ -1,11 +1,12 @@
-import { View, StyleSheet, ScrollView, Alert, Pressable } from "react-native";
+import { View, StyleSheet, Alert, Pressable } from "react-native";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ThemedText } from "../themed-text";
 import { Input } from "../input";
 import { Button } from "../button";
 import { Badge } from "../badge";
-import { colors, spacing, type, radius } from "@/theme";
+import { FormFrame, FormSection } from "./form-frame";
+import { colors, spacing, radius } from "@/theme";
 
 import {
   personalInfoSchema,
@@ -21,7 +22,6 @@ export interface PersonalInfoFormProps {
   isEmailVerified?: boolean;
   onSubmit: (data: PersonalInfoFormData) => Promise<void>;
   isLoading?: boolean;
-  onCancel?: () => void;
 }
 
 const GENDER_OPTIONS: { label: string; value: PersonalInfoFormData["gender"] }[] = [
@@ -31,13 +31,14 @@ const GENDER_OPTIONS: { label: string; value: PersonalInfoFormData["gender"] }[]
   { label: "Prefer not to say", value: "prefer_not_to_say" },
 ];
 
+// Wise edit-details layout (Mobbin f16db631): sections with headings, the
+// fields, and Save pinned at the bottom. The back circle cancels.
 export function PersonalInfoForm({
   initialData,
   email,
   isEmailVerified = false,
   onSubmit,
   isLoading = false,
-  onCancel,
 }: PersonalInfoFormProps) {
   const {
     handleSubmit,
@@ -64,40 +65,42 @@ export function PersonalInfoForm({
   const handleFormSubmit = async (data: PersonalInfoFormData) => {
     try {
       await onSubmit(data);
-    } catch (error: any) {
-      Alert.alert("Error", error?.message || "Failed to update profile. Please try again.");
+    } catch (error: unknown) {
+      Alert.alert("Error", (error instanceof Error && error.message) || "Failed to update profile. Please try again.");
     }
   };
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      {/* Account Identity (Read-only) */}
+    <FormFrame
+      title="Personal information"
+      footer={
+        <Button
+          title={isLoading ? "Saving changes..." : "Save changes"}
+          onPress={handleSubmit(handleFormSubmit)}
+          disabled={isLoading || !isDirty}
+          loading={isLoading}
+        />
+      }
+    >
+      {/* Account identity (read-only) */}
       {email ? (
-        <View style={styles.section}>
-          <ThemedText variant="subhead" style={styles.sectionTitle}>
-            Account login email
-          </ThemedText>
+        <FormSection title="Account login email">
           <View style={styles.readOnlyCard}>
             <View style={styles.emailRow}>
-              <ThemedText variant="headline">{email}</ThemedText>
+              <ThemedText style={styles.email} numberOfLines={1}>{email}</ThemedText>
               <Badge
                 variant={isEmailVerified ? "success" : "warning"}
                 label={isEmailVerified ? "Verified" : "Unverified"}
               />
             </View>
-            <ThemedText variant="caption" style={styles.readOnlyNote}>
+            <ThemedText style={styles.muted}>
               Account login email is managed via security settings to protect your dental identity.
             </ThemedText>
           </View>
-        </View>
+        </FormSection>
       ) : null}
 
-      {/* Personal Details */}
-      <View style={styles.section}>
-        <ThemedText variant="subhead" style={styles.sectionTitle}>
-          Patient identity
-        </ThemedText>
-
+      <FormSection title="Patient identity">
         <Input
           label="First name *"
           placeholder="Enter your first name"
@@ -125,47 +128,31 @@ export function PersonalInfoForm({
           editable={!isLoading}
         />
 
-        <View style={styles.genderContainer}>
-          <ThemedText variant="subhead" style={styles.fieldLabel}>
-            Gender *
-          </ThemedText>
-          <View style={styles.genderPills}>
+        <View style={styles.choiceGroup} accessibilityRole="radiogroup" accessibilityLabel="Gender">
+          <ThemedText style={styles.fieldLabel}>Gender *</ThemedText>
+          <View style={styles.pills}>
             {GENDER_OPTIONS.map((opt) => {
               const active = selectedGender === opt.value;
               return (
-                <Pressable accessibilityLabel={opt.label}
+                <Pressable
+                  accessibilityLabel={opt.label}
                   key={opt.value}
                   disabled={isLoading}
                   onPress={() => setValue("gender", opt.value, { shouldDirty: true, shouldValidate: true })}
                   style={[styles.genderPill, active && styles.genderPillActive]}
-                  hitSlop={{ top: 4, bottom: 4 }}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: active }}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: active, disabled: isLoading }}
                 >
-                  <ThemedText
-                    variant="caption"
-                    style={[styles.genderPillText, active && styles.genderPillTextActive]}
-                  >
-                    {opt.label}
-                  </ThemedText>
+                  <ThemedText style={[styles.pillText, active && styles.pillTextActive]}>{opt.label}</ThemedText>
                 </Pressable>
               );
             })}
           </View>
-          {errors.gender?.message ? (
-            <ThemedText variant="caption" style={styles.fieldError}>
-              {errors.gender.message}
-            </ThemedText>
-          ) : null}
+          {errors.gender?.message ? <ThemedText style={styles.fieldError}>{errors.gender.message}</ThemedText> : null}
         </View>
-      </View>
+      </FormSection>
 
-      {/* Residential Address */}
-      <View style={styles.section}>
-        <ThemedText variant="subhead" style={styles.sectionTitle}>
-          Residential address (UK)
-        </ThemedText>
-
+      <FormSection title="Residential address (UK)">
         <Input
           label="Address line 1 *"
           placeholder="Street name & house number"
@@ -202,14 +189,9 @@ export function PersonalInfoForm({
           onChangeText={(text) => setValue("postcode", text.toUpperCase(), { shouldDirty: true, shouldValidate: true })}
           editable={!isLoading}
         />
-      </View>
+      </FormSection>
 
-      {/* Contact Info */}
-      <View style={styles.section}>
-        <ThemedText variant="subhead" style={styles.sectionTitle}>
-          Direct contact
-        </ThemedText>
-
+      <FormSection title="Direct contact">
         <Input
           label="Mobile phone *"
           placeholder="+44 7XXX XXXXXX"
@@ -219,95 +201,40 @@ export function PersonalInfoForm({
           onChangeText={(text) => setValue("phone", text, { shouldDirty: true, shouldValidate: true })}
           editable={!isLoading}
         />
-      </View>
-
-      {/* Form Actions */}
-      <View style={styles.actions}>
-        <Button
-          title={isLoading ? "Saving changes..." : "Save changes"}
-          onPress={handleSubmit(handleFormSubmit)}
-          disabled={isLoading || !isDirty}
-          loading={isLoading}
-        />
-        {onCancel && (
-          <Button
-            title="Cancel"
-            variant="secondary"
-            onPress={onCancel}
-            disabled={isLoading}
-          />
-        )}
-      </View>
-    </ScrollView>
+      </FormSection>
+    </FormFrame>
   );
 }
 
 const styles = StyleSheet.create({
-  actions: {
-    gap: spacing.sm,
-    marginTop: spacing.md,
-  },
-  container: {
-    backgroundColor: colors.background,
-    flex: 1,
-  },
-  content: {
-    gap: spacing.lg,
+  readOnlyCard: {
+    backgroundColor: colors.systemBackground,
+    borderRadius: radius.lg,
+    gap: 4,
     padding: spacing.md,
-    paddingBottom: spacing.xxl,
   },
   emailRow: {
     alignItems: "center",
     flexDirection: "row",
+    gap: 12,
     justifyContent: "space-between",
   },
-  fieldError: {
-    color: colors.danger,
-    marginTop: 2,
-  },
-  fieldLabel: {
-    fontWeight: "600",
-  },
-  genderContainer: {
-    gap: spacing.xs,
-  },
+  email: { flex: 1, fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.label },
+  muted: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
+  fieldError: { fontSize: 14, lineHeight: 20, color: colors.danger },
+  fieldLabel: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: colors.label },
+  choiceGroup: { gap: 8 },
+  pills: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   genderPill: {
     backgroundColor: colors.systemBackground,
     borderRadius: radius.full,
-    paddingHorizontal: spacing.sm,
     justifyContent: "center",
-    minHeight: 36,
+    minHeight: 44,
+    paddingHorizontal: 16,
   },
   genderPillActive: {
     backgroundColor: colors.accent,
   },
-  genderPillText: {
-    color: colors.secondaryLabel,
-    fontWeight: "500",
-  },
-  genderPillTextActive: {
-    color: colors.onAccent,
-    fontWeight: "700",
-  },
-  genderPills: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: spacing.xs,
-  },
-  readOnlyCard: {
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.lg,
-    gap: spacing.xs,
-    padding: spacing.md,
-  },
-  readOnlyNote: {
-    color: colors.secondaryLabel,
-  },
-  section: {
-    gap: spacing.sm,
-  },
-  sectionTitle: {
-    ...type.overline,
-    marginBottom: spacing.xs,
-  },
+  pillText: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel, fontWeight: "500" },
+  pillTextActive: { color: colors.onAccent, fontWeight: "700" },
 });

@@ -214,6 +214,62 @@ describe("rewards", () => {
     expect(finalPoints).toBe(0);
   });
 
+  it("treats a repeat brushing log for the same session as a no-op", async () => {
+    const patient = await makePatient("brushing-repeat");
+    const first = await send("POST", "/api/rewards/brushing-log", patient.token, { day: "Wed", session: "pm", durationSec: 120 });
+    expect(first.status).toBe(200);
+    expect(first.body.streakDays).toBe(1);
+    expect(first.body.weeklyBrushing.find((d: any) => d.day === "Wed")).toEqual({ day: "Wed", am: false, pm: true, durationSec: 120 });
+
+    const again = await Promise.all([
+      send("POST", "/api/rewards/brushing-log", patient.token, { day: "Wed", session: "pm", durationSec: 120 }),
+      send("POST", "/api/rewards/brushing-log", patient.token, { day: "Wed", session: "pm", durationSec: 120 }),
+    ]);
+    for (const res of again) {
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual(first.body);
+    }
+
+    const insights = await send("GET", "/api/rewards/insights", patient.token);
+    expect(insights.body.streakDays).toBe(1);
+    expect(insights.body.pointsBalance).toBe(0);
+    expect(insights.body.weeklyBrushing).toEqual(first.body.weeklyBrushing);
+  });
+
+  it("counts two first-time logs of one session only once when they race", async () => {
+    const patient = await makePatient("brushing-race");
+    await prisma.oralHealthMetric.create({ data: { userId: patient.userId } });
+    const results = await Promise.all(
+      Array.from({ length: 3 }, () =>
+        send("POST", "/api/rewards/brushing-log", patient.token, { day: "Thu", session: "am", durationSec: 90 })
+      )
+    );
+    expect(results.every((r) => r.status === 200)).toBe(true);
+    const metric = await prisma.oralHealthMetric.findUniqueOrThrow({ where: { userId: patient.userId } });
+    expect(metric.streakDays).toBe(1);
+    expect((metric.weeklyBrushing as any[]).find((d) => d.day === "Thu")).toEqual({ day: "Thu", am: true, pm: false, durationSec: 90 });
+  });
+
+  it("starts a fresh brushing week once the stored UK week is over", async () => {
+    const patient = await makePatient("brushing-week");
+    expect((await send("POST", "/api/rewards/brushing-log", patient.token, { day: "Mon", session: "am", durationSec: 120 })).status).toBe(200);
+
+    // Move the stored entries into the previous week.
+    const metric = await prisma.oralHealthMetric.findUniqueOrThrow({ where: { userId: patient.userId } });
+    await prisma.oralHealthMetric.update({
+      where: { userId: patient.userId },
+      data: { weeklyBrushingWeekOf: new Date(metric.weeklyBrushingWeekOf!.getTime() - 7 * 86400000) },
+    });
+
+    const insights = await send("GET", "/api/rewards/insights", patient.token);
+    expect(insights.body.weeklyBrushing.every((d: any) => !d.am && !d.pm && d.durationSec === 0)).toBe(true);
+
+    const relog = await send("POST", "/api/rewards/brushing-log", patient.token, { day: "Mon", session: "am", durationSec: 120 });
+    expect(relog.status).toBe(200);
+    expect(relog.body.weeklyBrushing.filter((d: any) => d.am || d.pm)).toEqual([{ day: "Mon", am: true, pm: false, durationSec: 120 }]);
+    expect(relog.body.pointsBalance).toBe(0);
+  });
+
   it("refuses redemption of non-existent reward items", async () => {
     const patient = await makePatient("invalid-reward");
     const res = await send("POST", "/api/rewards/redeem", patient.token, { rewardId: "nonexistent-item" });

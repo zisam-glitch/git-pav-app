@@ -20,3 +20,9 @@ Native screenshots were captured on iPhone 17 Pro / iOS 26.5 at 3x through Devic
 The component coverage summary was approximately 28% statements / 31% branches / 24% functions / 29% lines. Passing tests cover their stated scenarios; they are not exhaustive app coverage. Android, broader device/accessibility matrices, live email/SMS, real backend booking/cancellation/refunds, final clinical/legal consent and release deployment were not newly certified in this visual task. See [HANDOFF.md](HANDOFF.md) for the staged follow-up plan.
 
 The final Bookings pass inspected native output and actual saved image pairs. Viewer script and served bytes/hashes were checked. Browser interaction was limited by unavailable in-app browser access and competing Chrome focus; no unsupported claim of a full interactive-browser check is made.
+
+## CI gate follow-up before merge
+
+All six build/test/analysis jobs passed on the published head, but the separate CodeQL result gate reported four new high findings in review tooling. Both synthetic entry templates used URL-prefix matching, and the registration review used two dynamic `innerHTML` assignments. The templates now compare the parsed URL origin exactly; the gallery and reference selector construct DOM nodes and assign text through `textContent`. No CodeQL rule or finding was disabled/dismissed.
+
+Three added Node regression tests verify the actual templates reject lookalike/user-info/non-HTTPS/non-default-port origins, retain the synthetic origin, render all 28 review pairs and 35 reference options, keep HTML-like labels as text, and preserve viewer opening/navigation/closing. Run `npm run test:review-tooling`; it is also included at the end of `npm run test:all`. CI must pass on this new head before merging. Existing unrelated branch CodeQL alerts are not represented as resolved.

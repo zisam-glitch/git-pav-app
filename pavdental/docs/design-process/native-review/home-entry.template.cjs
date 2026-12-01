@@ -9,8 +9,10 @@ const user = { id: 'home-redesign-existing', sub: 'home-redesign-existing', prof
 const session = () => ({ accessToken: 'offline-visual-session', refreshToken: 'offline-refresh', user: { ...user } });
 global.fetch = async (input, init) => {
  const url = String(input);
- if (!url.startsWith('https://example.test')) return originalFetch(input, init);
- const path = new URL(url).pathname;
+ let parsedUrl;
+ try { parsedUrl = new URL(url); } catch { return originalFetch(input, init); }
+ if (parsedUrl.origin !== 'https://example.test') return originalFetch(input, init);
+ const path = parsedUrl.pathname;
  const data = typeof init?.body === 'string' ? JSON.parse(init.body) : {};
  let status = 200, body = {};
  if (path === '/api/payments/methods') body = [];

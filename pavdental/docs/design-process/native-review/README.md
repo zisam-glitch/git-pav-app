@@ -9,3 +9,5 @@ Read [the handoff](../../HANDOFF.md#native-prebuild-reproduction) first. Run pre
 The helper does not operate or capture UI. Use the permitted device/computer tools, inspect a settled frame, capture it, and preserve/inspect the saved file before switching state. Record the actual filename, timestamp, build/source hash and screenshot hash. Then update the paired review and restore normal startup. Production `index.ts` must stay unchanged.
 
 For a fresh compatible native development build use the app's existing `npm run ios` workflow. A previous bundle-refresh technique does not replace native rebuilds when native dependencies or splash configuration change. No native binary, dependency directory, local environment file or simulator data is committed here.
+
+Security regression checks: `npm run test:review-tooling` (also part of `npm run test:all`). Templates match the parsed synthetic origin exactly; the registration gallery uses DOM nodes and textContent. Keep those boundaries when extending the tooling.

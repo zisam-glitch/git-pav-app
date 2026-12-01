@@ -1,8 +1,10 @@
 # Pav Dental native redesign: complete handoff
 
-**Handoff date:** 1 December 2026. **Scope:** the Pav Dental mobile app and its design/review evidence. **GitHub:** [zisam-glitch/git-pav-app](https://github.com/zisam-glitch/git-pav-app), branch `codex/phase1-baseline`, existing [PR #225](https://github.com/zisam-glitch/git-pav-app/pull/225). No merge, production deployment, store submission or OTA release is part of this handoff.
+**Handoff date:** 1 December 2026. **Scope:** the Pav Dental mobile app and its design/review evidence. **GitHub:** [zisam-glitch/git-pav-app](https://github.com/zisam-glitch/git-pav-app), branch `codex/phase1-baseline`, existing [PR #225](https://github.com/zisam-glitch/git-pav-app/pull/225). The original publication did not merge or deploy. The owner subsequently authorized merging PR #225 only after all CI checks pass; use the actual GitHub PR state as the merge record. No production deployment, store submission or OTA release is authorized here.
 
 Implementation commit: [`bbd10e1`](https://github.com/zisam-glitch/git-pav-app/commit/bbd10e1) (`feat(mobile): refine native auth, home, icons and bookings`). The following documentation/evidence commit packages this handoff and the portable review workflow.
+
+For the next implementation session, use the [complete Claude continuation prompt](CLAUDE-NEXT-PROMPT.md). The CodeQL review-tooling follow-up is recorded in [VALIDATION.md](VALIDATION.md).
 
 ## Start here
 

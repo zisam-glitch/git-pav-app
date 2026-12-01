@@ -1,28 +1,23 @@
-import { View, StyleSheet, ActivityIndicator, Alert } from "react-native";
+import { Alert } from "react-native";
 import { useRouter } from "expo-router";
 import * as Haptics from "expo-haptics";
-import { ThemedText } from "@/components";
+import { FormFrame, FormLoadError, FormLoading } from "@/components";
 import { useCurrentUser } from "@/features/auth/auth-store";
 import { usePatientProfile, useUpdateProfileMutation } from "@/features/hooks/use-dental-api";
 import { EmergencyContactForm, EmergencyContactFormData } from "@/components/forms/EmergencyContactForm";
-import { colors, spacing, radius } from "@/theme";
+import { emergencyContactFromProfile, emergencyContactPayload } from "@/features/account/emergency-contact";
 
 export default function EmergencyContactScreen() {
   const router = useRouter();
   const user = useCurrentUser();
   const userId = user?.id || "";
 
-  const { data: profile, isLoading: isLoadingProfile, error: profileError } = usePatientProfile(userId);
+  const { data: profile, isLoading: isLoadingProfile, error: profileError, refetch } = usePatientProfile(userId);
   const updateProfile = useUpdateProfileMutation(userId);
 
   const handleSubmit = async (formData: EmergencyContactFormData) => {
     try {
-      await updateProfile.mutateAsync({
-        emergencyContactName: formData.name,
-        emergencyContactPhone: formData.phone,
-        emergencyContactRelationship: formData.relationship,
-        emergencyContactAlternativePhone: formData.alternativePhone || null,
-      });
+      await updateProfile.mutateAsync(emergencyContactPayload(formData));
 
       try {
         await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -33,75 +28,33 @@ export default function EmergencyContactScreen() {
       Alert.alert("Saved", "Emergency contact details updated.", [
         { text: "OK", onPress: () => router.back() },
       ]);
-    } catch (error: any) {
+    } catch (error: unknown) {
       try {
         await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       } catch {
         // Haptics optional
       }
-      Alert.alert("Error", error?.message || "Failed to update emergency contact.");
+      Alert.alert("Error", (error instanceof Error && error.message) || "Failed to update emergency contact.");
     }
   };
 
   if (isLoadingProfile) {
-    return (
-      <View style={styles.centerContainer}>
-        <ActivityIndicator size="large" color={colors.ink} />
-      </View>
-    );
+    return <FormFrame title="Emergency contact"><FormLoading label="Loading emergency contact" /></FormFrame>;
   }
 
   if (profileError) {
     return (
-      <View style={styles.centerContainer}>
-        <View style={styles.errorContainer}>
-          <ThemedText style={styles.errorText}>
-            Unable to load emergency contact details.
-          </ThemedText>
-        </View>
-      </View>
+      <FormFrame title="Emergency contact">
+        <FormLoadError message="Unable to load emergency contact details." onRetry={() => refetch()} />
+      </FormFrame>
     );
   }
 
-  const initialData: Partial<EmergencyContactFormData> = {
-    name: profile?.emergencyContact?.name || "",
-    phone: profile?.emergencyContact?.phone || "",
-    relationship: (profile?.emergencyContactRelationship as any) || "Spouse / Partner",
-    alternativePhone: profile?.emergencyContactAlternativePhone || "",
-  };
-
   return (
-    <View style={styles.container}>
-      <EmergencyContactForm
-        initialData={initialData}
-        onSubmit={handleSubmit}
-        isLoading={updateProfile.isPending}
-        onCancel={() => router.back()}
-      />
-    </View>
+    <EmergencyContactForm
+      initialData={emergencyContactFromProfile(profile)}
+      onSubmit={handleSubmit}
+      isLoading={updateProfile.isPending}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  centerContainer: {
-    alignItems: "center",
-    backgroundColor: colors.background,
-    flex: 1,
-    justifyContent: "center",
-    padding: spacing.md,
-  },
-  container: {
-    backgroundColor: colors.background,
-    flex: 1,
-  },
-  errorContainer: {
-    backgroundColor: colors.dangerSubtle,
-    borderRadius: radius.sm,
-    padding: spacing.md,
-  },
-  errorText: {
-    color: colors.danger,
-    textAlign: "center",
-  },
-});
-

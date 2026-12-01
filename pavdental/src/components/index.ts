@@ -27,6 +27,7 @@ export { NetworkOffline } from "./network-offline";
 export { OfflineBanner } from "./offline-banner";
 export { QueryState, type QueryStateProps } from "./query-state";
 export { Skeleton, CardSkeleton, RowSkeleton } from "./loading-skeleton";
+export { FormFrame, FormSection, FormLoading, FormLoadError } from "./forms/form-frame";
 export { PersonalInfoForm } from "./forms/PersonalInfoForm";
 export { MedicalHistoryForm } from "./forms/MedicalHistoryForm";
 export { EmergencyContactForm } from "./forms/EmergencyContactForm";

@@ -1,11 +1,12 @@
-import { View, StyleSheet, ScrollView, Alert, Pressable } from "react-native";
+import { View, StyleSheet, Alert, Pressable } from "react-native";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ThemedText } from "../themed-text";
 import { AppIcon } from "../app-icon";
 import { Input } from "../input";
 import { Button } from "../button";
-import { colors, spacing, type, radius } from "@/theme";
+import { FormFrame, FormSection } from "./form-frame";
+import { colors, spacing, radius } from "@/theme";
 
 import {
   emergencyContactSchema,
@@ -18,7 +19,6 @@ export interface EmergencyContactFormProps {
   initialData?: Partial<EmergencyContactFormData>;
   onSubmit: (data: EmergencyContactFormData) => Promise<void>;
   isLoading?: boolean;
-  onCancel?: () => void;
 }
 
 const RELATIONSHIP_OPTIONS: EmergencyContactFormData["relationship"][] = [
@@ -30,11 +30,13 @@ const RELATIONSHIP_OPTIONS: EmergencyContactFormData["relationship"][] = [
   "Other",
 ];
 
+// Wise edit-details layout (Mobbin fe024deb): title, the existing note on a
+// grey panel, fields, and Save pinned at the bottom. Nothing is pre-chosen for
+// the relationship: a contact that was never given one must not show as a partner.
 export function EmergencyContactForm({
   initialData,
   onSubmit,
   isLoading = false,
-  onCancel,
 }: EmergencyContactFormProps) {
   const {
     handleSubmit,
@@ -45,7 +47,7 @@ export function EmergencyContactForm({
     resolver: zodResolver(emergencyContactSchema),
     defaultValues: {
       name: initialData?.name || "",
-      relationship: initialData?.relationship || "Spouse / Partner",
+      relationship: initialData?.relationship,
       phone: initialData?.phone || "",
       alternativePhone: initialData?.alternativePhone || "",
     },
@@ -56,25 +58,31 @@ export function EmergencyContactForm({
   const handleFormSubmit = async (data: EmergencyContactFormData) => {
     try {
       await onSubmit(data);
-    } catch (error: any) {
-      Alert.alert("Error", error?.message || "Failed to update emergency contact. Please try again.");
+    } catch (error: unknown) {
+      Alert.alert("Error", (error instanceof Error && error.message) || "Failed to update emergency contact. Please try again.");
     }
   };
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <FormFrame
+      title="Emergency contact"
+      footer={
+        <Button
+          title={isLoading ? "Saving contact..." : "Save emergency contact"}
+          onPress={handleSubmit(handleFormSubmit)}
+          disabled={isLoading || !isDirty}
+          loading={isLoading}
+        />
+      }
+    >
       <View style={styles.infoBanner}>
         <AppIcon name="heart" size={20} color={colors.ink} />
-        <ThemedText variant="caption" style={styles.infoText}>
+        <ThemedText style={styles.infoText}>
           Your designated emergency contact will only be contacted in urgent situations during clinical or mobile dental appointments.
         </ThemedText>
       </View>
 
-      <View style={styles.section}>
-        <ThemedText variant="subhead" style={styles.sectionTitle}>
-          Contact details
-        </ThemedText>
-
+      <FormSection title="Contact details">
         <Input
           label="Full name *"
           placeholder="e.g. Eleanor Jenkins"
@@ -84,30 +92,27 @@ export function EmergencyContactForm({
           editable={!isLoading}
         />
 
-        <View style={styles.relationshipContainer}>
-          <ThemedText variant="subhead" style={styles.fieldLabel}>
-            Relationship to you *
-          </ThemedText>
+        <View style={styles.choiceGroup} accessibilityRole="radiogroup" accessibilityLabel="Relationship to you">
+          <ThemedText style={styles.fieldLabel}>Relationship to you *</ThemedText>
           <View style={styles.pillsWrap}>
             {RELATIONSHIP_OPTIONS.map((rel) => {
               const active = selectedRelationship === rel;
               return (
-                <Pressable accessibilityLabel={rel}
+                <Pressable
+                  accessibilityLabel={rel}
                   key={rel}
                   disabled={isLoading}
                   onPress={() => setValue("relationship", rel, { shouldDirty: true, shouldValidate: true })}
                   style={[styles.pill, active && styles.pillActive]}
-                  hitSlop={{ top: 4, bottom: 4 }}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: active }}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: active, disabled: isLoading }}
                 >
-                  <ThemedText variant="caption" style={[styles.pillText, active && styles.pillTextActive]}>
-                    {rel}
-                  </ThemedText>
+                  <ThemedText style={[styles.pillText, active && styles.pillTextActive]}>{rel}</ThemedText>
                 </Pressable>
               );
             })}
           </View>
+          {errors.relationship?.message ? <ThemedText style={styles.fieldError}>{errors.relationship.message}</ThemedText> : null}
         </View>
 
         <Input
@@ -129,90 +134,34 @@ export function EmergencyContactForm({
           onChangeText={(txt) => setValue("alternativePhone", txt, { shouldDirty: true })}
           editable={!isLoading}
         />
-      </View>
-
-      <View style={styles.actions}>
-        <Button
-          title={isLoading ? "Saving contact..." : "Save emergency contact"}
-          onPress={handleSubmit(handleFormSubmit)}
-          disabled={isLoading || !isDirty}
-          loading={isLoading}
-        />
-        {onCancel ? (
-          <Button
-            title="Cancel"
-            variant="secondary"
-            onPress={onCancel}
-            disabled={isLoading}
-          />
-        ) : null}
-      </View>
-    </ScrollView>
+      </FormSection>
+    </FormFrame>
   );
 }
 
 const styles = StyleSheet.create({
-  actions: {
-    gap: spacing.sm,
-    marginTop: spacing.md,
-  },
-  container: {
-    backgroundColor: colors.background,
-    flex: 1,
-  },
-  content: {
-    gap: spacing.lg,
-    padding: spacing.md,
-    paddingBottom: spacing.xxl,
-  },
-  fieldLabel: {
-    fontWeight: "600",
-  },
   infoBanner: {
     alignItems: "center",
     backgroundColor: colors.systemBackground,
     borderRadius: radius.lg,
     flexDirection: "row",
-    gap: spacing.sm,
+    gap: 12,
+    marginTop: 16,
     padding: spacing.md,
   },
-  infoText: {
-    color: colors.secondaryLabel,
-    flex: 1,
-    lineHeight: 18,
-  },
+  infoText: { color: colors.secondaryLabel, flex: 1, fontSize: 14, lineHeight: 20 },
+  choiceGroup: { gap: 8 },
+  fieldLabel: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: colors.label },
+  fieldError: { fontSize: 14, lineHeight: 20, color: colors.danger },
+  pillsWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   pill: {
     backgroundColor: colors.systemBackground,
     borderRadius: radius.full,
-    paddingHorizontal: spacing.sm,
     justifyContent: "center",
-    minHeight: 36,
+    minHeight: 44,
+    paddingHorizontal: 16,
   },
-  pillActive: {
-    backgroundColor: colors.accent,
-  },
-  pillText: {
-    color: colors.secondaryLabel,
-    fontWeight: "500",
-  },
-  pillTextActive: {
-    color: colors.onAccent,
-    fontWeight: "700",
-  },
-  pillsWrap: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: spacing.xs,
-  },
-  relationshipContainer: {
-    gap: spacing.xs,
-  },
-  section: {
-    gap: spacing.sm,
-  },
-  sectionTitle: {
-    ...type.overline,
-    marginBottom: spacing.xs,
-  },
+  pillActive: { backgroundColor: colors.accent },
+  pillText: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel, fontWeight: "500" },
+  pillTextActive: { color: colors.onAccent, fontWeight: "700" },
 });
-

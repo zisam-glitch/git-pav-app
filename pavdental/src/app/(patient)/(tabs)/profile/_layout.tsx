@@ -3,7 +3,6 @@ import { useCurrentUser } from "@/features/auth/auth-store";
 import { useHomeActionProgressStore, type OptionalHomeActionId } from "@/features/onboarding/home-action-progress";
 import { Stack, useSegments } from "expo-router";
 import { stackScreenOptions } from "@/components";
-import { colors } from "@/theme";
 
 export default function ProfileSubLayout() {
   const userId = useCurrentUser()?.id;
@@ -73,31 +72,35 @@ export default function ProfileSubLayout() {
         name="notifications"
         options={{
           title: "Notification preferences",
+          headerShown: false,
         }}
       />
       <Stack.Screen
         name="payment-methods"
         options={{
           title: "Payment methods",
+          headerShown: false,
         }}
       />
       <Stack.Screen
         name="refer"
         options={{
           title: "Refer a friend",
+          headerShown: false,
         }}
       />
       <Stack.Screen
         name="dependants"
         options={{
           title: "Dependants & family",
+          headerShown: false,
         }}
       />
       <Stack.Screen
         name="delete-account"
         options={{
           title: "Delete account",
-          headerTintColor: colors.danger,
+          headerShown: false,
         }}
       />
     </Stack>

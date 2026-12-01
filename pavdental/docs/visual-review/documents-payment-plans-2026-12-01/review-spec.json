@@ -1,0 +1,108 @@
+{
+ "title": "Pav Dental · Documents and payment plans comparison",
+ "buildLabel": "Native iOS prebuild shell · iPhone 17 Pro · iOS 26.5 · 1 December 2026",
+ "note": "Wise list and row patterns adapted to documents and payment plans. References are financial; compare row geometry. App screens are native captures with isolated synthetic data.",
+ "pairs": [
+  {
+   "id": "documents-before-after",
+   "title": "Documents before / after",
+   "state": "Three synthetic documents, one without a link",
+   "note": "Before: card rows each with a download button, including the referral letter whose button did nothing. After: whole-row downloads, a count heading, and the letter marked \"Not available to download\".",
+   "reference": {
+    "path": "native/documents-before.png",
+    "scale": 3,
+    "role": "Earlier native capture (before this change)"
+   },
+   "app": {
+    "path": "native/documents.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T09:11:40Z",
+    "buildId": "records-review bundle 95ae91853f48",
+    "sourceCapture": "documents.png"
+   }
+  },
+  {
+   "id": "documents",
+   "title": "Documents",
+   "state": "Newest first",
+   "note": "Wise activity-list rows; receipt glyph for invoices.",
+   "reference": {
+    "path": "references/wise-activity-list.jpg",
+    "scale": 3,
+    "pixelWidth": 1179,
+    "role": "Layout reference · Wise activity list (Mobbin dbd8e658)",
+    "sourceUrl": "https://mobbin.com/screens/dbd8e658-3f48-42f6-85d1-f9845a925cec"
+   },
+   "app": {
+    "path": "native/documents.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T09:11:40Z",
+    "buildId": "records-review bundle 95ae91853f48",
+    "sourceCapture": "documents.png"
+   }
+  },
+  {
+   "id": "documents-error",
+   "title": "Documents, initial error",
+   "state": "Request failed, nothing cached",
+   "note": "Inline alert with Try again; a failed refresh now keeps loaded documents (covered by tests).",
+   "reference": {
+    "path": "references/wise-review-details.jpg",
+    "scale": 3,
+    "pixelWidth": 1179,
+    "role": "Layout reference · Wise review details (Mobbin f990eb35)",
+    "sourceUrl": "https://mobbin.com/screens/f990eb35-85c9-41e4-9a75-4f11cd79e79c"
+   },
+   "app": {
+    "path": "native/documents-error.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T09:12:57Z",
+    "buildId": "records-review bundle 354d721cacfb",
+    "sourceCapture": "documents-error.png"
+   }
+  },
+  {
+   "id": "payment-before-after",
+   "title": "Payment plans before / after",
+   "state": "Finance page link",
+   "note": "Before: card with a primary button. After: one Wise row that says it opens the website. Wording unchanged.",
+   "reference": {
+    "path": "native/payment-plans-before.png",
+    "scale": 3,
+    "role": "Earlier native capture (before this change)"
+   },
+   "app": {
+    "path": "native/payment-plans.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T09:12:06Z",
+    "buildId": "records-review bundle 22dc6fd35220",
+    "sourceCapture": "payment-plans.png"
+   }
+  },
+  {
+   "id": "payment",
+   "title": "Payment plans",
+   "state": "Finance page link",
+   "note": "Single outlined-circle row, as on the Records hub.",
+   "reference": {
+    "path": "references/wise-payments-tab.jpg",
+    "scale": 3,
+    "pixelWidth": 1179,
+    "role": "Layout reference · Wise Payments tab rows (Mobbin dad183c2)",
+    "sourceUrl": "https://mobbin.com/screens/dad183c2-80c8-4fa5-9efa-10766f8fd940"
+   },
+   "app": {
+    "path": "native/payment-plans.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T09:12:06Z",
+    "buildId": "records-review bundle 22dc6fd35220",
+    "sourceCapture": "payment-plans.png"
+   }
+  }
+ ]
+}

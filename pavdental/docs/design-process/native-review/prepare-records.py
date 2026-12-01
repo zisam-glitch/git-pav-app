@@ -65,17 +65,26 @@ rxs = [
     {'id': 'example-rx-3', 'drugName': 'Ibuprofen', 'strength': '400 mg', 'form': 'Tablets', 'dosageInstructions': 'One tablet up to three times a day with food',
      'durationDays': 3, 'createdAt': '2026-09-02T10:30:00Z', 'status': 'completed', 'clinician': clinician, 'refillsRemaining': 0, 'hasPdf': True},
 ]
+docs = [
+    {'id': 'example-doc-1', 'docType': 'xray', 'title': 'Bitewing X-rays', 'fileSizeBytes': 482000, 'createdAt': '2026-11-20T10:30:00Z',
+     'downloadUrl': 'https://example.test/documents/1', 'expiresAt': '2099-01-01T00:00:00Z'},
+    {'id': 'example-doc-2', 'docType': 'invoice', 'title': 'Invoice for check-up', 'fileSizeBytes': '91000', 'createdAt': '2026-11-20T11:00:00Z',
+     'downloadUrl': 'https://example.test/documents/2', 'expiresAt': '2099-01-01T00:00:00Z'},
+    {'id': 'example-doc-3', 'docType': 'letter', 'title': 'Referral letter', 'createdAt': '2026-09-02T10:30:00Z', 'downloadUrl': ''},
+]
 if state == 'new':
     plans = []
     rxs = []
-route = ("if (/^\\/api\\/prescriptions\\/patient\\/[^/]+$/.test(path)) body = " + json.dumps(rxs) + ";\n"
+    docs = []
+route = ("if (/^\\/api\\/patients\\/[^/]+\\/documents$/.test(path)) body = " + json.dumps(docs) + ";\n"
+         " if (/^\\/api\\/prescriptions\\/patient\\/[^/]+$/.test(path)) body = " + json.dumps(rxs) + ";\n"
          " if (/^\\/api\\/patients\\/[^/]+\\/plans$/.test(path)) body = " + json.dumps(plans) + ";\n"
          " if (/^\\/api\\/patients\\/[^/]+\\/odontogram$/.test(path)) body = " + json.dumps(teeth) + ";\n"
          " if (path === '/api/rewards/insights') body = " + json.dumps(insights) + ";\n")
 if state == 'loading':
-    route = ("if (/^\\/api\\/patients\\/[^/]+\\/(odontogram|plans)$/.test(path) || /^\\/api\\/prescriptions\\/patient\\//.test(path) || path === '/api/rewards/insights') return new Promise(()=>{});\n")
+    route = ("if (/^\\/api\\/patients\\/[^/]+\\/(odontogram|plans|documents)$/.test(path) || /^\\/api\\/prescriptions\\/patient\\//.test(path) || path === '/api/rewards/insights') return new Promise(()=>{});\n")
 if state == 'error':
-    route = ("if (/^\\/api\\/patients\\/[^/]+\\/(odontogram|plans)$/.test(path) || /^\\/api\\/prescriptions\\/patient\\//.test(path) || path === '/api/rewards/insights') {status=503;body={error:'Synthetic review failure'};}\n")
+    route = ("if (/^\\/api\\/patients\\/[^/]+\\/(odontogram|plans|documents)$/.test(path) || /^\\/api\\/prescriptions\\/patient\\//.test(path) || path === '/api/rewards/insights') {status=503;body={error:'Synthetic review failure'};}\n")
 if state == 'cached-error':
     route = ("if (/^\\/api\\/patients\\/[^/]+\\/odontogram$/.test(path) || path === '/api/rewards/insights') {recordRequests++;"
              "if(recordRequests>2){status=503;body={error:'Synthetic review failure'};}"

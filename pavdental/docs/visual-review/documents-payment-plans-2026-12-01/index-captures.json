@@ -1,0 +1,152 @@
+{
+  "generator": "pav-native-design-match",
+  "spec": "review-spec.json",
+  "title": "Pav Dental · Documents and payment plans comparison",
+  "buildLabel": "Native iOS prebuild shell · iPhone 17 Pro · iOS 26.5 · 1 December 2026",
+  "pairs": [
+    {
+      "id": "documents-before-after",
+      "title": "Documents before / after",
+      "state": "Three synthetic documents, one without a link",
+      "note": "Before: card rows each with a download button, including the referral letter whose button did nothing. After: whole-row downloads, a count heading, and the letter marked \"Not available to download\".",
+      "reference": {
+        "path": "native/documents-before.png",
+        "scale": 3,
+        "role": "Earlier native capture (before this change)",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "325e6a9edc432620efadb139c90cf45478bf6a9353b6e2a3039cb034481b3e0f",
+        "url": "native/documents-before.png?v=325e6a9edc43"
+      },
+      "app": {
+        "path": "native/documents.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T09:11:40Z",
+        "buildId": "records-review bundle 95ae91853f48",
+        "sourceCapture": "documents.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "3ac273a5c33cfd109c39b65f6ee5d4e4f77101357c7321e9c5f9e20ffe212f94",
+        "url": "native/documents.png?v=3ac273a5c33c"
+      }
+    },
+    {
+      "id": "documents",
+      "title": "Documents",
+      "state": "Newest first",
+      "note": "Wise activity-list rows; receipt glyph for invoices.",
+      "reference": {
+        "path": "references/wise-activity-list.jpg",
+        "scale": 3,
+        "pixelWidth": 1179,
+        "role": "Layout reference · Wise activity list (Mobbin dbd8e658)",
+        "sourceUrl": "https://mobbin.com/screens/dbd8e658-3f48-42f6-85d1-f9845a925cec",
+        "status": "unknown",
+        "pointWidth": 393.0,
+        "sha256": "116466dd55b5941c9634157cbd620201b4731cc6cdf3327d5f5a35d7c81cedef",
+        "url": "references/wise-activity-list.jpg?v=116466dd55b5"
+      },
+      "app": {
+        "path": "native/documents.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T09:11:40Z",
+        "buildId": "records-review bundle 95ae91853f48",
+        "sourceCapture": "documents.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "3ac273a5c33cfd109c39b65f6ee5d4e4f77101357c7321e9c5f9e20ffe212f94",
+        "url": "native/documents.png?v=3ac273a5c33c"
+      }
+    },
+    {
+      "id": "documents-error",
+      "title": "Documents, initial error",
+      "state": "Request failed, nothing cached",
+      "note": "Inline alert with Try again; a failed refresh now keeps loaded documents (covered by tests).",
+      "reference": {
+        "path": "references/wise-review-details.jpg",
+        "scale": 3,
+        "pixelWidth": 1179,
+        "role": "Layout reference · Wise review details (Mobbin f990eb35)",
+        "sourceUrl": "https://mobbin.com/screens/f990eb35-85c9-41e4-9a75-4f11cd79e79c",
+        "status": "unknown",
+        "pointWidth": 393.0,
+        "sha256": "1b91a78617983181a424c07fd67255ffd9c058359dfb7c33f601df07e59f6aa0",
+        "url": "references/wise-review-details.jpg?v=1b91a7861798"
+      },
+      "app": {
+        "path": "native/documents-error.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T09:12:57Z",
+        "buildId": "records-review bundle 354d721cacfb",
+        "sourceCapture": "documents-error.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "5628cd74809726a60632bb566969029c77fb844ba6deab8c37f82b6a11bc2ead",
+        "url": "native/documents-error.png?v=5628cd748097"
+      }
+    },
+    {
+      "id": "payment-before-after",
+      "title": "Payment plans before / after",
+      "state": "Finance page link",
+      "note": "Before: card with a primary button. After: one Wise row that says it opens the website. Wording unchanged.",
+      "reference": {
+        "path": "native/payment-plans-before.png",
+        "scale": 3,
+        "role": "Earlier native capture (before this change)",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "5205655b327a04ff28354c9e03d83a4f4ce7b7e468655611816743e33f61a9be",
+        "url": "native/payment-plans-before.png?v=5205655b327a"
+      },
+      "app": {
+        "path": "native/payment-plans.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T09:12:06Z",
+        "buildId": "records-review bundle 22dc6fd35220",
+        "sourceCapture": "payment-plans.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "be4c5f4ab097be4b29094016eab713b9367a1c109d91b5b87640bf5471d3b545",
+        "url": "native/payment-plans.png?v=be4c5f4ab097"
+      }
+    },
+    {
+      "id": "payment",
+      "title": "Payment plans",
+      "state": "Finance page link",
+      "note": "Single outlined-circle row, as on the Records hub.",
+      "reference": {
+        "path": "references/wise-payments-tab.jpg",
+        "scale": 3,
+        "pixelWidth": 1179,
+        "role": "Layout reference · Wise Payments tab rows (Mobbin dad183c2)",
+        "sourceUrl": "https://mobbin.com/screens/dad183c2-80c8-4fa5-9efa-10766f8fd940",
+        "status": "unknown",
+        "pointWidth": 393.0,
+        "sha256": "d7e1b4eebd09a1c8a77be57e7fab3cd030e0e7731f744eb16fdce55a91f66219",
+        "url": "references/wise-payments-tab.jpg?v=d7e1b4eebd09"
+      },
+      "app": {
+        "path": "native/payment-plans.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T09:12:06Z",
+        "buildId": "records-review bundle 22dc6fd35220",
+        "sourceCapture": "payment-plans.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "be4c5f4ab097be4b29094016eab713b9367a1c109d91b5b87640bf5471d3b545",
+        "url": "native/payment-plans.png?v=be4c5f4ab097"
+      }
+    }
+  ],
+  "details": []
+}

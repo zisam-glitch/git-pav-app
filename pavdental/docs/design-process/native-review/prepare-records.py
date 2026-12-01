@@ -46,11 +46,24 @@ profile = {'id': 'home-redesign-existing', 'firstName': 'Alex', 'lastName': 'Mor
            'medicalHistory': {'hasAllergies': True, 'allergies': ['Latex'], 'allergyDetails': '', 'isTakingMedications': False, 'medications': [],
                               'medicationDetails': '', 'conditions': [], 'gpSurgery': 'Example Medical Practice', 'gpDoctorName': '', 'gpPhone': '', 'notes': ''}}
 # The backend's PUT schema is strict: unknown keys are a 400 (backend/src/schemas/patients.ts).
-# Pass BEFORE_FIELDS=1 to model the backend before it stored relationship and alternative phone.
+# Pass BEFORE_FIELDS=1 to model the backend before it stored relationship and alternative phone, or said which session is current.
 profile_keys = ['firstName', 'lastName', 'dob', 'gender', 'addressLine1', 'addressLine2', 'city', 'postcode', 'phone', 'phoneOtp',
                 'emergencyContactName', 'emergencyContactPhone', 'emergencyContactRelationship', 'emergencyContactAlternativePhone', 'medicalHistory']
 if os.environ.get('BEFORE_FIELDS'):
     profile_keys = [k for k in profile_keys if k not in ('emergencyContactRelationship', 'emergencyContactAlternativePhone')]
+# Three signed-in devices. This one is the second, so "the newest is this device" would be wrong.
+sessions = [
+    {'id': 's1', 'deviceInfo': 'Pav Dental on iPad', 'createdAt': '2026-12-01T18:20:00Z', 'expiresAt': '2026-12-31T18:20:00Z', 'isCurrent': False},
+    {'id': 's2', 'deviceInfo': 'Pav Dental on iPhone 17 Pro', 'createdAt': '2026-11-28T09:05:00Z', 'expiresAt': '2026-12-28T09:05:00Z', 'isCurrent': True},
+    {'id': 's3', 'deviceInfo': 'Safari on Mac', 'createdAt': '2026-11-02T14:40:00Z', 'expiresAt': '2026-12-02T14:40:00Z', 'isCurrent': False},
+]
+if os.environ.get('BEFORE_FIELDS'):
+    sessions = [{k: v for k, v in x.items() if k != 'isCurrent'} for x in sessions]  # the server before it said which one is current
+consents = [{'consentType': 'data_processing', 'isGranted': True, 'version': 3, 'grantedAt': '2026-10-01T10:00:00Z'},
+            {'consentType': 'clinical_records', 'isGranted': True, 'version': 2, 'grantedAt': '2026-10-01T10:00:00Z'},
+            {'consentType': 'marketing', 'isGranted': False, 'version': 1, 'grantedAt': '2026-10-01T10:00:00Z'}]
+consent_history = [{'id': 'h1', 'consentType': 'data_processing', 'version': 3, 'grantedAt': '2026-10-01T10:00:00Z', 'withdrawnAt': None},
+                   {'id': 'h2', 'consentType': 'marketing', 'version': 1, 'grantedAt': '2026-09-12T08:30:00Z', 'withdrawnAt': '2026-10-01T10:00:00Z'}]
 if state == 'new':
     teeth = []
     insights = {'recallDaysRemaining': None, 'weeklyBrushing': [{'day': d, 'am': False, 'pm': False, 'durationSec': 0} for d in WEEK],
@@ -101,7 +114,10 @@ if state == 'new':
     rxs = []
     docs = []
     threads = []
-route = ("if (/^\\/api\\/patients\\/[^/]+\\/profile$/.test(path)) { const bad = Object.keys(data).filter(k => !" + json.dumps(profile_keys) + ".includes(k));"
+route = ("if (path === '/api/auth/sessions') body = " + json.dumps(sessions) + ";\n"
+         " if (path === '/api/consents/current') body = " + json.dumps(consents) + ";\n"
+         " if (path.startsWith('/api/consents/history')) body = " + json.dumps(consent_history) + ";\n"
+         " if (/^\\/api\\/patients\\/[^/]+\\/profile$/.test(path)) { const bad = Object.keys(data).filter(k => !" + json.dumps(profile_keys) + ".includes(k));"
          " body = bad.length ? {error:'Invalid request body'} : " + json.dumps(profile) + "; if (bad.length) status = 400; }\n"
          "if (path === '/api/messages') body = " + json.dumps(threads) + ";\n"
          " if (/^\\/api\\/messages\\/[^/]+$/.test(path) && path !== '/api/messages/meta') body = " + json.dumps(thread_page) + ";\n"
@@ -111,9 +127,9 @@ route = ("if (/^\\/api\\/patients\\/[^/]+\\/profile$/.test(path)) { const bad = 
          " if (/^\\/api\\/patients\\/[^/]+\\/odontogram$/.test(path)) body = " + json.dumps(teeth) + ";\n"
          " if (path === '/api/rewards/insights') body = " + json.dumps(insights) + ";\n")
 if state == 'loading':
-    route = ("if (/^\\/api\\/patients\\/[^/]+\\/(odontogram|plans|documents|profile)$/.test(path) || /^\\/api\\/prescriptions\\/patient\\//.test(path) || path.startsWith('/api/messages') || path === '/api/rewards/insights') return new Promise(()=>{});\n")
+    route = ("if (/^\\/api\\/patients\\/[^/]+\\/(odontogram|plans|documents|profile)$/.test(path) || /^\\/api\\/prescriptions\\/patient\\//.test(path) || path.startsWith('/api/messages') || path === '/api/auth/sessions' || path.startsWith('/api/consents/') || path === '/api/rewards/insights') return new Promise(()=>{});\n")
 if state == 'error':
-    route = ("if (/^\\/api\\/patients\\/[^/]+\\/(odontogram|plans|documents|profile)$/.test(path) || /^\\/api\\/prescriptions\\/patient\\//.test(path) || path.startsWith('/api/messages') || path === '/api/rewards/insights') {status=503;body={error:'Synthetic review failure'};}\n")
+    route = ("if (/^\\/api\\/patients\\/[^/]+\\/(odontogram|plans|documents|profile)$/.test(path) || /^\\/api\\/prescriptions\\/patient\\//.test(path) || path.startsWith('/api/messages') || path === '/api/auth/sessions' || path.startsWith('/api/consents/') || path === '/api/rewards/insights') {status=503;body={error:'Synthetic review failure'};}\n")
 if state == 'cached-error':
     route = ("if (/^\\/api\\/patients\\/[^/]+\\/odontogram$/.test(path) || path === '/api/rewards/insights') {recordRequests++;"
              "if(recordRequests>2){status=503;body={error:'Synthetic review failure'};}"
@@ -121,6 +137,7 @@ if state == 'cached-error':
     base = 'let recordRequests=0;\n' + base
     base += "\nsetTimeout(()=>{const q=require('../src/lib/query-client').queryClient;q.invalidateQueries();},6000);\n"
 base = base.replace("if (path.includes('/profile')) body =", "if (path.includes('/profile') && !/^\\/api\\/patients\\/[^/]+\\/profile$/.test(path)) body =")
+base = base.replace("if (path === '/api/consents/current') body = [{consentType:", "if (false) body = [{consentType:")
 base = base.replace("if (path === '/api/services/clinics' || path === '/api/messages') body = [];", "if (path === '/api/services/clinics') body = [];")
 marker = " if (path === '/api/rewards') body"
 assert marker in base

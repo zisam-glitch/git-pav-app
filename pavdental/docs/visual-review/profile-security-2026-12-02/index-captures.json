@@ -1,0 +1,236 @@
+{
+  "generator": "pav-native-design-match",
+  "spec": "review-spec.json",
+  "title": "Pav Dental · Profile security comparison",
+  "buildLabel": "Native iOS prebuild shell · iPhone 17 Pro · iOS 26.5 · 2 December 2026",
+  "pairs": [
+    {
+      "id": "sessions-before-after",
+      "title": "Active sessions before / after",
+      "state": "Three devices; this one is the iPhone (second row)",
+      "note": "Before, against the server as it is today: the newest session (the iPad) was marked \"This device\", the iPhone in hand offered Revoke, and \"Sign out all other devices\" would have signed out the iPhone. After: the server names this device (backend PR #237), and the app no longer guesses.",
+      "reference": {
+        "path": "native/sessions-before.png",
+        "scale": 3,
+        "role": "Earlier native capture (before this change)",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "1f70ea251e0e05a41bfdc0ffd48b6d313917cb91accfd98892db431e94d41535",
+        "url": "native/sessions-before.png?v=1f70ea251e0e"
+      },
+      "app": {
+        "path": "native/sessions.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T19:36:28Z",
+        "buildId": "records-review bundle 7acbd3f6ea36",
+        "sourceCapture": "sessions.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "66ee145db037ec821f62419f335452efc0dbd2868f8ad8c97f8bfc54a6cff114",
+        "url": "native/sessions.png?v=66ee145db037"
+      }
+    },
+    {
+      "id": "sessions-ref",
+      "title": "Active sessions",
+      "state": "Row layout",
+      "note": "Wise account-details list rows.",
+      "reference": {
+        "path": "references/wise-account-details.jpg",
+        "scale": 3,
+        "pixelWidth": 1179,
+        "role": "Layout reference · Wise account details (Mobbin d3ec2182)",
+        "sourceUrl": "https://mobbin.com/screens/d3ec2182-0a47-45d7-a002-f35a6744036a",
+        "status": "unknown",
+        "pointWidth": 393.0,
+        "sha256": "33280cf40486ddd9018bd3d12da8a8a45bcac6db16cb0e8792e86f49f49a4659",
+        "url": "references/wise-account-details.jpg?v=33280cf40486"
+      },
+      "app": {
+        "path": "native/sessions.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T19:36:28Z",
+        "buildId": "records-review bundle 7acbd3f6ea36",
+        "sourceCapture": "sessions.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "66ee145db037ec821f62419f335452efc0dbd2868f8ad8c97f8bfc54a6cff114",
+        "url": "native/sessions.png?v=66ee145db037"
+      }
+    },
+    {
+      "id": "security-before-after",
+      "title": "Security & privacy before / after",
+      "state": "Face ID not set up, email verified",
+      "note": "Back circle, large title and 22/28 section headings replace the system header and small grey labels. Rows, toggles and wording unchanged.",
+      "reference": {
+        "path": "native/security-before.png",
+        "scale": 3,
+        "role": "Earlier native capture (before this change)",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "6e77540bb11f679b6d38b21cbc37141e806438bf58a52e36d440729fe9d17811",
+        "url": "native/security-before.png?v=6e77540bb11f"
+      },
+      "app": {
+        "path": "native/security.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T19:36:56Z",
+        "buildId": "records-review bundle 7c6805c1bc5d",
+        "sourceCapture": "security.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "598c2a3302d69b045d9a2be63f7e6838f3de7b1f748a699a6c7b1881dc59064a",
+        "url": "native/security.png?v=598c2a3302d6"
+      }
+    },
+    {
+      "id": "security-ref",
+      "title": "Security & privacy",
+      "state": "Layout",
+      "note": "Wise edit-details sections.",
+      "reference": {
+        "path": "references/wise-edit-personal-details.jpg",
+        "scale": 3,
+        "pixelWidth": 1179,
+        "role": "Layout reference · Wise edit personal details (Mobbin f16db631)",
+        "sourceUrl": "https://mobbin.com/screens/f16db631-ee39-4bf1-99bc-4a58eb00f421",
+        "status": "unknown",
+        "pointWidth": 393.0,
+        "sha256": "ca3f76a6c9839cf6b5e8fe2e3b3bed60a5e1076777ba6a42f97b76168a9df6f0",
+        "url": "references/wise-edit-personal-details.jpg?v=ca3f76a6c983"
+      },
+      "app": {
+        "path": "native/security.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T19:36:56Z",
+        "buildId": "records-review bundle 7c6805c1bc5d",
+        "sourceCapture": "security.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "598c2a3302d69b045d9a2be63f7e6838f3de7b1f748a699a6c7b1881dc59064a",
+        "url": "native/security.png?v=598c2a3302d6"
+      }
+    },
+    {
+      "id": "password-before-after",
+      "title": "Change password before / after",
+      "state": "Empty form",
+      "note": "Before: a page sheet with a Close link and a Cancel button. After: full screen with a back circle and large title, Show/Hide inside each field, and Update password pinned.",
+      "reference": {
+        "path": "native/password-before.png",
+        "scale": 3,
+        "role": "Earlier native capture (before this change)",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "0356de0cfa33a70b3ba2396fa0b8c2859c028453a90f42d57b0491408a2449e9",
+        "url": "native/password-before.png?v=0356de0cfa33"
+      },
+      "app": {
+        "path": "native/password.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T19:37:47Z",
+        "buildId": "records-review bundle e20db0fa3fd1",
+        "sourceCapture": "password.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "5058dd51e32798163404db992ff388db4d1259d81a10e9c387b680dee50628f3",
+        "url": "native/password.png?v=5058dd51e327"
+      }
+    },
+    {
+      "id": "password-keyboard-before-after",
+      "title": "Change password with keyboard, before / after",
+      "state": "Confirm field focused",
+      "note": "Before: the keyboard covered Update password. After: it stays above the keyboard.",
+      "reference": {
+        "path": "native/password-keyboard-before.png",
+        "scale": 3,
+        "role": "Earlier native capture (before this change)",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "8fedfed01f9e39c6697966cf6dec84bcf720df0ede2a419f11f69b1032262165",
+        "url": "native/password-keyboard-before.png?v=8fedfed01f9e"
+      },
+      "app": {
+        "path": "native/password-keyboard.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T19:37:58Z",
+        "buildId": "records-review bundle e20db0fa3fd1",
+        "sourceCapture": "password-keyboard.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "b44fda268c45dfc0af9ad58c60423fbeea5f8fff306d7f5b9f66c27529bf9411",
+        "url": "native/password-keyboard.png?v=b44fda268c45"
+      }
+    },
+    {
+      "id": "consent-error-before-after",
+      "title": "Privacy and consent, load failure, before / after",
+      "state": "Consents request fails",
+      "note": "Before: every consent read \"Pending\" and recall reminders \"Opted Out\", which misstated what the patient had agreed to. After: an inline message with Try again.",
+      "reference": {
+        "path": "native/consent-error-before.png",
+        "scale": 3,
+        "role": "Earlier native capture (before this change)",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "7f84ba93411a1be2a9acf9fc738474686ce949179476c2d98c039827b4792193",
+        "url": "native/consent-error-before.png?v=7f84ba93411a"
+      },
+      "app": {
+        "path": "native/consent-error.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T19:38:36Z",
+        "buildId": "records-review bundle 4dbae4bc2284",
+        "sourceCapture": "consent-error.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "341d15f3ee244c5b7840d33621af4df754b440968ba348d05a152c57e12e5e01",
+        "url": "native/consent-error.png?v=341d15f3ee24"
+      }
+    },
+    {
+      "id": "consent",
+      "title": "Privacy and consent",
+      "state": "Consents loaded",
+      "note": "Existing wording and records, under the shared frame.",
+      "reference": {
+        "path": "references/wise-edit-personal-details.jpg",
+        "scale": 3,
+        "pixelWidth": 1179,
+        "role": "Layout reference · Wise edit personal details (Mobbin f16db631)",
+        "sourceUrl": "https://mobbin.com/screens/f16db631-ee39-4bf1-99bc-4a58eb00f421",
+        "status": "unknown",
+        "pointWidth": 393.0,
+        "sha256": "ca3f76a6c9839cf6b5e8fe2e3b3bed60a5e1076777ba6a42f97b76168a9df6f0",
+        "url": "references/wise-edit-personal-details.jpg?v=ca3f76a6c983"
+      },
+      "app": {
+        "path": "native/consent.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T19:39:14Z",
+        "buildId": "records-review bundle 1f3cb4b8ea1a",
+        "sourceCapture": "consent.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "16af073071e4c988d6336025113e3842bdee7929300a3238adfcaa5b088aee05",
+        "url": "native/consent.png?v=16af073071e4"
+      }
+    }
+  ],
+  "details": []
+}

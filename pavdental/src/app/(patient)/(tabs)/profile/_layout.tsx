@@ -52,18 +52,21 @@ export default function ProfileSubLayout() {
         name="security"
         options={{
           title: "Security & privacy",
+          headerShown: false,
         }}
       />
       <Stack.Screen
         name="sessions"
         options={{
           title: "Active sessions",
+          headerShown: false,
         }}
       />
       <Stack.Screen
         name="consent"
         options={{
           title: "Privacy and consent",
+          headerShown: false,
         }}
       />
       <Stack.Screen

@@ -1,0 +1,165 @@
+{
+ "title": "Pav Dental \u00b7 Profile security comparison",
+ "buildLabel": "Native iOS prebuild shell \u00b7 iPhone 17 Pro \u00b7 iOS 26.5 \u00b7 2 December 2026",
+ "note": "Wise settings patterns adapted to security, sessions, password and consent screens. References are financial; compare layout only. App screens are native captures with isolated synthetic data.",
+ "pairs": [
+  {
+   "id": "sessions-before-after",
+   "title": "Active sessions before / after",
+   "state": "Three devices; this one is the iPhone (second row)",
+   "note": "Before, against the server as it is today: the newest session (the iPad) was marked \"This device\", the iPhone in hand offered Revoke, and \"Sign out all other devices\" would have signed out the iPhone. After: the server names this device (backend PR #237), and the app no longer guesses.",
+   "reference": {
+    "path": "native/sessions-before.png",
+    "scale": 3,
+    "role": "Earlier native capture (before this change)"
+   },
+   "app": {
+    "path": "native/sessions.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T19:36:28Z",
+    "buildId": "records-review bundle 7acbd3f6ea36",
+    "sourceCapture": "sessions.png"
+   }
+  },
+  {
+   "id": "sessions-ref",
+   "title": "Active sessions",
+   "state": "Row layout",
+   "note": "Wise account-details list rows.",
+   "reference": {
+    "path": "references/wise-account-details.jpg",
+    "scale": 3,
+    "pixelWidth": 1179,
+    "role": "Layout reference \u00b7 Wise account details (Mobbin d3ec2182)",
+    "sourceUrl": "https://mobbin.com/screens/d3ec2182-0a47-45d7-a002-f35a6744036a"
+   },
+   "app": {
+    "path": "native/sessions.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T19:36:28Z",
+    "buildId": "records-review bundle 7acbd3f6ea36",
+    "sourceCapture": "sessions.png"
+   }
+  },
+  {
+   "id": "security-before-after",
+   "title": "Security & privacy before / after",
+   "state": "Face ID not set up, email verified",
+   "note": "Back circle, large title and 22/28 section headings replace the system header and small grey labels. Rows, toggles and wording unchanged.",
+   "reference": {
+    "path": "native/security-before.png",
+    "scale": 3,
+    "role": "Earlier native capture (before this change)"
+   },
+   "app": {
+    "path": "native/security.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T19:36:56Z",
+    "buildId": "records-review bundle 7c6805c1bc5d",
+    "sourceCapture": "security.png"
+   }
+  },
+  {
+   "id": "security-ref",
+   "title": "Security & privacy",
+   "state": "Layout",
+   "note": "Wise edit-details sections.",
+   "reference": {
+    "path": "references/wise-edit-personal-details.jpg",
+    "scale": 3,
+    "pixelWidth": 1179,
+    "role": "Layout reference \u00b7 Wise edit personal details (Mobbin f16db631)",
+    "sourceUrl": "https://mobbin.com/screens/f16db631-ee39-4bf1-99bc-4a58eb00f421"
+   },
+   "app": {
+    "path": "native/security.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T19:36:56Z",
+    "buildId": "records-review bundle 7c6805c1bc5d",
+    "sourceCapture": "security.png"
+   }
+  },
+  {
+   "id": "password-before-after",
+   "title": "Change password before / after",
+   "state": "Empty form",
+   "note": "Before: a page sheet with a Close link and a Cancel button. After: full screen with a back circle and large title, Show/Hide inside each field, and Update password pinned.",
+   "reference": {
+    "path": "native/password-before.png",
+    "scale": 3,
+    "role": "Earlier native capture (before this change)"
+   },
+   "app": {
+    "path": "native/password.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T19:37:47Z",
+    "buildId": "records-review bundle e20db0fa3fd1",
+    "sourceCapture": "password.png"
+   }
+  },
+  {
+   "id": "password-keyboard-before-after",
+   "title": "Change password with keyboard, before / after",
+   "state": "Confirm field focused",
+   "note": "Before: the keyboard covered Update password. After: it stays above the keyboard.",
+   "reference": {
+    "path": "native/password-keyboard-before.png",
+    "scale": 3,
+    "role": "Earlier native capture (before this change)"
+   },
+   "app": {
+    "path": "native/password-keyboard.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T19:37:58Z",
+    "buildId": "records-review bundle e20db0fa3fd1",
+    "sourceCapture": "password-keyboard.png"
+   }
+  },
+  {
+   "id": "consent-error-before-after",
+   "title": "Privacy and consent, load failure, before / after",
+   "state": "Consents request fails",
+   "note": "Before: every consent read \"Pending\" and recall reminders \"Opted Out\", which misstated what the patient had agreed to. After: an inline message with Try again.",
+   "reference": {
+    "path": "native/consent-error-before.png",
+    "scale": 3,
+    "role": "Earlier native capture (before this change)"
+   },
+   "app": {
+    "path": "native/consent-error.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T19:38:36Z",
+    "buildId": "records-review bundle 4dbae4bc2284",
+    "sourceCapture": "consent-error.png"
+   }
+  },
+  {
+   "id": "consent",
+   "title": "Privacy and consent",
+   "state": "Consents loaded",
+   "note": "Existing wording and records, under the shared frame.",
+   "reference": {
+    "path": "references/wise-edit-personal-details.jpg",
+    "scale": 3,
+    "pixelWidth": 1179,
+    "role": "Layout reference \u00b7 Wise edit personal details (Mobbin f16db631)",
+    "sourceUrl": "https://mobbin.com/screens/f16db631-ee39-4bf1-99bc-4a58eb00f421"
+   },
+   "app": {
+    "path": "native/consent.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T19:39:14Z",
+    "buildId": "records-review bundle 1f3cb4b8ea1a",
+    "sourceCapture": "consent.png"
+   }
+  }
+ ]
+}

@@ -1,14 +1,14 @@
 import { useState } from "react";
-import { View, StyleSheet, ScrollView, Alert, Modal } from "react-native";
+import { View, StyleSheet, Alert, Modal } from "react-native";
 import { useRouter } from "expo-router";
 import * as Haptics from "expo-haptics";
-import { ThemedText, ListRow, Button, Badge, AppIcon, IconTile } from "@/components";
+import { ThemedText, ListRow, Button, Badge, AppIcon, IconTile, FormFrame, FormSection } from "@/components";
 import { ToggleSwitch } from "@/components/settings/ToggleSwitch";
 import { PasswordChangeForm, PasswordChangeFormData } from "@/components/forms/PasswordChangeForm";
 import { useBiometrics } from "@/features/security/biometric-hooks";
 import { useCurrentUser } from "@/features/auth/auth-store";
 import { useChangePasswordMutation, useResendVerificationMutation } from "@/features/account/account-hooks";
-import { colors, spacing, type, radius } from "@/theme";
+import { colors, spacing, radius } from "@/theme";
 import { TwoStepCard } from "@/features/security/two-step-card";
 
 export default function SecurityScreen() {
@@ -76,12 +76,9 @@ export default function SecurityScreen() {
   };
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <FormFrame title="Security & privacy">
       {/* Biometric App Lock */}
-      <View style={styles.section}>
-        <ThemedText variant="subhead" style={styles.sectionTitle}>
-          Biometric protection
-        </ThemedText>
+      <FormSection title="Biometric protection">
         <ToggleSwitch
           label={`${biometricType} app lock`}
           description={
@@ -96,13 +93,10 @@ export default function SecurityScreen() {
           disabled={!isSupported || !isEnrolled}
           icon={<AppIcon name="lock" size={18} color={colors.label} />}
         />
-      </View>
+      </FormSection>
 
       {/* Account Security */}
-      <View style={styles.section}>
-        <ThemedText variant="subhead" style={styles.sectionTitle}>
-          Login & passwords
-        </ThemedText>
+      <FormSection title="Login & passwords">
         <View>
           <ListRow
             inset="flush"
@@ -121,23 +115,20 @@ export default function SecurityScreen() {
             onPress={() => router.push("/(patient)/(tabs)/profile/sessions" as never)}
           />
         </View>
-      </View>
+      </FormSection>
 
       {/* Two-step sign-in */}
-      <View style={styles.section}>
+      <View style={styles.twoStep}>
         <TwoStepCard />
       </View>
 
       {/* Email Verification Status */}
-      <View style={styles.section}>
-        <ThemedText variant="subhead" style={styles.sectionTitle}>
-          Verified identity
-        </ThemedText>
+      <FormSection title="Verified identity">
         <View style={styles.verifyCard}>
           <View style={styles.verifyRow}>
             <View style={styles.verifyInfo}>
-              <ThemedText variant="headline">{user?.email}</ThemedText>
-              <ThemedText variant="caption" style={styles.verifySub}>
+              <ThemedText style={styles.verifyEmail} numberOfLines={1}>{user?.email}</ThemedText>
+              <ThemedText style={styles.verifySub}>
                 {user?.emailVerified ? "Primary email is verified" : "Email address requires verification"}
               </ThemedText>
             </View>
@@ -156,13 +147,10 @@ export default function SecurityScreen() {
             />
           )}
         </View>
-      </View>
+      </FormSection>
 
       {/* Privacy */}
-      <View style={styles.section}>
-        <ThemedText variant="subhead" style={styles.sectionTitle}>
-          Data privacy & legal
-        </ThemedText>
+      <FormSection title="Data privacy & legal">
         <View>
           <ListRow
             inset="flush"
@@ -173,71 +161,34 @@ export default function SecurityScreen() {
             onPress={() => router.push("/(patient)/(tabs)/profile/consent" as never)}
           />
         </View>
-      </View>
+      </FormSection>
 
-      {/* Password Change Modal */}
+      {/* Full screen, so the keyboard never covers the Update button */}
       <Modal
         visible={passwordModalVisible}
         animationType="slide"
-        presentationStyle="pageSheet"
+        presentationStyle="fullScreen"
         onRequestClose={() => setPasswordModalVisible(false)}
       >
-        <View style={styles.modalContainer}>
-          <View style={styles.modalHeader}>
-            <ThemedText variant="headline">Change password</ThemedText>
-            <Button
-              title="Close"
-              variant="ghost"
-              size="sm"
-              onPress={() => setPasswordModalVisible(false)}
-            />
-          </View>
-          <PasswordChangeForm
-            onSubmit={handlePasswordSubmit}
-            isLoading={changePassword.isPending}
-            onCancel={() => setPasswordModalVisible(false)}
-          />
-        </View>
+        <PasswordChangeForm
+          onSubmit={handlePasswordSubmit}
+          isLoading={changePassword.isPending}
+          onCancel={() => setPasswordModalVisible(false)}
+        />
       </Modal>
-    </ScrollView>
+    </FormFrame>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    backgroundColor: colors.background,
-    flex: 1,
-  },
-  content: {
-    gap: spacing.lg,
-    paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.md,
-    paddingBottom: spacing.xxl,
-  },
-  modalContainer: {
-    backgroundColor: colors.background,
-    flex: 1,
-  },
-  modalHeader: {
-    alignItems: "center",
-    borderBottomColor: colors.separator,
-    borderBottomWidth: 1,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    padding: spacing.md,
-  },
-  section: {
-    gap: spacing.xs,
-  },
-  sectionTitle: {
-    ...type.overline,
-  },
+  twoStep: { marginTop: 32 },
   verifyCard: {
     backgroundColor: colors.systemBackground,
     borderRadius: radius.lg,
     gap: spacing.sm,
     padding: spacing.md,
   },
+  verifyEmail: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.label },
   verifyInfo: {
     flex: 1,
     gap: 2,
@@ -245,10 +196,8 @@ const styles = StyleSheet.create({
   verifyRow: {
     alignItems: "center",
     flexDirection: "row",
+    gap: 12,
     justifyContent: "space-between",
   },
-  verifySub: {
-    color: colors.secondaryLabel,
-  },
+  verifySub: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
 });
-

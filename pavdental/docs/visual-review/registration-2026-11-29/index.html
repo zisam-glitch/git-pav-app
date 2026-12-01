@@ -37,5 +37,19 @@ $('grid').onclick=e=>{const c=e.target.closest('[data-index]');if(c)show(+c.data
  ['custom','Current curated reference'],['approved','Pav · approved Email verified'],
  ...Array.from({length:33},(_,i)=>[String(i+1),'Wise signup · '+(i+1)])
 ].map(([value,label])=>{const option=element('option','',label); option.value=value; return option;}));
-$('reference').onchange=e=>{if(e.target.value==='custom'){$('ref').src=pairReferenceSrc(pairs[index]);$('refLabel').textContent=pairReferenceLabel(pairs[index]);return;}$('ref').src=e.target.value==='approved'?'email-verified.png?v=optical-a885f140a697':'references/reg-'+e.target.value+'.webp';$('refLabel').textContent=e.target.value==='approved'?'Pav · approved Email verified':'Wise · Reference '+e.target.value;$('note').textContent='Alternate reference selected manually. '+pairs[index].note};$('zoom').oninput=e=>{$('viewer').style.setProperty('--shot-width',(390*e.target.value/100)+'px');$('zoomValue').textContent=e.target.value+'%'};$('upload').onchange=e=>{const f=e.target.files[0];if(!f)return;if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(f);$('ref').src=objectUrl;$('refLabel').textContent=f.name;$('reference').value=''};$('open').onclick=()=>show(0);$('close').onclick=()=>$('viewer').close();function step(d){index=(index+d+pairs.length)%pairs.length;render()}$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);document.onkeydown=e=>{if(!$('viewer').open||['SELECT','INPUT'].includes(e.target.tagName))return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)};for(const [from,to] of [[$('leftScroll'),$('rightScroll')],[$('rightScroll'),$('leftScroll')]])from.onscroll=()=>{if(!$('sync').checked||syncing)return;syncing=true;to.scrollTop=from.scrollTop;to.scrollLeft=from.scrollLeft;requestAnimationFrame(()=>syncing=false)};
+const numberedReferences=Array.from({length:33},(_,i)=>({value:String(i+1),src:'references/reg-'+(i+1)+'.webp',label:'Wise · Reference '+(i+1)}));
+$('reference').onchange=e=>{
+ if(e.target.value==='custom'){
+  $('ref').src=pairReferenceSrc(pairs[index]); $('refLabel').textContent=pairReferenceLabel(pairs[index]); return;
+ }
+ if(e.target.value==='approved'){
+  $('ref').src='email-verified.png?v=optical-a885f140a697'; $('refLabel').textContent='Pav · approved Email verified';
+ } else {
+  const selected=numberedReferences.find(item=>item.value===e.target.value);
+  if(!selected)return;
+  $('ref').src=selected.src; $('refLabel').textContent=selected.label;
+ }
+ $('note').textContent='Alternate reference selected manually. '+pairs[index].note;
+};
+$('zoom').oninput=e=>{$('viewer').style.setProperty('--shot-width',(390*e.target.value/100)+'px');$('zoomValue').textContent=e.target.value+'%'};$('upload').onchange=e=>{const f=e.target.files[0];if(!f)return;if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(f);$('ref').src=objectUrl;$('refLabel').textContent=f.name;$('reference').value=''};$('open').onclick=()=>show(0);$('close').onclick=()=>$('viewer').close();function step(d){index=(index+d+pairs.length)%pairs.length;render()}$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);document.onkeydown=e=>{if(!$('viewer').open||['SELECT','INPUT'].includes(e.target.tagName))return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)};for(const [from,to] of [[$('leftScroll'),$('rightScroll')],[$('rightScroll'),$('leftScroll')]])from.onscroll=()=>{if(!$('sync').checked||syncing)return;syncing=true;to.scrollTop=from.scrollTop;to.scrollLeft=from.scrollLeft;requestAnimationFrame(()=>syncing=false)};
 </script></html>

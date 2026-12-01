@@ -39,7 +39,7 @@ test('registration review renders all pairs and treats labels as text', () => {
     return nodes.get(id);
   } };
   const page = fs.readFileSync(path.join(__dirname, '../../visual-review/registration-2026-11-29/index.html'), 'utf8');
-  const script = page.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const script = page.match(/<script>([\s\S]*?)<\/script>/i)[1];
   assert.doesNotMatch(script, /\.innerHTML\s*=/);
   const context = vm.createContext({ document, URL, requestAnimationFrame: callback => callback() });
   vm.runInContext(script, context);
@@ -55,6 +55,10 @@ test('registration review renders all pairs and treats labels as text', () => {
   assert.match(nodes.get('current').src, /registration-email\.png/);
   nodes.get('next').onclick();
   assert.match(nodes.get('current').src, /registration-name\.png/);
+  nodes.get('reference').onchange({ target: { value: '23' } });
+  assert.equal(nodes.get('ref').src, 'references/reg-23.webp');
+  nodes.get('reference').onchange({ target: { value: '<script>alert(1)</script>' } });
+  assert.equal(nodes.get('ref').src, 'references/reg-23.webp');
   nodes.get('close').onclick();
   assert.equal(nodes.get('viewer').open, false);
 });

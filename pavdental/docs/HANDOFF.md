@@ -4,7 +4,7 @@
 
 Implementation commit: [`bbd10e1`](https://github.com/zisam-glitch/git-pav-app/commit/bbd10e1) (`feat(mobile): refine native auth, home, icons and bookings`). The following documentation/evidence commit packages this handoff and the portable review workflow.
 
-For the next implementation session, use the [complete Claude continuation prompt](CLAUDE-NEXT-PROMPT.md). The CodeQL review-tooling follow-up is recorded in [VALIDATION.md](VALIDATION.md).
+For the next implementation session, use the [complete Claude continuation prompt](CLAUDE-NEXT-PROMPT.md). The CodeQL review-tooling follow-up and narrowly scoped cross-spawn security lockfile update across the four apps are recorded in [VALIDATION.md](VALIDATION.md).
 
 ## Start here
 

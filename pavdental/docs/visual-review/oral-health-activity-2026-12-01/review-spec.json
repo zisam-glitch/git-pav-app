@@ -1,0 +1,110 @@
+{
+ "title": "Pav Dental · Oral health activity comparison",
+ "buildLabel": "Native iOS prebuild shell · iPhone 17 Pro · iOS 26.5 · 1 December 2026",
+ "note": "Wise detail patterns adapted to the oral health activity screen. References are financial; compare header, sections and rows. App screens are native captures with isolated synthetic data.",
+ "pairs": [
+  {
+   "id": "before-after",
+   "title": "Before / after",
+   "state": "Same synthetic data",
+   "note": "Before: four bordered cards, an 84-day countdown, duration bars and two gauge tiles. After: titled sections, a recall row with Book early, an AM/PM week grid and label/value measurements.",
+   "reference": {
+    "path": "native/activity-before.png",
+    "scale": 3,
+    "role": "Earlier native capture (before this change)"
+   },
+   "app": {
+    "path": "native/activity-populated.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T08:19:59Z",
+    "buildId": "records-review bundle 311d8e815038",
+    "sourceCapture": "activity-populated.png"
+   }
+  },
+  {
+   "id": "populated",
+   "title": "Oral health activity",
+   "state": "Recall set, Monday logged, measures recorded",
+   "note": "Back circle, large title and section rhythm follow the accepted Pav/Wise detail pattern.",
+   "reference": {
+    "path": "references/wise-review-details.jpg",
+    "scale": 3,
+    "pixelWidth": 1179,
+    "role": "Layout reference · Wise review details (Mobbin f990eb35)",
+    "sourceUrl": "https://mobbin.com/screens/f990eb35-85c9-41e4-9a75-4f11cd79e79c"
+   },
+   "app": {
+    "path": "native/activity-populated.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T08:19:59Z",
+    "buildId": "records-review bundle 311d8e815038",
+    "sourceCapture": "activity-populated.png"
+   }
+  },
+  {
+   "id": "scrolled",
+   "title": "Scrolled",
+   "state": "Measurements and dentist advice",
+   "note": "Measurements use Wise label/value rows. Content now clips below the status bar.",
+   "reference": {
+    "path": "references/wise-detail-values.jpg",
+    "scale": 3,
+    "pixelWidth": 1179,
+    "role": "Layout reference · Wise schedule details (Mobbin db8670cd)",
+    "sourceUrl": "https://mobbin.com/screens/db8670cd-2c24-4da9-83cb-2c72d81dab19"
+   },
+   "app": {
+    "path": "native/activity-scrolled.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T08:20:12Z",
+    "buildId": "records-review bundle 311d8e815038",
+    "sourceCapture": "activity-scrolled.png"
+   }
+  },
+  {
+   "id": "new",
+   "title": "New patient",
+   "state": "No recall, nothing logged, nothing measured",
+   "note": "Every empty value says so in words; nothing is filled in.",
+   "reference": {
+    "path": "references/wise-review-details.jpg",
+    "scale": 3,
+    "pixelWidth": 1179,
+    "role": "Layout reference · Wise review details (Mobbin f990eb35)",
+    "sourceUrl": "https://mobbin.com/screens/f990eb35-85c9-41e4-9a75-4f11cd79e79c"
+   },
+   "app": {
+    "path": "native/activity-new.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T08:21:15Z",
+    "buildId": "records-review bundle 842cb215b6e0",
+    "sourceCapture": "activity-new.png"
+   }
+  },
+  {
+   "id": "error",
+   "title": "Initial error",
+   "state": "Request failed, nothing cached",
+   "note": "Plain alert with Try again, in the screen layout instead of a separate error page.",
+   "reference": {
+    "path": "references/wise-review-details.jpg",
+    "scale": 3,
+    "pixelWidth": 1179,
+    "role": "Layout reference · Wise review details (Mobbin f990eb35)",
+    "sourceUrl": "https://mobbin.com/screens/f990eb35-85c9-41e4-9a75-4f11cd79e79c"
+   },
+   "app": {
+    "path": "native/activity-error.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T08:22:04Z",
+    "buildId": "records-review bundle c934f6a5e08c",
+    "sourceCapture": "activity-error.png"
+   }
+  }
+ ]
+}

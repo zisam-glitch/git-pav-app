@@ -1,31 +1,50 @@
-import { View, StyleSheet, ScrollView } from "react-native";
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
-import { ThemedText, Card, Button, AppIcon, Badge, ErrorState, Skeleton } from "@/components";
-import { colors, spacing, radius } from "@/theme";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { AppIcon, Button, FlowHeader, Skeleton, ThemedText } from "@/components";
+import { usePullToRefresh } from "@/lib/pull-to-refresh";
+import { colors, spacing } from "@/theme";
 import { useLogBrushingMutation, useOralHealthInsights } from "@/features/hooks/use-dental-api";
-import { currentBrushingSlot } from "@/features/records/brushing";
+import { currentBrushingSlot, isSlotLogged, sessionsLogged, weeklyBrushing } from "@/features/records/brushing";
+import { recallSummary } from "@/features/records/records-summary";
+
+// Oral health activity. Header and title follow the accepted Pav/Wise
+// detail pattern; rows and label/value pairs follow Wise account details.
+// Every figure comes from the API. Clinical measurements are only shown
+// when a clinician recorded them; nothing is filled in with healthy-looking
+// defaults (MC-4).
+
+const num = (...values: unknown[]): number | null =>
+  (values.find((v) => typeof v === "number" && Number.isFinite(v)) as number | undefined) ?? null;
+
+function Measure({ label, value }: { label: string; value: number | null }) {
+  return <View style={styles.measure} accessible accessibilityLabel={`${label}: ${value === null ? "not recorded" : `${value}%`}`}>
+    <View style={styles.rowText}>
+      <ThemedText style={styles.rowTitle}>{label}</ThemedText>
+      <ThemedText style={styles.rowSubtitle}>{value === null ? "Not recorded" : "Recorded at your last check-up"}</ThemedText>
+    </View>
+    <ThemedText style={styles.measureValue}>{value === null ? "—" : `${value}%`}</ThemedText>
+  </View>;
+}
+
+function SessionDot({ done, label }: { done: boolean; label: string }) {
+  return <View accessible accessibilityLabel={`${label}: ${done ? "logged" : "not logged"}`} style={[styles.dot, done && styles.dotDone]}>
+    {done && <AppIcon name="check" size={14} color={colors.onInk} />}
+  </View>;
+}
 
 export default function OralHealthInsightsScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const refresh = usePullToRefresh();
   const { data: insightsData, isLoading, isError, refetch } = useOralHealthInsights();
   const logBrushing = useLogBrushingMutation();
   const slot = currentBrushingSlot();
+  const loaded = insightsData !== undefined && insightsData !== null;
 
-  // Every figure here comes from the API. Clinical measurements (plaque,
-  // bleeding on probing, recall) are only shown when a clinician recorded them;
-  // nothing is filled in with healthy-looking defaults (MC-4).
-  const weeklyData: { day: string; am: boolean; pm: boolean; durationSec: number }[] =
-    Array.isArray(insightsData?.weeklyBrushing)
-      ? insightsData.weeklyBrushing.map((m: any) => ({
-          day: m.day || m.dayLabel || "",
-          am: Boolean(m.am ?? m.brushedMorning),
-          pm: Boolean(m.pm ?? m.brushedEvening),
-          durationSec: Number(m.durationSec) || 0,
-        }))
-      : [];
-
-  const num = (...values: unknown[]): number | null =>
-    (values.find((v) => typeof v === "number" && Number.isFinite(v)) as number | undefined) ?? null;
+  const week = weeklyBrushing(insightsData);
+  const { logged, possible } = sessionsLogged(week);
+  const slotLogged = isSlotLogged(week, slot);
   const plaqueIndex = num(insightsData?.plaqueIndexPercent, insightsData?.summary?.plaqueIndex);
   const bleedingIndex = num(insightsData?.bleedingPercent, insightsData?.summary?.bleedingIndex);
   const adherenceRate = num(insightsData?.summary?.adherencePercent);
@@ -34,363 +53,126 @@ export default function OralHealthInsightsScreen() {
     typeof insightsData?.practitionerAdvice === "string" && insightsData.practitionerAdvice.trim()
       ? insightsData.practitionerAdvice.trim()
       : null;
+  const sessionName = slot.session === "am" ? "morning" : "evening";
+  const book = () => router.push("/(patient)/booking/service-catalog" as never);
 
-  if (isLoading) {
-    return (
-      <View style={styles.container}>
-        <View style={styles.content}>
-          <Skeleton height={140} />
-          <Skeleton height={200} />
-        </View>
-      </View>
-    );
-  }
+  return <View style={[styles.screen, { paddingTop: insets.top }]}>
+    <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }]}
+      refreshControl={<RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.onRefresh} />}>
+      <FlowHeader insetHandled />
+      <ThemedText accessibilityRole="header" style={styles.title}>Oral health activity</ThemedText>
+      <ThemedText style={styles.summary}>Your brushing log and the measurements your dentist records.</ThemedText>
 
-  if (isError && insightsData === undefined) {
-    return (
-      <View style={styles.container}>
-        <ErrorState
-          message="We couldn't load your insights. Check your connection and try again."
-          onRetry={() => refetch()}
-        />
-      </View>
-    );
-  }
+      {isError && <View style={styles.notice}>
+        <ThemedText accessibilityRole="alert" style={styles.rowSubtitle}>
+          {loaded ? "We couldn’t refresh your activity. Showing the last update." : "We couldn't load your insights. Check your connection and try again."}
+        </ThemedText>
+        <Pressable accessibilityRole="button" accessibilityLabel="Try again" onPress={() => refetch()} style={styles.linkTarget}>
+          <ThemedText style={styles.link}>Try again</ThemedText>
+        </Pressable>
+      </View>}
 
-  return (
-    <View style={styles.container}>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        {/* Header */}
-        <View style={styles.header}>
-          <ThemedText variant="largeTitle" style={styles.title}>
-            Oral health insights
-          </ThemedText>
-          <ThemedText variant="subhead" style={styles.subtitle}>
-            Your brushing log and the measurements your dentist records.
-          </ThemedText>
-        </View>
+      {isLoading && !loaded && <View accessibilityLabel="Loading your activity" style={styles.loading}>
+        <Skeleton height={72} borderRadius={16} /><Skeleton height={160} borderRadius={16} /><Skeleton height={120} borderRadius={16} />
+      </View>}
 
-        {/* Recall Countdown Hero (Neo Financial Style) */}
-        <Card style={styles.recallCard}>
-          <View style={styles.recallTop}>
-            <View>
-              <ThemedText variant="caption" style={styles.recallSub}>Preventive recall cycle</ThemedText>
-              <ThemedText variant="largeTitle" style={styles.recallDays}>
-                {recallDays === null ? "Not set" : `${recallDays} days`}
-              </ThemedText>
-              <ThemedText variant="caption" style={styles.recallTarget}>
-                {recallDays === null ? "Your dentist will set your recall at your next visit" : "Until your next recall"}
-              </ThemedText>
-            </View>
+      {loaded && <>
+        <ThemedText accessibilityRole="header" style={styles.sectionTitle}>Next check-up</ThemedText>
+        <View style={styles.row}>
+          <View style={styles.rowIcon}><AppIcon name="calendar" size={24} color={colors.ink} /></View>
+          <View style={styles.rowText}>
+            <ThemedText style={styles.rowTitle}>{recallDays === null ? "Not set yet" : recallSummary({ data: insightsData }).replace(/^Next check-up due/, "Due")}</ThemedText>
+            <ThemedText style={styles.rowSubtitle}>
+              {recallDays === null ? "Your dentist will set your recall at your next visit" : "Recall set by your dentist"}
+            </ThemedText>
           </View>
+          <Pressable accessibilityRole="button" accessibilityLabel={recallDays === null ? "Book a check-up" : "Book early"} onPress={book}
+            style={({ pressed }) => [styles.pill, pressed && styles.pressed]}>
+            <ThemedText style={styles.pillLabel}>{recallDays === null ? "Book" : "Book early"}</ThemedText>
+          </Pressable>
+        </View>
 
-          <View style={styles.divider} />
-
-          <View style={styles.recallBottom}>
-            <Button
-              title="Book early"
-              arrow
+        <View style={styles.sectionHeading}>
+          <ThemedText accessibilityRole="header" style={styles.sectionTitleInline}>Brushing this week</ThemedText>
+          {week.length > 0 && <ThemedText style={styles.rowSubtitle}>
+            {adherenceRate !== null ? `${adherenceRate}% goal met` : `${logged} of ${possible} logged`}
+          </ThemedText>}
+        </View>
+        <ThemedText style={styles.rowSubtitle}>2 sessions daily (AM + PM, 2 mins each). Goal: 4 mins/day.</ThemedText>
+        {week.length > 0 && <View style={styles.week}>
+          <View style={styles.weekLabels} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+            <ThemedText style={styles.weekLabel}>AM</ThemedText>
+            <ThemedText style={styles.weekLabel}>PM</ThemedText>
+          </View>
+          {week.map((d) => <View key={d.day} style={styles.weekDay}>
+            <SessionDot done={d.am} label={`${d.day} morning`} />
+            <SessionDot done={d.pm} label={`${d.day} evening`} />
+            <ThemedText style={[styles.dayLabel, d.day === slot.day && styles.today]}>{d.day}</ThemedText>
+          </View>)}
+        </View>}
+        {logged === 0 && <ThemedText style={[styles.rowSubtitle, styles.emptyWeek]}>No brushing sessions logged this week.</ThemedText>}
+        {slotLogged
+          ? <View style={styles.loggedRow} accessible accessibilityLabel={`This ${sessionName}'s brush is logged`}>
+              <AppIcon name="checkCircle" size={20} color={colors.success} />
+              <ThemedText style={styles.loggedLabel}>This {sessionName}’s brush is logged</ThemedText>
+            </View>
+          : <Button
+              title={slot.session === "am" ? "Log this morning's brush (2 min)" : "Log this evening's brush (2 min)"}
               variant="secondary"
-              size="sm"
-              onPress={() => router.push("/(patient)/booking/service-catalog" as any)}
-            />
-          </View>
-        </Card>
+              loading={logBrushing.isPending}
+              disabled={logBrushing.isPending}
+              onPress={() => logBrushing.mutate({ ...slot, durationSec: 120 })}
+              style={styles.logButton}
+            />}
+        {logBrushing.isError && <ThemedText accessibilityRole="alert" style={styles.errorText}>That didn't save. Please try again.</ThemedText>}
 
-        {/* Weekly AM / PM Brushing Bar Chart */}
-        <Card style={styles.chartCard}>
-          <View style={styles.chartHeaderRow}>
-            <ThemedText variant="headline">Weekly brushing adherence</ThemedText>
-            {adherenceRate !== null ? <Badge label={`${adherenceRate}% Goal Met`} variant="info" /> : null}
-          </View>
-          <ThemedText variant="caption" style={styles.muted}>
-            2 sessions daily (AM + PM, 2 mins each). Goal: 4 mins/day.
-          </ThemedText>
+        <ThemedText accessibilityRole="header" style={styles.sectionTitle}>Measured at your check-up</ThemedText>
+        <Measure label="Plaque index" value={plaqueIndex} />
+        <Measure label="Bleeding on probe" value={bleedingIndex} />
 
-          {weeklyData.length === 0 ? (
-            <ThemedText variant="body" style={styles.muted}>
-              No brushing sessions logged yet.
-            </ThemedText>
-          ) : null}
-
-          <Button
-            title={slot.session === "am" ? "Log this morning's brush (2 min)" : "Log this evening's brush (2 min)"}
-            variant="secondary"
-            size="sm"
-            loading={logBrushing.isPending}
-            onPress={() => logBrushing.mutate({ ...slot, durationSec: 120 })}
-          />
-          {logBrushing.isError ? (
-            <ThemedText variant="caption" style={styles.muted} accessibilityRole="alert">
-              That didn't save. Please try again.
-            </ThemedText>
-          ) : null}
-
-          {/* Bar Columns */}
-          <View style={styles.barsContainer}>
-            {weeklyData.map((item: { day: string; am: boolean; pm: boolean; durationSec: number }) => {
-              const heightPercent = Math.min(100, (item.durationSec / 240) * 100);
-              const isGoalMet = item.am && item.pm;
-              return (
-                <View key={item.day} style={styles.barCol}>
-                  <View style={styles.barTrack}>
-                    <View
-                      style={[
-                        styles.barFill,
-                        { height: `${heightPercent}%` },
-                        !isGoalMet && styles.barFillPartial,
-                      ]}
-                    />
-                  </View>
-                  <ThemedText variant="caption" style={styles.dayLabel}>
-                    {item.day}
-                  </ThemedText>
-                  <View style={styles.amPmDots}>
-                    <View style={[styles.dot, item.am && styles.dotActive]} />
-                    <View style={[styles.dot, item.pm && styles.dotActive]} />
-                  </View>
-                </View>
-              );
-            })}
-          </View>
-
-          <View style={styles.chartLegend}>
-            <View style={styles.legendItem}>
-              <View style={[styles.dot, styles.dotActive]} />
-              <ThemedText variant="caption" style={styles.legendText}>Completed (2 mins)</ThemedText>
-            </View>
-            <View style={styles.legendItem}>
-              <View style={[styles.dot, styles.dotMissing]} />
-              <ThemedText variant="caption" style={styles.legendText}>Missed session</ThemedText>
-            </View>
-          </View>
-        </Card>
-
-        {/* Clinical Health Gauges */}
-        <View style={styles.gaugesGrid}>
-          <Card style={styles.gaugeCard}>
-            <ThemedText variant="caption" style={styles.gaugeSub}>Plaque index</ThemedText>
-            <ThemedText variant="largeTitle" style={styles.gaugeNum}>
-              {plaqueIndex === null ? "—" : `${plaqueIndex}%`}
-            </ThemedText>
-            <ThemedText variant="caption" style={styles.muted}>
-              {plaqueIndex === null ? "Not recorded" : "Recorded at your last check-up"}
-            </ThemedText>
-          </Card>
-
-          <Card style={styles.gaugeCard}>
-            <ThemedText variant="caption" style={styles.gaugeSub}>Bleeding on probe</ThemedText>
-            <ThemedText variant="largeTitle" style={styles.gaugeNum}>
-              {bleedingIndex === null ? "—" : `${bleedingIndex}%`}
-            </ThemedText>
-            <ThemedText variant="caption" style={styles.muted}>
-              {bleedingIndex === null ? "Not recorded" : "Recorded at your last check-up"}
-            </ThemedText>
-          </Card>
-        </View>
-
-        {advice ? (
-          <Card style={styles.adviceCard}>
-            <View style={styles.adviceHeaderRow}>
-              <AppIcon name="userCheck" size={18} color={colors.ink} />
-              <ThemedText variant="headline">Advice from your dentist</ThemedText>
-            </View>
-            <ThemedText variant="body" style={styles.adviceBody}>
-              {advice}
-            </ThemedText>
-          </Card>
-        ) : null}
-      </ScrollView>
-    </View>
-  );
+        {advice && <>
+          <ThemedText accessibilityRole="header" style={styles.sectionTitle}>Advice from your dentist</ThemedText>
+          <ThemedText style={styles.advice}>{advice}</ThemedText>
+        </>}
+      </>}
+    </ScrollView>
+  </View>;
 }
 
 const styles = StyleSheet.create({
-  adviceBody: {
-    color: colors.label,
-    lineHeight: 20,
-    marginTop: spacing.xs,
-  },
-  adviceCard: {
-    borderCurve: "continuous",
-    borderColor: colors.separator,
-    borderRadius: radius.xl,
-    borderWidth: 1,
-    gap: spacing.xs,
-    padding: spacing.md,
-  },
-  adviceHeaderRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.xs,
-  },
-  amPmDots: {
-    flexDirection: "row",
-    gap: 3,
-    marginTop: 2,
-  },
-  barCol: {
-    alignItems: "center",
-    flex: 1,
-    gap: 4,
-    minWidth: 20,
-  },
-  barFill: {
-    backgroundColor: colors.ink,
-    borderRadius: radius.sm,
-    width: "100%",
-  },
-  barFillPartial: {
-    backgroundColor: colors.warning,
-  },
-  barTrack: {
-    alignItems: "center",
-    backgroundColor: colors.inkSubtle,
-    borderRadius: radius.sm,
-    height: 120,
-    justifyContent: "flex-end",
-    overflow: "hidden",
-    width: 24,
-  },
-  barsContainer: {
-    alignItems: "flex-end",
-    flexDirection: "row",
-    height: 150,
-    justifyContent: "space-between",
-    marginTop: spacing.md,
-  },
-  chartCard: {
-    borderCurve: "continuous",
-    borderColor: colors.separator,
-    borderRadius: radius.xl,
-    borderWidth: 1,
-    gap: spacing.xs,
-    padding: spacing.md,
-  },
-  chartHeaderRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  chartLegend: {
-    borderTopColor: colors.separator,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: spacing.sm,
-    marginTop: spacing.sm,
-    paddingTop: spacing.xs,
-  },
-  container: {
-    backgroundColor: colors.background,
-    flex: 1,
-  },
-  content: {
-    gap: spacing.md,
-    paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.md,
-    paddingBottom: spacing.xxl,
-  },
-  dayLabel: {
-    color: colors.secondaryLabel,
-    fontSize: 11,
-    fontWeight: "600",
-  },
-  divider: {
-    backgroundColor: colors.separator,
-    height: StyleSheet.hairlineWidth,
-    marginVertical: spacing.xs,
-  },
-  dot: {
-    backgroundColor: colors.separator,
-    borderRadius: radius.full,
-    height: 6,
-    width: 6,
-  },
-  dotActive: {
-    backgroundColor: colors.success,
-  },
-  dotMissing: {
-    backgroundColor: colors.inkSubtle,
-  },
-  gaugeCard: {
-    borderCurve: "continuous",
-    borderColor: colors.separator,
-    borderRadius: radius.xl,
-    borderWidth: 1,
-    flex: 1,
-    gap: 2,
-    padding: spacing.md,
-  },
-  gaugeNum: {
-    color: colors.ink,
-    fontSize: 28,
-    fontWeight: "700",
-  },
-  gaugeSub: {
-    color: colors.secondaryLabel,
-    fontSize: 11,
-    fontWeight: "700",
-  },
-  gaugesGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: spacing.sm,
-  },
-  header: {
-    gap: spacing.xxs,
-  },
-  legendItem: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: 4,
-  },
-  legendText: {
-    color: colors.secondaryLabel,
-  },
-  muted: {
-    color: colors.secondaryLabel,
-    lineHeight: 18,
-  },
-  recallBottom: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  recallCard: {
-    borderCurve: "continuous",
-    borderColor: colors.separator,
-    borderRadius: radius.xl,
-    borderWidth: 1,
-    gap: spacing.sm,
-    padding: spacing.md,
-  },
-  recallDays: {
-    color: colors.ink,
-    fontSize: 34,
-    fontWeight: "700",
-    letterSpacing: -1,
-  },
-  recallSub: {
-    color: colors.secondaryLabel,
-    fontSize: 11,
-    fontWeight: "700",
-  },
-  recallTarget: {
-    color: colors.secondaryLabel,
-  },
-  recallTop: {
-    alignItems: "flex-start",
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  subtitle: {
-    color: colors.secondaryLabel,
-    lineHeight: 20,
-  },
-  title: {
-    color: colors.label,
-    fontWeight: "700",
-    letterSpacing: -0.5,
-  },
+  screen: { flex: 1, backgroundColor: colors.background },
+  content: { paddingHorizontal: spacing.gutter },
+  title: { fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "600", marginTop: 16 },
+  summary: { fontSize: 16, lineHeight: 24, color: colors.secondaryLabel, marginTop: 8 },
+  notice: { gap: 4, marginTop: 16 },
+  linkTarget: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
+  link: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "600", textDecorationLine: "underline" },
+  loading: { gap: 16, marginTop: 32 },
+  sectionTitle: { fontSize: 22, lineHeight: 28, letterSpacing: -0.3, fontWeight: "600", marginTop: 32, marginBottom: 8 },
+  sectionHeading: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 12, marginTop: 32, marginBottom: 4 },
+  sectionTitleInline: { fontSize: 22, lineHeight: 28, letterSpacing: -0.3, fontWeight: "600", flexShrink: 1 },
+  row: { flexDirection: "row", alignItems: "center", gap: 16, minHeight: 72, paddingVertical: 12 },
+  rowIcon: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, borderColor: "#D6D6D3", alignItems: "center", justifyContent: "center" },
+  rowText: { flex: 1, gap: 2 },
+  rowTitle: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.label },
+  rowSubtitle: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
+  pill: { minHeight: 32, paddingHorizontal: 12, borderRadius: 16, backgroundColor: colors.accentSubtle, justifyContent: "center" },
+  pillLabel: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: colors.ink },
+  pressed: { opacity: 0.7 },
+  week: { flexDirection: "row", alignItems: "flex-start", gap: 4, marginTop: 16, padding: 12, borderRadius: 16, backgroundColor: colors.systemBackground },
+  weekLabels: { width: 28, gap: 8 },
+  weekLabel: { height: 32, lineHeight: 32, fontSize: 12, fontWeight: "600", color: colors.secondaryLabel },
+  weekDay: { flex: 1, alignItems: "center", gap: 8 },
+  dot: { width: 32, height: 32, borderRadius: 16, borderWidth: 1, borderColor: "#D6D6D3", backgroundColor: colors.background, alignItems: "center", justifyContent: "center" },
+  dotDone: { backgroundColor: colors.ink, borderColor: colors.ink },
+  dayLabel: { fontSize: 12, lineHeight: 16, color: colors.secondaryLabel },
+  today: { color: colors.ink, fontWeight: "700" },
+  emptyWeek: { marginTop: 8 },
+  logButton: { marginTop: 16 },
+  loggedRow: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 48, marginTop: 8 },
+  loggedLabel: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.success },
+  errorText: { fontSize: 14, lineHeight: 20, color: colors.danger, marginTop: 8 },
+  measure: { flexDirection: "row", alignItems: "center", gap: 16, minHeight: 64, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.separator },
+  measureValue: { fontSize: 20, lineHeight: 26, fontWeight: "600", color: colors.ink },
+  advice: { fontSize: 16, lineHeight: 24, color: colors.label },
 });

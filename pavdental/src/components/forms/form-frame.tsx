@@ -16,14 +16,16 @@ interface FormFrameProps {
   children?: ReactNode;
   /** Pinned under the scrolling fields: the save button. */
   footer?: ReactNode;
+  /** Close action when the screen is a modal; defaults to going back. */
+  onBack?: () => void;
 }
 
-export function FormFrame({ title, summary, children, footer }: FormFrameProps) {
+export function FormFrame({ title, summary, children, footer, onBack }: FormFrameProps) {
   const insets = useSafeAreaInsets();
   return (
     <KeyboardAvoidingView style={[styles.screen, { paddingTop: insets.top }]} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <FlowHeader insetHandled />
+        <FlowHeader insetHandled onBack={onBack} />
         <ThemedText accessibilityRole="header" style={styles.title}>{title}</ThemedText>
         {summary ? <ThemedText style={styles.summary}>{summary}</ThemedText> : null}
         {children}

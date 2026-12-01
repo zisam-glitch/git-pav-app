@@ -47,7 +47,8 @@ export default function TreatmentPlanDetailScreen() {
     hash: string;
     signerName: string;
   } | null>(null);
-  const [consentChecked, setConsentChecked] = useState(true);
+  // Owner decision (1 Dec 2026): the read confirmation is an active choice, so the box starts unticked.
+  const [consentChecked, setConsentChecked] = useState(false);
   const [toast, setToast] = useState<{ message: string; tone: "success" | "error" } | null>(null);
 
   useEffect(() => {
@@ -268,7 +269,7 @@ export default function TreatmentPlanDetailScreen() {
             title="Review this plan"
             size="lg"
             style={styles.footerBtn}
-            onPress={() => setShowSignSheet(true)}
+            onPress={() => { setConsentChecked(false); setShowSignSheet(true); }}
           />
           <Button
             title="Decline"

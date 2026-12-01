@@ -1,6 +1,6 @@
 # Pav Dental treatment plans · 1 December 2026
 
-Scope: the plans list (`src/app/(patient)/records/plans.tsx`) and the main layout of plan detail (`plans/[id].tsx`). The read-confirmation sheet, decline sheet, biometric check, signing request and booking hand-off keep their existing logic and wording. The only change in the confirm sheet is the tooth number fix described below.
+Scope: the plans list (`src/app/(patient)/records/plans.tsx`) and the main layout of plan detail (`plans/[id].tsx`). The decline sheet, biometric check, signing request and booking hand-off keep their existing logic and wording. The confirm sheet changes in two ways: it shows UK tooth numbers, and its read box starts unticked (owner decision, below).
 
 ## References
 
@@ -27,9 +27,9 @@ All Wise references are layout-only:
 - **Tooth numbers in the confirm sheet:** the sheet's item recap showed the internal Universal number ("White filling (#3)"). It now uses the same UK number as the rest of the app ("White filling (Tooth 16)").
 - **Loading and errors:** loading, initial error and "no longer available" render under the back button inside the screen. A failed refresh shows a notice.
 
-## For the owner: pre-ticked read box
+## Owner decision: read box starts unticked
 
-The confirm sheet's "I have read this treatment plan" box starts **ticked** (`useState(true)`), so Confirm works straight away. This was **not changed**, because it's a legal/clinical decision under AGENTS.md. Recommendation: start it unticked so the confirmation is an active choice.
+The confirm sheet's "I have read this treatment plan" box used to start ticked, so Confirm worked straight away. On 1 December 2026 the owner decided it should start **unticked**. The box now resets to unticked every time the sheet opens, and Confirm stays disabled ("Tick the box to confirm") until the patient ticks it. The legal wording, biometric check and signing request are unchanged. Native captures: `native/confirm-sheet.png` (unticked) and `native/confirm-sheet-ticked.png`.
 
 ## Evidence
 
@@ -40,7 +40,7 @@ Native captures from the compatible prebuild shell (iPhone 17 Pro, iOS 26.5, 3x)
 | Before (earlier code) | `native/plans-before.png`, `native/detail-before.png`, `native/sheet-before.png` |
 | List | `native/plans-list.png` (one edit before final; only the detail-screen spacing changed afterwards) |
 | Detail | `native/plan-detail.png` |
-| Confirm sheet | `native/confirm-sheet.png` |
+| Confirm sheet | `native/confirm-sheet.png` (unticked), `native/confirm-sheet-ticked.png` |
 | Empty | `native/plans-empty.png` |
 | Initial error | `native/plans-error.png` |
 
@@ -49,6 +49,6 @@ The empty state keeps the existing line illustration. Replacing it with art in t
 ## Tests
 
 - **Existing:** `treatment-plan.test.tsx` (6 tests: opened plan only, earlier answer, missing id, load error, decline confirm, decline failure) passes unchanged.
-- **New:** `treatment-plans-list.test.tsx` has 5 tests covering status wording, list order, total, status and navigation, all four list states, item tooth numbers with no percentage or "authorization", and confirming through the sheet with UK tooth numbers.
+- **New:** `treatment-plans-list.test.tsx` has 5 tests covering status wording, list order, total, status and navigation, all four list states, item tooth numbers with no percentage or "authorization", and confirming through the sheet with UK tooth numbers, which now requires ticking the box first (Confirm is disabled and does not sign before then).
 
 Not covered: larger text, small phones, Android, and real biometric or signing calls against a live backend.

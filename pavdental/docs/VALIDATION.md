@@ -47,4 +47,4 @@ Stacked on the tooth chart branch. `npx tsc --noEmit` passed. `npm run lint`: 0 
 
 ## Treatment plans pass (1 December 2026)
 
-Stacked on the oral health activity branch. `npx tsc --noEmit` passed. `npm run lint`: 0 errors, 102 warnings. All 83 `test:all` steps passed, including 53 component suites / 300 tests. The existing `treatment-plan.test.tsx` passes unchanged, and the new `treatment-plans-list.test.tsx` adds 5 tests. Native captures and the open owner decision (the pre-ticked read box) are in `visual-review/treatment-plans-2026-12-01/`.
+Stacked on the oral health activity branch. `npx tsc --noEmit` passed. `npm run lint`: 0 errors, 102 warnings. All 83 `test:all` steps passed, including 53 component suites / 300 tests. The existing `treatment-plan.test.tsx` passes unchanged, and the new `treatment-plans-list.test.tsx` adds 5 tests. Following the owner's decision, the read box starts unticked; the test now checks that Confirm is disabled and does not sign before the tick. A rerun after that change passed all 83 steps. Native captures are in `visual-review/treatment-plans-2026-12-01/`.

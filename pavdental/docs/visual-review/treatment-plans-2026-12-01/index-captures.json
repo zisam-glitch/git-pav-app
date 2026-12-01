@@ -122,7 +122,7 @@
       "id": "sheet-before-after",
       "title": "Confirm sheet before / after",
       "state": "Sheet opened from Review this plan",
-      "note": "Only change: item tooth numbers now read \"Tooth 16\" instead of the internal \"#3\". Legal wording, gating and the pre-ticked box are unchanged (see notes).",
+      "note": "Item tooth numbers now read \"Tooth 16\" instead of the internal \"#3\". By owner decision the read box now starts unticked, so Confirm stays disabled until the patient ticks it. Legal wording is unchanged.",
       "reference": {
         "path": "native/sheet-before.png",
         "scale": 3,
@@ -137,13 +137,41 @@
         "path": "native/confirm-sheet.png",
         "scale": 3,
         "status": "current",
-        "capturedAt": "2026-12-01T08:32:04Z",
-        "buildId": "records-review bundle 85370dcfeb2a",
+        "capturedAt": "2026-12-01T08:39:04Z",
+        "buildId": "records-review bundle 30ea835a7ed2",
         "sourceCapture": "confirm-sheet.png",
         "pixelWidth": 1206,
         "pointWidth": 402.0,
+        "sha256": "fc7903f9be58fc2a59486162082b261958aa022d2e4971c457b99fe5be53b159",
+        "url": "native/confirm-sheet.png?v=fc7903f9be58"
+      }
+    },
+    {
+      "id": "sheet-ticked",
+      "title": "Confirm sheet, box ticked",
+      "state": "Patient ticked \"I have read this treatment plan\"",
+      "note": "Confirm becomes available only after the tick.",
+      "reference": {
+        "path": "native/confirm-sheet.png",
+        "scale": 3,
+        "role": "Same sheet before ticking (current capture)",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "fc7903f9be58fc2a59486162082b261958aa022d2e4971c457b99fe5be53b159",
+        "url": "native/confirm-sheet.png?v=fc7903f9be58"
+      },
+      "app": {
+        "path": "native/confirm-sheet-ticked.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T08:39:22Z",
+        "buildId": "records-review bundle 30ea835a7ed2",
+        "sourceCapture": "confirm-sheet-ticked.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
         "sha256": "91948f5c4dd46dd65ce154104589bec13a939657b51a0bafa95dea7605f7346b",
-        "url": "native/confirm-sheet.png?v=91948f5c4dd4"
+        "url": "native/confirm-sheet-ticked.png?v=91948f5c4dd4"
       }
     },
     {

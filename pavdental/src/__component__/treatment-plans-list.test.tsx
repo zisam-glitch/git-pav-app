@@ -102,6 +102,13 @@ describe("Treatment plan detail layout", () => {
     renderScreen(<TreatmentPlanDetailScreen />);
     expect(screen.getByText(/White filling \(Tooth 16\)/)).toBeOnTheScreen();
     expect(screen.getByText("This is not consent to treatment")).toBeOnTheScreen();
+    // The read box starts unticked; confirming needs an active tick.
+    const box = screen.getByRole("checkbox", { name: "I have read this treatment plan" });
+    expect(box).not.toBeChecked();
+    expect(screen.getByRole("button", { name: "Tick the box to confirm" })).toBeDisabled();
+    fireEvent.press(screen.getByRole("button", { name: "Tick the box to confirm" }));
+    expect(mockSign).not.toHaveBeenCalled();
+    fireEvent.press(box);
     await act(async () => { fireEvent.press(screen.getByRole("button", { name: "Confirm" })); });
     expect(mockSign).toHaveBeenCalledWith(expect.objectContaining({ planId: "p1", signerName: "Pat Lee" }));
     expect(screen.getByText("You've confirmed you read this plan")).toBeOnTheScreen();

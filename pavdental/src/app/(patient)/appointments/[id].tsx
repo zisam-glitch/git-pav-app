@@ -13,7 +13,8 @@ import {
   ConfirmSheet,
   Toast,
   EmptyState,
-  IconButton,
+  FlowHeader,
+  FormLoading,
 } from "@/components";
 import { PRACTICE_CONFIG } from "@/config/practice";
 import { appointmentClinician, appointmentLocation } from "@/features/booking/appointment-labels";
@@ -55,43 +56,44 @@ export default function AppointmentDetailScreen() {
     (booking?.triageData as { submittedAt?: string } | null | undefined)?.submittedAt
   );
 
-  if (isLoading) {
-    return (
-      <View style={styles.container}>
-        <View style={styles.content}>
-          <View style={{ padding: spacing.md, minHeight: 180, backgroundColor: colors.inkSubtle, borderRadius: radius.lg }} />
-        </View>
+  // Every state keeps the back circle, so no screen is a dead end.
+  const frame = (body: React.ReactNode) => (
+    <View style={[styles.container, { paddingTop: insets.top }]}>
+      <View style={styles.headerWrap}>
+        <FlowHeader insetHandled />
+        <ThemedText accessibilityRole="header" style={styles.title}>Appointment details</ThemedText>
       </View>
-    );
+      {body}
+    </View>
+  );
+
+  if (isLoading) {
+    return frame(<View style={styles.content}><FormLoading label="Loading your appointment" /></View>);
   }
 
   if (isError && !booking) {
-    return (
-      <View style={styles.container}>
-        <EmptyState
-          illustration="notFound"
-          heading="We couldn't load this appointment"
-          body="Check your connection and try again. Your booking has not changed."
-          actionLabel="Try again"
-          onAction={() => refetch()}
-          icon="calendar"
-        />
-      </View>
+    return frame(
+      <EmptyState
+        illustration="notFound"
+        heading="We couldn't load this appointment"
+        body="Check your connection and try again. Your booking has not changed."
+        actionLabel="Try again"
+        onAction={() => refetch()}
+        icon="calendar"
+      />
     );
   }
 
   if (!booking) {
-    return (
-      <View style={styles.container}>
-        <EmptyState
-          illustration="notFound"
-          heading="Appointment not found"
-          body="This booking may have been removed or belongs to another account."
-          actionLabel="Back to bookings"
-          onAction={() => router.back()}
-          icon="calendar"
-        />
-      </View>
+    return frame(
+      <EmptyState
+        illustration="notFound"
+        heading="Appointment not found"
+        body="This booking may have been removed or belongs to another account."
+        actionLabel="Back to bookings"
+        onAction={() => router.back()}
+        icon="calendar"
+      />
     );
   }
 
@@ -135,35 +137,24 @@ export default function AppointmentDetailScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingTop: insets.top }]}>
       {toast ? <Toast message={toast.message} tone={toast.tone} onDismiss={() => setToast(null)} /> : null}
 
-      <View style={[styles.topNav, { paddingTop: Math.max(spacing.xs, insets.top) }]}>
-        <IconButton
-          icon="arrowLeft"
-          label="Go back"
-          variant="soft"
-          size={22}
-          onPress={() => router.back()}
-        />
-        <ThemedText variant="headline" style={styles.navTitle}>Appointment details</ThemedText>
-        <View style={styles.navSpacer} />
+      <View style={styles.headerWrap}>
+        <FlowHeader insetHandled />
+        <ThemedText accessibilityRole="header" style={styles.title}>Appointment details</ThemedText>
       </View>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        {/* Status hero */}
-        <Card elevation="flat" style={styles.heroCard}>
-          <View style={styles.heroTop}>
-            <ThemedText variant="headline" style={styles.serviceTitle}>
-              {booking.service?.name || "Dental Treatment"}
-            </ThemedText>
-            <Badge label={badge.label} variant={badge.variant} />
-          </View>
-        </Card>
+        {/* What the visit is, and where it stands */}
+        <View style={styles.heroTop}>
+          <ThemedText style={styles.serviceTitle}>{booking.service?.name || "Dental Treatment"}</ThemedText>
+          <Badge label={badge.label} variant={badge.variant} />
+        </View>
 
-        {/* Details receipt card */}
-        <Card elevation="flat" style={styles.card}>
-          <ThemedText variant="overline" style={styles.cardOverline}>Visit summary</ThemedText>
+        {/* Visit summary: Wise review-details rows */}
+        <View style={styles.summary}>
+          <ThemedText accessibilityRole="header" style={styles.sectionTitle}>Visit summary</ThemedText>
           <DetailRow label="Visit type" value={toLabel(booking.channel)} />
           <DetailRow label="Date" value={dateLine} />
           <DetailRow label="Time" value={timeLine} />
@@ -178,7 +169,7 @@ export default function AppointmentDetailScreen() {
           {balanceLabel(booking) ? (
             <DetailRow label="Balance to pay at your visit" value={balanceLabel(booking) as string} />
           ) : null}
-        </Card>
+        </View>
 
         {!isCancelled && !isPast ? (
           <View style={styles.contactActions}>
@@ -203,8 +194,8 @@ export default function AppointmentDetailScreen() {
 
         {canJoinVideo ? (
           <Card elevation="flat" style={styles.videoCard}>
-            <ThemedText variant="headline">Your video consult</ThemedText>
-            <ThemedText variant="caption" style={styles.muted}>
+            <ThemedText style={styles.videoTitle}>Your video consult</ThemedText>
+            <ThemedText style={styles.videoText}>
               {triageAnswered
                 ? "Your triage answers have been sent. You can change them until your clinician lets you in."
                 : "Answer the triage questions first so your clinician can read them, then wait in the waiting room until they let you in."}
@@ -228,7 +219,7 @@ export default function AppointmentDetailScreen() {
                   }
                 />
               ) : (
-                <ThemedText variant="caption" style={styles.muted}>
+                <ThemedText style={styles.videoText}>
                   The waiting room opens {WAITING_ROOM_OPENS_MINUTES} minutes before your visit.
                 </ThemedText>
               )}
@@ -259,10 +250,10 @@ export default function AppointmentDetailScreen() {
                 <AppIcon name="clipboard" size={20} color={colors.alwaysWhite} />
               </View>
               <View style={styles.checkInInfo}>
-                <ThemedText variant="headline" style={styles.checkInTitle}>
+                <ThemedText style={styles.checkInTitle}>
                   Check in for your visit
                 </ThemedText>
-                <ThemedText variant="caption" style={styles.muted}>
+                <ThemedText style={styles.checkInText}>
                   Let the practice know you're on your way. It takes one tap.
                 </ThemedText>
               </View>
@@ -347,21 +338,14 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
   videoCard: {
-    gap: spacing.xxs,
-    marginTop: spacing.md,
-    padding: spacing.md,
-  },
-  card: {
     backgroundColor: colors.systemBackground,
     borderRadius: radius.lg,
-    gap: spacing.xs,
+    gap: spacing.xxs,
     padding: spacing.md,
   },
-  cardOverline: {
-    color: colors.secondaryLabel,
-    fontSize: 11,
-    marginBottom: spacing.xxs,
-  },
+  // Dark text on the pale panel; the old white-on-pale caption could not be read.
+  videoTitle: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.label },
+  videoText: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
   checkInCard: {
     alignItems: "center",
     backgroundColor: colors.ink,
@@ -382,10 +366,8 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 2,
   },
-  checkInTitle: {
-    color: colors.alwaysWhite,
-    fontWeight: "700",
-  },
+  checkInTitle: { fontSize: 16, lineHeight: 22, fontWeight: "700", color: colors.alwaysWhite },
+  checkInText: { fontSize: 14, lineHeight: 20, color: colors.alwaysWhite, opacity: 0.8 },
   container: {
     backgroundColor: colors.background,
     flex: 1,
@@ -406,46 +388,20 @@ const styles = StyleSheet.create({
   footerBtn: {
     flex: 1,
   },
-  heroCard: {
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.lg,
-    gap: spacing.xs,
-    padding: spacing.md,
-  },
+  headerWrap: { paddingHorizontal: spacing.gutter },
   heroTop: {
     alignItems: "center",
     flexDirection: "row",
-    justifyContent: "space-between",
     gap: spacing.xs,
-  },
-  muted: {
-    color: colors.alwaysWhite,
-    opacity: 0.75,
-    fontSize: 13,
-    lineHeight: 16,
-  },
-  navSpacer: {
-    width: 44,
-  },
-  navTitle: {
-    color: colors.label,
-    fontWeight: "700",
+    justifyContent: "space-between",
   },
   rescheduleNote: {
     color: colors.secondaryLabel,
+    fontSize: 14,
+    lineHeight: 20,
   },
-  serviceTitle: {
-    color: colors.label,
-    flex: 1,
-    fontWeight: "700",
-    fontSize: 17,
-  },
-  topNav: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingHorizontal: spacing.gutter,
-    paddingTop: spacing.xs,
-    paddingBottom: spacing.xs,
-  },
+  sectionTitle: { fontSize: 22, lineHeight: 28, letterSpacing: -0.3, fontWeight: "600", color: colors.label, marginBottom: spacing.xxs },
+  serviceTitle: { color: colors.label, flex: 1, fontSize: 18, lineHeight: 24, fontWeight: "600" },
+  summary: { gap: 0, marginTop: spacing.sm },
+  title: { fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "600", color: colors.label, marginTop: 16 },
 });

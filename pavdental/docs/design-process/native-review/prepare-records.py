@@ -69,6 +69,23 @@ payment_methods = [{'id': 'pm1', 'brand': 'visa', 'last4': '4242', 'expMonth': 4
 dependants = [{'id': 'd1', 'firstName': 'Leo', 'lastName': 'Example', 'dob': '2018-06-15', 'relationship': 'Son', 'consentSigned': True}]
 referrals = {'code': 'EXAMPLE26', 'voucherPence': 2500, 'minVisitPence': 15000, 'friendsJoined': 1,
              'vouchers': [{'voucherCode': 'V-EX-0001', 'amountPence': 2500, 'issuedAt': '2026-11-20T10:00:00Z', 'usedAt': None}]}
+def appt(id, status, channel, start, **extra):
+    base = {'id': id, 'patientId': 'home-redesign-existing', 'serviceId': 'preview-checkup', 'status': status, 'channel': channel,
+            'startTimeUtc': start, 'endTimeUtc': start.replace(':00:00Z', ':30:00Z') if False else start[:14] + '30:00Z',
+            'service': {'name': 'Dental check-up', 'durationMinutes': 30},
+            'clinic': {'name': 'Example clinic', 'address': '1 Example Street', 'postcode': 'SW1A 1AA'} if channel != 'video' else None,
+            'clinicId': 'clinic-1' if channel != 'video' else None, 'clinicianId': 'clin-1',
+            'clinician': {'fullName': 'Dr Example', 'photoUrl': None}, 'dependant': None,
+            'totalPricePence': 6500, 'depositPaidPence': 2000, 'accessDetails': None, 'triageData': None}
+    base.update(extra)
+    return base
+# Dates are relative to the 2 Dec 2026 review day: "far" is over 48 hours away (can be moved), "soon" is not.
+appointments = {
+    'far': appt('far', 'confirmed', 'clinic', '2026-12-10T10:00:00Z'),
+    'soon': appt('soon', 'confirmed', 'clinic', '2026-12-03T10:00:00Z'),
+    'video': appt('video', 'confirmed', 'video', '2026-12-10T14:00:00Z'),
+    'cancelled': appt('cancelled', 'cancelled', 'clinic', '2026-12-10T10:00:00Z'),
+}
 if state == 'new':
     teeth = []
     insights = {'recallDaysRemaining': None, 'weeklyBrushing': [{'day': d, 'am': False, 'pm': False, 'durationSec': 0} for d in WEEK],
@@ -119,7 +136,10 @@ if state == 'new':
     rxs = []
     docs = []
     threads = []
-route = ("if (path === '/api/payments/methods') body = " + json.dumps(payment_methods) + ";\n"
+route = ("const apptMatch = path.match(/^\\/api\\/booking\\/appointments\\/([^/]+)$/); const appts = " + json.dumps(appointments) + ";\n"
+         " if (apptMatch && (init?.method||'GET')==='GET') { if (appts[apptMatch[1]]) body = appts[apptMatch[1]]; else { status = 404; body = {error: 'Not found'}; } }\n"
+         " if (path === '/api/booking/slots') { const d = parsedUrl.searchParams.get('date') || '2026-12-10'; body = ['09:00','09:30','10:30','11:00','14:00','15:30'].map((t, i) => ({id: 'slot-' + i, startTimeUtc: d + 'T' + t + ':00Z', endTimeUtc: d + 'T' + t + ':00Z', available: i !== 2})); }\n"
+         " if (path === '/api/payments/methods') body = " + json.dumps(payment_methods) + ";\n"
          " if (path === '/api/patients/dependants') body = " + json.dumps(dependants) + ";\n"
          " if (path === '/api/referrals') body = " + json.dumps(referrals) + ";\n"
          " if (path === '/api/auth/sessions') body = " + json.dumps(sessions) + ";\n"
@@ -135,9 +155,9 @@ route = ("if (path === '/api/payments/methods') body = " + json.dumps(payment_me
          " if (/^\\/api\\/patients\\/[^/]+\\/odontogram$/.test(path)) body = " + json.dumps(teeth) + ";\n"
          " if (path === '/api/rewards/insights') body = " + json.dumps(insights) + ";\n")
 if state == 'loading':
-    route = ("if (/^\\/api\\/patients\\/[^/]+\\/(odontogram|plans|documents|profile)$/.test(path) || /^\\/api\\/prescriptions\\/patient\\//.test(path) || path.startsWith('/api/messages') || path === '/api/auth/sessions' || path === '/api/payments/methods' || path === '/api/patients/dependants' || path === '/api/referrals' || path === '/api/notifications/preferences' || path.startsWith('/api/consents/') || path === '/api/rewards/insights') return new Promise(()=>{});\n")
+    route = ("if (/^\\/api\\/patients\\/[^/]+\\/(odontogram|plans|documents|profile)$/.test(path) || /^\\/api\\/prescriptions\\/patient\\//.test(path) || path.startsWith('/api/messages') || path === '/api/auth/sessions' || path.startsWith('/api/booking/appointments/') || path === '/api/booking/slots' || path === '/api/payments/methods' || path === '/api/patients/dependants' || path === '/api/referrals' || path === '/api/notifications/preferences' || path.startsWith('/api/consents/') || path === '/api/rewards/insights') return new Promise(()=>{});\n")
 if state == 'error':
-    route = ("if (/^\\/api\\/patients\\/[^/]+\\/(odontogram|plans|documents|profile)$/.test(path) || /^\\/api\\/prescriptions\\/patient\\//.test(path) || path.startsWith('/api/messages') || path === '/api/auth/sessions' || path === '/api/payments/methods' || path === '/api/patients/dependants' || path === '/api/referrals' || path === '/api/notifications/preferences' || path.startsWith('/api/consents/') || path === '/api/rewards/insights') {status=503;body={error:'Synthetic review failure'};}\n")
+    route = ("if (/^\\/api\\/patients\\/[^/]+\\/(odontogram|plans|documents|profile)$/.test(path) || /^\\/api\\/prescriptions\\/patient\\//.test(path) || path.startsWith('/api/messages') || path.startsWith('/api/booking/appointments/') || path === '/api/booking/slots' || path === '/api/auth/sessions' || path === '/api/payments/methods' || path === '/api/patients/dependants' || path === '/api/referrals' || path === '/api/notifications/preferences' || path.startsWith('/api/consents/') || path === '/api/rewards/insights') {status=503;body={error:'Synthetic review failure'};}\n")
 if state == 'cached-error':
     route = ("if (/^\\/api\\/patients\\/[^/]+\\/odontogram$/.test(path) || path === '/api/rewards/insights') {recordRequests++;"
              "if(recordRequests>2){status=503;body={error:'Synthetic review failure'};}"

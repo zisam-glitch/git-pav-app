@@ -32,10 +32,10 @@ export default function CancelledAppointmentScreen() {
           <View style={styles.markTile}>
             <AppIcon name="close" size={28} color={colors.danger} />
           </View>
-          <ThemedText variant="largeTitle" style={styles.title}>
+          <ThemedText accessibilityRole="header" style={styles.title}>
             Appointment cancelled
           </ThemedText>
-          <ThemedText variant="subhead" style={styles.subtitle}>
+          <ThemedText style={styles.subtitle}>
             {serviceName} has been cancelled and the slot released.
           </ThemedText>
         </View>
@@ -44,24 +44,24 @@ export default function CancelledAppointmentScreen() {
           <Card style={styles.refundCard}>
             <View style={styles.refundRow}>
               <AppIcon name="creditCard" size={16} color={colors.ink} />
-              <ThemedText variant="subhead" style={styles.refundTitle}>
+              <ThemedText style={styles.refundTitle}>
                 Refund on its way
               </ThemedText>
             </View>
-            <ThemedText variant="caption" style={styles.muted}>
+            <ThemedText style={styles.muted}>
               {formatGbp(refundPence)} is being refunded to your card. {REFUND_TIMING}
             </ThemedText>
           </Card>
         ) : policyNotice ? (
           <Card style={styles.refundCard}>
-            <ThemedText variant="caption" style={styles.muted}>
+            <ThemedText style={styles.muted}>
               {policyNotice}
             </ThemedText>
           </Card>
         ) : null}
 
         <View style={styles.nextSection}>
-          <ThemedText variant="overline">What next?</ThemedText>
+          <ThemedText accessibilityRole="header" style={styles.nextTitle}>What next?</ThemedText>
           <Button
             title="Book this again"
             size="lg"
@@ -104,10 +104,8 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xxs,
     width: 64,
   },
-  muted: {
-    color: colors.secondaryLabel,
-    lineHeight: 18,
-  },
+  muted: { color: colors.secondaryLabel, fontSize: 14, lineHeight: 20 },
+  nextTitle: { fontSize: 22, lineHeight: 28, letterSpacing: -0.3, fontWeight: "600", color: colors.label },
   nextSection: {
     gap: spacing.xs,
   },
@@ -121,16 +119,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.xs,
   },
-  refundTitle: {
-    color: colors.label,
-    fontWeight: "700",
-  },
-  subtitle: {
-    color: colors.secondaryLabel,
-    textAlign: "center",
-  },
-  title: {
-    color: colors.label,
-    textAlign: "center",
-  },
+  refundTitle: { color: colors.label, fontSize: 16, lineHeight: 22, fontWeight: "600" },
+  subtitle: { color: colors.secondaryLabel, fontSize: 16, lineHeight: 24, textAlign: "center" },
+  title: { color: colors.label, fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "600", textAlign: "center" },
 });

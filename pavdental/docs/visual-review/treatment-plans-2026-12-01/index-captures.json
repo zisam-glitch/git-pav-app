@@ -1,0 +1,209 @@
+{
+  "generator": "pav-native-design-match",
+  "spec": "review-spec.json",
+  "title": "Pav Dental · Treatment plans comparison",
+  "buildLabel": "Native iOS prebuild shell · iPhone 17 Pro · iOS 26.5 · 1 December 2026",
+  "pairs": [
+    {
+      "id": "list-before-after",
+      "title": "List before / after",
+      "state": "Same two synthetic plans",
+      "note": "Before: every plan expanded inline with its items, total and a confirm button. After: one row per plan with total and status; details on the plan screen.",
+      "reference": {
+        "path": "native/plans-before.png",
+        "scale": 3,
+        "role": "Earlier native capture (before this change)",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "4ca62e7346e28235a86dd76057f7be4f992ef1a717b838c19bdefab5f0ab35dd",
+        "url": "native/plans-before.png?v=4ca62e7346e2"
+      },
+      "app": {
+        "path": "native/plans-list.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T08:30:56Z",
+        "buildId": "records-review bundle ea67737df279",
+        "sourceCapture": "plans-list.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "0701ea98a6bab2d5c0edee9dddb7d28527fa70657725640fa19b744babb0c198",
+        "url": "native/plans-list.png?v=0701ea98a6ba"
+      }
+    },
+    {
+      "id": "list",
+      "title": "Treatment plans",
+      "state": "One awaiting review, one read",
+      "note": "Wise activity-list rows: title, who and when, steps, amount and status.",
+      "reference": {
+        "path": "references/wise-activity-list.jpg",
+        "scale": 3,
+        "pixelWidth": 1179,
+        "role": "Layout reference · Wise activity list (Mobbin dbd8e658)",
+        "sourceUrl": "https://mobbin.com/screens/dbd8e658-3f48-42f6-85d1-f9845a925cec",
+        "status": "unknown",
+        "pointWidth": 393.0,
+        "sha256": "116466dd55b5941c9634157cbd620201b4731cc6cdf3327d5f5a35d7c81cedef",
+        "url": "references/wise-activity-list.jpg?v=116466dd55b5"
+      },
+      "app": {
+        "path": "native/plans-list.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T08:30:56Z",
+        "buildId": "records-review bundle ea67737df279",
+        "sourceCapture": "plans-list.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "0701ea98a6bab2d5c0edee9dddb7d28527fa70657725640fa19b744babb0c198",
+        "url": "native/plans-list.png?v=0701ea98a6ba"
+      }
+    },
+    {
+      "id": "detail-before-after",
+      "title": "Detail before / after",
+      "state": "Restorative treatment, awaiting review",
+      "note": "The 0% ring and \"Awaiting patient authorization\" are removed; reading a plan is not authorisation and not progress.",
+      "reference": {
+        "path": "native/detail-before.png",
+        "scale": 3,
+        "role": "Earlier native capture (before this change)",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "6370468c55e24acc690bbbe5d836cbf672d6ce9f9830847199f3faa8e0ddf8d2",
+        "url": "native/detail-before.png?v=6370468c55e2"
+      },
+      "app": {
+        "path": "native/plan-detail.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T08:31:50Z",
+        "buildId": "records-review bundle 85370dcfeb2a",
+        "sourceCapture": "plan-detail.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "1e1625ee208f4c640d7e1241b8cfd768b1d05f1fa1dbbe327946e139f63ef89f",
+        "url": "native/plan-detail.png?v=1e1625ee208f"
+      }
+    },
+    {
+      "id": "detail",
+      "title": "Plan detail",
+      "state": "Awaiting review",
+      "note": "Large title, status, item rows with UK tooth numbers, total and payment plans row.",
+      "reference": {
+        "path": "references/wise-detail-values.jpg",
+        "scale": 3,
+        "pixelWidth": 1179,
+        "role": "Layout reference · Wise schedule details (Mobbin db8670cd)",
+        "sourceUrl": "https://mobbin.com/screens/db8670cd-2c24-4da9-83cb-2c72d81dab19",
+        "status": "unknown",
+        "pointWidth": 393.0,
+        "sha256": "d82a3df1840a03e5ccf112ebfe708a488b8b936ee84604ab7789a0b0f5374264",
+        "url": "references/wise-detail-values.jpg?v=d82a3df1840a"
+      },
+      "app": {
+        "path": "native/plan-detail.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T08:31:50Z",
+        "buildId": "records-review bundle 85370dcfeb2a",
+        "sourceCapture": "plan-detail.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "1e1625ee208f4c640d7e1241b8cfd768b1d05f1fa1dbbe327946e139f63ef89f",
+        "url": "native/plan-detail.png?v=1e1625ee208f"
+      }
+    },
+    {
+      "id": "sheet-before-after",
+      "title": "Confirm sheet before / after",
+      "state": "Sheet opened from Review this plan",
+      "note": "Only change: item tooth numbers now read \"Tooth 16\" instead of the internal \"#3\". Legal wording, gating and the pre-ticked box are unchanged (see notes).",
+      "reference": {
+        "path": "native/sheet-before.png",
+        "scale": 3,
+        "role": "Earlier native capture (before this change)",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "205bc1e9cdc148842ebbfa863c3ed4e5c1fdac34317995a4dddfaa83c4320380",
+        "url": "native/sheet-before.png?v=205bc1e9cdc1"
+      },
+      "app": {
+        "path": "native/confirm-sheet.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T08:32:04Z",
+        "buildId": "records-review bundle 85370dcfeb2a",
+        "sourceCapture": "confirm-sheet.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "91948f5c4dd46dd65ce154104589bec13a939657b51a0bafa95dea7605f7346b",
+        "url": "native/confirm-sheet.png?v=91948f5c4dd4"
+      }
+    },
+    {
+      "id": "empty",
+      "title": "No plans",
+      "state": "Plans loaded empty",
+      "note": "Existing empty-state illustration kept.",
+      "reference": {
+        "path": "references/wise-review-details.jpg",
+        "scale": 3,
+        "pixelWidth": 1179,
+        "role": "Layout reference · Wise review details (Mobbin f990eb35)",
+        "sourceUrl": "https://mobbin.com/screens/f990eb35-85c9-41e4-9a75-4f11cd79e79c",
+        "status": "unknown",
+        "pointWidth": 393.0,
+        "sha256": "1b91a78617983181a424c07fd67255ffd9c058359dfb7c33f601df07e59f6aa0",
+        "url": "references/wise-review-details.jpg?v=1b91a7861798"
+      },
+      "app": {
+        "path": "native/plans-empty.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T08:32:34Z",
+        "buildId": "records-review bundle 6130729bbe23",
+        "sourceCapture": "plans-empty.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "21fb5000118d48c2c576fcf4e12ab7b74c9fe0f12c91461710b4b5bdbcafcd6d",
+        "url": "native/plans-empty.png?v=21fb5000118d"
+      }
+    },
+    {
+      "id": "error",
+      "title": "Initial error",
+      "state": "Request failed, nothing cached",
+      "note": "Inline alert with Try again.",
+      "reference": {
+        "path": "references/wise-review-details.jpg",
+        "scale": 3,
+        "pixelWidth": 1179,
+        "role": "Layout reference · Wise review details (Mobbin f990eb35)",
+        "sourceUrl": "https://mobbin.com/screens/f990eb35-85c9-41e4-9a75-4f11cd79e79c",
+        "status": "unknown",
+        "pointWidth": 393.0,
+        "sha256": "1b91a78617983181a424c07fd67255ffd9c058359dfb7c33f601df07e59f6aa0",
+        "url": "references/wise-review-details.jpg?v=1b91a7861798"
+      },
+      "app": {
+        "path": "native/plans-error.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T08:33:20Z",
+        "buildId": "records-review bundle 8b476247fb43",
+        "sourceCapture": "plans-error.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "75103689831c9e7224c9c9db46840919dd24d3fdda483811f246f5a172cd59bc",
+        "url": "native/plans-error.png?v=75103689831c"
+      }
+    }
+  ],
+  "details": []
+}

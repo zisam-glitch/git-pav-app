@@ -10,8 +10,8 @@ export default function RecordsLayout() {
       screenOptions={stackScreenOptions}
     >
       <Stack.Screen name="odontogram" options={{ title: "Dental odontogram", headerShown: false }} />
-      <Stack.Screen name="plans" options={{ title: "Treatment plans", headerTitle: "" }} />
-      <Stack.Screen name="plans/[id]" options={{ title: "Plan details" }} />
+      <Stack.Screen name="plans" options={{ title: "Treatment plans", headerShown: false }} />
+      <Stack.Screen name="plans/[id]" options={{ title: "Plan details", headerShown: false }} />
       <Stack.Screen name="prescriptions" options={{ title: "Prescriptions & meds" }} />
       <Stack.Screen name="prescriptions/[id]" options={{ title: "Prescription details" }} />
       <Stack.Screen name="vault" options={{ title: "Documents", headerTitle: "" }} />

@@ -44,3 +44,7 @@ Stacked on the Records hub branch. `npx tsc --noEmit` passed. `npm run lint`: 0 
 ## Oral health activity pass (1 December 2026)
 
 Stacked on the tooth chart branch. `npx tsc --noEmit` passed. `npm run lint`: 0 errors, 105 warnings. All 83 `test:all` steps passed (with `node --import tsx` and `npx jest` in the sandbox), including 52 component suites / 295 tests and the new `oral-health-activity.test.tsx` (8 tests). `journey-fixes` still finds the unchanged brushing log call. Native captures and limits are in `visual-review/oral-health-activity-2026-12-01/`.
+
+## Treatment plans pass (1 December 2026)
+
+Stacked on the oral health activity branch. `npx tsc --noEmit` passed. `npm run lint`: 0 errors, 102 warnings. All 83 `test:all` steps passed, including 53 component suites / 300 tests. The existing `treatment-plan.test.tsx` passes unchanged, and the new `treatment-plans-list.test.tsx` adds 5 tests. Native captures and the open owner decision (the pre-ticked read box) are in `visual-review/treatment-plans-2026-12-01/`.

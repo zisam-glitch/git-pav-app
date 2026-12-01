@@ -1,0 +1,8 @@
+plans-before 2026-12-01T08:28:11Z bundle 8809e2b68339 (code at fa1c89f)
+detail-before 2026-12-01T08:28:23Z bundle 8809e2b68339 (code at fa1c89f; tapped first plan)
+sheet-before 2026-12-01T08:28:40Z bundle 8809e2b68339 (code at fa1c89f; tapped Review this plan)
+plans-list 2026-12-01T08:30:56Z bundle ea67737df279 (one edit before final: only the detail screen spacing changed afterwards)
+plan-detail 2026-12-01T08:31:50Z bundle 85370dcfeb2a (tapped first plan)
+confirm-sheet 2026-12-01T08:32:04Z bundle 85370dcfeb2a (tapped Review this plan)
+plans-empty 2026-12-01T08:32:34Z bundle 6130729bbe23 (final source)
+plans-error 2026-12-01T08:33:20Z bundle 8b476247fb43 (final source)

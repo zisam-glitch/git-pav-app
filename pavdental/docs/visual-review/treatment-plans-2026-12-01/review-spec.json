@@ -1,0 +1,148 @@
+{
+ "title": "Pav Dental · Treatment plans comparison",
+ "buildLabel": "Native iOS prebuild shell · iPhone 17 Pro · iOS 26.5 · 1 December 2026",
+ "note": "Wise list and detail patterns adapted to treatment plans. References are financial; compare row, section and value geometry. App screens are native captures with isolated synthetic data.",
+ "pairs": [
+  {
+   "id": "list-before-after",
+   "title": "List before / after",
+   "state": "Same two synthetic plans",
+   "note": "Before: every plan expanded inline with its items, total and a confirm button. After: one row per plan with total and status; details on the plan screen.",
+   "reference": {
+    "path": "native/plans-before.png",
+    "scale": 3,
+    "role": "Earlier native capture (before this change)"
+   },
+   "app": {
+    "path": "native/plans-list.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T08:30:56Z",
+    "buildId": "records-review bundle ea67737df279",
+    "sourceCapture": "plans-list.png"
+   }
+  },
+  {
+   "id": "list",
+   "title": "Treatment plans",
+   "state": "One awaiting review, one read",
+   "note": "Wise activity-list rows: title, who and when, steps, amount and status.",
+   "reference": {
+    "path": "references/wise-activity-list.jpg",
+    "scale": 3,
+    "pixelWidth": 1179,
+    "role": "Layout reference · Wise activity list (Mobbin dbd8e658)",
+    "sourceUrl": "https://mobbin.com/screens/dbd8e658-3f48-42f6-85d1-f9845a925cec"
+   },
+   "app": {
+    "path": "native/plans-list.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T08:30:56Z",
+    "buildId": "records-review bundle ea67737df279",
+    "sourceCapture": "plans-list.png"
+   }
+  },
+  {
+   "id": "detail-before-after",
+   "title": "Detail before / after",
+   "state": "Restorative treatment, awaiting review",
+   "note": "The 0% ring and \"Awaiting patient authorization\" are removed; reading a plan is not authorisation and not progress.",
+   "reference": {
+    "path": "native/detail-before.png",
+    "scale": 3,
+    "role": "Earlier native capture (before this change)"
+   },
+   "app": {
+    "path": "native/plan-detail.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T08:31:50Z",
+    "buildId": "records-review bundle 85370dcfeb2a",
+    "sourceCapture": "plan-detail.png"
+   }
+  },
+  {
+   "id": "detail",
+   "title": "Plan detail",
+   "state": "Awaiting review",
+   "note": "Large title, status, item rows with UK tooth numbers, total and payment plans row.",
+   "reference": {
+    "path": "references/wise-detail-values.jpg",
+    "scale": 3,
+    "pixelWidth": 1179,
+    "role": "Layout reference · Wise schedule details (Mobbin db8670cd)",
+    "sourceUrl": "https://mobbin.com/screens/db8670cd-2c24-4da9-83cb-2c72d81dab19"
+   },
+   "app": {
+    "path": "native/plan-detail.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T08:31:50Z",
+    "buildId": "records-review bundle 85370dcfeb2a",
+    "sourceCapture": "plan-detail.png"
+   }
+  },
+  {
+   "id": "sheet-before-after",
+   "title": "Confirm sheet before / after",
+   "state": "Sheet opened from Review this plan",
+   "note": "Only change: item tooth numbers now read \"Tooth 16\" instead of the internal \"#3\". Legal wording, gating and the pre-ticked box are unchanged (see notes).",
+   "reference": {
+    "path": "native/sheet-before.png",
+    "scale": 3,
+    "role": "Earlier native capture (before this change)"
+   },
+   "app": {
+    "path": "native/confirm-sheet.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T08:32:04Z",
+    "buildId": "records-review bundle 85370dcfeb2a",
+    "sourceCapture": "confirm-sheet.png"
+   }
+  },
+  {
+   "id": "empty",
+   "title": "No plans",
+   "state": "Plans loaded empty",
+   "note": "Existing empty-state illustration kept.",
+   "reference": {
+    "path": "references/wise-review-details.jpg",
+    "scale": 3,
+    "pixelWidth": 1179,
+    "role": "Layout reference · Wise review details (Mobbin f990eb35)",
+    "sourceUrl": "https://mobbin.com/screens/f990eb35-85c9-41e4-9a75-4f11cd79e79c"
+   },
+   "app": {
+    "path": "native/plans-empty.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T08:32:34Z",
+    "buildId": "records-review bundle 6130729bbe23",
+    "sourceCapture": "plans-empty.png"
+   }
+  },
+  {
+   "id": "error",
+   "title": "Initial error",
+   "state": "Request failed, nothing cached",
+   "note": "Inline alert with Try again.",
+   "reference": {
+    "path": "references/wise-review-details.jpg",
+    "scale": 3,
+    "pixelWidth": 1179,
+    "role": "Layout reference · Wise review details (Mobbin f990eb35)",
+    "sourceUrl": "https://mobbin.com/screens/f990eb35-85c9-41e4-9a75-4f11cd79e79c"
+   },
+   "app": {
+    "path": "native/plans-error.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T08:33:20Z",
+    "buildId": "records-review bundle 8b476247fb43",
+    "sourceCapture": "plans-error.png"
+   }
+  }
+ ]
+}

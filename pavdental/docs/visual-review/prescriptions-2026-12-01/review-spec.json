@@ -1,0 +1,150 @@
+{
+ "title": "Pav Dental · Prescriptions comparison",
+ "buildLabel": "Native iOS prebuild shell · iPhone 17 Pro · iOS 26.5 · 1 December 2026",
+ "note": "Wise list and detail patterns adapted to prescriptions. References are financial; compare rows and value pairs. App screens are native captures with isolated synthetic data.",
+ "pairs": [
+  {
+   "id": "list-before-after",
+   "title": "List before / after",
+   "state": "Two active, one past (synthetic)",
+   "note": "Before: card rows with a water-drop glyph, an Active badge without a chevron, and no issue date. After: Wise rows with the approved pill glyph, issue date, status word and chevron on every row.",
+   "reference": {
+    "path": "native/list-before.png",
+    "scale": 3,
+    "role": "Earlier native capture (before this change)"
+   },
+   "app": {
+    "path": "native/list.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T08:44:47Z",
+    "buildId": "records-review bundle ddaa5c3922d6",
+    "sourceCapture": "list.png"
+   }
+  },
+  {
+   "id": "list",
+   "title": "Prescriptions",
+   "state": "Active and past courses",
+   "note": "Section titles and rows follow the Wise activity list.",
+   "reference": {
+    "path": "references/wise-activity-list.jpg",
+    "scale": 3,
+    "pixelWidth": 1179,
+    "role": "Layout reference · Wise activity list (Mobbin dbd8e658)",
+    "sourceUrl": "https://mobbin.com/screens/dbd8e658-3f48-42f6-85d1-f9845a925cec"
+   },
+   "app": {
+    "path": "native/list.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T08:44:47Z",
+    "buildId": "records-review bundle ddaa5c3922d6",
+    "sourceCapture": "list.png"
+   }
+  },
+  {
+   "id": "detail-before-after",
+   "title": "Detail before / after",
+   "state": "Amoxicillin, active, PDF available",
+   "note": "Cards replaced by a large title, status and label/value pairs. All clinical text unchanged.",
+   "reference": {
+    "path": "native/detail-before.png",
+    "scale": 3,
+    "role": "Earlier native capture (before this change)"
+   },
+   "app": {
+    "path": "native/detail.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T08:45:00Z",
+    "buildId": "records-review bundle ddaa5c3922d6",
+    "sourceCapture": "detail.png"
+   }
+  },
+  {
+   "id": "detail",
+   "title": "Prescription detail",
+   "state": "How to take it and dispensing",
+   "note": "Label/value pairs as in Wise details.",
+   "reference": {
+    "path": "references/wise-detail-values.jpg",
+    "scale": 3,
+    "pixelWidth": 1179,
+    "role": "Layout reference · Wise schedule details (Mobbin db8670cd)",
+    "sourceUrl": "https://mobbin.com/screens/db8670cd-2c24-4da9-83cb-2c72d81dab19"
+   },
+   "app": {
+    "path": "native/detail.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T08:45:00Z",
+    "buildId": "records-review bundle ddaa5c3922d6",
+    "sourceCapture": "detail.png"
+   }
+  },
+  {
+   "id": "detail-actions",
+   "title": "Detail actions",
+   "state": "Scrolled to repeat note and actions",
+   "note": "Repeat note, Open prescription PDF with its pharmacy caveat, and Call the practice.",
+   "reference": {
+    "path": "references/wise-detail-values.jpg",
+    "scale": 3,
+    "pixelWidth": 1179,
+    "role": "Layout reference · Wise schedule details (Mobbin db8670cd)",
+    "sourceUrl": "https://mobbin.com/screens/db8670cd-2c24-4da9-83cb-2c72d81dab19"
+   },
+   "app": {
+    "path": "native/detail-scrolled.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T08:45:15Z",
+    "buildId": "records-review bundle ddaa5c3922d6",
+    "sourceCapture": "detail-scrolled.png"
+   }
+  },
+  {
+   "id": "empty",
+   "title": "No prescriptions",
+   "state": "Loaded empty",
+   "note": "Existing empty-state illustration kept.",
+   "reference": {
+    "path": "references/wise-review-details.jpg",
+    "scale": 3,
+    "pixelWidth": 1179,
+    "role": "Layout reference · Wise review details (Mobbin f990eb35)",
+    "sourceUrl": "https://mobbin.com/screens/f990eb35-85c9-41e4-9a75-4f11cd79e79c"
+   },
+   "app": {
+    "path": "native/empty.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T08:45:51Z",
+    "buildId": "records-review bundle c41f9355b44b",
+    "sourceCapture": "empty.png"
+   }
+  },
+  {
+   "id": "error",
+   "title": "Initial error",
+   "state": "Request failed, nothing cached",
+   "note": "Inline alert with Try again; original message.",
+   "reference": {
+    "path": "references/wise-review-details.jpg",
+    "scale": 3,
+    "pixelWidth": 1179,
+    "role": "Layout reference · Wise review details (Mobbin f990eb35)",
+    "sourceUrl": "https://mobbin.com/screens/f990eb35-85c9-41e4-9a75-4f11cd79e79c"
+   },
+   "app": {
+    "path": "native/error.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T08:46:41Z",
+    "buildId": "records-review bundle 901a87c7bd59",
+    "sourceCapture": "error.png"
+   }
+  }
+ ]
+}

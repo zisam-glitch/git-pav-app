@@ -1,0 +1,7 @@
+list-before 2026-12-01T08:43:50Z bundle 6053eee28248 (code at 38901ad)
+detail-before 2026-12-01T08:44:03Z bundle 6053eee28248 (code at 38901ad; tapped Amoxicillin)
+list 2026-12-01T08:44:47Z bundle ddaa5c3922d6 (final source)
+detail 2026-12-01T08:45:00Z bundle ddaa5c3922d6 (tapped Amoxicillin)
+detail-scrolled 2026-12-01T08:45:15Z bundle ddaa5c3922d6 (swiped up: dispensing and actions)
+empty 2026-12-01T08:45:51Z bundle c41f9355b44b (final source)
+error 2026-12-01T08:46:41Z bundle 901a87c7bd59 (final source)

@@ -52,3 +52,7 @@ Stacked on the oral health activity branch. `npx tsc --noEmit` passed. `npm run 
 ## Prescriptions pass (1 December 2026)
 
 Stacked on the treatment plans branch. `npx tsc --noEmit` passed. `npm run lint`: 0 errors, 102 warnings. All 83 `test:all` steps passed, including 54 component suites / 306 tests. The new `prescriptions.test.tsx` adds 6 tests, the first component coverage for the patient prescription screens. Native captures are in `visual-review/prescriptions-2026-12-01/`.
+
+## Documents and payment plans pass (1 December 2026)
+
+Stacked on the prescriptions branch. `npx tsc --noEmit` passed. `npm run lint`: 0 errors, 102 warnings. All 83 `test:all` steps passed, including 55 component suites / 315 tests. The new `documents-payment-plans.test.tsx` adds 9 tests, including expired signed-link refresh. Native captures are in `visual-review/documents-payment-plans-2026-12-01/`.

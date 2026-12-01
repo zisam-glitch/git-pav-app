@@ -1,0 +1,239 @@
+{
+  "generator": "pav-native-design-match",
+  "spec": "review-spec.json",
+  "title": "Pav Dental · Tooth chart comparison",
+  "buildLabel": "Native iOS prebuild shell · iPhone 17 Pro · iOS 26.5 · 1 December 2026",
+  "pairs": [
+    {
+      "id": "before-after",
+      "title": "Before / after",
+      "state": "Same synthetic chart",
+      "note": "The old screen was titled \"Clean progress\", had 15pt-wide tooth targets and drew the lower arch mirrored (38…31 41…48). The new chart reads 48…41 31…38 under 18…11 21…28.",
+      "reference": {
+        "path": "native/chart-before.png",
+        "scale": 3,
+        "role": "Earlier native capture (before this change)",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "2ba34684d9499b7c5c05029b9169a9cdef56b9fc9217766df82977821cad3bb2",
+        "url": "native/chart-before.png?v=2ba34684d949"
+      },
+      "app": {
+        "path": "native/chart-populated.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T08:12:22Z",
+        "buildId": "records-review bundle 8a3327632b14",
+        "sourceCapture": "chart-populated.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "98c5c75eceffc535316ef326696faecf74891d5b57326bf4b72ed99b8e905dc0",
+        "url": "native/chart-populated.png?v=98c5c75eceff"
+      }
+    },
+    {
+      "id": "populated",
+      "title": "Tooth chart",
+      "state": "28 teeth charted, 3 findings",
+      "note": "Header and title follow the Wise detail pattern; the chart is dental. Targets are 44pt tall and at least 19pt wide; the findings list gives full-size rows for every finding.",
+      "reference": {
+        "path": "references/wise-review-details.jpg",
+        "scale": 3,
+        "pixelWidth": 1179,
+        "role": "Layout reference · Wise review details (Mobbin f990eb35): back circle, large title, detail rows",
+        "sourceUrl": "https://mobbin.com/screens/f990eb35-85c9-41e4-9a75-4f11cd79e79c",
+        "status": "unknown",
+        "pointWidth": 393.0,
+        "sha256": "1b91a78617983181a424c07fd67255ffd9c058359dfb7c33f601df07e59f6aa0",
+        "url": "references/wise-review-details.jpg?v=1b91a7861798"
+      },
+      "app": {
+        "path": "native/chart-populated.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T08:12:22Z",
+        "buildId": "records-review bundle 8a3327632b14",
+        "sourceCapture": "chart-populated.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "98c5c75eceffc535316ef326696faecf74891d5b57326bf4b72ed99b8e905dc0",
+        "url": "native/chart-populated.png?v=98c5c75eceff"
+      }
+    },
+    {
+      "id": "selected",
+      "title": "Tooth selected in the chart",
+      "state": "Tapped 46 in the lower arch",
+      "note": "Selection ring, Selected tooth row and findings rows use the Wise circle-row pattern.",
+      "reference": {
+        "path": "references/wise-activity-list.jpg",
+        "scale": 3,
+        "pixelWidth": 1179,
+        "role": "Layout reference · Wise activity list (Mobbin dbd8e658): circle rows with status subtitles",
+        "sourceUrl": "https://mobbin.com/screens/dbd8e658-3f48-42f6-85d1-f9845a925cec",
+        "status": "unknown",
+        "pointWidth": 393.0,
+        "sha256": "116466dd55b5941c9634157cbd620201b4731cc6cdf3327d5f5a35d7c81cedef",
+        "url": "references/wise-activity-list.jpg?v=116466dd55b5"
+      },
+      "app": {
+        "path": "native/chart-selected-46.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T08:12:32Z",
+        "buildId": "records-review bundle 8a3327632b14",
+        "sourceCapture": "chart-selected-46.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "c89b6e58dc9aab979c5205c91a6ee62ddfba087ace33999b7599d73a34697bfa",
+        "url": "native/chart-selected-46.png?v=c89b6e58dc9a"
+      }
+    },
+    {
+      "id": "sheet-before-after",
+      "title": "Tooth sheet before / after",
+      "state": "Before: default tooth 18 (not recorded). After: tooth 16 with decay and a note",
+      "note": "Card boxes and caption labels are replaced by label and value pairs.",
+      "reference": {
+        "path": "native/sheet-before.png",
+        "scale": 3,
+        "role": "Earlier native capture (before this change)",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "9c96f583ef2f5cda8dad0de2e01098727a7ea31428d15191407d56485720b95a",
+        "url": "native/sheet-before.png?v=9c96f583ef2f"
+      },
+      "app": {
+        "path": "native/sheet-decay.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T08:12:42Z",
+        "buildId": "records-review bundle 8a3327632b14",
+        "sourceCapture": "sheet-decay.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "da84f0937cb71ef152a09aacbae3714ea1e7b7a2f68cbb8835040464da799f92",
+        "url": "native/sheet-decay.png?v=da84f0937cb7"
+      }
+    },
+    {
+      "id": "sheet",
+      "title": "Tooth sheet",
+      "state": "Decay with a dentist note",
+      "note": "Surfaces keep their clinical names; only decay is highlighted.",
+      "reference": {
+        "path": "references/wise-detail-values.jpg",
+        "scale": 3,
+        "pixelWidth": 1179,
+        "role": "Layout reference · Wise schedule details (Mobbin db8670cd): label and value pairs",
+        "sourceUrl": "https://mobbin.com/screens/db8670cd-2c24-4da9-83cb-2c72d81dab19",
+        "status": "unknown",
+        "pointWidth": 393.0,
+        "sha256": "d82a3df1840a03e5ccf112ebfe708a488b8b936ee84604ab7789a0b0f5374264",
+        "url": "references/wise-detail-values.jpg?v=d82a3df1840a"
+      },
+      "app": {
+        "path": "native/sheet-decay.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T08:12:42Z",
+        "buildId": "records-review bundle 8a3327632b14",
+        "sourceCapture": "sheet-decay.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "da84f0937cb71ef152a09aacbae3714ea1e7b7a2f68cbb8835040464da799f92",
+        "url": "native/sheet-decay.png?v=da84f0937cb7"
+      }
+    },
+    {
+      "id": "empty",
+      "title": "No chart yet",
+      "state": "Chart loaded empty",
+      "note": "Only a loaded empty chart offers an examination.",
+      "reference": {
+        "path": "references/wise-review-details.jpg",
+        "scale": 3,
+        "pixelWidth": 1179,
+        "role": "Layout reference · Wise review details (Mobbin f990eb35): back circle, large title, detail rows",
+        "sourceUrl": "https://mobbin.com/screens/f990eb35-85c9-41e4-9a75-4f11cd79e79c",
+        "status": "unknown",
+        "pointWidth": 393.0,
+        "sha256": "1b91a78617983181a424c07fd67255ffd9c058359dfb7c33f601df07e59f6aa0",
+        "url": "references/wise-review-details.jpg?v=1b91a7861798"
+      },
+      "app": {
+        "path": "native/chart-empty.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T08:10:11Z",
+        "buildId": "records-review bundle 7c11361b29a6",
+        "sourceCapture": "chart-empty.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "108ceb754b46782e5f5530d9c0e4447d3012031410ea14fcc217b11dec932650",
+        "url": "native/chart-empty.png?v=108ceb754b46"
+      }
+    },
+    {
+      "id": "loading",
+      "title": "Loading",
+      "state": "Request pending",
+      "note": "Placeholder arches; nothing is shown as not recorded or sound.",
+      "reference": {
+        "path": "references/wise-review-details.jpg",
+        "scale": 3,
+        "pixelWidth": 1179,
+        "role": "Layout reference · Wise review details (Mobbin f990eb35): back circle, large title, detail rows",
+        "sourceUrl": "https://mobbin.com/screens/f990eb35-85c9-41e4-9a75-4f11cd79e79c",
+        "status": "unknown",
+        "pointWidth": 393.0,
+        "sha256": "1b91a78617983181a424c07fd67255ffd9c058359dfb7c33f601df07e59f6aa0",
+        "url": "references/wise-review-details.jpg?v=1b91a7861798"
+      },
+      "app": {
+        "path": "native/chart-loading.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T08:11:55Z",
+        "buildId": "records-review bundle 1e125485b95f",
+        "sourceCapture": "chart-loading.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "ee060854006a3a96edda88f9cb90d50702a990869608bb7ccc93d39f1c1c3385",
+        "url": "native/chart-loading.png?v=ee060854006a"
+      }
+    },
+    {
+      "id": "error",
+      "title": "Initial error",
+      "state": "Request failed, nothing cached",
+      "note": "Plain alert with Try again.",
+      "reference": {
+        "path": "references/wise-review-details.jpg",
+        "scale": 3,
+        "pixelWidth": 1179,
+        "role": "Layout reference · Wise review details (Mobbin f990eb35): back circle, large title, detail rows",
+        "sourceUrl": "https://mobbin.com/screens/f990eb35-85c9-41e4-9a75-4f11cd79e79c",
+        "status": "unknown",
+        "pointWidth": 393.0,
+        "sha256": "1b91a78617983181a424c07fd67255ffd9c058359dfb7c33f601df07e59f6aa0",
+        "url": "references/wise-review-details.jpg?v=1b91a7861798"
+      },
+      "app": {
+        "path": "native/chart-error.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T08:11:30Z",
+        "buildId": "records-review bundle 1905a64657bd",
+        "sourceCapture": "chart-error.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "9c505f2f1e992ca34b7ff738154beccbed6b7de69235257a355963506ddaa103",
+        "url": "native/chart-error.png?v=9c505f2f1e99"
+      }
+    }
+  ],
+  "details": []
+}

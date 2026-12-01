@@ -60,3 +60,7 @@ Stacked on the prescriptions branch. `npx tsc --noEmit` passed. `npm run lint`: 
 ## Messages pass (1 December 2026)
 
 Stacked on the documents and payment plans branch. `npx tsc --noEmit` passed. `npm run lint`: 0 errors, 102 warnings. All 83 `test:all` steps passed, including 56 component suites / 321 tests. The new `messages-redesign.test.tsx` adds 6 tests covering refresh failure, unread state, recipient choice, failed sends and the reply bar. Native captures are in `visual-review/messages-2026-12-01/`.
+
+## Profile details pass (2 December 2026)
+
+Stacked on the messages branch. `npx tsc --noEmit` passed. `npm run lint`: 0 errors, 94 warnings (down from 102). All 83 `test:all` steps passed, including 58 component suites / 330 tests. New: `profile-details.test.tsx` (7 tests) and `profile-save-errors.test.tsx` (2 tests). The emergency contact save depends on backend PR #235; the native save capture runs against a fixture that models it. Native captures are in `visual-review/profile-details-2026-12-02/`.

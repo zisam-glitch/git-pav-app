@@ -1,0 +1,142 @@
+{
+ "title": "Pav Dental \u00b7 Appointment details comparison",
+ "buildLabel": "Native iOS prebuild shell \u00b7 iPhone 17 Pro \u00b7 iOS 26.5 \u00b7 2 December 2026",
+ "note": "Wise review-details rows and headers adapted to the appointment detail, reschedule and cancelled screens. References are financial; compare layout only. App screens are native captures with isolated synthetic data.",
+ "pairs": [
+  {
+   "id": "detail-before-after",
+   "title": "Appointment details before / after",
+   "state": "Clinic visit over 48 hours away",
+   "note": "Before: system-style header, grey cards and a small label. After: back circle, large title, the service and status, and a flat 22/28 \"Visit summary\" of Wise review rows. Fields and wording unchanged.",
+   "reference": {
+    "path": "native/detail-before.png",
+    "scale": 3,
+    "role": "Earlier native capture (before this change)"
+   },
+   "app": {
+    "path": "native/detail.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T20:18:30Z",
+    "buildId": "records-review bundle 8aaa3468ce9f",
+    "sourceCapture": "detail.png"
+   }
+  },
+  {
+   "id": "video-before-after",
+   "title": "Video consult card before / after",
+   "state": "Scrolled to the video card",
+   "note": "Before: the instructions and the waiting-room time were white text on a pale panel and could barely be read. After: dark text.",
+   "reference": {
+    "path": "native/video-before.png",
+    "scale": 3,
+    "role": "Earlier native capture (before this change)"
+   },
+   "app": {
+    "path": "native/video.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T20:19:01Z",
+    "buildId": "records-review bundle 01f4a34279bc",
+    "sourceCapture": "video.png"
+   }
+  },
+  {
+   "id": "soon-before-after",
+   "title": "Visit under 48 hours before / after",
+   "state": "Scrolled down",
+   "note": "Before and after keep the check-in card and the note that the visit is too close to move. The note and the card text use named styles instead of a shared white caption.",
+   "reference": {
+    "path": "native/soon-before.png",
+    "scale": 3,
+    "role": "Earlier native capture (before this change)"
+   },
+   "app": {
+    "path": "native/soon.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T20:19:31Z",
+    "buildId": "records-review bundle 03a9f42f1fb8",
+    "sourceCapture": "soon.png"
+   }
+  },
+  {
+   "id": "cancelled-before-after",
+   "title": "Appointment cancelled before / after",
+   "state": "\u00a320 refund",
+   "note": "Same content. The title and \"What next?\" now use the shared type sizes.",
+   "reference": {
+    "path": "native/cancelled-before.png",
+    "scale": 3,
+    "role": "Earlier native capture (before this change)"
+   },
+   "app": {
+    "path": "native/cancelled.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T20:20:32Z",
+    "buildId": "records-review bundle 33c0aa3b310e",
+    "sourceCapture": "cancelled.png"
+   }
+  },
+  {
+   "id": "reschedule-before-after",
+   "title": "Choose a new time before / after",
+   "state": "Thu 3 Dec picked (after)",
+   "note": "Before: a header bar with a small title. After: back circle and large title; the day pills and time grid are unchanged. A failed booking load is no longer reported as \"Booking not found\".",
+   "reference": {
+    "path": "native/reschedule-before.png",
+    "scale": 3,
+    "role": "Earlier native capture (before this change)"
+   },
+   "app": {
+    "path": "native/reschedule.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T20:20:04Z",
+    "buildId": "records-review bundle b1ee444bda2d",
+    "sourceCapture": "reschedule.png"
+   }
+  },
+  {
+   "id": "detail-error-before-after",
+   "title": "Appointment load failure before / after",
+   "state": "Request fails",
+   "note": "Before: no way back from this screen, only Try again. After: the back circle and title stay.",
+   "reference": {
+    "path": "native/detail-error-before.png",
+    "scale": 3,
+    "role": "Earlier native capture (before this change)"
+   },
+   "app": {
+    "path": "native/detail-error.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T20:21:08Z",
+    "buildId": "records-review bundle 26d1ed479718",
+    "sourceCapture": "detail-error.png"
+   }
+  },
+  {
+   "id": "layout-ref",
+   "title": "Review rows",
+   "state": "Reference",
+   "note": "Wise account-details rows and the business-details form header.",
+   "reference": {
+    "path": "references/wise-account-details.jpg",
+    "scale": 3,
+    "pixelWidth": 1179,
+    "role": "Layout reference \u00b7 Wise account details (Mobbin d3ec2182)",
+    "sourceUrl": "https://mobbin.com/screens/d3ec2182-0a47-45d7-a002-f35a6744036a"
+   },
+   "app": {
+    "path": "native/detail.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T20:18:30Z",
+    "buildId": "records-review bundle 8aaa3468ce9f",
+    "sourceCapture": "detail.png"
+   }
+  }
+ ]
+}

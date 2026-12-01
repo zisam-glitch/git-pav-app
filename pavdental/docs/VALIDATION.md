@@ -72,3 +72,7 @@ Stacked on the profile details branch. `npx tsc --noEmit` passed. `npm run lint`
 ## Profile preferences pass (2 December 2026)
 
 Stacked on the profile security branch. `npx tsc --noEmit` passed. `npm run lint`: 0 errors, 89 warnings (down from 91). All 83 `test:all` steps passed, including 60 component suites / 344 tests. New: `profile-preferences.test.tsx` (8 tests). Native captures are in `visual-review/profile-preferences-2026-12-02/`. Real Stripe card entry was not exercised.
+
+## Appointment details pass (2 December 2026)
+
+Stacked on the profile preferences branch. `npx tsc --noEmit` passed. `npm run lint`: 0 errors, 88 warnings (down from 89). All 83 `test:all` steps passed, including 61 component suites / 350 tests. New: `appointment-redesign.test.tsx` (6 tests). Native captures are in `visual-review/appointment-details-2026-12-02/`. Cancelling and moving a booking were not exercised.

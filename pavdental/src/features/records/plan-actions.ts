@@ -82,3 +82,13 @@ export async function declinePlan(deps: { decline(planId: string): Promise<unkno
     return { kind: "failed", message: plainBookingError(error), error };
   }
 }
+
+/**
+ * The list's status word for a plan, the same words the detail screen uses.
+ * A declined plan is "Declined", never "not read yet".
+ */
+export function planListStatus(plan: { status?: string | null; patientSignedAt?: string | null }): "Read" | "Declined" | "Awaiting review" {
+  if (plan.status === "declined") return "Declined";
+  if (plan.status === "accepted" || plan.status === "completed" || plan.patientSignedAt) return "Read";
+  return "Awaiting review";
+}

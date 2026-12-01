@@ -40,3 +40,7 @@ Native: six Records state captures plus one downstream navigation capture on iPh
 ## Tooth chart pass (1 December 2026)
 
 Stacked on the Records hub branch. `npx tsc --noEmit` passed. `npm run lint`: 0 errors, 107 warnings. Every scripted `test:all` step passed (run with `node --import tsx` as above), and `npx jest --coverage` passed 51 suites / 287 tests, including the new `tooth-chart.test.tsx` (12 tests). `redesign-fixes`, `plain-wording` and `maestro-matches` still pass; the Maestro step that asserted "Clean progress" now asserts "Findings". Native captures and limits are in `visual-review/tooth-chart-2026-12-01/`.
+
+## Oral health activity pass (1 December 2026)
+
+Stacked on the tooth chart branch. `npx tsc --noEmit` passed. `npm run lint`: 0 errors, 105 warnings. All 83 `test:all` steps passed (with `node --import tsx` and `npx jest` in the sandbox), including 52 component suites / 295 tests and the new `oral-health-activity.test.tsx` (8 tests). `journey-fixes` still finds the unchanged brushing log call. Native captures and limits are in `visual-review/oral-health-activity-2026-12-01/`.

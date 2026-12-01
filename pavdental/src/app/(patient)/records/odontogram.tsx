@@ -102,10 +102,10 @@ export default function OdontogramScreen() {
       ? `${charted} ${charted === 1 ? "tooth" : "teeth"} charted${updated ? ` · Updated ${ukDateLabel(updated, { day: "numeric", month: "short", year: "numeric" })}` : ""}`
       : null; // the "No chart yet" callout says it
 
-  return <View style={styles.screen}>
+  return <View style={[styles.screen, { paddingTop: insets.top }]}>
     <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }]}
       refreshControl={<RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.onRefresh} />}>
-      <FlowHeader />
+      <FlowHeader insetHandled />
       <ThemedText accessibilityRole="header" style={styles.title}>Tooth chart</ThemedText>
       {summary && <ThemedText style={styles.summary}>{summary}</ThemedText>}
 

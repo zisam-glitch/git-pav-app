@@ -27,9 +27,22 @@ if state != 'healthy':
     teeth[byNumber[14]] = tooth(14, occlusal='filling')
     teeth[byNumber[19]] = tooth(19, mesial='decay')
     teeth[byNumber[30]] = tooth(30, occlusal='crown', mesial='crown', distal='crown', buccal='crown', lingual='crown')
-insights = {'recallDaysRemaining': 84, 'weeklyBrushing': [], 'practitionerAdvice': None}
+from datetime import datetime
+from zoneinfo import ZoneInfo
+WEEK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+today = WEEK[datetime.now(ZoneInfo('Europe/London')).weekday()]
+# Earlier days this week are partly logged; today's sessions are left open so the log button shows.
+pattern = [(True, True), (True, False), (True, True), (False, True), (True, True), (True, False), (False, False)]
+weekly = []
+for i, d in enumerate(WEEK):
+    am, pm = pattern[i] if WEEK.index(d) < WEEK.index(today) else (False, False)
+    weekly.append({'day': d, 'am': am, 'pm': pm, 'durationSec': 120 * (am + pm)})
+insights = {'recallDaysRemaining': 84, 'weeklyBrushing': weekly, 'plaqueIndexPercent': 18, 'bleedingPercent': 6,
+            'practitionerAdvice': 'Synthetic review advice: floss the lower molars once a day.'}
 if state == 'new':
-    teeth, insights = [], {'recallDaysRemaining': None, 'weeklyBrushing': [], 'practitionerAdvice': None}
+    teeth = []
+    insights = {'recallDaysRemaining': None, 'weeklyBrushing': [{'day': d, 'am': False, 'pm': False, 'durationSec': 0} for d in WEEK],
+                'plaqueIndexPercent': None, 'bleedingPercent': None, 'practitionerAdvice': None}
 
 route = ("if (/^\\/api\\/patients\\/[^/]+\\/odontogram$/.test(path)) body = " + json.dumps(teeth) + ";\n"
          " if (path === '/api/rewards/insights') body = " + json.dumps(insights) + ";\n")

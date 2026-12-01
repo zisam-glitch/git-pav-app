@@ -1,0 +1,8 @@
+chart-before 2026-12-01T08:06:57Z bundle a08433fe249e (code at cae828a)
+sheet-before 2026-12-01T08:07:07Z bundle a08433fe249e (code at cae828a)
+chart-empty 2026-12-01T08:10:11Z bundle 7c11361b29a6 (one edit before final: only the error-state subtitle changed afterwards, which this state does not render)
+chart-error 2026-12-01T08:11:30Z bundle 1905a64657bd (final source)
+chart-loading 2026-12-01T08:11:55Z bundle 1e125485b95f (final source)
+chart-populated 2026-12-01T08:12:22Z bundle 8a3327632b14 (final source; supersedes earlier frame)
+chart-selected-46 2026-12-01T08:12:32Z bundle 8a3327632b14 (tapped tooth 46 in the lower arch)
+sheet-decay 2026-12-01T08:12:42Z bundle 8a3327632b14 (final source; tapped Findings row, tooth 16)

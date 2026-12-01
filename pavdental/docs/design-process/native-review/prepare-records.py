@@ -8,20 +8,25 @@ import json, sys
 
 STATES = ['populated', 'new', 'loading', 'error', 'cached-error', 'healthy']
 state = sys.argv[1] if len(sys.argv) > 1 else ''
+route_path = sys.argv[2] if len(sys.argv) > 2 else 'records'  # e.g. records/odontogram
 assert state in STATES, f'State must be one of {STATES}'
 app = Path(__file__).resolve().parents[3]
-base = (Path(__file__).parent / 'home-entry.template.cjs').read_text().replace('pavdental://home', 'pavdental://records')
+base = (Path(__file__).parent / 'home-entry.template.cjs').read_text().replace('pavdental://home', 'pavdental://' + route_path)
 
-def tooth(n, **surfaces):
-    return {'id': f'example-tooth-{n}', 'patientId': 'home-redesign-existing', 'toothNumber': n, 'quadrant': 'UR',
+def tooth(n, notes=None, **surfaces):
+    quadrant = 'UR' if n <= 8 else 'UL' if n <= 16 else 'LL' if n <= 24 else 'LR'
+    return {'id': f'example-tooth-{n}', 'patientId': 'home-redesign-existing', 'toothNumber': n, 'quadrant': quadrant, 'notes': notes,
             'surfaces': {'mesial': 'healthy', 'distal': 'healthy', 'occlusal': 'healthy', 'buccal': 'healthy', 'lingual': 'healthy', **surfaces},
             'updatedAt': '2026-11-20T10:30:00Z'}
 
-teeth = [tooth(n) for n in range(1, 29)]
+# 28 charted teeth: third molars (Universal 1, 16, 17, 32) are not recorded.
+teeth = [tooth(n) for n in range(2, 16)] + [tooth(n) for n in range(18, 32)]
 if state != 'healthy':
-    teeth[2] = tooth(3, occlusal='decay')
-    teeth[13] = tooth(14, occlusal='filling')
-    teeth[18] = tooth(19, mesial='decay')
+    byNumber = {t['toothNumber']: i for i, t in enumerate(teeth)}
+    teeth[byNumber[3]] = tooth(3, 'Synthetic review note: small cavity to review at the next check-up.', occlusal='decay')
+    teeth[byNumber[14]] = tooth(14, occlusal='filling')
+    teeth[byNumber[19]] = tooth(19, mesial='decay')
+    teeth[byNumber[30]] = tooth(30, occlusal='crown', mesial='crown', distal='crown', buccal='crown', lingual='crown')
 insights = {'recallDaysRemaining': 84, 'weeklyBrushing': [], 'practitionerAdvice': None}
 if state == 'new':
     teeth, insights = [], {'recallDaysRemaining': None, 'weeklyBrushing': [], 'practitionerAdvice': None}

@@ -91,6 +91,8 @@ export default function PatientTabsLayout() {
         name="records"
         options={{
           title: "Dental records",
+          // Records draws its own large title, aligned with Bookings.
+          headerShown: false,
           tabBarLabel: tabLabel("Records"),
           tabBarIcon: ({ focused }) => <TabIcon name="records" focused={focused} />,
         }}

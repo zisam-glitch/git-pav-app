@@ -1,0 +1,211 @@
+{
+  "generator": "pav-native-design-match",
+  "spec": "review-spec.json",
+  "title": "Pav Dental · Records comparison",
+  "buildLabel": "Native iOS prebuild shell · iPhone 17 Pro · iOS 26.5 · 1 December 2026",
+  "pairs": [
+    {
+      "id": "before-after",
+      "title": "Before / after",
+      "state": "Populated chart · synthetic data",
+      "note": "Left: the earlier Records tab (segmented filter, metric card, timeline banner). Right: the redesigned hub with every destination visible.",
+      "reference": {
+        "path": "native/records-before.png",
+        "scale": 3,
+        "role": "Earlier native capture (before this change)",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "7d8c7f6500c689082d5e41663d2ddd25d9ca7211f64518ad8bf5e5bf586fb3c5",
+        "url": "native/records-before.png?v=7d8c7f6500c6"
+      },
+      "app": {
+        "path": "native/records-populated.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T07:59:50Z",
+        "buildId": "records-review bundle 94087493cda8",
+        "sourceCapture": "records-populated.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "3e6650af4b13750c11e92def8f30e60fdbd2b6de1da22233fb650aff5860bd19",
+        "url": "native/records-populated.png?v=3e6650af4b13"
+      }
+    },
+    {
+      "id": "populated",
+      "title": "Records hub",
+      "state": "Populated chart and recall",
+      "note": "Large title, titled sections and 48pt outlined-circle rows follow the Wise Payments tab. Subtitles restate chart and recall data only.",
+      "reference": {
+        "path": "references/wise-payments-tab.jpg",
+        "scale": 3,
+        "pixelWidth": 1179,
+        "role": "Layout reference · Wise Payments tab (Mobbin dad183c2)",
+        "sourceUrl": "https://mobbin.com/screens/dad183c2-80c8-4fa5-9efa-10766f8fd940",
+        "status": "unknown",
+        "pointWidth": 393.0,
+        "sha256": "d7e1b4eebd09a1c8a77be57e7fab3cd030e0e7731f744eb16fdce55a91f66219",
+        "url": "references/wise-payments-tab.jpg?v=d7e1b4eebd09"
+      },
+      "app": {
+        "path": "native/records-populated.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T07:59:50Z",
+        "buildId": "records-review bundle 94087493cda8",
+        "sourceCapture": "records-populated.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "3e6650af4b13750c11e92def8f30e60fdbd2b6de1da22233fb650aff5860bd19",
+        "url": "native/records-populated.png?v=3e6650af4b13"
+      }
+    },
+    {
+      "id": "new-patient",
+      "title": "New patient",
+      "state": "Chart loaded empty",
+      "note": "Only a loaded empty chart shows the examination prompt.",
+      "reference": {
+        "path": "references/wise-payments-tab.jpg",
+        "scale": 3,
+        "pixelWidth": 1179,
+        "role": "Layout reference · Wise Payments tab (Mobbin dad183c2)",
+        "sourceUrl": "https://mobbin.com/screens/dad183c2-80c8-4fa5-9efa-10766f8fd940",
+        "status": "unknown",
+        "pointWidth": 393.0,
+        "sha256": "d7e1b4eebd09a1c8a77be57e7fab3cd030e0e7731f744eb16fdce55a91f66219",
+        "url": "references/wise-payments-tab.jpg?v=d7e1b4eebd09"
+      },
+      "app": {
+        "path": "native/records-new-patient.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T07:57:30Z",
+        "buildId": "records-review bundle 4ba921f3d99a",
+        "sourceCapture": "records-new-patient.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "188ece286272f735b28ddb38f35ca98698ea0ba3f4319a1afc611d37d704a1e9",
+        "url": "native/records-new-patient.png?v=188ece286272"
+      }
+    },
+    {
+      "id": "loading",
+      "title": "Loading",
+      "state": "Requests pending",
+      "note": "Destinations stay usable; the chart row says it is loading rather than empty.",
+      "reference": {
+        "path": "references/wise-payments-tab.jpg",
+        "scale": 3,
+        "pixelWidth": 1179,
+        "role": "Layout reference · Wise Payments tab (Mobbin dad183c2)",
+        "sourceUrl": "https://mobbin.com/screens/dad183c2-80c8-4fa5-9efa-10766f8fd940",
+        "status": "unknown",
+        "pointWidth": 393.0,
+        "sha256": "d7e1b4eebd09a1c8a77be57e7fab3cd030e0e7731f744eb16fdce55a91f66219",
+        "url": "references/wise-payments-tab.jpg?v=d7e1b4eebd09"
+      },
+      "app": {
+        "path": "native/records-loading.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T07:59:22Z",
+        "buildId": "records-review bundle 71821a180467",
+        "sourceCapture": "records-loading.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "b6c20120731e0bd2238afd8f10110f4f254e94a7e4b809d0a2be164131257001",
+        "url": "native/records-loading.png?v=b6c20120731e"
+      }
+    },
+    {
+      "id": "error",
+      "title": "Initial error",
+      "state": "Chart and insights failed, nothing cached",
+      "note": "Plain alert with Try again; no empty-chart claim.",
+      "reference": {
+        "path": "references/wise-payments-tab.jpg",
+        "scale": 3,
+        "pixelWidth": 1179,
+        "role": "Layout reference · Wise Payments tab (Mobbin dad183c2)",
+        "sourceUrl": "https://mobbin.com/screens/dad183c2-80c8-4fa5-9efa-10766f8fd940",
+        "status": "unknown",
+        "pointWidth": 393.0,
+        "sha256": "d7e1b4eebd09a1c8a77be57e7fab3cd030e0e7731f744eb16fdce55a91f66219",
+        "url": "references/wise-payments-tab.jpg?v=d7e1b4eebd09"
+      },
+      "app": {
+        "path": "native/records-error.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T07:58:09Z",
+        "buildId": "records-review bundle 615dc6c7078e",
+        "sourceCapture": "records-error.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "1da0f35c4a2e2472ea1db3b45156b995d71faa65fa7ff61d326c584de7913ac6",
+        "url": "native/records-error.png?v=1da0f35c4a2e"
+      }
+    },
+    {
+      "id": "cached-error",
+      "title": "Cached refresh error",
+      "state": "Refresh failed after a successful load",
+      "note": "Last summaries stay visible with a refresh notice.",
+      "reference": {
+        "path": "references/wise-payments-tab.jpg",
+        "scale": 3,
+        "pixelWidth": 1179,
+        "role": "Layout reference · Wise Payments tab (Mobbin dad183c2)",
+        "sourceUrl": "https://mobbin.com/screens/dad183c2-80c8-4fa5-9efa-10766f8fd940",
+        "status": "unknown",
+        "pointWidth": 393.0,
+        "sha256": "d7e1b4eebd09a1c8a77be57e7fab3cd030e0e7731f744eb16fdce55a91f66219",
+        "url": "references/wise-payments-tab.jpg?v=d7e1b4eebd09"
+      },
+      "app": {
+        "path": "native/records-cached-error.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T07:58:52Z",
+        "buildId": "records-review bundle e3e9d5aa25ee",
+        "sourceCapture": "records-cached-error.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "be7edf5dda9bb657bf44cbaa77e981a853022d49eb68bdc8957041e5e2419c8b",
+        "url": "native/records-cached-error.png?v=be7edf5dda9b"
+      }
+    },
+    {
+      "id": "downstream",
+      "title": "Tooth chart (not redesigned)",
+      "state": "Tapped from the populated hub",
+      "note": "Confirms navigation still opens the existing odontogram. This screen is the next redesign candidate; the fixture places all teeth in one quadrant.",
+      "reference": {
+        "path": "references/wise-more-sheet.jpg",
+        "scale": 3,
+        "pixelWidth": 1179,
+        "role": "Row-list reference · Wise balance More sheet (Mobbin e7416f1a)",
+        "sourceUrl": "https://mobbin.com/screens/e7416f1a-9907-4508-8a93-f8e38e383132",
+        "status": "unknown",
+        "pointWidth": 393.0,
+        "sha256": "222f732ea873a00b3fffd13af35ed3e6c88ff908851719fdb6398210989c230d",
+        "url": "references/wise-more-sheet.jpg?v=222f732ea873"
+      },
+      "app": {
+        "path": "native/downstream-tooth-chart-unchanged.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T08:00:00Z",
+        "buildId": "records-review bundle 94087493cda8",
+        "sourceCapture": "downstream-tooth-chart-unchanged.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "555f5cbf3dfbb7c512c4aa73740113af98d6f626505416dd621720a86e4c5d44",
+        "url": "native/downstream-tooth-chart-unchanged.png?v=555f5cbf3dfb"
+      }
+    }
+  ],
+  "details": []
+}

@@ -286,6 +286,20 @@ describe("Auth API Integration Tests", () => {
       expect(Array.isArray(data)).toBe(true);
     });
 
+    it("marks exactly the session of the token that asked as the current device", async () => {
+      // A second login makes a newer session than the one behind accessToken.
+      await fetch(`${baseUrl}/api/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: testUser.email, password: testUser.password }),
+      });
+      const response = await fetch(`${baseUrl}/api/auth/sessions`, { headers: { Authorization: `Bearer ${accessToken}` } });
+      const data: any[] = (await response.json()) as any[];
+      const current = data.filter((s) => s.isCurrent);
+      expect(current).toHaveLength(1);
+      expect(data[0].isCurrent).toBe(false);
+    });
+
     it("should reject session retrieval without authentication", async () => {
       const response = await fetch(`${baseUrl}/api/auth/sessions`);
 

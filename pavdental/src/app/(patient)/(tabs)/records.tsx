@@ -1,311 +1,135 @@
-import { useState, useMemo } from "react";
-import { View, StyleSheet, ScrollView, RefreshControl } from "react-native";
-import { usePullToRefresh } from "@/lib/pull-to-refresh";
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { ThemedText, Card, ListRow, AppIcon, Button, type AppIconName, SegmentedControl, IconTile } from "@/components";
-import { colors, spacing, radius } from "@/theme";
+import { AppIcon, Button, ThemedText, type AppIconName } from "@/components";
+import { usePullToRefresh } from "@/lib/pull-to-refresh";
+import { colors, spacing } from "@/theme";
 import { useCurrentUser } from "@/features/auth/auth-store";
 import { useOdontogram, useOralHealthInsights } from "@/features/hooks/use-dental-api";
+import { chartState, recallSummary, toothChartSummary } from "@/features/records/records-summary";
 
-// ─── Records — clinical documents hub (routes unchanged) ──────────────────────
+// Records hub. Layout follows Wise's Payments tab (Mobbin dad183c2): a large
+// title, then titled sections of outlined-circle rows. Every destination is
+// visible at once; the earlier segmented filter hid half of them.
 
-type RecordsTab = "vault" | "activity" | "estimates";
-
-interface RecordLink {
+interface RecordRow {
   icon: AppIconName;
   title: string;
   subtitle: string;
   route: string;
-  category: RecordsTab;
 }
 
-const links: RecordLink[] = [
-  {
-    icon: "activity",
-    title: "Tooth chart",
-    subtitle: "Interactive 32-tooth dental chart",
-    route: "/(patient)/records/odontogram",
-    category: "vault",
-  },
-  {
-    icon: "clipboard",
-    title: "Treatment plans",
-    subtitle: "Review and approve digital treatment plans",
-    route: "/(patient)/records/plans",
-    category: "estimates",
-  },
-  {
-    icon: "droplet",
-    title: "Prescriptions & dispensing",
-    subtitle: "Prescriptions from your dentist",
-    route: "/(patient)/records/prescriptions",
-    category: "vault",
-  },
-  {
-    icon: "image",
-    title: "Documents",
-    subtitle: "Documents your dental team shares with you",
-    route: "/(patient)/records/vault",
-    category: "vault",
-  },
-  {
-    icon: "creditCard",
-    title: "Payment plans",
-    subtitle: "How to spread the cost of treatment",
-    route: "/(patient)/records/financing",
-    category: "estimates",
-  },
-  {
-    icon: "clock",
-    title: "Oral health activity & insights",
-    subtitle: "Weekly brushing streaks & recall timer",
-    route: "/(patient)/records/insights",
-    category: "activity",
-  },
-];
+function RecordLink({ icon, title, subtitle, route }: RecordRow) {
+  const router = useRouter();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${title}. ${subtitle}`}
+      onPress={() => router.push(route as never)}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+    >
+      <View style={styles.rowIcon}>
+        <AppIcon name={icon} size={24} color={colors.ink} />
+      </View>
+      <View style={styles.rowText}>
+        <ThemedText style={styles.rowTitle}>{title}</ThemedText>
+        <ThemedText style={styles.rowSubtitle}>{subtitle}</ThemedText>
+      </View>
+      <AppIcon name="chevronRight" size={16} color={colors.ink} />
+    </Pressable>
+  );
+}
+
+function Section({ title, rows }: { title: string; rows: RecordRow[] }) {
+  return (
+    <View style={styles.section}>
+      <ThemedText accessibilityRole="header" style={styles.sectionTitle}>{title}</ThemedText>
+      {rows.map((row) => <RecordLink key={row.route} {...row} />)}
+    </View>
+  );
+}
 
 export default function PatientRecordsScreen() {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<RecordsTab>("vault");
-  const user = useCurrentUser();
+  const insets = useSafeAreaInsets();
   const refresh = usePullToRefresh();
-  const userId = user?.id || "";
-
-  const { data: apiTeeth } = useOdontogram(userId);
-  const { data: insightsData } = useOralHealthInsights();
-
-  const teethArray = Array.isArray(apiTeeth) ? apiTeeth : [];
-  const hasTeeth = teethArray.length > 0;
-  const teethCount = hasTeeth ? String(teethArray.length) : "—";
-  const activeIssues = hasTeeth
-    ? String(
-        teethArray.filter((t: any) =>
-          Object.values(t.surfaces || {}).some((cond) => cond && cond !== "healthy")
-        ).length
-      )
-    : "—";
-
-  const recallDays =
-    typeof insightsData?.recallDaysRemaining === "number"
-      ? insightsData.recallDaysRemaining
-      : null;
-  const recallDisplay =
-    recallDays != null ? `${Math.max(1, Math.ceil(recallDays / 30))}M` : "—";
-
-  const displayedLinks = useMemo(() => {
-    return links.filter((l) => l.category === activeTab);
-  }, [activeTab]);
+  const userId = useCurrentUser()?.id || "";
+  const chart = useOdontogram(userId);
+  const insights = useOralHealthInsights();
+  const state = chartState(chart);
+  const refreshFailed = (chart.isError && state !== "error") || (insights.isError && insights.data !== undefined);
+  const retry = () => { chart.refetch(); insights.refetch(); };
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.onRefresh} />}>
-      <SegmentedControl
-        segments={[
-          { key: "vault", label: "Documents" },
-          { key: "activity", label: "Activity & recall" },
-          { key: "estimates", label: "Estimates" },
-        ]}
-        value={activeTab}
-        onChange={setActiveTab}
-      />
+    <ScrollView
+      testID="patient-records"
+      style={styles.screen}
+      contentContainerStyle={[styles.content, { paddingTop: insets.top + 8 }]}
+      refreshControl={<RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.onRefresh} />}
+    >
+      <ThemedText accessibilityRole="header" style={styles.title}>Records</ThemedText>
 
-      {/* 3-Column Metric Summary Card (Screen_337_Charts_Dashboard.png) */}
-      <Card style={styles.metricsCard}>
-        <View style={styles.metricColumn}>
-          <ThemedText variant="largeTitle" style={styles.metricVal}>
-            {teethCount}
-          </ThemedText>
-          <ThemedText variant="caption" style={styles.metricLabel}>
-            {hasTeeth ? "Teeth tracked" : "Teeth charted"}
-          </ThemedText>
+      {state === "error" && (
+        <View style={styles.notice}>
+          <ThemedText accessibilityRole="alert" style={styles.rowSubtitle}>We couldn’t load your chart summary. Your records are still available below.</ThemedText>
+          <Pressable accessibilityRole="button" accessibilityLabel="Try again" onPress={retry} style={styles.linkTarget}>
+            <ThemedText style={styles.link}>Try again</ThemedText>
+          </Pressable>
         </View>
-
-        <View style={styles.metricDivider} />
-
-        <View style={styles.metricColumn}>
-          <ThemedText
-            variant="largeTitle"
-            style={[styles.metricVal, hasTeeth && activeIssues === "0" ? { color: colors.success } : null]}
-          >
-            {activeIssues}
-          </ThemedText>
-          <ThemedText variant="caption" style={styles.metricLabel}>
-            Active issues
-          </ThemedText>
+      )}
+      {refreshFailed && (
+        <View style={styles.notice}>
+          <ThemedText accessibilityRole="alert" style={styles.rowSubtitle}>We couldn’t refresh your records. Showing the last update.</ThemedText>
+          <Pressable accessibilityRole="button" accessibilityLabel="Try again" onPress={retry} style={styles.linkTarget}>
+            <ThemedText style={styles.link}>Try again</ThemedText>
+          </Pressable>
         </View>
+      )}
 
-        <View style={styles.metricDivider} />
-
-        <View style={styles.metricColumn}>
-          <ThemedText variant="largeTitle" style={styles.metricVal}>
-            {recallDisplay}
-          </ThemedText>
-          <ThemedText variant="caption" style={styles.metricLabel}>
-            Next recall
-          </ThemedText>
-        </View>
-      </Card>
-
-      {!hasTeeth ? (
-        <Card elevation="flat" style={styles.initialCareCard}>
-          <View style={styles.initialCareContent}>
-            <View style={styles.initialCareIcon}>
-              <AppIcon name="clipboard" size={16} color={colors.ink} />
-            </View>
-            <View style={styles.initialCareText}>
-              <ThemedText variant="subhead" style={styles.initialCareTitle}>
-                Initial dental charting pending
-              </ThemedText>
-              <ThemedText variant="caption" style={styles.initialCareSub}>
-                Your tooth chart and recall timer will populate automatically after your first check-up.
-              </ThemedText>
-            </View>
+      {state === "empty" && (
+        <View style={styles.callout}>
+          <View style={styles.calloutIcon}><AppIcon name="calendar" size={24} color={colors.ink} /></View>
+          <View style={styles.calloutText}>
+            <ThemedText style={styles.rowTitle}>No chart yet</ThemedText>
+            <ThemedText style={styles.rowSubtitle}>Your dentist adds your tooth chart and recall date at your first examination.</ThemedText>
           </View>
-          <Button
-            title="Book initial examination"
-            variant="secondary"
-            size="sm"
-            onPress={() => router.push("/(patient)/booking/service-catalog" as never)}
-            style={styles.bookExamBtn}
-          />
-        </Card>
-      ) : null}
-
-      {/* Summary banner */}
-      <Card elevation="flat" style={styles.summaryCard}>
-        <View style={styles.summaryText}>
-          <ThemedText variant="headline" style={styles.summaryTitle}>
-            Clinical timeline
-          </ThemedText>
-          <ThemedText variant="caption" style={styles.summarySub}>
-            Your examinations, treatment plans and prescriptions from van, video and practice visits.
-          </ThemedText>
+          <Button title="Book an examination" size="sm" onPress={() => router.push("/(patient)/booking/service-catalog" as never)} style={styles.calloutAction} />
         </View>
-      </Card>
+      )}
 
-      <View style={styles.section}>
-        <ThemedText variant="title" style={styles.sectionOverline}>
-          {activeTab === "vault"
-            ? "Vault & clinical charts"
-            : activeTab === "estimates"
-            ? "Estimates & finance"
-            : "Activity & recall"}
-        </ThemedText>
-        <View>
-          {displayedLinks.map((link) => (
-            <ListRow
-              inset="flush"
-              key={link.title}
-              title={link.title}
-              subtitle={link.subtitle}
-              left={<IconTile icon={link.icon} />}
-              right={<AppIcon name="chevronRight" size={16} color={colors.tertiaryLabel} />}
-              onPress={() => router.push(link.route as never)}
-            />
-          ))}
-        </View>
-      </View>
+      <Section title="Your dental health" rows={[
+        { icon: "grid", title: "Tooth chart", subtitle: toothChartSummary(chart), route: "/(patient)/records/odontogram" },
+        { icon: "clock", title: "Oral health activity", subtitle: recallSummary(insights), route: "/(patient)/records/insights" },
+      ]} />
+      <Section title="Treatment" rows={[
+        { icon: "clipboard", title: "Treatment plans", subtitle: "Review and approve your plans", route: "/(patient)/records/plans" },
+        { icon: "pill", title: "Prescriptions", subtitle: "Prescriptions from your dentist", route: "/(patient)/records/prescriptions" },
+        { icon: "records", title: "Documents", subtitle: "Letters and files your dental team shares", route: "/(patient)/records/vault" },
+      ]} />
+      <Section title="Paying for treatment" rows={[
+        { icon: "creditCard", title: "Payment plans", subtitle: "Ways to spread the cost of treatment", route: "/(patient)/records/financing" },
+      ]} />
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    backgroundColor: colors.background,
-    flex: 1,
-  },
-  content: {
-    gap: spacing.md,
-    paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.md,
-    paddingBottom: spacing.xxl,
-  },
-  metricsCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    backgroundColor: colors.systemBackground,
-    borderColor: colors.separator,
-    borderRadius: radius.lg,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.sm,
-  },
-  metricColumn: {
-    flex: 1,
-    alignItems: "center",
-    gap: 2,
-  },
-  metricVal: {
-    fontSize: 28,
-    fontWeight: "700",
-    color: colors.label,
-  },
-  metricLabel: {
-    color: colors.secondaryLabel,
-    fontSize: 11,
-    fontWeight: "600",
-  },
-  metricDivider: {
-    width: StyleSheet.hairlineWidth,
-    height: 36,
-    backgroundColor: colors.separator,
-  },
-  section: {
-    gap: spacing.xs,
-  },
-  sectionOverline: {
-    marginBottom: spacing.xxs,
-  },
-  summaryCard: {
-    alignItems: "center",
-    borderRadius: radius.lg,
-    flexDirection: "row",
-    gap: spacing.sm,
-    padding: spacing.md,
-  },
-  summarySub: {
-    color: colors.secondaryLabel,
-  },
-  summaryText: {
-    flex: 1,
-    gap: 2,
-  },
-  summaryTitle: {
-    color: colors.label,
-  },
-  initialCareCard: {
-    backgroundColor: colors.inkSubtle,
-    borderRadius: radius.lg,
-    padding: spacing.md,
-    gap: spacing.sm,
-  },
-  initialCareContent: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: spacing.sm,
-  },
-  initialCareIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: radius.full,
-    backgroundColor: colors.background,
-    alignItems: "center",
-    justifyContent: "center",
-    borderColor: colors.separator,
-    borderWidth: 1,
-  },
-  initialCareText: {
-    flex: 1,
-    gap: 2,
-  },
-  initialCareTitle: {
-    color: colors.label,
-    fontWeight: "600",
-  },
-  initialCareSub: {
-    color: colors.secondaryLabel,
-    lineHeight: 18,
-  },
-  bookExamBtn: {
-    marginTop: spacing.xxs,
-  },
+  screen: { flex: 1, backgroundColor: colors.background },
+  content: { paddingHorizontal: spacing.gutter, paddingBottom: 32 },
+  title: { fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "600", marginTop: 16, marginBottom: 8 },
+  section: { marginTop: 32 },
+  sectionTitle: { fontSize: 22, lineHeight: 28, letterSpacing: -0.3, fontWeight: "600", marginBottom: 8 },
+  row: { flexDirection: "row", alignItems: "center", gap: 16, minHeight: 72, paddingVertical: 12 },
+  rowIcon: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, borderColor: "#D6D6D3", alignItems: "center", justifyContent: "center" },
+  rowText: { flex: 1, gap: 2 },
+  rowTitle: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.label },
+  rowSubtitle: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
+  pressed: { opacity: 0.7 },
+  notice: { gap: 4, marginTop: 16 },
+  linkTarget: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
+  link: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "600", textDecorationLine: "underline" },
+  callout: { marginTop: 24, padding: 16, borderRadius: 16, backgroundColor: colors.inkSubtle, flexDirection: "row", flexWrap: "wrap", gap: 16 },
+  calloutIcon: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.background, alignItems: "center", justifyContent: "center" },
+  calloutText: { flex: 1, gap: 4 },
+  calloutAction: { width: "100%" },
 });

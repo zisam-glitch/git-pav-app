@@ -5,10 +5,10 @@ appId: com.pavdental.app
 
 # 1. Navigate to Records Tab
 - tapOn: "Records"
-- assertVisible: "Clinical timeline"
+- assertVisible: "Your dental health"
 
 # 2. Inspect 3D Odontogram & Charts
-- tapOn: "Clean progress"
+- tapOn: "Tooth chart"
 - assertVisible: "Clean progress"
 - back
 
@@ -18,7 +18,7 @@ appId: com.pavdental.app
 - back
 
 # 4. Prescriptions
-- tapOn: "Prescriptions & dispensing"
+- tapOn: "Prescriptions"
 - assertVisible: "Prescriptions"
 - back
 

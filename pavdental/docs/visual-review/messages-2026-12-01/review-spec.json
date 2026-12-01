@@ -1,0 +1,188 @@
+{
+ "title": "Pav Dental \u00b7 Messages comparison",
+ "buildLabel": "Native iOS prebuild shell \u00b7 iPhone 17 Pro \u00b7 iOS 26.5 \u00b7 1 December 2026",
+ "note": "Wise list, conversation and form patterns adapted to patient messages. References are financial; compare layout only. App screens are native captures with isolated synthetic data.",
+ "pairs": [
+  {
+   "id": "inbox-before-after",
+   "title": "Inbox before / after",
+   "state": "Three synthetic conversations, one unread",
+   "note": "Before: system header, card rows and an unread icon drawn white on white. After: Bookings-style title with a New message pill, Wise rows, a filled ink circle for unread, and an 'N new' count. Emergency wording unchanged.",
+   "reference": {
+    "path": "native/inbox-before.png",
+    "scale": 3,
+    "role": "Earlier native capture (before this change)"
+   },
+   "app": {
+    "path": "native/inbox.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T11:07:37Z",
+    "buildId": "records-review bundle b83d898b671a",
+    "sourceCapture": "inbox.png"
+   }
+  },
+  {
+   "id": "inbox",
+   "title": "Inbox",
+   "state": "Newest first",
+   "note": "Wise list rows with outlined circles; unread gets the filled circle.",
+   "reference": {
+    "path": "references/wise-team-list.jpg",
+    "scale": 3,
+    "pixelWidth": 1180,
+    "role": "Layout reference \u00b7 Wise team list (Mobbin d0cc9388)",
+    "sourceUrl": "https://mobbin.com/screens/d0cc9388-ee4e-4ef0-9076-fbb454402d2e"
+   },
+   "app": {
+    "path": "native/inbox.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T11:07:37Z",
+    "buildId": "records-review bundle b83d898b671a",
+    "sourceCapture": "inbox.png"
+   }
+  },
+  {
+   "id": "thread-before-after",
+   "title": "Conversation before / after",
+   "state": "Clinician message and patient reply",
+   "note": "Before: system header and a full-width reply card. After: back circle, subject header, rounded bubbles with a meta line, and a compact photo / text / send bar.",
+   "reference": {
+    "path": "native/thread-before.png",
+    "scale": 3,
+    "role": "Earlier native capture (before this change)"
+   },
+   "app": {
+    "path": "native/thread.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T11:07:48Z",
+    "buildId": "records-review bundle b83d898b671a",
+    "sourceCapture": "thread.png"
+   }
+  },
+  {
+   "id": "thread-typing",
+   "title": "Conversation, typing",
+   "state": "Reply typed, keyboard up, not sent",
+   "note": "The reply bar sits on the keyboard with no home-indicator gap; Send turns accent once there is text.",
+   "reference": {
+    "path": "references/wise-payment-requests.jpg",
+    "scale": 3,
+    "pixelWidth": 1179,
+    "role": "Layout reference \u00b7 Wise payment requests (Mobbin da0c60b4)",
+    "sourceUrl": "https://mobbin.com/screens/da0c60b4-8280-4cff-8c8a-40accb15fe2b"
+   },
+   "app": {
+    "path": "native/thread-typing.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T11:08:58Z",
+    "buildId": "records-review bundle 60eba5ba607e",
+    "sourceCapture": "thread-typing.png"
+   }
+  },
+  {
+   "id": "compose-before-after",
+   "title": "New message before / after",
+   "state": "Compose open",
+   "note": "Before: page sheet. After: full-screen compose with a close circle, the existing safety line, and a segmented recipient choice.",
+   "reference": {
+    "path": "native/compose-before.png",
+    "scale": 3,
+    "role": "Earlier native capture (before this change)"
+   },
+   "app": {
+    "path": "native/compose.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T11:10:07Z",
+    "buildId": "records-review bundle 1067ec64e981",
+    "sourceCapture": "compose.png"
+   }
+  },
+  {
+   "id": "compose-keyboard-before-after",
+   "title": "New message with keyboard before / after",
+   "state": "Typing the message",
+   "note": "Before: the keyboard covered the message field and Send. After: the fields and Send stay above the keyboard.",
+   "reference": {
+    "path": "native/compose-keyboard-before.png",
+    "scale": 3,
+    "role": "Earlier native capture (before this change)"
+   },
+   "app": {
+    "path": "native/compose-keyboard.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T11:26:49Z",
+    "buildId": "records-review bundle 1067ec64e981",
+    "sourceCapture": "compose-keyboard.png"
+   }
+  },
+  {
+   "id": "compose",
+   "title": "New message",
+   "state": "Compose open",
+   "note": "Form layout from Wise email us.",
+   "reference": {
+    "path": "references/wise-email-us.jpg",
+    "scale": 3,
+    "pixelWidth": 1180,
+    "role": "Layout reference \u00b7 Wise email us (Mobbin f83db0df)",
+    "sourceUrl": "https://mobbin.com/screens/f83db0df-2698-4b6b-8186-31e083171931"
+   },
+   "app": {
+    "path": "native/compose.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T11:10:07Z",
+    "buildId": "records-review bundle 1067ec64e981",
+    "sourceCapture": "compose.png"
+   }
+  },
+  {
+   "id": "inbox-empty",
+   "title": "Inbox, empty",
+   "state": "No conversations",
+   "note": "Existing empty state kept under the new header.",
+   "reference": {
+    "path": "references/wise-talk-to-team.jpg",
+    "scale": 3,
+    "pixelWidth": 1179,
+    "role": "Layout reference \u00b7 Wise talk to the team (Mobbin 03d7528d)",
+    "sourceUrl": "https://mobbin.com/screens/03d7528d-eb45-453f-8ead-9269dd462f6b"
+   },
+   "app": {
+    "path": "native/inbox-empty.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T11:27:21Z",
+    "buildId": "records-review bundle 185ba21d6e49",
+    "sourceCapture": "inbox-empty.png"
+   }
+  },
+  {
+   "id": "inbox-error",
+   "title": "Inbox, initial error",
+   "state": "Request failed, nothing cached",
+   "note": "Inline alert with Try again; a failed refresh keeps loaded conversations (covered by tests).",
+   "reference": {
+    "path": "references/wise-team-list.jpg",
+    "scale": 3,
+    "pixelWidth": 1180,
+    "role": "Layout reference \u00b7 Wise team list (Mobbin d0cc9388)",
+    "sourceUrl": "https://mobbin.com/screens/d0cc9388-ee4e-4ef0-9076-fbb454402d2e"
+   },
+   "app": {
+    "path": "native/inbox-error.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T11:28:11Z",
+    "buildId": "records-review bundle 69d2619d3ea0",
+    "sourceCapture": "inbox-error.png"
+   }
+  }
+ ]
+}

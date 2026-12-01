@@ -1,25 +1,29 @@
-import { useState } from "react";
-import { View, StyleSheet, ScrollView, Switch } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
-import { ThemedText, Button, FlowHeader, AppIcon } from "@/components";
-import { colors, spacing, radius } from "@/theme";
-import { useCompleteOnboardingMutation } from "@/features/account/account-hooks";
-import { onboardingSaveError } from "@/features/onboarding/validation";
-import { useAuthStore } from "@/features/auth/auth-store";
+import { SetupDetailSheet } from '@/features/onboarding/setup-detail-sheet';
+import { SetupChoice } from '@/features/onboarding/setup-choice';
+import { authFormStyles } from '@/features/auth/auth-form';
+import { authVisuals } from '@/features/auth/auth-visuals';
+import { useState } from 'react';
+import { View, StyleSheet, ScrollView, Switch } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import { ThemedText, Button, FlowHeader } from '@/components';
+import { colors, spacing } from '@/theme';
+import { useCompleteOnboardingMutation } from '@/features/account/account-hooks';
+import { onboardingSaveError } from '@/features/onboarding/validation';
+import { useAuthStore } from '@/features/auth/auth-store';
 import {
   useOnboardingStore,
   OnboardingMedicalHistory,
-} from "@/features/onboarding/onboarding-store";
+} from '@/features/onboarding/onboarding-store';
 
 /** Free-text gender → backend enum; unmappable values → "other" */
 function mapGender(value: string): string | undefined {
   const v = value.trim().toLowerCase();
   if (!v) return undefined;
-  if (["male", "m"].includes(v)) return "male";
-  if (["female", "f"].includes(v)) return "female";
-  if (v.includes("prefer") || v.includes("not say")) return "prefer_not_to_say";
-  return "other";
+  if (['male', 'm'].includes(v)) return 'male';
+  if (['female', 'f'].includes(v)) return 'female';
+  if (v.includes('prefer') || v.includes('not say')) return 'prefer_not_to_say';
+  return 'other';
 }
 
 export default function OnboardingConsentsScreen() {
@@ -27,6 +31,42 @@ export default function OnboardingConsentsScreen() {
   const [dataProcessing, setDataProcessing] = useState(false);
   const [treatmentConsent, setTreatmentConsent] = useState(false);
   const [directMarketing, setDirectMarketing] = useState(false);
+  type ConsentDetail = 'data' | 'treatment' | 'recall';
+  const [detail, setDetail] = useState<ConsentDetail | null>(null);
+  const [draftChoice, setDraftChoice] = useState(false);
+  const details = {
+    data: {
+      title: 'Health data processing',
+      label: 'Special Category Health Data Consent',
+      description:
+        'I consent to Pav Dental storing and processing my sensitive medical and dental history to provide clinical triage, examinations, and healthcare.',
+    },
+    treatment: {
+      title: 'General treatment',
+      label: 'General Treatment and Examination Consent',
+      description:
+        'I understand that examinations, X-rays, video consultations, and emergency triage may be conducted by registered GDC practitioners.',
+    },
+    recall: {
+      title: 'Recall & reminders',
+      label: 'Hygiene and Recall Reminders Consent',
+      description:
+        'Receive email reminders when your routine 6-month checkup or hygiene session is due.',
+    },
+  };
+  const openDetail = (next: ConsentDetail) => {
+    setDraftChoice(
+      next === 'data' ? dataProcessing : next === 'treatment' ? treatmentConsent : directMarketing
+    );
+    setDetail(next);
+  };
+  const saveChoice = () => {
+    if (detail === 'data') setDataProcessing(draftChoice);
+    if (detail === 'treatment') setTreatmentConsent(draftChoice);
+    if (detail === 'recall') setDirectMarketing(draftChoice);
+    setError(null);
+    setDetail(null);
+  };
   const [error, setError] = useState<string | null>(null);
   const completeMutation = useCompleteOnboardingMutation();
   const isSubmitting = completeMutation.isPending;
@@ -36,11 +76,11 @@ export default function OnboardingConsentsScreen() {
 
   const handleComplete = async () => {
     if (!dataProcessing || !treatmentConsent) {
-      setError("Please accept the mandatory health data & clinical treatment consents to continue.");
+      setError('Choose both required consents to continue.');
       return;
     }
     if (!user?.profileId) {
-      setError("Session error — please sign in again.");
+      setError('Session error — please sign in again.');
       return;
     }
 
@@ -51,11 +91,9 @@ export default function OnboardingConsentsScreen() {
       const history: OnboardingMedicalHistory = draft.medicalHistory;
 
       const grants: Array<{ consentType: string; lawfulBasis: string }> = [
-        { consentType: "data_processing", lawfulBasis: "consent" },
-        { consentType: "clinical_records", lawfulBasis: "consent" },
-        ...(directMarketing
-          ? [{ consentType: "marketing", lawfulBasis: "consent" }]
-          : []),
+        { consentType: 'data_processing', lawfulBasis: 'consent' },
+        { consentType: 'clinical_records', lawfulBasis: 'consent' },
+        ...(directMarketing ? [{ consentType: 'marketing', lawfulBasis: 'consent' }] : []),
       ];
 
       await completeMutation.mutateAsync({
@@ -81,9 +119,12 @@ export default function OnboardingConsentsScreen() {
         grants,
       });
 
-      router.push("/onboarding/complete");
+      router.push('/onboarding/complete');
     } catch (err: unknown) {
-      const msg = err instanceof Error ? onboardingSaveError(err.message) : "Could not finish setup. Please try again.";
+      const msg =
+        err instanceof Error
+          ? onboardingSaveError(err.message)
+          : 'Could not finish setup. Please try again.';
       setError(msg);
     }
   };
@@ -91,15 +132,12 @@ export default function OnboardingConsentsScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.topNav}>
-        <FlowHeader step={{ current: 4, total: 4 }} insetHandled />
+        <FlowHeader controlStyle={authFormStyles.control} iconSize={24} insetHandled />
       </View>
 
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
-          <ThemedText variant="largeTitle" style={styles.title}>
+          <ThemedText variant="largeTitle" style={[authFormStyles.formTitle, styles.title]}>
             Privacy & consents
           </ThemedText>
           <ThemedText variant="subhead" style={styles.subtitle}>
@@ -107,208 +145,97 @@ export default function OnboardingConsentsScreen() {
           </ThemedText>
         </View>
 
-        {error ? (
-          <View style={styles.errorBox} accessibilityRole="alert">
-            <AppIcon name="alert" size={16} color={colors.danger} />
-            <ThemedText variant="caption" style={styles.errorText}>
-              {error}
-            </ThemedText>
-          </View>
-        ) : null}
-
         <View style={styles.consentList}>
-          {/* Mandatory Health Data */}
-          <View style={styles.consentCard}>
-            <View style={styles.cardHeader}>
-              <View style={styles.cardHeaderLeft}>
-                <ThemedText variant="headline" style={styles.cardTitle}>
-                  Health data processing
-                </ThemedText>
-                <View style={styles.mandatoryBadge}>
-                  <ThemedText variant="caption" style={styles.mandatoryText}>Required</ThemedText>
-                </View>
-              </View>
-              <Switch
-                value={dataProcessing}
-                onValueChange={(val) => {
-                  setDataProcessing(val);
-                  if (error) setError(null);
-                }}
-                trackColor={{ true: colors.successFill, false: colors.inkSubtle }}
-                accessibilityRole="switch"
-                accessibilityLabel="Special Category Health Data Consent"
-              />
-            </View>
-            <ThemedText variant="subhead" style={styles.cardBody}>
-              I consent to Pav Dental storing and processing my sensitive medical and dental history to provide clinical triage, examinations, and healthcare.
-            </ThemedText>
-          </View>
-
-          {/* Mandatory Clinical Examination */}
-          <View style={styles.consentCard}>
-            <View style={styles.cardHeader}>
-              <View style={styles.cardHeaderLeft}>
-                <ThemedText variant="headline" style={styles.cardTitle}>
-                  General treatment
-                </ThemedText>
-                <View style={styles.mandatoryBadge}>
-                  <ThemedText variant="caption" style={styles.mandatoryText}>Required</ThemedText>
-                </View>
-              </View>
-              <Switch
-                value={treatmentConsent}
-                onValueChange={(val) => {
-                  setTreatmentConsent(val);
-                  if (error) setError(null);
-                }}
-                trackColor={{ true: colors.successFill, false: colors.inkSubtle }}
-                accessibilityRole="switch"
-                accessibilityLabel="General Treatment and Examination Consent"
-              />
-            </View>
-            <ThemedText variant="subhead" style={styles.cardBody}>
-              I understand that examinations, X-rays, video consultations, and emergency triage may be conducted by registered GDC practitioners.
-            </ThemedText>
-          </View>
-
-          {/* Optional Communication */}
-          <View style={styles.consentCard}>
-            <View style={styles.cardHeader}>
-              <View style={styles.cardHeaderLeft}>
-                <ThemedText variant="headline" style={styles.cardTitle}>
-                  Recall & reminders
-                </ThemedText>
-                <View style={styles.optionalBadge}>
-                  <ThemedText variant="caption" style={styles.optionalText}>Optional</ThemedText>
-                </View>
-              </View>
-              <Switch
-                value={directMarketing}
-                onValueChange={setDirectMarketing}
-                trackColor={{ true: colors.successFill, false: colors.inkSubtle }}
-                accessibilityRole="switch"
-                accessibilityLabel="Hygiene and Recall Reminders Consent"
-              />
-            </View>
-            <ThemedText variant="subhead" style={styles.cardBody}>
-              Receive email reminders when your routine 6-month checkup or hygiene session is due.
-            </ThemedText>
-          </View>
-        </View>
-
-        <View style={styles.actions}>
-          <Button
-            title={isSubmitting ? "Saving your details..." : "Complete registration"}
-            size="lg"
-            arrow={true}
-            loading={isSubmitting}
-            onPress={handleComplete}
+          <SetupChoice
+            icon="shield"
+            title="Health data processing"
+            requirement="Required"
+            status={dataProcessing ? 'Selected' : 'Not selected'}
+            onPress={() => openDetail('data')}
+            label="Special Category Health Data Consent"
+          />
+          <SetupChoice
+            icon="stethoscope"
+            title="General treatment"
+            requirement="Required"
+            status={treatmentConsent ? 'Selected' : 'Not selected'}
+            onPress={() => openDetail('treatment')}
+            label="General Treatment and Examination Consent"
+          />
+          <SetupChoice
+            icon="bell"
+            title="Recall & reminders"
+            requirement="Optional"
+            status={directMarketing ? 'Selected' : 'Not selected'}
+            onPress={() => openDetail('recall')}
+            label="Hygiene and Recall Reminders Consent"
           />
         </View>
+        {error ? (
+          <ThemedText style={styles.errorText} accessibilityRole="alert">
+            {error}
+          </ThemedText>
+        ) : null}
       </ScrollView>
+      <View style={styles.actions}>
+        <Button
+          title={isSubmitting ? 'Saving your details...' : 'Complete registration'}
+          size="lg"
+          style={authFormStyles.button}
+          loading={isSubmitting}
+          onPress={handleComplete}
+        />
+      </View>
+      <SetupDetailSheet
+        visible={detail !== null}
+        title={detail ? details[detail].title : ''}
+        description={detail ? details[detail].description : ''}
+        onClose={() => setDetail(null)}
+        onSave={saveChoice}
+      >
+        {detail && (
+          <View style={styles.toggleRow}>
+            <ThemedText style={styles.toggleTitle}>{details[detail].title}</ThemedText>
+            <Switch
+              value={draftChoice}
+              onValueChange={setDraftChoice}
+              trackColor={{ true: colors.successFill, false: colors.inkSubtle }}
+              accessibilityRole="switch"
+              accessibilityLabel={details[detail].label}
+            />
+          </View>
+        )}
+      </SetupDetailSheet>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  actions: {
-    marginTop: "auto",
-    paddingTop: spacing.sm,
-  },
-  cardBody: {
-    color: colors.secondaryLabel,
-    fontSize: 13,
-    lineHeight: 18,
-  },
-  cardHeader: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  cardHeaderLeft: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.xs,
-    paddingRight: spacing.sm,
-  },
-  cardTitle: {
-    fontWeight: "700",
-  },
-  consentCard: {
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.lg,
-    gap: spacing.xs,
-    padding: spacing.md,
-  },
-  consentList: {
-    gap: spacing.md,
-  },
-  errorBox: {
-    alignItems: "center",
-    backgroundColor: colors.dangerSubtle,
-    borderRadius: radius.lg,
-    flexDirection: "row",
-    gap: spacing.xs,
-    marginBottom: spacing.md,
-    padding: spacing.md,
-  },
-  errorText: {
-    color: colors.danger,
-    flex: 1,
-    fontWeight: "600",
-  },
-  header: {
-    gap: spacing.xs,
-    marginBottom: spacing.lg,
-    marginTop: spacing.xs,
-  },
-  mandatoryBadge: {
-    backgroundColor: colors.ink,
-    borderRadius: radius.full,
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-  },
-  mandatoryText: {
-    color: colors.alwaysWhite,
-    fontSize: 11,
-    fontWeight: "700",
-  },
-  optionalBadge: {
-    backgroundColor: colors.separator,
-    borderRadius: radius.full,
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-  },
-  optionalText: {
-    color: colors.secondaryLabel,
-    fontSize: 11,
-    fontWeight: "700",
-  },
-  safe: {
-    backgroundColor: colors.background,
-    flex: 1,
-  },
+  toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+  toggleTitle: { flex: 1, fontSize: 16, lineHeight: 22, fontWeight: '600', color: colors.label },
+  actions: { paddingHorizontal: spacing.gutter, paddingTop: 12, paddingBottom: 16 },
+  consentList: { gap: 8 },
+  errorText: { color: colors.danger, fontSize: 14, lineHeight: 20, marginTop: 16 },
+  header: { gap: 16, marginBottom: 24, marginTop: 12 },
+  safe: { backgroundColor: authVisuals.canvas, flex: 1 },
   scrollContent: {
-    justifyContent: "flex-start",
-    paddingBottom: spacing.lg,
+    flexGrow: 1,
+    paddingBottom: 24,
     paddingHorizontal: spacing.gutter,
-    paddingTop: spacing.xs,
+    paddingTop: 8,
   },
-  subtitle: {
-    color: colors.secondaryLabel,
-    fontSize: 15,
-    lineHeight: 21,
-  },
+  subtitle: { color: colors.secondaryLabel, fontSize: 16, lineHeight: 24 },
   title: {
     color: colors.label,
     fontSize: 30,
-    fontWeight: "700",
-    letterSpacing: -0.5,
+    lineHeight: 34,
+    fontWeight: '600',
+    letterSpacing: -0.7,
   },
   topNav: {
+    zIndex: 1,
+    flexShrink: 0,
+    backgroundColor: authVisuals.canvas,
     paddingHorizontal: spacing.gutter,
-    paddingTop: spacing.xs,
-    paddingBottom: spacing.xs,
   },
 });

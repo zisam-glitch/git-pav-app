@@ -1,8 +1,19 @@
-import { Stack } from "expo-router";
+import { useEffect } from "react";
+import { useCurrentUser } from "@/features/auth/auth-store";
+import { useHomeActionProgressStore, type OptionalHomeActionId } from "@/features/onboarding/home-action-progress";
+import { Stack, useSegments } from "expo-router";
 import { stackScreenOptions } from "@/components";
 import { colors } from "@/theme";
 
 export default function ProfileSubLayout() {
+  const userId = useCurrentUser()?.id;
+  const segments = useSegments() as readonly string[];
+  const route = segments[segments.length - 1];
+  useEffect(() => {
+    const pages: Partial<Record<string, OptionalHomeActionId>> = { 'emergency-contact': 'emergency', notifications: 'notifications', dependants: 'child', 'payment-methods': 'payment' };
+    const item = pages[route];
+    if (userId && segments.includes('profile') && item) useHomeActionProgressStore.getState().openItem(userId, item);
+  }, [userId, route, segments]);
   return (
     <Stack
       screenOptions={stackScreenOptions}

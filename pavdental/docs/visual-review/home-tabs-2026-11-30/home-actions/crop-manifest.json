@@ -1,0 +1,154 @@
+{
+  "nativeScale": 3,
+  "referenceScale": {
+    "estimated": 1.5,
+    "reason": "Supplied screenshot is a crop with no device metadata; do not treat its scale as a measured original Mobbin asset."
+  },
+  "crops": {
+    "required-section": {
+      "source": "actions-required.png",
+      "rectPixels": [
+        0,
+        402,
+        1206,
+        864
+      ]
+    },
+    "optional-section": {
+      "source": "actions-optional.png",
+      "rectPixels": [
+        0,
+        402,
+        1206,
+        620
+      ]
+    },
+    "new-header": {
+      "source": "actions-required.png",
+      "rectPixels": [
+        0,
+        0,
+        1206,
+        540
+      ]
+    },
+    "approved-header": {
+      "source": "../home-after.png",
+      "rectPixels": [
+        0,
+        0,
+        1206,
+        540
+      ]
+    },
+    "v2-required-section": {
+      "source": "mixed-actions-three.png",
+      "rectPixels": [
+        0,
+        402,
+        1206,
+        1137
+      ]
+    },
+    "v2-optional-section": {
+      "source": "optional-profile-suggestions.png",
+      "rectPixels": [
+        0,
+        402,
+        1206,
+        1420
+      ]
+    },
+    "v2-header": {
+      "source": "mixed-actions-three.png",
+      "rectPixels": [
+        0,
+        0,
+        1206,
+        540
+      ]
+    },
+    "v3-required-section": {
+      "source": "v3-mixed-actions-three.png",
+      "rectPixels": [
+        0,
+        402,
+        1206,
+        1137
+      ],
+      "scale": 3
+    },
+    "v3-optional-section": {
+      "source": "v3-optional-profile-suggestions.png",
+      "rectPixels": [
+        0,
+        402,
+        1206,
+        1420
+      ],
+      "scale": 3
+    },
+    "v3-header": {
+      "source": "v3-mixed-actions-three.png",
+      "rectPixels": [
+        0,
+        0,
+        1206,
+        540
+      ],
+      "scale": 3
+    },
+    "v3-wise-cards": {
+      "source": "references/wise-actions-original.webp",
+      "rectPixels": [
+        0,
+        699,
+        1180,
+        786
+      ],
+      "scale": 3
+    },
+    "v3-app-cards": {
+      "source": "v3-mixed-actions-three.png",
+      "rectPixels": [
+        0,
+        717,
+        1206,
+        786
+      ],
+      "scale": 3
+    },
+    "v3-wise-icon": {
+      "source": "references/wise-actions-original.webp",
+      "rectPixels": [
+        80,
+        734,
+        176,
+        176
+      ],
+      "scale": 3
+    },
+    "v3-app-icon": {
+      "source": "v3-mixed-actions-three.png",
+      "rectPixels": [
+        80,
+        752,
+        176,
+        176
+      ],
+      "scale": 3
+    }
+  },
+  "references": {
+    "wise-original": {
+      "source": "references/wise-actions-original.webp",
+      "scale": 3,
+      "sourceUrl": "https://mobbin.com/screens/dbcd1a60-6390-4991-b749-a27f38f64bfd"
+    },
+    "user-crop": {
+      "source": "references/wise-actions-user-reference.png",
+      "estimatedScale": 1.5,
+      "role": "Earlier crop estimate, superseded by the original for current measurements"
+    }
+  }
+}

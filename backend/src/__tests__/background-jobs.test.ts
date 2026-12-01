@@ -192,8 +192,9 @@ describe("Background Jobs Integration Tests", () => {
       expect(typeof vanSweep.expiredCount).toBe("number");
       expect(vanSweep.expiredCount).toBeGreaterThanOrEqual(0);
 
-      startBackgroundJobs();
+      const startup = startBackgroundJobs();
       stopBackgroundJobs();
+      await startup;
     });
   });
 });

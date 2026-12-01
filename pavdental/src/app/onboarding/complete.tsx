@@ -1,146 +1,126 @@
-import { View, StyleSheet } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
-import { ThemedText, Button, AppIcon, Card } from "@/components";
-import { colors, spacing, radius } from "@/theme";
-import { useAuthStore } from "@/features/auth/auth-store";
+import { View, StyleSheet, ScrollView, Pressable } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import { ThemedText, AppIcon, IconButton } from '@/components';
+import { colors, spacing } from '@/theme';
+import { authFormStyles } from '@/features/auth/auth-form';
+import { authVisuals } from '@/features/auth/auth-visuals';
+import { useAuthStore } from '@/features/auth/auth-store';
 
 export default function OnboardingCompleteScreen() {
   const router = useRouter();
-  const { user: existingUser, accessToken } = useAuthStore();
-
-  const handleEnterApp = () => {
-    if (!existingUser || !accessToken) {
-      router.replace("/(auth)/sign-in");
+  const { user, accessToken } = useAuthStore();
+  const enter = (destination: 'home' | 'video' | 'van') => {
+    if (!user || !accessToken) {
+      router.replace('/(auth)/sign-in');
       return;
     }
-    router.replace("/(patient)/(tabs)/home");
+    if (destination === 'home') router.replace('/(patient)/(tabs)/home');
+    else router.replace(`/(patient)/booking/service-catalog?channel=${destination}` as never);
   };
-
   return (
     <SafeAreaView style={styles.safe}>
-      <View style={styles.container}>
-        <View style={styles.centerBox}>
-          <View style={styles.celebrationCircle}>
-            <AppIcon name="check" size={36} color={colors.success} />
-          </View>
-
-          <ThemedText variant="largeTitle" style={styles.title}>
-            You're all set!
-          </ThemedText>
-
-          <ThemedText variant="subhead" style={styles.subtitle}>
-            Your profile and medical history have been securely logged. You can now book van visits, video consultations, and clinic visits instantly.
-          </ThemedText>
-
-          <Card elevation="flat" style={styles.summaryCard}>
-            <View style={styles.summaryRow}>
-              <View style={styles.checkIconBox}>
-                <AppIcon name="checkCircle" size={16} color={colors.success} />
-              </View>
-              <ThemedText variant="subhead" style={styles.summaryText}>
-                Patient record created
-              </ThemedText>
-            </View>
-
-            <View style={styles.summaryRow}>
-              <View style={styles.checkIconBox}>
-                <AppIcon name="checkCircle" size={16} color={colors.success} />
-              </View>
-              <ThemedText variant="subhead" style={styles.summaryText}>
-                Medical safeguards & allergies logged
-              </ThemedText>
-            </View>
-
-            <View style={styles.summaryRow}>
-              <View style={styles.checkIconBox}>
-                <AppIcon name="checkCircle" size={16} color={colors.success} />
-              </View>
-              <ThemedText variant="subhead" style={styles.summaryText}>
-                Your consent choices are saved
-              </ThemedText>
-            </View>
-          </Card>
-        </View>
-
-        <View style={styles.actions}>
-          <Button
-            title="Explore Pav Dental"
-            size="lg"
-            arrow={true}
-            onPress={handleEnterApp}
-          />
-        </View>
+      <View style={styles.nav}>
+        <IconButton
+          icon="close"
+          size={28}
+          style={authFormStyles.control}
+          label="Explore Pav Dental"
+          onPress={() => enter('home')}
+        />
       </View>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <ThemedText accessibilityRole="header" style={styles.title}>
+          {'What would you like to\ndo first?'}
+        </ThemedText>
+        <ThemedText style={styles.subtitle}>
+          Choose how to get started. You can do everything else later.
+        </ThemedText>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Book online"
+          style={styles.choice}
+          onPress={() => enter('video')}
+        >
+          <View style={styles.icon}>
+            <AppIcon name="video" size={28} color={colors.label} />
+          </View>
+          <ThemedText style={styles.choiceTitle}>Book online</ThemedText>
+          <ThemedText style={styles.description}>
+            Choose a video consultation with a dentist.
+          </ThemedText>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Visit a dental van"
+          style={styles.choice}
+          onPress={() => enter('van')}
+        >
+          <View style={styles.icon}>
+            <AppIcon name="truck" size={28} color={colors.label} />
+          </View>
+          <ThemedText style={styles.choiceTitle}>Visit a dental van</ThemedText>
+          <ThemedText style={styles.description}>
+            Find a mobile dental van and book your visit.
+          </ThemedText>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Explore Pav Dental"
+          style={styles.explore}
+          onPress={() => enter('home')}
+        >
+          <ThemedText style={styles.link}>Take a look around first</ThemedText>
+        </Pressable>
+      </ScrollView>
     </SafeAreaView>
   );
 }
-
 const styles = StyleSheet.create({
-  actions: {
-    marginTop: spacing.xl,
-  },
-  celebrationCircle: {
-    alignItems: "center",
-    backgroundColor: colors.successSubtle,
-    borderRadius: radius.full,
-    height: 72,
-    justifyContent: "center",
-    marginBottom: spacing.xs,
-    width: 72,
-  },
-  centerBox: {
-    alignItems: "center",
-    flex: 1,
-    gap: spacing.md,
-    justifyContent: "center",
-  },
-  checkIconBox: {
-    alignItems: "center",
-    justifyContent: "center",
-    width: 24,
-    height: 24,
-  },
-  container: {
-    flex: 1,
-    justifyContent: "space-between",
-    paddingBottom: spacing.xxl,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xxl,
-  },
-  safe: {
-    backgroundColor: colors.background,
-    flex: 1,
-  },
-  subtitle: {
-    color: colors.secondaryLabel,
-    fontSize: 15,
-    lineHeight: 22,
-    paddingHorizontal: spacing.sm,
-    textAlign: "center",
-  },
-  summaryCard: {
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.lg,
-    gap: spacing.sm + 2,
-    marginTop: spacing.sm,
-    padding: spacing.md + 2,
-    width: "100%",
-  },
-  summaryRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.xs,
-  },
-  summaryText: {
-    color: colors.label,
-    fontSize: 14,
-    fontWeight: "500",
-  },
+  safe: { flex: 1, backgroundColor: authVisuals.canvas },
+  nav: { paddingHorizontal: spacing.gutter, paddingTop: 8, paddingBottom: 12 },
+  content: { paddingHorizontal: spacing.gutter, paddingTop: 14, paddingBottom: 32, gap: 8 },
   title: {
+    fontSize: 29,
+    lineHeight: 32,
+    fontWeight: '600',
+    letterSpacing: -0.7,
     color: colors.label,
-    fontSize: 30,
-    fontWeight: "700",
-    textAlign: "center",
+  },
+  subtitle: { fontSize: 17, lineHeight: 24, color: colors.secondaryLabel, marginBottom: 4 },
+  choice: {
+    backgroundColor: authVisuals.control,
+    borderRadius: 16,
+    paddingHorizontal: 24,
+    paddingTop: 22,
+    paddingBottom: 26,
+    marginBottom: 8,
+    alignItems: 'center',
+    gap: 12,
+  },
+  icon: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: colors.alwaysWhite,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  choiceTitle: {
+    marginTop: 4,
+    fontSize: 24,
+    lineHeight: 30,
+    fontWeight: '600',
+    color: colors.label,
+    textAlign: 'center',
+  },
+  description: { fontSize: 15, lineHeight: 22, color: colors.secondaryLabel, textAlign: 'center' },
+  explore: { paddingVertical: 16, alignItems: 'center', minHeight: 48 },
+  link: {
+    fontSize: 16,
+    lineHeight: 24,
+    fontWeight: '600',
+    color: colors.ink,
+    textDecorationLine: 'underline',
   },
 });

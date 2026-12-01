@@ -1,0 +1,276 @@
+{
+  "title": "Pav Dental \u00b7 Bookings comparison",
+  "buildLabel": "Native iOS prebuild \u00b7 iPhone 17 Pro \u00b7 iOS 26.5 \u00b7 30 November 2026",
+  "note": "Wise payment-request layout adapted to Pav Dental bookings. References are financial; compare typography, spacing, icon geometry and rounded controls. App screens are native captures with isolated synthetic data. Tap Inspect for equal-point-scale zoom and synchronized inspection.",
+  "pairs": [
+    {
+      "id": "before-after",
+      "title": "Before / after",
+      "state": "Native iOS prebuild \u00b7 synthetic data",
+      "note": "The actual earlier native Bookings page versus the final Upcoming page.",
+      "reference": {
+        "path": "bookings-before.png",
+        "scale": 3,
+        "role": "Earlier Pav native capture"
+      },
+      "app": {
+        "path": "upcoming.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "bookings-b9d57355d00c",
+        "capturedAt": "2026-11-30T10:38:21.669358+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.38.21\u202fPM.png",
+        "sha256": "3fcf2c9fa84e2db9987fe793b0f0201e0012a5f4dbf40017af262498478f2f61"
+      }
+    },
+    {
+      "id": "upcoming",
+      "title": "Upcoming visits",
+      "state": "Native iOS prebuild \u00b7 synthetic data",
+      "note": "Compare the large heading, capsule action, 44pt tabs, 48pt list gap, divider, outlined 48pt circles and flat rows. Dental dates, location, clinician/family and cancellation stay available.",
+      "reference": {
+        "path": "references/wise-bookings-06.webp",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/screens/da0c60b4-8280-4cff-8c8a-40accb15fe2b"
+      },
+      "app": {
+        "path": "upcoming.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "bookings-b9d57355d00c",
+        "capturedAt": "2026-11-30T10:38:21.669358+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.38.21\u202fPM.png",
+        "sha256": "3fcf2c9fa84e2db9987fe793b0f0201e0012a5f4dbf40017af262498478f2f61"
+      }
+    },
+    {
+      "id": "past",
+      "title": "Past visits",
+      "state": "Native iOS prebuild \u00b7 synthetic data",
+      "note": "Cancelled, completed and missed visits retain their actual status. The history filter never offers cancellation.",
+      "reference": {
+        "path": "references/wise-bookings-06.webp",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/screens/da0c60b4-8280-4cff-8c8a-40accb15fe2b"
+      },
+      "app": {
+        "path": "past.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "bookings-b9d57355d00c",
+        "capturedAt": "2026-11-30T10:38:52.207978+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.38.52\u202fPM.png",
+        "sha256": "8f3f1795666af629fda4067f5ff965f1daa10fdcb555c3a5bd79451755d894bf"
+      }
+    },
+    {
+      "id": "empty-upcoming",
+      "title": "New patient \u00b7 no bookings",
+      "state": "Native iOS prebuild \u00b7 synthetic data",
+      "note": "Reference-led dental calendar artwork. Existing booking action retained for dental usefulness.",
+      "reference": {
+        "path": "references/wise-empty.webp",
+        "scale": 3,
+        "role": "Wise empty-state layout and artwork style reference",
+        "sourceUrl": "https://mobbin.com/screens/5ffb4e15-d8ca-4c25-9553-6ddd67241969"
+      },
+      "app": {
+        "path": "empty-upcoming.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "bookings-b9d57355d00c",
+        "capturedAt": "2026-11-30T10:31:25.691792+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.31.25\u202fPM.png",
+        "sha256": "5853be96f1c2ba38e75a94b3ab3e8a5983888f39680a7327b4a64c5dbaf1cf6e"
+      }
+    },
+    {
+      "id": "empty-past",
+      "title": "Empty history",
+      "state": "Native iOS prebuild \u00b7 synthetic data",
+      "note": "Completed, missed and cancelled visits are explained without an unnecessary action.",
+      "reference": {
+        "path": "references/wise-empty.webp",
+        "scale": 3,
+        "role": "Wise empty-state layout and artwork style reference",
+        "sourceUrl": "https://mobbin.com/screens/5ffb4e15-d8ca-4c25-9553-6ddd67241969"
+      },
+      "app": {
+        "path": "empty-past.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "bookings-b9d57355d00c",
+        "capturedAt": "2026-11-30T10:32:05.064291+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.32.05\u202fPM.png",
+        "sha256": "12788752719df6d32b711494ba4958a4745fd1051c6994988267d8efa3f3e6bf"
+      }
+    },
+    {
+      "id": "past-only",
+      "title": "No upcoming visits",
+      "state": "Native iOS prebuild \u00b7 synthetic data",
+      "note": "Existing history remains accessible through Past.",
+      "reference": {
+        "path": "references/wise-empty.webp",
+        "scale": 3,
+        "role": "Wise empty-state layout and artwork style reference",
+        "sourceUrl": "https://mobbin.com/screens/5ffb4e15-d8ca-4c25-9553-6ddd67241969"
+      },
+      "app": {
+        "path": "past-only.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "bookings-b9d57355d00c",
+        "capturedAt": "2026-11-30T10:37:24.498065+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.37.24\u202fPM.png",
+        "sha256": "a9f0722efd90686661208c18514c4c9d2cead478c0eb8a6cf2a78c5f928dbe90"
+      }
+    },
+    {
+      "id": "loading",
+      "title": "Initial loading",
+      "state": "Native iOS prebuild \u00b7 synthetic data",
+      "note": "Three skeleton rows while the existing query loads. Not an empty-state claim.",
+      "reference": {
+        "path": "references/wise-bookings-06.webp",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/screens/da0c60b4-8280-4cff-8c8a-40accb15fe2b"
+      },
+      "app": {
+        "path": "loading.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "bookings-b9d57355d00c",
+        "capturedAt": "2026-11-30T10:34:05.593917+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.34.05\u202fPM.png",
+        "sha256": "93d2601431dce0edbf92e0b918f7ecd49a1b368d1ccb0b0aae899adf0a8468fe"
+      }
+    },
+    {
+      "id": "error",
+      "title": "Initial error",
+      "state": "Native iOS prebuild \u00b7 synthetic data",
+      "note": "Plain failure and Retry. No fabricated empty booking state.",
+      "reference": {
+        "path": "references/wise-bookings-06.webp",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/screens/da0c60b4-8280-4cff-8c8a-40accb15fe2b"
+      },
+      "app": {
+        "path": "error.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "bookings-b9d57355d00c",
+        "capturedAt": "2026-11-30T10:33:18.283805+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.33.18\u202fPM.png",
+        "sha256": "06ec5b5cb7e379b262b6459e07d9d7539dfd23eea148ed7550bfcb2baf759ef6"
+      }
+    },
+    {
+      "id": "cached-error",
+      "title": "Refresh failed \u00b7 cached visits",
+      "state": "Native iOS prebuild \u00b7 synthetic data",
+      "note": "Existing visits remain available after a failed refresh, with a simple retry notice.",
+      "reference": {
+        "path": "references/wise-bookings-06.webp",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/screens/da0c60b4-8280-4cff-8c8a-40accb15fe2b"
+      },
+      "app": {
+        "path": "cached-error.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "bookings-b9d57355d00c",
+        "capturedAt": "2026-11-30T10:35:33.897503+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.35.33\u202fPM.png",
+        "sha256": "e64fb6cfc453cb65a26b3836d2bdde39004ff13ff612348a5975509fb145d99b"
+      }
+    },
+    {
+      "id": "long",
+      "title": "Long treatment and family names",
+      "state": "Native iOS prebuild \u00b7 synthetic data",
+      "note": "Natural multiline wrapping preserves the full dental information and aligned trailing status.",
+      "reference": {
+        "path": "references/wise-bookings-06.webp",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/screens/da0c60b4-8280-4cff-8c8a-40accb15fe2b"
+      },
+      "app": {
+        "path": "long.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "bookings-b9d57355d00c",
+        "capturedAt": "2026-11-30T10:36:28.121845+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.36.28\u202fPM.png",
+        "sha256": "0eec48519fedf82d0e4d63112bb120c2be71f065b795c92a57065a25717d5b26"
+      }
+    },
+    {
+      "id": "cancel-sheet",
+      "title": "Cancellation confirmation",
+      "state": "Native iOS prebuild \u00b7 synthetic data",
+      "note": "Existing shared confirmation and existing policy wording are preserved. Screenshot only: no cancellation or refund was submitted.",
+      "reference": {
+        "path": "bookings-before.png",
+        "scale": 3,
+        "role": "Earlier Pav context; sheet is preserved shared styling"
+      },
+      "app": {
+        "path": "cancel-sheet.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "bookings-b9d57355d00c",
+        "capturedAt": "2026-11-30T10:39:34.355021+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.39.34\u202fPM.png",
+        "sha256": "feb3db6ead251ae45d53dec80713666078c46e4750b1eecb5db6314d8329a0c8"
+      }
+    }
+  ],
+  "details": [
+    {
+      "id": "detail-header",
+      "title": "Header \u00b7 enlarged original pixels",
+      "note": "Both crops retain their original 3x point scale; phone widths and dental content differ.",
+      "reference": {
+        "path": "crops/wise-header.png",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/screens/da0c60b4-8280-4cff-8c8a-40accb15fe2b"
+      },
+      "app": {
+        "path": "crops/app-header.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "bookings-b9d57355d00c",
+        "capturedAt": "2026-11-30T10:38:21.669358+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.38.21\u202fPM.png"
+      }
+    },
+    {
+      "id": "detail-row",
+      "title": "Row \u00b7 enlarged original pixels",
+      "note": "Both crops retain their original 3x point scale; phone widths and dental content differ.",
+      "reference": {
+        "path": "crops/wise-row.png",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/screens/da0c60b4-8280-4cff-8c8a-40accb15fe2b"
+      },
+      "app": {
+        "path": "crops/app-row.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "bookings-b9d57355d00c",
+        "capturedAt": "2026-11-30T10:38:21.669358+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.38.21\u202fPM.png"
+      }
+    }
+  ]
+}

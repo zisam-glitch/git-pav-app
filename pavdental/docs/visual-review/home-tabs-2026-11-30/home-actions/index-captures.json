@@ -1,0 +1,323 @@
+{
+  "generator": "pav-native-design-match",
+  "spec": "review-spec.json",
+  "title": "Pav · Homepage actions and optional setup",
+  "buildLabel": "Native prebuild · iPhone 17 Pro · iOS 26.5 · home-cards-v3-e11e83ebe22b",
+  "pairs": [
+    {
+      "id": "mixed-actions-three",
+      "title": "Actions · three cards maximum",
+      "state": "Two required actions + one optional",
+      "note": "Required tasks come first; optional profile suggestions fill the remaining places. The greeting, header and tab shell are unchanged.",
+      "reference": {
+        "path": "references/wise-actions-original.webp",
+        "scale": 3,
+        "role": "Wise · original 3x action-card reference",
+        "sourceUrl": "https://mobbin.com/screens/dbcd1a60-6390-4991-b749-a27f38f64bfd",
+        "status": "unknown",
+        "pixelWidth": 1180,
+        "pointWidth": 393.3333333333333,
+        "sha256": "108f22ea939c6bac028e19ad743b6cd481594f58f82e7c484831ddb49aa382f3",
+        "url": "references/wise-actions-original.webp?v=108f22ea939c"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T21:59:21.767Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.59.22 AM.png",
+        "sha256": "e1936054fba6c4e73b88d78f3572327227623c9f155b87b21dc7491325ad0dbf",
+        "path": "v3-mixed-actions-three.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "home-cards-v3-e11e83ebe22b",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "v3-mixed-actions-three.png?v=e1936054fba6"
+      }
+    },
+    {
+      "id": "optional-profile-suggestions",
+      "title": "Optional · profile suggestions",
+      "state": "Emergency contact, notifications, Dependants & family and payment method",
+      "note": "Existing Profile destinations include Emergency contact, Notification preferences, Dependants & family and Payment methods. The same outline family uses a measured local 2pt stroke.",
+      "reference": {
+        "path": "references/wise-actions-original.webp",
+        "scale": 3,
+        "role": "Wise · original 3x action-card reference",
+        "sourceUrl": "https://mobbin.com/screens/dbcd1a60-6390-4991-b749-a27f38f64bfd",
+        "status": "unknown",
+        "pixelWidth": 1180,
+        "pointWidth": 393.3333333333333,
+        "sha256": "108f22ea939c6bac028e19ad743b6cd481594f58f82e7c484831ddb49aa382f3",
+        "url": "references/wise-actions-original.webp?v=108f22ea939c"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T21:59:39.888Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.59.41 AM.png",
+        "sha256": "76e23a3c4d5f8cf29069dbfcd3914fee9606bd0c6073d4201fccb3a9e4b6266a",
+        "path": "v3-optional-profile-suggestions.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "home-cards-v3-e11e83ebe22b",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "v3-optional-profile-suggestions.png?v=76e23a3c4d5f"
+      }
+    },
+    {
+      "id": "optional-opened-no-save",
+      "title": "Opened optional · no save needed",
+      "state": "Emergency contact opened, then Go back",
+      "note": "The unsaved emergency-contact suggestion disappears. Actions refills with notification preferences while required verification and setup remain.",
+      "reference": {
+        "path": "v3-mixed-actions-three.png",
+        "scale": 3,
+        "role": "Pav · before opening emergency contact",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "e1936054fba6c4e73b88d78f3572327227623c9f155b87b21dc7491325ad0dbf",
+        "url": "v3-mixed-actions-three.png?v=e1936054fba6"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T22:00:19.543Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.00.21 AM.png",
+        "sha256": "b4f6ed0a7cd18ba4649480e99e893fa47895749c3e2b6e019ce0c097948c0d27",
+        "path": "v3-optional-opened-no-save.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "home-cards-v3-e11e83ebe22b",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "v3-optional-opened-no-save.png?v=b4f6ed0a7cd1"
+      }
+    },
+    {
+      "id": "existing-details-filtered",
+      "title": "Existing details · omitted",
+      "state": "Saved emergency contact, preferences and payment method",
+      "note": "Already-saved items do not appear. Remaining passcode and family suggestions fill the two places after required phone verification.",
+      "reference": {
+        "path": "references/wise-actions-original.webp",
+        "scale": 3,
+        "role": "Wise · original 3x action-card reference",
+        "sourceUrl": "https://mobbin.com/screens/dbcd1a60-6390-4991-b749-a27f38f64bfd",
+        "status": "unknown",
+        "pixelWidth": 1180,
+        "pointWidth": 393.3333333333333,
+        "sha256": "108f22ea939c6bac028e19ad743b6cd481594f58f82e7c484831ddb49aa382f3",
+        "url": "references/wise-actions-original.webp?v=108f22ea939c"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T22:01:37.753Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.01.38 AM.png",
+        "sha256": "ce460730cfe2be3d21a8a32b6de1956ef39aa6f85f6cf4d81f4518fe1ae975f4",
+        "path": "v3-existing-details-filtered.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "home-cards-v3-e11e83ebe22b",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "v3-existing-details-filtered.png?v=ce460730cfe2"
+      }
+    },
+    {
+      "id": "required-done-optional-unseen",
+      "title": "Required done · section remains",
+      "state": "Phone verified; Optional has not been opened",
+      "note": "Unlike the earlier rule, completing required work alone does not hide the section. Optional suggestions remain in Actions.",
+      "reference": {
+        "path": "v3-existing-details-filtered.png",
+        "scale": 3,
+        "role": "Pav · before required phone verification",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "ce460730cfe2be3d21a8a32b6de1956ef39aa6f85f6cf4d81f4518fe1ae975f4",
+        "url": "v3-existing-details-filtered.png?v=ce460730cfe2"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T22:02:00.933Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.02.01 AM.png",
+        "sha256": "9233faa8adc9865d47d0d06dda6ca030790d4ca0c1caaf0242813bd7f6b05b02",
+        "path": "v3-required-done-optional-unseen.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "home-cards-v3-e11e83ebe22b",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "v3-required-done-optional-unseen.png?v=9233faa8adc9"
+      }
+    },
+    {
+      "id": "optional-acknowledged-readable",
+      "title": "Optional opened · stays readable",
+      "state": "Required work complete; Optional opened once",
+      "note": "Acknowledgement is recorded per account. The open list stays visible for this visit so it can actually be read.",
+      "reference": {
+        "path": "v3-required-done-optional-unseen.png",
+        "scale": 3,
+        "role": "Pav · before opening Optional",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "9233faa8adc9865d47d0d06dda6ca030790d4ca0c1caaf0242813bd7f6b05b02",
+        "url": "v3-required-done-optional-unseen.png?v=9233faa8adc9"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T22:02:10.575Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.02.11 AM.png",
+        "sha256": "14fe11e7755056f0c45b70b4fa6df2ef793f210b27a30be8af7df25541c61059",
+        "path": "v3-optional-acknowledged-readable.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "home-cards-v3-e11e83ebe22b",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "v3-optional-acknowledged-readable.png?v=14fe11e77550"
+      }
+    },
+    {
+      "id": "required-done-optional-seen-hidden",
+      "title": "Acknowledged · hidden on return",
+      "state": "Required done + Optional seen; left Home and returned",
+      "note": "The section is now hidden. Optional passcode and family setup were not saved. Required completion uses synthetic API responses; no live SMS or payment.",
+      "reference": {
+        "path": "v3-optional-acknowledged-readable.png",
+        "scale": 3,
+        "role": "Pav · Optional just acknowledged",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "14fe11e7755056f0c45b70b4fa6df2ef793f210b27a30be8af7df25541c61059",
+        "url": "v3-optional-acknowledged-readable.png?v=14fe11e77550"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T22:02:25.385Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.02.26 AM.png",
+        "sha256": "8de6901ccf7cc7952fee721d9bf341526adfd8f779bd5e4c7c850b8b9293f339",
+        "path": "v3-required-done-optional-seen-hidden.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "home-cards-v3-e11e83ebe22b",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "v3-required-done-optional-seen-hidden.png?v=8de6901ccf7c"
+      }
+    }
+  ],
+  "details": [
+    {
+      "id": "v3-card-stack",
+      "title": "Wise / Pav · exact-scale card stack",
+      "state": "3x originals · three 80pt rows",
+      "note": "Unretouched crops, with the same 3 source pixels per point. Different phone widths and dental icon meanings are intentional. Inspect at 200–400% for corners, dash rhythm, fill, title and badge alignment.",
+      "reference": {
+        "path": "crops/v3-wise-cards.png",
+        "scale": 3,
+        "role": "Wise · original 3x action-card reference",
+        "sourceUrl": "https://mobbin.com/screens/dbcd1a60-6390-4991-b749-a27f38f64bfd",
+        "status": "unknown",
+        "pixelWidth": 1180,
+        "pointWidth": 393.3333333333333,
+        "sha256": "c75a9a9e0f37c66eee89a94198fd3cb42ded5012bd452b9753fad66355372a17",
+        "url": "crops/v3-wise-cards.png?v=c75a9a9e0f37"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T21:59:21.767Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.59.22 AM.png",
+        "sha256": "9d6944a2940d2bf8d7a0b5c2c9688f77ca0ac5481e557c32b96e155be8516b5a",
+        "path": "crops/v3-app-cards.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "home-cards-v3-e11e83ebe22b",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "crops/v3-app-cards.png?v=9d6944a2940d"
+      }
+    },
+    {
+      "id": "v3-before-after",
+      "title": "Card refinement · before / after",
+      "state": "Earlier 12pt corners → measured 16pt corners",
+      "note": "Earlier native capture remains saved as a baseline. Text remains the matching 16/22pt Inter SemiBold; the row geometry, border and glyph stroke were refined.",
+      "reference": {
+        "path": "crops/v2-required-section.png",
+        "scale": 3,
+        "role": "Pav · earlier cards",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "62d4f761ccd8ca91cb867519206bec4beda82aa9cb754198e71f2de0dec9a6be",
+        "url": "crops/v2-required-section.png?v=62d4f761ccd8"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T21:59:21.767Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.59.22 AM.png",
+        "sha256": "4dab445aa9bc656dc41e59e929612c44cb04f71b2818eb0f6d38fa6235e301d0",
+        "path": "crops/v3-required-section.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "home-cards-v3-e11e83ebe22b",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "crops/v3-required-section.png?v=4dab445aa9bc"
+      }
+    },
+    {
+      "id": "v3-icon",
+      "title": "Icon and plus badge · enlarged",
+      "state": "Same point scale",
+      "note": "Wise globe and Pav phone have different meanings. Compare 48pt circles, outline weight, green badge and pale rim.",
+      "reference": {
+        "path": "crops/v3-wise-icon.png",
+        "scale": 3,
+        "role": "Wise · original 3x action-card reference",
+        "sourceUrl": "https://mobbin.com/screens/dbcd1a60-6390-4991-b749-a27f38f64bfd",
+        "status": "unknown",
+        "pixelWidth": 176,
+        "pointWidth": 58.666666666666664,
+        "sha256": "3419af59c90cfa21885b85d1baf55fa25ad80bef87dc3896d8fa9621cf211227",
+        "url": "crops/v3-wise-icon.png?v=3419af59c90c"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T21:59:21.767Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.59.22 AM.png",
+        "sha256": "ceaf105c14696ca7d68ef469fc614cf570144c6dcdd717aff3b095197c27adb3",
+        "path": "crops/v3-app-icon.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "home-cards-v3-e11e83ebe22b",
+        "pixelWidth": 176,
+        "pointWidth": 58.666666666666664,
+        "url": "crops/v3-app-icon.png?v=ceaf105c1469"
+      }
+    },
+    {
+      "id": "v3-header",
+      "title": "Approved header · unchanged",
+      "state": "First 180pt",
+      "note": "Zero changed pixels. Shared AppIcon source and global header/tab geometry were not edited.",
+      "reference": {
+        "path": "crops/approved-header.png",
+        "scale": 3,
+        "role": "Approved Pav header",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "53fabd32907516af730b844cb7829a3b6f26986845ffdb37461ce66260afe5b4",
+        "url": "crops/approved-header.png?v=53fabd329075"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T21:59:21.767Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.59.22 AM.png",
+        "sha256": "53fabd32907516af730b844cb7829a3b6f26986845ffdb37461ce66260afe5b4",
+        "path": "crops/v3-header.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "home-cards-v3-e11e83ebe22b",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "crops/v3-header.png?v=53fabd329075"
+      }
+    }
+  ]
+}

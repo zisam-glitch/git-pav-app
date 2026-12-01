@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState } from 'react';
 import {
   TextInput,
   TextInputProps,
@@ -6,13 +6,14 @@ import {
   StyleSheet,
   StyleProp,
   ViewStyle,
-} from "react-native";
-import { colors, spacing, radius, sizes, type } from "@/theme";
-import { ThemedText } from "./themed-text";
+  TextStyle,
+} from 'react-native';
+import { colors, spacing, type, controlMetrics } from '@/theme';
+import { ThemedText } from './themed-text';
 
-export type InputState = "default" | "focused" | "error" | "disabled";
+export type InputState = 'default' | 'focused' | 'error' | 'disabled';
 
-interface InputProps extends Omit<TextInputProps, "style"> {
+interface InputProps extends Omit<TextInputProps, 'style'> {
   /** Field label — sits above the field in bold, as in Wise */
   label?: string;
   /** Inline error message — renders the input in error state */
@@ -24,11 +25,17 @@ interface InputProps extends Omit<TextInputProps, "style"> {
   containerStyle?: StyleProp<ViewStyle>;
   /** Optional slot rendered inside the right edge of input */
   rightSlot?: React.ReactNode;
+  leftSlot?: React.ReactNode;
+  /** Optional refinements for compact authentication forms. */
+  fieldStyle?: StyleProp<ViewStyle>;
+  textStyle?: StyleProp<TextStyle>;
+  labelStyle?: StyleProp<TextStyle>;
+  inputRef?: React.Ref<TextInput>;
 }
 
 /**
  * Input — Wise text field: bold 14pt label above a white field with a 1pt
- * grey border and 10pt corners. The border turns 2pt forest green on focus
+ * grey border and 10pt corners. The border turns 3pt forest green on focus
  * and red on error; the error message sits under the field.
  */
 export function Input({
@@ -38,6 +45,11 @@ export function Input({
   disabled = false,
   containerStyle,
   rightSlot,
+  leftSlot,
+  fieldStyle,
+  textStyle,
+  labelStyle,
+  inputRef,
   onFocus,
   onBlur,
   placeholder,
@@ -47,15 +59,21 @@ export function Input({
   const [isFocused, setIsFocused] = useState(false);
   const hasError = !!error;
 
-  const border = hasError ? colors.danger : isFocused ? colors.ink : colors.inputUnderline;
-  const borderWidth = hasError || isFocused ? 2 : 1;
+  const fieldOverrides = StyleSheet.flatten(fieldStyle);
+  const border =
+    fieldOverrides?.borderColor ??
+    (hasError ? colors.danger : isFocused ? colors.ink : colors.inputUnderline);
+  const borderWidth =
+    hasError || isFocused
+      ? controlMetrics.field.focusBorderWidth
+      : controlMetrics.field.borderWidth;
 
   return (
     <View style={[styles.container, containerStyle]}>
       {label ? (
         <ThemedText
-          variant="footnote"
-          style={styles.label}
+          variant="fieldLabel"
+          style={[styles.label, labelStyle]}
           numberOfLines={2}
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
@@ -67,13 +85,27 @@ export function Input({
         style={[
           styles.field,
           multiline && styles.fieldMultiline,
-          // A thicker border would shift the text; padding absorbs the difference.
-          { borderColor: border, borderWidth, paddingHorizontal: spacing.md - (borderWidth - 1) },
           disabled && styles.fieldDisabled,
+          fieldStyle,
+          styles.borderless,
         ]}
       >
+        <View
+          pointerEvents="none"
+          accessible={false}
+          style={[
+            styles.outline,
+            {
+              borderColor: border,
+              borderWidth,
+              borderRadius: fieldOverrides?.borderRadius ?? controlMetrics.field.radius,
+            },
+          ]}
+        />
+        {leftSlot ? <View style={styles.leftSlot}>{leftSlot}</View> : null}
         <TextInput
           {...props}
+          ref={inputRef}
           multiline={multiline}
           editable={!disabled}
           placeholder={placeholder}
@@ -92,7 +124,7 @@ export function Input({
             setIsFocused(false);
             onBlur?.(e);
           }}
-          style={[styles.input, multiline && styles.inputMultiline]}
+          style={[styles.input, multiline && styles.inputMultiline, textStyle]}
         />
         {rightSlot ? <View style={styles.rightSlot}>{rightSlot}</View> : null}
       </View>
@@ -117,7 +149,7 @@ export function Input({
 
 const styles = StyleSheet.create({
   container: {
-    gap: spacing.xs,
+    gap: controlMetrics.field.labelGap,
   },
   error: {
     color: colors.danger,
@@ -127,19 +159,28 @@ const styles = StyleSheet.create({
   },
   label: {
     color: colors.label,
-    fontWeight: "600",
+    fontWeight: '600',
   },
   field: {
-    minHeight: sizes.input,
+    minHeight: controlMetrics.field.height,
+    paddingHorizontal: controlMetrics.field.inset,
     backgroundColor: colors.tertiaryBackground,
-    borderRadius: radius.sm,
-    // @ts-ignore — iOS-only style, ignored on Android
-    borderCurve: "continuous",
-    flexDirection: "row",
-    alignItems: "center",
+    borderRadius: controlMetrics.field.radius,
+    borderCurve: 'continuous',
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  borderless: { borderWidth: 0 },
+  outline: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    borderCurve: 'continuous',
   },
   fieldMultiline: {
-    alignItems: "flex-start",
+    alignItems: 'flex-start',
     minHeight: 112,
     paddingVertical: spacing.sm,
   },
@@ -152,17 +193,25 @@ const styles = StyleSheet.create({
     flex: 1,
     color: colors.label,
     minHeight: 24,
-    paddingVertical: spacing.sm,
+    fontFamily: 'Inter-Regular',
+    fontWeight: 'normal',
+    lineHeight: undefined,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
+    alignSelf: 'stretch',
+    paddingVertical: 0,
     paddingHorizontal: 0,
   },
   inputMultiline: {
+    lineHeight: type.body.lineHeight,
     minHeight: 88,
     paddingVertical: 0,
-    textAlignVertical: "top",
+    textAlignVertical: 'top',
   },
+  leftSlot: { alignItems: 'center', justifyContent: 'center', marginRight: spacing.xs },
   rightSlot: {
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
     marginLeft: spacing.xs,
   },
 });

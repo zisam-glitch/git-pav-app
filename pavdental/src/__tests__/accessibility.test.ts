@@ -115,6 +115,8 @@ async function runTests() {
     const ratio = contrastRatio(colors[name], colors.systemBackground);
     assert(ratio >= 4.5, `colors.${name} on systemBackground is ${ratio.toFixed(1)}:1 (AA needs 4.5:1)`);
   }
+  assert(contrastRatio(colors.clinicInk, colors.clinicCanvas) >= 4.5, "Welcome heading meets AA contrast");
+  assert(contrastRatio(colors.alwaysWhite, colors.clinicInk) >= 4.5, "Welcome primary button meets AA contrast");
 
   console.log("\n✅ ALL ACCESSIBILITY & SMALL SCREEN TESTS PASSED!\n");
 }

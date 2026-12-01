@@ -1,76 +1,95 @@
-import { isPlausiblePhone } from "@/features/onboarding/validation";
-import { parseDob } from "@/features/onboarding/dob";
-import { useState } from "react";
-import { View, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
-import { ThemedText, Input, Button, FlowHeader } from "@/components";
-import { colors, spacing } from "@/theme";
-import { useOnboardingStore } from "@/features/onboarding/onboarding-store";
+import {
+  ResidenceCountryField,
+  type ResidenceCountry,
+} from '@/features/onboarding/residence-country-field';
+import { authVisuals } from '@/features/auth/auth-visuals';
+import { AuthInput as Input, authFormStyles, useAuthKeyboard } from '@/features/auth/auth-form';
+import { isPlausiblePhone } from '@/features/onboarding/validation';
+import { BirthDateFields } from '@/features/onboarding/birth-date-fields';
+import { parseDob } from '@/features/onboarding/dob';
+import { useState } from 'react';
+import {
+  View,
+  StyleSheet,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import { ThemedText, Button, FlowHeader } from '@/components';
+import { colors, spacing } from '@/theme';
+import { useOnboardingStore } from '@/features/onboarding/onboarding-store';
 
 export default function OnboardingProfileScreen() {
   const router = useRouter();
-  const [dob, setDob] = useState("");
+  const keyboard = useAuthKeyboard();
+  const [residenceCountry, setResidenceCountry] = useState<ResidenceCountry | ''>('');
+  const [dob, setDob] = useState('');
   const [dobError, setDobError] = useState<string | null>(null);
-  const [gender, setGender] = useState("");
-  const [emergencyContact, setEmergencyContact] = useState("");
-  const [emergencyPhone, setEmergencyPhone] = useState("");
+  const [gender, setGender] = useState('');
+  const [emergencyContact, setEmergencyContact] = useState('');
+  const [emergencyPhone, setEmergencyPhone] = useState('');
   const [phoneError, setPhoneError] = useState<string | null>(null);
   const setProfile = useOnboardingStore((s) => s.setProfile);
 
   const handleNext = () => {
-    const isoDob = parseDob(dob);
+    const isoDob = parseDob(
+      dob
+        .split('/')
+        .map((part, i) => (i < 2 ? part.padStart(2, '0') : part))
+        .join('/')
+    );
     if (!isoDob) {
-      setDobError("Please enter a real date of birth as DD / MM / YYYY (e.g. 15/04/1990)");
+      setDobError('Please enter a real date of birth.');
       return;
     }
     if (!isPlausiblePhone(emergencyPhone)) {
-      setPhoneError("Enter a phone number with at least 7 digits, or leave it empty.");
+      setPhoneError('Enter a phone number with at least 7 digits, or leave it empty.');
       return;
     }
     setProfile({
+      residenceCountry,
       dob: isoDob,
       gender: gender.trim(),
       emergencyContactName: emergencyContact.trim(),
       emergencyContactPhone: emergencyPhone.trim(),
     });
-    router.push("/onboarding/address");
+    Keyboard.dismiss();
+    router.push('/onboarding/address');
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={styles.safe} edges={['top']}>
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.flex}
       >
         <View style={styles.topNav}>
-          <FlowHeader step={{ current: 1, total: 4 }} insetHandled />
+          <FlowHeader controlStyle={authFormStyles.control} iconSize={24} insetHandled />
         </View>
 
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.header}>
-            <ThemedText variant="largeTitle" style={styles.title}>
-              Personal details
-            </ThemedText>
-            <ThemedText variant="subhead" style={styles.subtitle}>
-              Needed for your dental record.
+            <ThemedText variant="largeTitle" style={[authFormStyles.formTitle, styles.title]}>
+              Tell us about yourself
             </ThemedText>
           </View>
 
           <View style={styles.form}>
-            <Input
-              label="Date of birth"
-              placeholder="DD / MM / YYYY"
-              keyboardType="numbers-and-punctuation"
+            <ResidenceCountryField value={residenceCountry} onChange={setResidenceCountry} />
+            <BirthDateFields
               value={dob}
               error={dobError ?? undefined}
-              onChangeText={(val) => {
-                setDob(val);
-                if (dobError) setDobError(null);
+              onChange={(value) => {
+                setDob(value);
+                setDobError(null);
               }}
             />
 
@@ -100,16 +119,21 @@ export default function OnboardingProfileScreen() {
               }}
             />
           </View>
-
-          <View style={styles.actions}>
-            <Button
-              title="Continue to address"
-              size="lg"
-              arrow={true}
-              onPress={handleNext}
-            />
-          </View>
         </ScrollView>
+        <View
+          style={[
+            styles.actions,
+            { paddingBottom: keyboard.bottom },
+            keyboard.visible && { paddingHorizontal: 0 },
+          ]}
+        >
+          <Button
+            title="Continue to address"
+            size="lg"
+            style={[authFormStyles.button, keyboard.visible && authFormStyles.keyboardButton]}
+            onPress={handleNext}
+          />
+        </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -117,8 +141,9 @@ export default function OnboardingProfileScreen() {
 
 const styles = StyleSheet.create({
   actions: {
-    marginTop: "auto",
-    paddingTop: spacing.sm,
+    backgroundColor: authVisuals.canvas,
+    paddingHorizontal: spacing.gutter,
+    paddingVertical: spacing.xs,
   },
   flex: {
     flex: 1,
@@ -128,34 +153,33 @@ const styles = StyleSheet.create({
   },
   header: {
     gap: spacing.xs,
-    marginBottom: spacing.xl,
-    marginTop: spacing.xs,
+    marginBottom: spacing.md,
+    marginTop: spacing.xxs,
   },
   safe: {
-    backgroundColor: colors.background,
+    backgroundColor: authVisuals.canvas,
     flex: 1,
   },
   scrollContent: {
     flexGrow: 1,
-    justifyContent: "flex-start",
+    justifyContent: 'flex-start',
     paddingBottom: spacing.lg,
     paddingHorizontal: spacing.gutter,
-    paddingTop: spacing.xs,
-  },
-  subtitle: {
-    color: colors.secondaryLabel,
-    fontSize: 15,
-    lineHeight: 21,
+    paddingTop: spacing.xxs,
   },
   title: {
     color: colors.label,
-    fontSize: 30,
-    fontWeight: "700",
-    letterSpacing: -0.5,
+    fontSize: 33,
+    lineHeight: 36,
+    fontWeight: '600',
+    letterSpacing: -0.7,
   },
   topNav: {
+    zIndex: 1,
+    flexShrink: 0,
+    backgroundColor: authVisuals.canvas,
     paddingHorizontal: spacing.gutter,
-    paddingTop: spacing.xs,
-    paddingBottom: spacing.xs,
+    paddingTop: 0,
+    paddingBottom: 0,
   },
 });

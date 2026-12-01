@@ -75,10 +75,10 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/splash-icon.png",
+          "image": "./assets/splash-mark.png",
           "resizeMode": "contain",
-          "imageWidth": 200,
-          "backgroundColor": "#0D9488"
+          "imageWidth": 94,
+          "backgroundColor": "#9FE870"
         }
       ],
       [
@@ -144,6 +144,12 @@
     },
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "637e1fdd-b08c-4de8-8719-f4528d5f98f7"
+      }
+    },
+    "owner": "zisamss-team"
   }
 }

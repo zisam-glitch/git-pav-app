@@ -1,10 +1,11 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
-import { colors, radius, spacing } from "@/theme";
+import { colors, radius, spacing, controlMetrics } from "@/theme";
 import { ThemedText } from "./themed-text";
 import { isOtpComplete, otpCells, sanitizeOtp } from "@/lib/otp";
 
 interface OtpInputProps {
+  variant?: "default" | "login";
   value: string;
   onChange: (value: string) => void;
   /** Called once, when the last digit is entered or a full code is pasted. */
@@ -24,6 +25,7 @@ interface OtpInputProps {
  * and the boxes just show what it holds.
  */
 export function OtpInput({
+  variant = "default",
   value,
   onChange,
   onComplete,
@@ -36,6 +38,9 @@ export function OtpInput({
   const inputRef = useRef<TextInput>(null);
   const [focused, setFocused] = useState(false);
   const cells = otpCells(value, length);
+  useEffect(() => {
+    if (autoFocus && !disabled) inputRef.current?.focus();
+  }, [autoFocus, disabled]);
 
   const handleChange = (raw: string) => {
     const next = sanitizeOtp(raw, length);
@@ -56,13 +61,17 @@ export function OtpInput({
             key={i}
             style={[
               styles.cell,
-              cell.filled && styles.cellFilled,
+              cell.filled && variant !== "login" && styles.cellFilled,
+              variant === "login" && styles.loginCell,
               focused && cell.active && !disabled && styles.cellActive,
               invalid && styles.cellInvalid,
               disabled && styles.cellDisabled,
             ]}
           >
-            <ThemedText variant="largeTitle" style={styles.digit}>
+            <ThemedText
+              variant="largeTitle"
+              style={[styles.digit, variant === "login" && styles.loginDigit]}
+            >
               {cell.char}
             </ThemedText>
           </View>
@@ -88,7 +97,7 @@ export function OtpInput({
         selectTextOnFocus={false}
         contextMenuHidden={false}
         accessibilityLabel={`${label}, ${length} digits`}
-        accessibilityHint="Type or paste the code from your email"
+        accessibilityHint="Type or paste your one-time code"
         style={styles.hidden}
       />
     </View>
@@ -107,19 +116,19 @@ const styles = StyleSheet.create({
   cell: {
     alignItems: "center",
     backgroundColor: colors.background,
-    borderColor: colors.separator,
+    borderColor: colors.inputUnderline,
     borderRadius: radius.md,
-    borderWidth: 1.5,
+    borderWidth: 1,
     flex: 1,
-    height: 58,
+    height: 51,
     justifyContent: "center",
   },
   cellFilled: {
-    borderColor: colors.ink,
+    backgroundColor: colors.systemBackground,
   },
   cellActive: {
     borderColor: colors.ink,
-    borderWidth: 2.5,
+    borderWidth: controlMetrics.field.focusBorderWidth,
   },
   cellInvalid: {
     borderColor: colors.danger,
@@ -129,8 +138,13 @@ const styles = StyleSheet.create({
   },
   digit: {
     color: colors.label,
+    fontSize: 23,
+    lineHeight: 27,
+    fontWeight: "600",
     textAlign: "center",
   },
+  loginCell: { height: controlMetrics.field.height, borderRadius: controlMetrics.field.radius, backgroundColor: "#FDFBFC" },
+  loginDigit: { fontSize: 16, lineHeight: 22, fontWeight: "400", color: colors.ink },
   hidden: {
     // Covers the boxes so a tap lands in the field, and stays invisible.
     position: "absolute",

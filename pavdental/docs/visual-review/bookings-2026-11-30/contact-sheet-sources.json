@@ -1,0 +1,16 @@
+{
+  "role": "Derived overview only; original native screenshots remain unretouched",
+  "sources": {
+    "upcoming.png": "3fcf2c9fa84e2db9987fe793b0f0201e0012a5f4dbf40017af262498478f2f61",
+    "past.png": "8f3f1795666af629fda4067f5ff965f1daa10fdcb555c3a5bd79451755d894bf",
+    "empty-upcoming.png": "5853be96f1c2ba38e75a94b3ab3e8a5983888f39680a7327b4a64c5dbaf1cf6e",
+    "empty-past.png": "12788752719df6d32b711494ba4958a4745fd1051c6994988267d8efa3f3e6bf",
+    "past-only.png": "a9f0722efd90686661208c18514c4c9d2cead478c0eb8a6cf2a78c5f928dbe90",
+    "loading.png": "93d2601431dce0edbf92e0b918f7ecd49a1b368d1ccb0b0aae899adf0a8468fe",
+    "error.png": "06ec5b5cb7e379b262b6459e07d9d7539dfd23eea148ed7550bfcb2baf759ef6",
+    "cached-error.png": "e64fb6cfc453cb65a26b3836d2bdde39004ff13ff612348a5975509fb145d99b",
+    "long.png": "0eec48519fedf82d0e4d63112bb120c2be71f065b795c92a57065a25717d5b26",
+    "cancel-sheet.png": "feb3db6ead251ae45d53dec80713666078c46e4750b1eecb5db6314d8329a0c8"
+  },
+  "layout": "5 columns \u00d7 2 rows; equal source scaling; captions outside screenshots"
+}

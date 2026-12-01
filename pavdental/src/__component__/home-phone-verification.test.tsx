@@ -1,0 +1,24 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import VerifyPhone from '@/app/onboarding/verify-phone';
+const mockRequest = jest.fn(); const mockVerify = jest.fn(); const mockUpdate = jest.fn(); const mockReplace = jest.fn(); const mockInvalidate = jest.fn();
+jest.mock('expo-router', () => ({ useRouter: () => ({ replace: mockReplace }) }));
+jest.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({ invalidateQueries: mockInvalidate }) }));
+jest.mock('@/features/account/account-api', () => ({ accountApi: { requestPhoneChange: (...a: unknown[]) => mockRequest(...a), verifyPhoneChange: (...a: unknown[]) => mockVerify(...a) } }));
+jest.mock('@/features/auth/auth-store', () => ({ useCurrentUser: () => ({ id: 'synthetic', phone: '+447700900123' }), useAuthStore: { getState: () => ({ updateUser: mockUpdate }) } }));
+beforeEach(() => jest.clearAllMocks());
+it('leaves the required action outstanding on close or a failed code, clearing it only after verified success', async () => {
+  mockRequest.mockResolvedValue(undefined); mockVerify.mockRejectedValueOnce(new Error('bad code')).mockResolvedValueOnce(undefined);
+  render(<VerifyPhone />);
+  fireEvent.press(screen.getByRole('button', { name: 'Close phone verification' }));
+  expect(mockUpdate).not.toHaveBeenCalled();
+  fireEvent.press(screen.getByRole('button', { name: 'Send code' }));
+  await screen.findByText('We just sent you an SMS');
+  expect(mockRequest).toHaveBeenCalledWith('synthetic', '+447700900123');
+  fireEvent.changeText(screen.getByLabelText('Phone verification code, 6 digits'), '246810');
+  fireEvent.press(screen.getByRole('button', { name: 'Verify phone number' }));
+  await screen.findByText('That code didn’t work. Check it and try again.');
+  expect(mockUpdate).not.toHaveBeenCalled();
+  fireEvent.press(screen.getByRole('button', { name: 'Verify phone number' }));
+  await waitFor(() => expect(mockUpdate).toHaveBeenCalledWith({ phone: '+447700900123', phoneVerified: true }));
+  expect(mockVerify).toHaveBeenCalledWith('synthetic', '+447700900123', '246810');
+});

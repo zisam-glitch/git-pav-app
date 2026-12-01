@@ -1,0 +1,382 @@
+{
+  "source": "https://mobbin.com/flows/24d9850e-a8df-40e4-8a6f-601c6fcb2910?tab=screens&utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "flow_id": "24d9850e-a8df-40e4-8a6f-601c6fcb2910",
+  "pairs": [
+    {
+      "app": "registration-email-rest",
+      "reference": 2,
+      "title": "Email \u00b7 keyboard hidden",
+      "note": "Fresh resting email field, shared Inter typography, 48pt input and 52pt action.",
+      "captureRevision": "Fresh \u00b7 full shared-style refresh"
+    },
+    {
+      "app": "registration-email",
+      "reference": 3,
+      "title": "Email keyboard",
+      "note": "Matching email keyboard state.",
+      "captureRevision": "Fresh \u00b7 full shared-style refresh"
+    },
+    {
+      "app": "registration-name",
+      "reference": 21,
+      "title": "Name entry",
+      "note": "Wise combines personal details; compare name fields, typography and keyboard.",
+      "captureRevision": "Fresh \u00b7 full shared-style refresh"
+    },
+    {
+      "app": "registration-contact",
+      "reference": 11,
+      "title": "Phone keyboard",
+      "note": "Fresh native phone keyboard: the fixed +44 box always keeps the shared 3pt green focus border and matching continuous corners.",
+      "captureRevision": "Fresh \u00b7 full shared-style refresh"
+    },
+    {
+      "app": "registration-password",
+      "reference": 15,
+      "title": "Create password",
+      "note": "Compare password field and keyboard layout. Password rules differ.",
+      "captureRevision": "Fresh \u00b7 full shared-style refresh"
+    },
+    {
+      "app": "check-email",
+      "reference": 4,
+      "title": "Check your email",
+      "note": "Matching email artwork and confirmation layout; actions differ.",
+      "captureRevision": "Fresh \u00b7 full shared-style refresh"
+    },
+    {
+      "app": "verify-email",
+      "reference": 13,
+      "title": "Verification code",
+      "note": "Fresh native verification entry. Resending updates the cooldown without showing the removed confirmation message.",
+      "captureRevision": "Fresh \u00b7 full shared-style refresh"
+    },
+    {
+      "app": "verify-email-error",
+      "reference": 12,
+      "title": "Verification code \u00b7 validation error",
+      "note": "Fresh native missing-code validation, shared 3pt active outline and plain error copy. Wise reference shows the code-entry layout.",
+      "captureRevision": "Fresh \u00b7 full shared-style refresh"
+    },
+    {
+      "app": "email-verified",
+      "reference": 16,
+      "title": "Email verified",
+      "note": "Hero layout reference. Wise is a two-step authentication introduction, not email verification.",
+      "captureRevision": "Fresh \u00b7 full shared-style refresh"
+    },
+    {
+      "app": "set-passcode",
+      "reference": 17,
+      "title": "Passcode setup",
+      "note": "Compared with the approved 09 Email verified screen: same 240pt artwork box, painted cyan/teal illustration family, 48/44pt Wise Heavy heading, centered body text and 48pt primary action. Padlock artwork represents real device authentication; the native security behavior is retained.",
+      "appReference": "email-verified",
+      "captureRevision": "Fresh \u00b7 full shared-style refresh"
+    },
+    {
+      "app": "face-id",
+      "reference": 17,
+      "title": "Native device authentication",
+      "note": "Native iOS Face ID prompt. This is a device-owned surface; the Wise passcode screen is a layout reference. Authentication succeeded.",
+      "captureRevision": "Fresh \u00b7 full shared-style refresh"
+    },
+    {
+      "app": "app-lock-enabled",
+      "reference": 19,
+      "title": "App lock enabled",
+      "note": "Native Face ID authentication succeeded. Compare the protected-account artwork and success layout.",
+      "captureRevision": "Fresh \u00b7 full shared-style refresh"
+    },
+    {
+      "app": "profile-intro",
+      "reference": 20,
+      "title": "Profile introduction",
+      "note": "Compared with the approved 09 Email verified screen: same 240pt artwork box, painted cyan/teal illustration family, 48/44pt Wise Heavy heading, centered body text and 48pt primary action. Patient profile card artwork introduces personal details. Profile navigation and skip actions are retained.",
+      "appReference": "email-verified",
+      "captureRevision": "Fresh \u00b7 full shared-style refresh"
+    },
+    {
+      "app": "profile-details",
+      "reference": 28,
+      "title": "Personal details",
+      "note": "Country selector now offers England, Scotland, Wales and Northern Ireland. Selection is retained in the onboarding draft alongside personal details. Existing UK address handling is unchanged.",
+      "captureRevision": "Fresh \u00b7 full shared-style refresh"
+    },
+    {
+      "app": "profile-month-picker",
+      "reference": 25,
+      "title": "Choose birth month",
+      "note": "Existing Wise-style month selection sheet, refreshed with the four-country selector in the underlying profile flow.",
+      "captureRevision": "Fresh \u00b7 full shared-style refresh"
+    },
+    {
+      "app": "profile-date-keyboard",
+      "reference": 23,
+      "title": "Date keyboard",
+      "note": "Fresh native number-pad capture with England selected. Earlier keyboard layout retained.",
+      "captureRevision": "Fresh \u00b7 full shared-style refresh"
+    },
+    {
+      "app": "address-search",
+      "reference": 29,
+      "title": "Address search",
+      "note": "Optically matched 33/36pt heading, 24pt search icon with 2pt stroke, 52pt manual-entry button, 8pt field/button gap and tighter back-link spacing.",
+      "captureRevision": "Fresh \u00b7 full shared-style refresh"
+    },
+    {
+      "app": "address-search-results",
+      "reference": 30,
+      "title": "Address search \u00b7 results",
+      "note": "Compact search with in-field loading and smooth result transition. Enter address manually and the text Go back action hide while the keyboard is open and return after dismissal. The top back arrow stays available. Fresh native prebuild capture.",
+      "motion": "address-search-motion.mp4",
+      "motionNote": "Earlier native motion recording; all still screenshots use the current shared styles. The recording documents focus \u2192 loading \u2192 results timing.",
+      "captureRevision": "Fresh \u00b7 full shared-style refresh"
+    },
+    {
+      "app": "address-confirm",
+      "reference": 31,
+      "title": "Confirm your address",
+      "note": "Select a search result or enter manually, then check the address before saving. No inferred house number from a postcode centroid.",
+      "captureRevision": "Fresh \u00b7 full shared-style refresh"
+    },
+    {
+      "app": "home-address-keyboard",
+      "reference": 31,
+      "title": "Address confirmation \u00b7 keyboard",
+      "note": "Manual confirmation fields ordered like Wise: street, city, postcode. Pav keeps its optional second address line and native keyboard.",
+      "captureRevision": "Fresh \u00b7 full shared-style refresh"
+    },
+    {
+      "app": "medical-history",
+      "reference": 6,
+      "title": "Medical history",
+      "note": "Arrow rows open inset detail sheets. Switches and relevant inputs live inside the sheets; Save choice applies edits and closing discards them. GP details also open in a sheet. Overview summaries are shorter.",
+      "captureRevision": "Fresh \u00b7 full shared-style refresh"
+    },
+    {
+      "app": "privacy-consents",
+      "reference": 6,
+      "title": "Privacy and consents",
+      "note": "Fresh native capture: title with Required/Optional \u00b7 Selected/Not selected status only. Full statements remain inside each detail sheet.",
+      "captureRevision": "Fresh \u00b7 full shared-style refresh"
+    },
+    {
+      "app": "registration-complete",
+      "reference": 32,
+      "title": "Registration complete",
+      "note": "Reference-matched 29/32pt title, tighter introduction spacing and white icon circles. Video/van booking actions and home exploration retained; previewed without submitting consent.",
+      "captureRevision": "Fresh \u00b7 full shared-style refresh"
+    },
+    {
+      "app": "registration-home",
+      "reference": 33,
+      "title": "Enter the app",
+      "note": "Current native homepage: fixed header, one mixed setup queue without pills, plus booking card and six illustrated discovery cards. See the dedicated homepage comparison for all states.",
+      "captureRevision": "Current \u00b7 home-v2-e11bfc48c2fd"
+    },
+    {
+      "app": "check-email-warning",
+      "reference": 4,
+      "title": "Email delivery warning",
+      "note": "Plain inline warning with no colored alert card or warning icon. Reference is the email confirmation layout, not a delivery error.",
+      "captureRevision": "Fresh \u00b7 full shared-style refresh"
+    },
+    {
+      "app": "country-residence-dropdown",
+      "reference": 25,
+      "title": "Country of residence \u00b7 dropdown",
+      "note": "Four UK countries: England, Scotland, Wales and Northern Ireland. Wise Appearance is the inset radio-sheet reference; the country labels and row count differ. Native selection and checked state verified.",
+      "referenceImage": "references/wise-appearance.webp",
+      "referenceLabel": "Wise \u00b7 Appearance selection sheet",
+      "sourceUrl": "https://mobbin.com/screens/f49eb4fb-358a-4c11-a574-800a8017a32a",
+      "captureRevision": "Fresh \u00b7 full shared-style refresh"
+    },
+    {
+      "app": "medical-history-details",
+      "title": "Medical history \u00b7 detail sheet",
+      "reference": 25,
+      "referenceImage": "references/wise-edit-name.webp",
+      "referenceLabel": "Wise \u00b7 Edit name sheet",
+      "sourceUrl": "https://mobbin.com/screens/c9bd6728-1711-4030-8f11-42399e0acffb",
+      "note": "32pt inset corners, 32pt close control, 24/30pt heading and 48pt save action. Medical choice uses a switch; allergies and medications reveal detail inputs when enabled. Save/cancel behavior is covered by interaction tests.",
+      "captureRevision": "Fresh \u00b7 full shared-style refresh"
+    },
+    {
+      "app": "privacy-consent-details",
+      "title": "Privacy \u00b7 consent detail sheet",
+      "reference": 25,
+      "referenceImage": "references/wise-language.webp",
+      "referenceLabel": "Wise \u00b7 Language detail sheet",
+      "sourceUrl": "https://mobbin.com/screens/c16d34a1-71ab-4049-8a59-8b44e106ff5c",
+      "note": "Wise informational-sheet structure adapted to show the complete existing consent statement and a separate choice switch. Closing leaves consent unchanged. Native review opened and dismissed the sheet without granting consent.",
+      "captureRevision": "Fresh \u00b7 full shared-style refresh"
+    }
+  ],
+  "screens": [
+    {
+      "screen_id": "84b41552-3303-4521-a758-1eaa96419548",
+      "image_url": "https://mobbin.com/api/mcp/short/ds1Dc2Uy",
+      "position": 1
+    },
+    {
+      "screen_id": "19c4d96d-61c1-4a7e-8c2b-7137c994c611",
+      "image_url": "https://mobbin.com/api/mcp/short/LBrTRsFM",
+      "position": 2
+    },
+    {
+      "screen_id": "c5759628-9043-4599-8624-e12bb4c25bc3",
+      "image_url": "https://mobbin.com/api/mcp/short/GbuhCFFl",
+      "position": 3
+    },
+    {
+      "screen_id": "2aed58f4-e3e7-42c0-a059-ec931a5e1a20",
+      "image_url": "https://mobbin.com/api/mcp/short/zbIUUb2j",
+      "position": 4
+    },
+    {
+      "screen_id": "7a37c775-e04a-4f69-a7a7-843b82c916d2",
+      "image_url": "https://mobbin.com/api/mcp/short/WLTukip3",
+      "position": 5
+    },
+    {
+      "screen_id": "f2733067-8528-4536-9d54-b30e3ced0c47",
+      "image_url": "https://mobbin.com/api/mcp/short/nbRhynIm",
+      "position": 6
+    },
+    {
+      "screen_id": "c92e6660-8158-415c-b21a-7eea35e71b61",
+      "image_url": "https://mobbin.com/api/mcp/short/GIWyK7mc",
+      "position": 7
+    },
+    {
+      "screen_id": "22b808cd-0462-4b66-b015-1356f10b1f1d",
+      "image_url": "https://mobbin.com/api/mcp/short/kweCWm0g",
+      "position": 8
+    },
+    {
+      "screen_id": "f860f910-9bea-4952-bb5c-c8b13e55d98c",
+      "image_url": "https://mobbin.com/api/mcp/short/TtiOpHs8",
+      "position": 9
+    },
+    {
+      "screen_id": "a50d40a7-773a-4faf-8106-53a87d3a33f8",
+      "image_url": "https://mobbin.com/api/mcp/short/GGp9nU4L",
+      "position": 10
+    },
+    {
+      "screen_id": "8e73407f-43e5-41b6-a160-c0ec22fdfd39",
+      "image_url": "https://mobbin.com/api/mcp/short/VbCU8rdZ",
+      "position": 11
+    },
+    {
+      "screen_id": "f9d91d10-4aec-4f5f-b459-184828f86bbb",
+      "image_url": "https://mobbin.com/api/mcp/short/7ns6uT85",
+      "position": 12
+    },
+    {
+      "screen_id": "33ab4d59-e985-4090-b10f-8104ed07ec55",
+      "image_url": "https://mobbin.com/api/mcp/short/8PwmaYqd",
+      "position": 13
+    },
+    {
+      "screen_id": "d37a2183-ee50-4820-91a3-1a87c35cf094",
+      "image_url": "https://mobbin.com/api/mcp/short/8LF5g6Pg",
+      "position": 14
+    },
+    {
+      "screen_id": "d9a9ea2a-772c-457e-a083-4c306128d237",
+      "image_url": "https://mobbin.com/api/mcp/short/MkauBLu5",
+      "position": 15
+    },
+    {
+      "screen_id": "d6c25878-e570-4c01-a210-17adc0480ef7",
+      "image_url": "https://mobbin.com/api/mcp/short/vSJTd2aP",
+      "position": 16
+    },
+    {
+      "screen_id": "9461d88c-e3c6-458d-8a40-801720703726",
+      "image_url": "https://mobbin.com/api/mcp/short/0DpUoCgk",
+      "position": 17
+    },
+    {
+      "screen_id": "22d77f71-e0b1-4eb1-bb32-20d8bff3577c",
+      "image_url": "https://mobbin.com/api/mcp/short/Md0m2m7l",
+      "position": 18
+    },
+    {
+      "screen_id": "eee88ae1-ed60-4cdf-82d7-be472bdee171",
+      "image_url": "https://mobbin.com/api/mcp/short/aguzTsVl",
+      "position": 19
+    },
+    {
+      "screen_id": "30af80f3-974c-455e-acfd-e67108c9d4f0",
+      "image_url": "https://mobbin.com/api/mcp/short/GpHVxtRN",
+      "position": 20
+    },
+    {
+      "screen_id": "fec3323b-be0c-42a3-bc30-dad929afd0a8",
+      "image_url": "https://mobbin.com/api/mcp/short/uppAG67T",
+      "position": 21
+    },
+    {
+      "screen_id": "c01b5e1e-58aa-4962-8c03-864a5daacca6",
+      "image_url": "https://mobbin.com/api/mcp/short/OPAl17he",
+      "position": 22
+    },
+    {
+      "screen_id": "2c03f151-6f6f-441f-b7ca-bf6d0554be46",
+      "image_url": "https://mobbin.com/api/mcp/short/K3FKisYf",
+      "position": 23
+    },
+    {
+      "screen_id": "345c5745-9f2a-4312-8169-a2178364a01d",
+      "image_url": "https://mobbin.com/api/mcp/short/HtNEF4aR",
+      "position": 24
+    },
+    {
+      "screen_id": "5caf4d7a-cc3a-4c4c-9f15-6a999b57982f",
+      "image_url": "https://mobbin.com/api/mcp/short/H5cz2vY7",
+      "position": 25
+    },
+    {
+      "screen_id": "95a111a9-eba4-4c6c-8225-91b92cad6a5d",
+      "image_url": "https://mobbin.com/api/mcp/short/3tWzbwvD",
+      "position": 26
+    },
+    {
+      "screen_id": "1ec41e4c-c326-499c-81f4-154591bd5bed",
+      "image_url": "https://mobbin.com/api/mcp/short/F9CsneFw",
+      "position": 27
+    },
+    {
+      "screen_id": "1a606505-8b22-4e6b-aa2a-f4ce21906dd6",
+      "image_url": "https://mobbin.com/api/mcp/short/JiIePbaB",
+      "position": 28
+    },
+    {
+      "screen_id": "8c7d3119-aa21-4a86-a683-d3359cde063f",
+      "image_url": "https://mobbin.com/api/mcp/short/55LWoG6q",
+      "position": 29
+    },
+    {
+      "screen_id": "d7b9564a-0df4-4993-81f7-4ab81d7c5ec5",
+      "image_url": "https://mobbin.com/api/mcp/short/37EWsACs",
+      "position": 30
+    },
+    {
+      "screen_id": "fa1ba3ef-f15c-4e15-829a-22498344bdef",
+      "image_url": "https://mobbin.com/api/mcp/short/mV1JI4Qb",
+      "position": 31
+    },
+    {
+      "screen_id": "6d1da650-099b-49e3-9d36-548586081ca3",
+      "image_url": "https://mobbin.com/api/mcp/short/PxwNpmrd",
+      "position": 32
+    },
+    {
+      "screen_id": "dbcd1a60-6390-4991-b749-a27f38f64bfd",
+      "image_url": "https://mobbin.com/api/mcp/short/YkldVwe5",
+      "position": 33
+    }
+  ]
+}

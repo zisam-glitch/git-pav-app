@@ -32,7 +32,7 @@ export default function ForgotPasswordScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
         style={styles.flex}
       >
         <View style={styles.topNav}>
@@ -48,6 +48,7 @@ export default function ForgotPasswordScreen() {
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.header}>
@@ -94,7 +95,7 @@ export default function ForgotPasswordScreen() {
               <Button
                 title="Send reset instructions"
                 size="lg"
-                arrow={true}
+                arrow={false}
                 loading={loading}
                 onPress={handleSubmit}
               />
@@ -177,9 +178,10 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   title: {
-    color: colors.label,
     fontSize: 30,
-    fontWeight: "700",
+    lineHeight: 34,
+    fontWeight: "600",
+    color: colors.label,
     letterSpacing: -0.5,
   },
   topNav: {

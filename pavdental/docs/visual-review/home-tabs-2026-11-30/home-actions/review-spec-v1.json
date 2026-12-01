@@ -1,0 +1,169 @@
+{
+  "title": "Earlier homepage setup behavior \u00b7 superseded",
+  "buildLabel": "Native prebuild \u00b7 iPhone 17 Pro \u00b7 iOS 26.5 \u00b7 home-actions-242fb841bb9e",
+  "note": "Earlier screenshots and rule: this version hid the section immediately after required completion. The current comparison implements the revised Optional acknowledgement rule.",
+  "pairs": [
+    {
+      "id": "actions-required",
+      "title": "New user \u00b7 Actions",
+      "state": "Phone unverified; passcode and profile skipped",
+      "note": "One setup action resumes passcode \u2192 profile in order; phone remains a separate required action. The header and greeting are unchanged.",
+      "reference": {
+        "path": "references/wise-actions-user-reference.png",
+        "scale": 1.5,
+        "role": "User-supplied Wise layout reference \u00b7 estimated 1.5x crop"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T21:32:01.542Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.32.02\u202fAM.png",
+        "sha256": "d35dba9f581253bfe853d386c1fa25567aba95adf46c6a907ade89e820a40f7e",
+        "path": "actions-required.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "home-actions-242fb841bb9e"
+      }
+    },
+    {
+      "id": "actions-optional",
+      "title": "New user \u00b7 Optional",
+      "state": "Optional filter selected",
+      "note": "Add a child is optional. Passcode is not duplicated while the combined account setup action already owns that sequence.",
+      "reference": {
+        "path": "references/wise-actions-user-reference.png",
+        "scale": 1.5,
+        "role": "User-supplied Wise layout reference \u00b7 estimated 1.5x crop"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T21:32:12.097Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.32.12\u202fAM.png",
+        "sha256": "bbe875a3d6094b63b203afb11d3e8421cc270102596959bf0d61266bc7733f21",
+        "path": "actions-optional.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "home-actions-242fb841bb9e"
+      }
+    },
+    {
+      "id": "only-phone-required",
+      "title": "Profile complete \u00b7 one action left",
+      "state": "Profile and required consents saved; phone unverified",
+      "note": "Completed setup is removed. Optional passcode and child setup do not count as required actions.",
+      "reference": {
+        "path": "references/wise-actions-user-reference.png",
+        "scale": 1.5,
+        "role": "User-supplied Wise layout reference \u00b7 estimated 1.5x crop"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T21:33:37.776Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.33.38\u202fAM.png",
+        "sha256": "1c78ffa798257d704171c15e9c09c795c70954c5408ee5b75ddb1d065bc35980",
+        "path": "only-phone-required.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "home-actions-242fb841bb9e"
+      }
+    },
+    {
+      "id": "required-complete-section-hidden",
+      "title": "Required setup complete \u00b7 section removed",
+      "state": "Successful signed-in phone verification in the offline fixture",
+      "note": "The actual native section disappears after the final required action completes. Passcode remains disabled and no child was added. This verifies UI behavior with synthetic API responses; no live SMS or consent submission.",
+      "reference": {
+        "path": "only-phone-required.png",
+        "scale": 3,
+        "role": "Pav \u00b7 immediately before verification"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T21:34:14.824Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.34.15\u202fAM.png",
+        "sha256": "8de6901ccf7cc7952fee721d9bf341526adfd8f779bd5e4c7c850b8b9293f339",
+        "path": "required-complete-section-hidden.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "home-actions-242fb841bb9e"
+      }
+    },
+    {
+      "id": "resumed-profile-introduction",
+      "title": "Skipped passcode \u2192 profile introduction",
+      "state": "Resumed from Home",
+      "note": "The native action opens passcode setup first. Skip advances to the accepted profile introduction; deferring it keeps the Home action outstanding.",
+      "reference": {
+        "path": "references/approved-profile-intro.png",
+        "scale": 3,
+        "role": "Approved Pav profile introduction"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T21:32:34.145Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.32.34\u202fAM.png",
+        "sha256": "f497542de445892c60ef0f2f8a90268353a7c89b98649f36c4e6c48d51975712",
+        "path": "resumed-profile-introduction.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "home-actions-242fb841bb9e"
+      }
+    },
+    {
+      "id": "phone-code-native-keyboard",
+      "title": "Required phone action \u00b7 native keyboard",
+      "state": "Signed-in verification; empty code",
+      "note": "Uses existing shared fields, buttons and OTP inputs. The account-specific verification endpoint preserves the current signed-in identity. Keyboard is native, with synthetic networking only.",
+      "reference": {
+        "path": "references/approved-code-entry.png",
+        "scale": 3,
+        "role": "Approved Pav code-entry control treatment"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T21:34:01.557Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.34.02\u202fAM.png",
+        "sha256": "96dd6215511da276d62f96cbbf36cefc7ec5a77499a41c626717640fb8adedfd",
+        "path": "phone-code-native-keyboard.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "home-actions-242fb841bb9e"
+      }
+    }
+  ],
+  "details": [
+    {
+      "id": "required-crop",
+      "title": "Action cards \u00b7 enlarged",
+      "state": "Dashed cards below the greeting",
+      "note": "16pt semibold labels, 48pt icon circles with 24pt outline glyphs, 18pt plus badges, 12pt corners and 1.5pt dashed borders. Source crop scale is estimated from the supplied screenshot; financial action wording is intentionally adapted.",
+      "reference": {
+        "path": "references/wise-actions-user-reference.png",
+        "scale": 1.5,
+        "role": "User-supplied Wise layout reference \u00b7 estimated 1.5x crop"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T21:32:01.542Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.32.02\u202fAM.png",
+        "sha256": "d35dba9f581253bfe853d386c1fa25567aba95adf46c6a907ade89e820a40f7e",
+        "path": "crops/required-section.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "home-actions-242fb841bb9e"
+      }
+    },
+    {
+      "id": "header-preserved",
+      "title": "Approved header \u00b7 unchanged",
+      "state": "First 180pt",
+      "note": "Zero changed pixels in the captured header and greeting. The new section starts below it.",
+      "reference": {
+        "path": "crops/approved-header.png",
+        "scale": 3,
+        "role": "Pav \u00b7 earlier approved header"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T21:32:01.542Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.32.02\u202fAM.png",
+        "sha256": "d35dba9f581253bfe853d386c1fa25567aba95adf46c6a907ade89e820a40f7e",
+        "path": "crops/new-header.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "home-actions-242fb841bb9e"
+      }
+    }
+  ]
+}

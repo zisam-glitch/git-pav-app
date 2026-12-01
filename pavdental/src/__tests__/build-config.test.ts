@@ -232,6 +232,12 @@ for (const profile of ["preview", "production"] as const) {
   const env = (easConfig.build?.[profile]?.env ?? {}) as Record<string, string>;
   assert(env.SENTRY_DISABLE_AUTO_UPLOAD !== "true", `${profile} profile still uploads source maps to Sentry`);
 }
+const deviceTest = easConfig.build?.["device-test"];
+assert(deviceTest?.extends === "preview", "Phone tests inherit the internal staging build profile");
+assert(deviceTest?.env?.EXPO_PUBLIC_API_URL === previewEnv.EXPO_PUBLIC_API_URL, "Phone tests use the staging API");
+assert(deviceTest?.channel === "device-test", "Phone tests use a dedicated update channel");
+assert(deviceTest?.android?.buildType === "apk", "Phone tests produce an installable Android APK");
+assert(deviceTest?.env?.SENTRY_DISABLE_AUTO_UPLOAD === "true", "Phone tests can build without a Sentry upload token");
 
 // Apple Pay only works when the app asks Stripe for the same merchant ID the
 // iOS entitlement grants.

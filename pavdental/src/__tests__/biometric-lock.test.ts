@@ -98,11 +98,13 @@ async function runTests() {
       }),
     });
 
+    useAppLockStore.setState({ requiresBiometric: true, backgroundedAt: Date.now() - 120_000 });
     const unlockResultSuccess = await useAppLockStore.getState().unlock();
+    useAppLockStore.getState().setForegrounded();
     assert(unlockResultSuccess === true, "unlock() returns true when authentication succeeds");
     assert(
       useAppLockStore.getState().isLocked === false,
-      "App is unlocked (isLocked === false) after successful authentication"
+      "App stays unlocked when iOS returns from a successful authentication after the timeout"
     );
     assert(
       useAuthStore.getState().biometricUnlocked === true,

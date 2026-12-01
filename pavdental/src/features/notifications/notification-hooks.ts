@@ -18,6 +18,8 @@ try {
 }
 
 interface NotificationPreferences {
+  /** Present only for a saved preference record; defaults are not setup completion. */
+  updatedAt?: string;
   pushEnabled: boolean;
   emailEnabled: boolean;
   smsEnabled: boolean;

@@ -1,0 +1,38 @@
+[
+  {
+    "path": "wise-close.png",
+    "source": "references/wise-10.webp",
+    "sourceSha256": "5c9d5ed258f16bcc30eb0ea1661dc561da59ecde8463620072b1c8ef03660f87",
+    "rectangle": [
+      998,
+      1464,
+      1130,
+      1596
+    ],
+    "scale": 3
+  },
+  {
+    "path": "before-close.png",
+    "source": "wise-discovery.png",
+    "sourceSha256": "a71c77a6424574456387c3bd763f2836be9cfedb491d4f96d4fe5179e81de87c",
+    "rectangle": [
+      540,
+      1527,
+      672,
+      1659
+    ],
+    "scale": 3
+  },
+  {
+    "path": "final-close.png",
+    "source": "optical-discovery.png",
+    "sourceSha256": "ddc884380671edeca57ceb06cce289844131d2a417e9901cc63e2c8e5e5e6401",
+    "rectangle": [
+      540,
+      1527,
+      672,
+      1659
+    ],
+    "scale": 3
+  }
+]

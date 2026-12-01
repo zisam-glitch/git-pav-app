@@ -1,0 +1,65 @@
+{
+  "buildId": "bookings-b9d57355d00c",
+  "sourceHashes": {
+    "src/app/(patient)/(tabs)/appointments.tsx": "da58e2326bea967016e1e1c9b1c1d6a4205e481c53f8b03015f528b16aa61d9e",
+    "src/app/(patient)/(tabs)/_layout.tsx": "42be9b99e203ef616ecf42158e27d3741ee38b4c97cf151b5ab940e4fd31c80f",
+    "assets/bookings-empty.png": "c47404a3812848f5b90035a4ec1c7c06b96baa05fecbd3243e9a83e431688a84"
+  },
+  "captures": {
+    "bookings-before": {
+      "capturedAt": "2026-11-30T09:22:18.990620+00:00",
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.22.18\u202fPM.png",
+      "sha256": "14046b4ab114bcff236b99297667a5c81074f01cfb6d976ad8ef2a4d85f5953a"
+    },
+    "past": {
+      "capturedAt": "2026-11-30T10:38:52.207978+00:00",
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.38.52\u202fPM.png",
+      "sha256": "8f3f1795666af629fda4067f5ff965f1daa10fdcb555c3a5bd79451755d894bf"
+    },
+    "upcoming": {
+      "capturedAt": "2026-11-30T10:38:21.669358+00:00",
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.38.21\u202fPM.png",
+      "sha256": "3fcf2c9fa84e2db9987fe793b0f0201e0012a5f4dbf40017af262498478f2f61"
+    },
+    "cancel-sheet": {
+      "capturedAt": "2026-11-30T10:39:34.355021+00:00",
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.39.34\u202fPM.png",
+      "sha256": "feb3db6ead251ae45d53dec80713666078c46e4750b1eecb5db6314d8329a0c8"
+    },
+    "empty-upcoming": {
+      "capturedAt": "2026-11-30T10:31:25.691792+00:00",
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.31.25\u202fPM.png",
+      "sha256": "5853be96f1c2ba38e75a94b3ab3e8a5983888f39680a7327b4a64c5dbaf1cf6e"
+    },
+    "empty-past": {
+      "capturedAt": "2026-11-30T10:32:05.064291+00:00",
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.32.05\u202fPM.png",
+      "sha256": "12788752719df6d32b711494ba4958a4745fd1051c6994988267d8efa3f3e6bf"
+    },
+    "error": {
+      "capturedAt": "2026-11-30T10:33:18.283805+00:00",
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.33.18\u202fPM.png",
+      "sha256": "06ec5b5cb7e379b262b6459e07d9d7539dfd23eea148ed7550bfcb2baf759ef6"
+    },
+    "loading": {
+      "capturedAt": "2026-11-30T10:34:05.593917+00:00",
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.34.05\u202fPM.png",
+      "sha256": "93d2601431dce0edbf92e0b918f7ecd49a1b368d1ccb0b0aae899adf0a8468fe"
+    },
+    "cached-error": {
+      "capturedAt": "2026-11-30T10:35:33.897503+00:00",
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.35.33\u202fPM.png",
+      "sha256": "e64fb6cfc453cb65a26b3836d2bdde39004ff13ff612348a5975509fb145d99b"
+    },
+    "long": {
+      "capturedAt": "2026-11-30T10:36:28.121845+00:00",
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.36.28\u202fPM.png",
+      "sha256": "0eec48519fedf82d0e4d63112bb120c2be71f065b795c92a57065a25717d5b26"
+    },
+    "past-only": {
+      "capturedAt": "2026-11-30T10:37:24.498065+00:00",
+      "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.37.24\u202fPM.png",
+      "sha256": "a9f0722efd90686661208c18514c4c9d2cead478c0eb8a6cf2a78c5f928dbe90"
+    }
+  }
+}

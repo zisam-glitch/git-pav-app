@@ -1,4 +1,5 @@
-import { create } from "zustand";
+import type { ResidenceCountry } from './residence-country-field';
+import { create } from 'zustand';
 
 /**
  * Draft state for the 4-step patient onboarding wizard
@@ -34,6 +35,7 @@ export type OnboardingInsurance = {
 
 interface OnboardingDraftState {
   // Step 1: profile
+  residenceCountry: ResidenceCountry | '';
   dob: string; // ISO YYYY-MM-DD
   gender: string; // backend enum value or ""
   emergencyContactName: string;
@@ -55,6 +57,7 @@ interface OnboardingDraftState {
   consents: OnboardingConsents;
 
   setProfile: (data: {
+    residenceCountry?: ResidenceCountry | '';
     dob: string;
     gender: string;
     emergencyContactName: string;
@@ -74,11 +77,11 @@ interface OnboardingDraftState {
 
 const initialMedicalHistory: OnboardingMedicalHistory = {
   hasAllergies: false,
-  allergyDetails: "",
+  allergyDetails: '',
   isTakingMeds: false,
-  medDetails: "",
+  medDetails: '',
   isBleedingRisk: false,
-  gpSurgery: "",
+  gpSurgery: '',
 };
 
 const initialConsents: OnboardingConsents = {
@@ -88,15 +91,16 @@ const initialConsents: OnboardingConsents = {
 };
 
 export const useOnboardingStore = create<OnboardingDraftState>((set) => ({
-  dob: "",
-  gender: "",
-  emergencyContactName: "",
-  emergencyContactPhone: "",
+  residenceCountry: '',
+  dob: '',
+  gender: '',
+  emergencyContactName: '',
+  emergencyContactPhone: '',
 
-  postcode: "",
-  addressLine1: "",
-  addressLine2: "",
-  city: "",
+  postcode: '',
+  addressLine1: '',
+  addressLine2: '',
+  city: '',
 
   insurance: null,
 
@@ -110,14 +114,15 @@ export const useOnboardingStore = create<OnboardingDraftState>((set) => ({
   setConsents: (data) => set({ consents: data }),
   reset: () =>
     set({
-      dob: "",
-      gender: "",
-      emergencyContactName: "",
-      emergencyContactPhone: "",
-      postcode: "",
-      addressLine1: "",
-      addressLine2: "",
-      city: "",
+      residenceCountry: '',
+      dob: '',
+      gender: '',
+      emergencyContactName: '',
+      emergencyContactPhone: '',
+      postcode: '',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
       insurance: null,
       medicalHistory: initialMedicalHistory,
       consents: initialConsents,

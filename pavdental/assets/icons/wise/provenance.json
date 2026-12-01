@@ -1,0 +1,451 @@
+{
+  "library": "Wise Full Icon Library",
+  "sourcePackage": "@transferwise/icons",
+  "sourceVersion": "4.0.1",
+  "collection": "neptune",
+  "icons": [
+    {
+      "name": "activity",
+      "file": "activity.svg",
+      "sha256": "d4564c52a181ee66e2fc78de3cb965769f759b38e5c0c5abc4da283927f787bf",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "alert",
+      "file": "alert.svg",
+      "sha256": "1a13b6afaed2cb4edf90628a08e09906dfa3c7ca5128a5780ce20a72da40717c",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "arrow-down",
+      "file": "arrow-down.svg",
+      "sha256": "8fb1b93b65690b207a745bc8a0cb7bf62def676413f1373f8c9fae133b610a8e",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "arrow-left",
+      "file": "arrow-left.svg",
+      "sha256": "01c421790111dd6cb66bac90efbfb5a6efdd2841527590271eb47ffe26167959",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "arrow-right",
+      "file": "arrow-right.svg",
+      "sha256": "10951aa2503ebb35a66575816406664bef8f46bee0fd0e3b60c0dbe3076dded2",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "arrow-up",
+      "file": "arrow-up.svg",
+      "sha256": "b8333bc91ffa37f83e88460a70a5db447a362b0a7e1e8cd6231df23488eb1be6",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "bin",
+      "file": "bin.svg",
+      "sha256": "e30d3cb5afe96ce97e865ecf411e7005d3ca90b7e8735970255faebddcf4f59b",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "boxes",
+      "file": "boxes.svg",
+      "sha256": "188b6c419761ff6f578cedc55db2bbe98c8b3c051a095754f19bfd863c0b4ee3",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "calendar",
+      "file": "calendar.svg",
+      "sha256": "86ccfa996e43254e187d7a66b0a273a79a0674277f1c51528c1323830028052e",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "calendar-check",
+      "file": "calendar-check.svg",
+      "sha256": "f89f5be0de7128580d8795be7be6795f32bce2682bb0730de77c52e8fe820e1c",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "camera",
+      "file": "camera.svg",
+      "sha256": "58960c24fa0a843a3410a8a4e1c6cf2e8ee43c1da38f67543c3569efc6a06b52",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "card",
+      "file": "card.svg",
+      "sha256": "a0e6211dd78fa2918056d74bf4bfab66ae40a6132d23060286cd3a5b403df89a",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "check",
+      "file": "check.svg",
+      "sha256": "dd4483c13d92a5c23485ba70a0812cec5f0b1bcbdfb3a35ab2570809675ae7c3",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "check-circle",
+      "file": "check-circle.svg",
+      "sha256": "b15fac24fb4cc9f3926a25aa5236dcf1a2a39f11703f5a72b0ad0a9635896c43",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "check-circle-fill",
+      "file": "check-circle-fill.svg",
+      "sha256": "5e10d58f143ce9a42c57f19a7ae0cc349f4ba934d5d2019ba0585250452841a1",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "chevron-left",
+      "file": "chevron-left.svg",
+      "sha256": "cff5dbb8e2ba4f60d6683df972a7a89fdf871433bd843e0abdc86fa8132f722e",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "chevron-right",
+      "file": "chevron-right.svg",
+      "sha256": "3479c2207cc15bd589238cdf7ec42eabedf091550fbcb0fc504fe27cf73b7160",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "clock",
+      "file": "clock.svg",
+      "sha256": "6894d9210b364d1b2c272045811e15b06bb7af02c2240ea931eca13b93d175c3",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "confetti",
+      "file": "confetti.svg",
+      "sha256": "d4f16050cce82f0b6a71912d4e44a31eea55ddcf8a498ded66f5712932732594",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "cross",
+      "file": "cross.svg",
+      "sha256": "e3b11b13ff09beda8ad0621a71b8d33312ed226f5262e341a512fda3a658dcd8",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "document",
+      "file": "document.svg",
+      "sha256": "12a0188ee5c1077653adfcdf2019e62962499a80ca97b993a8b1f2d204567fa2",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "documents",
+      "file": "documents.svg",
+      "sha256": "b474b0f4a465fed5a87e840518cdf98895017fdf9d7a358eb271093e5943ad04",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "download",
+      "file": "download.svg",
+      "sha256": "66a7ee6f78207ecceca1159731beb6e98cc3565022db0f4f18f19da670913129",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "edit",
+      "file": "edit.svg",
+      "sha256": "2700f6439188b109e5c58d642c6a27a43e64bfc8d272f01ffdbfa50832a7f143",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "email",
+      "file": "email.svg",
+      "sha256": "769ab6f4b0e91481b2ac0f07f2240b926edeecf1f1ad5240ab95f48aac4f306a",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "eye",
+      "file": "eye.svg",
+      "sha256": "619f3e87d1c397a24b675cc6268016b85bbadd0c1b0c086d94bbb7a7c492d681",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "eye-shut",
+      "file": "eye-shut.svg",
+      "sha256": "dac729a33f7f0995a84cb2d07b02e61286a8271544372a4515933a0bb8604c23",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "fido-passkey",
+      "file": "fido-passkey.svg",
+      "sha256": "b4a8eaef2b83970a37fb0b0d206ad667a26845b2c9c4b4ae2a58c80a7f2fe3d3",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "general",
+      "file": "general.svg",
+      "sha256": "7c3ddd7cfa5e07738a62afcd4e85038977ee6497d173e2ba4405cd0e99929052",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "gift-box",
+      "file": "gift-box.svg",
+      "sha256": "654d74ff86eb7bcd13d83f6c8649df91e7235ad680933431b7c6fec77aa5919e",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "globe",
+      "file": "globe.svg",
+      "sha256": "dc1d40c52b3d2f49fabda7de40fce1d495818fcecbff39bff8813789ca33dbce",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "happy-emoji",
+      "file": "happy-emoji.svg",
+      "sha256": "2cf7f2242f00a05cfabf7e5351abba7e87a3bcef53efe7cb71329d578d529f5e",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "heart",
+      "file": "heart.svg",
+      "sha256": "f19b009a3ec7c8413d239aa359d75218e138f606646d9c508f5285812c33f1de",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "help-circle",
+      "file": "help-circle.svg",
+      "sha256": "195c47e22068e0407c0fbdbef1ba2c1148274a8424dcf041863135e8969969bb",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "home",
+      "file": "home.svg",
+      "sha256": "c188bc752ec662085b13da75c05ca540157b3805fa940f688018e200c42e8cd9",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "id",
+      "file": "id.svg",
+      "sha256": "69a56d8e84119a5edc8aa5f5a60375c680df96ce1976cce1489f1abb6182cffe",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "image",
+      "file": "image.svg",
+      "sha256": "80b9a79ca482a5cc497491f4e9bf1fe3d8d7decafc877d2a89469673682dcf11",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "info-circle",
+      "file": "info-circle.svg",
+      "sha256": "37438e14b436fff939c1f160ed951beb9726993d1dd6e21018c6d8345212d676",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "lightning-bolt",
+      "file": "lightning-bolt.svg",
+      "sha256": "0c247b91ac9a81849bcec9d81e25b3d821cfeaa96e0a09b998f9a7aa9496ecf2",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "link",
+      "file": "link.svg",
+      "sha256": "53c708fe41db8f6b40dcadb959cdcebf199943faa5fcd1ba82dffafe62391809",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "list",
+      "file": "list.svg",
+      "sha256": "d4564c52a181ee66e2fc78de3cb965769f759b38e5c0c5abc4da283927f787bf",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "location-marker",
+      "file": "location-marker.svg",
+      "sha256": "65a76976d7c584387ed77e415927641a52aed9f67216f5388718506301086621",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "log-out",
+      "file": "log-out.svg",
+      "sha256": "51ee7dd850a742b5aad8b82200b4057841870e7bd826059ea49030b6b213fca9",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "marketing",
+      "file": "marketing.svg",
+      "sha256": "21a00bc99b7ad17d511ba12e1a8d0960112feffb15d9e05331a729b604409a7f",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "minus",
+      "file": "minus.svg",
+      "sha256": "8a5c42054e46397632408faa9e0ac98b83f3da90427f86fa57a13a3ed423b17c",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "mobile",
+      "file": "mobile.svg",
+      "sha256": "5f7dac61b1b658857278000d66ab6ad1c1f993f2cac2c0837156d16f70b6217d",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "moon",
+      "file": "moon.svg",
+      "sha256": "bd95ce56cc047b40a38de0203fb9dcd619655eea22ef7f475c5165dd0cdeed3c",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "more",
+      "file": "more.svg",
+      "sha256": "3cf1b823bc4f630001d04c7eb86ec0d752606f17736836bed3bceef0adfe6616",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "navigate-away",
+      "file": "navigate-away.svg",
+      "sha256": "79727c27a2e62ac50139d94d176dfc268404113552d824763df066b3ba298589",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "nearby",
+      "file": "nearby.svg",
+      "sha256": "ef447e3a54359611d69fd62917f398584d2809391c86831403dc03c1e3ba138c",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "notification",
+      "file": "notification.svg",
+      "sha256": "84d6e3b19983810ec36e2228657cd76054dc6ffa6334688c868be3f9ebe7a004",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "padlock",
+      "file": "padlock.svg",
+      "sha256": "e43c9dcfd80cb17370a7746e09249e3501a40e73482b10d93841bc16d5db4cf1",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "people",
+      "file": "people.svg",
+      "sha256": "a00b76a2507aa80d16d7b1f8db1295c4c583dc55eaf725dbb99cd4f06a64c034",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "person",
+      "file": "person.svg",
+      "sha256": "be0feb68b68d22eeee228033bf7cc28cceadc2c66d28486eccc5158603d9f89e",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "phone",
+      "file": "phone.svg",
+      "sha256": "17d8b6b37f4bdb6deb381ea69fa6187085151a9db73b00092386fcc5c75c6b7c",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "plus",
+      "file": "plus.svg",
+      "sha256": "00140cc45412f67d8457bd72a5957c8407d8ef38e1610e6ae5c9a26e39419a29",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "receipt",
+      "file": "receipt.svg",
+      "sha256": "2a50479955f007872805d3dea2273eaf2c42fca492b595dfc6f8a73669607528",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "refresh",
+      "file": "refresh.svg",
+      "sha256": "bb0c2d808c20a9da3a7e55480b23a48c52d6e87db34a379490fdb638c3a929bb",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "reload",
+      "file": "reload.svg",
+      "sha256": "bb0c2d808c20a9da3a7e55480b23a48c52d6e87db34a379490fdb638c3a929bb",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "search",
+      "file": "search.svg",
+      "sha256": "d1081a1fa99fd87e28b1b0e545167a770638167349c5c371416207726658849b",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "settings",
+      "file": "settings.svg",
+      "sha256": "e2ad41cd33ab69fd314373705448f7dfb0e5b3df20df5a2a3ac745b6951c458c",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "shield",
+      "file": "shield.svg",
+      "sha256": "2b58801830c888932f5745b4f44dded3be7587c4ab12ed95b9b32e0100c4be3c",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "slider",
+      "file": "slider.svg",
+      "sha256": "b2ed03ae654fda551ea3cbcb9e1df203d2ba45225a2618aa2cda53832ea7fc41",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "speech-bubble-message",
+      "file": "speech-bubble-message.svg",
+      "sha256": "27e6b6849b457aaf1eb874dc7a3e6b1b3fb0c7dc2b1e5888ac4ea5626ecdbc6d",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "star",
+      "file": "star.svg",
+      "sha256": "d010734d167d5c77170868e32c6fe78fd3b1f093ff0918e7ea3190d35759a063",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "star-fill",
+      "file": "star-fill.svg",
+      "sha256": "bf9b169f5100aea4508ef0dfc2e47066293e7f61cfdf02452bf2e84fbb66602c",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "sun",
+      "file": "sun.svg",
+      "sha256": "4ad2506643074e76ddbf7b08b21e0abe5405ffb014bf6107968b15cbaefa43ec",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "tags",
+      "file": "tags.svg",
+      "sha256": "13f3dfb7834dec9d2e347bb1fe39bda27c3aef3805267d583d030e17cc24137d",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "upload",
+      "file": "upload.svg",
+      "sha256": "37adb4319df7799a5405afc4059cb34b4a49853b047d6b7bffecdde81938d139",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "verified",
+      "file": "verified.svg",
+      "sha256": "dd4483c13d92a5c23485ba70a0812cec5f0b1bcbdfb3a35ab2570809675ae7c3",
+      "source": "@transferwise/icons@4.9.1"
+    },
+    {
+      "name": "water",
+      "file": "water.svg",
+      "sha256": "71420f5fff4b8881d7913348dd663c4aab2eed0cac08371c630c64f14e9b44e7",
+      "source": "@transferwise/icons@4.9.1"
+    }
+  ],
+  "specialistExceptions": {
+    "wifi": "Wifi",
+    "wifiOff": "CloudCross",
+    "truck": "Truck",
+    "phoneOff": "CallSlash",
+    "video": "Video",
+    "videoOff": "VideoSlash",
+    "mic": "Microphone2",
+    "micOff": "MicrophoneSlash",
+    "speaker": "VolumeHigh",
+    "earpiece": "VolumeLow",
+    "tooth": "Hospital",
+    "stethoscope": "Health",
+    "syringe": "Health",
+    "pill": "ChemicalGlass",
+    "flag": "Flag2"
+  }
+}

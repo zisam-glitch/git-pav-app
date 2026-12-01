@@ -1,0 +1,97 @@
+{
+  "scale": 3,
+  "crops": {
+    "wise-tabs": {
+      "source": "references/wise-home.webp",
+      "rectPixels": [
+        0,
+        2260,
+        1180,
+        296
+      ]
+    },
+    "home-before-tabs": {
+      "source": "home-before.png",
+      "rectPixels": [
+        0,
+        2326,
+        1206,
+        296
+      ]
+    },
+    "home-after-tabs": {
+      "source": "home-after.png",
+      "rectPixels": [
+        0,
+        2326,
+        1206,
+        296
+      ]
+    },
+    "home-before-top": {
+      "source": "home-before.png",
+      "rectPixels": [
+        0,
+        0,
+        1206,
+        1260
+      ]
+    },
+    "home-after-top": {
+      "source": "home-after.png",
+      "rectPixels": [
+        0,
+        0,
+        1206,
+        1260
+      ]
+    }
+  },
+  "overlay": {
+    "scale": 3,
+    "heightPixels": 330,
+    "referenceFooterExcludedPixels": 120,
+    "alignment": "centre / physical screen bottom; Home slot centred on first tab",
+    "sourceRefs": "references/wise-tab-frames.json",
+    "nativeSource": "native-captures.json"
+  },
+  "files": {
+    "crops/wise-65a4eba8-dd4e-4ed5-9e19-431b6c5af661-slot.png": "cedb2fd6ac04cf2109b6dd4ce8d31d414e5e0a50abb3f34bddb4cd8bacacaf89",
+    "crops/wise-3c28c813-cfc5-4fef-97bf-d65935f39bdd-slot.png": "4f3aed50d6934fcfcc066e9a887281f1bff8c658588383b50396d31a6715d2cf",
+    "crops/wise-e3909f18-3d70-401f-9fd9-9f39e081c703-slot.png": "4bf503e959b988e1f67db796ef9ae21153dd2d38cc35acaef57d15c3ba3b3230",
+    "crops/wise-tabs.png": "0e8c18c814a0e771188183bc5ff0b892e947ec4593083d6f624ebad9b6708511",
+    "crops/home-before-slot.png": "e9f8ba56a94fdcbc8fb28b58d2f3cbbd6429bdd9ca70ba42294c14a3bebf05e4",
+    "crops/wise-7e0d7d7a-a184-42f0-87dc-6be74cf68a2a-slot.png": "b8977ec3e457662ab848791d366ddc3a4ef02214528cb599c94036deb3cecbff",
+    "crops/wise-7f3cd430-4ce7-49f4-865c-67b15b0f92e1-bar.png": "70e6225f4850604250fd33bde5a3e462a5ab382839e60abbab5bab227f31bebc",
+    "crops/bookings-active-bar.png": "ac768faa7112edeee78c988459fca6809954086228dabb5b1306d9f2113b7da3",
+    "crops/home-after-slot.png": "f8ec14bd3978a71e2abf443e6dc8a2a01b6ece7c7c4ef9605cf0ab8fc17c1205",
+    "crops/wise-7f3cd430-4ce7-49f4-865c-67b15b0f92e1-slot.png": "05f7c4c779e4b8d885c1f6372ee2a6ec7cb610edcb653d3fc177f179b587abb0",
+    "crops/home-before-tabs.png": "543beaebd3a85be42134759fbf6b7b9dcc38534f46db8e2587261ab1c337c79f",
+    "crops/home-after-tabs.png": "60119214fdea22c694a2b2281e31ba820d5b41d309980eefb2c0c9b0503dfc4b",
+    "crops/wise-1e237f3b-36d3-428c-b5a2-e3155aefa070-bar.png": "b247e9ffadc19a904241ee9e923d2ed05332f34452397cd790b56f5f5f6ba939",
+    "crops/wise-bcdd5fa6-68ae-47df-83f4-cf217aba4a9c-slot.png": "7bfc9c371e1e4cb4b22e1136b5700ef171dc86dfa050d20c4d75576e1e285083",
+    "crops/bookings-active-slot.png": "aeb161651701164b8bd4c9144fc191901a86def4c31543504bceda35ba6ab813",
+    "crops/records-active-slot.png": "0db4ff63557a2c6b4f5322d69ac971d7c76d8d968b0dc7df0fc7f6afe2a0e8a4",
+    "crops/wise-091bf508-6807-466b-aa28-0466d43afebd-bar.png": "7ffa6e1dbd7528d836ef06631814387372da887316c54380f07d08109df79d70",
+    "crops/wise-7e0d7d7a-a184-42f0-87dc-6be74cf68a2a-bar.png": "3206541de6720ce948092366c5ea64842dd1e5c11526707b26e9973de058de47",
+    "crops/home-after-bar.png": "d6b252eed82d0e1a5881a241a55b68e08ab43ad271e976441f71b5fe76b63bfd",
+    "crops/wise-e3909f18-3d70-401f-9fd9-9f39e081c703-bar.png": "4397fafe4bebf27b413bfbb833ae0195e7414eed3ddfba5a87965a9137bd38e1",
+    "crops/wise-3c28c813-cfc5-4fef-97bf-d65935f39bdd-bar.png": "34186c78044f80627e369715a05633e9cbec1ff0437d85d755bb492621ad1a9c",
+    "crops/wise-107ac5a1-1244-479e-81aa-000aba3f3a2c-slot.png": "27884049ba3669106a2b0ee2256933cd4c70b66e12979e9faedab6b12834e424",
+    "crops/records-active-bar.png": "4792467f5950ca4e89eb8da401ca4bc9b76d9f51ba57523e809ff3d844e42460",
+    "crops/home-before-bar.png": "457bbdc6d9ec6bdbc5174d620d5393b685c12775d058251c0ea370290e0e0fa7",
+    "crops/home-spacing-before-bar.png": "695932aa2f77c35c70699c30f690edfee751b6b4b8673bf577edf56128fa170a",
+    "crops/home-spacing-before-slot.png": "b3728e00d25ca132cc053ae303066e9fa7894b78c03d3f3d52b4c13eb86e19a3",
+    "crops/wise-bcdd5fa6-68ae-47df-83f4-cf217aba4a9c-bar.png": "fc97190e9e6bf95ed4c0f6c4d0b2f294694a890262d1b7a8851992fbfdf712d3",
+    "crops/wise-65a4eba8-dd4e-4ed5-9e19-431b6c5af661-bar.png": "2e0f6e79f14740742c11a7cc4cf4dd1d23659d31c30fb73b4c39951a157fe0f7",
+    "crops/wise-1e237f3b-36d3-428c-b5a2-e3155aefa070-slot.png": "6a158c5ddd3cfa19ce0254c8840a3f7c8ab056c125f24751cf8a703ae88a4ae6",
+    "crops/wise-4e057c66-e0d8-4438-a15b-b6c6e1eced68-slot.png": "25502aec8f0b5a71dbbd6f9c34c2c498abbe75e8407db813129625df81dd5ad4",
+    "crops/messages-active-slot.png": "aeb161651701164b8bd4c9144fc191901a86def4c31543504bceda35ba6ab813",
+    "crops/wise-4e057c66-e0d8-4438-a15b-b6c6e1eced68-bar.png": "efd1cf2aa9d48613ac7ca386596aed172e3f4ef083dc603187e89ac6901d0aa1",
+    "crops/home-after-top.png": "21383f3867774571888388284ee6639e5f27d629833d0c79e441cd45f2b615b8",
+    "crops/messages-active-bar.png": "b55721672c107932ff5aa4afe6fb1a02b34b7bf4c212301863f309e607ad919f",
+    "crops/wise-107ac5a1-1244-479e-81aa-000aba3f3a2c-bar.png": "bc85a50d89f8d891df3ae4b626af7297e32eb899fc662c5f7d8a5aba495653e8",
+    "crops/home-before-top.png": "21383f3867774571888388284ee6639e5f27d629833d0c79e441cd45f2b615b8",
+    "crops/wise-091bf508-6807-466b-aa28-0466d43afebd-slot.png": "28305788fcb1968f18bee3ab27706a1292b9e0a9b9531a9ac5cd0dea1e2b9d1b"
+  }
+}

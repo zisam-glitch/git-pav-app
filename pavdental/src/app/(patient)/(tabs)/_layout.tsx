@@ -1,23 +1,21 @@
 import { View, StyleSheet } from "react-native";
 import { Tabs } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, type } from "@/theme";
 import { AppIcon, ThemedText, type AppIconName } from "@/components";
 import { useMessageThreads } from "@/features/hooks/use-dental-api";
 import { unreadThreadCount } from "@/features/messages/thread";
 
-// ─── Patient tab shell — 5 destinations ───────────────────────────────────────
-// Reference tab bar: flat light grey, no top border, filled glyphs. The active
-// tab is black and its label turns semibold, so state is never colour-only.
+// Four patient destinations. Profile stays available from the existing home header.
+// Wise reference: outline glyphs in both states; forest ink and a bold label
+// identify the current destination without changing its silhouette.
 
 function TabIcon({ name, focused }: { name: AppIconName; focused: boolean }) {
+  const color = focused ? colors.ink : colors.inputUnderline;
   return (
-    <View style={styles.iconWrap}>
-      <AppIcon
-        name={name}
-        size={24}
-        color={focused ? colors.ink : colors.tertiaryLabel}
-        variant={focused ? "Bold" : "Linear"}
-      />
+    <View style={styles.iconWrap} accessible={false}>
+      {/* The supplied house has 18-unit ink bounds: 28pt gives a 21pt visible glyph. */}
+      <AppIcon name={name} size={name === "home" ? 28 : 24} color={color} variant="Linear" />
     </View>
   );
 }
@@ -37,6 +35,7 @@ function tabLabel(text: string) {
 }
 
 export default function PatientTabsLayout() {
+  const insets = useSafeAreaInsets();
   // The Messages tab shows how many conversations have something new (V54).
   const { data: threads } = useMessageThreads();
   const unread = unreadThreadCount(threads);
@@ -55,11 +54,18 @@ export default function PatientTabsLayout() {
         sceneStyle: { backgroundColor: colors.background },
         tabBarStyle: {
           backgroundColor: colors.tabBar,
-          borderTopWidth: 0,
+          borderTopWidth: 1,
+          borderTopColor: colors.separator,
           elevation: 0,
+          // Wise: 101pt total on a device with a 34pt bottom safe area.
+          height: 67 + insets.bottom,
+          paddingTop: 8,
+          paddingBottom: insets.bottom + 1,
+          paddingHorizontal: Math.max(6, insets.left, insets.right),
         },
         tabBarActiveTintColor: colors.ink,
-        tabBarInactiveTintColor: colors.tertiaryLabel,
+        tabBarInactiveTintColor: colors.inputUnderline,
+        tabBarLabelPosition: "below-icon",
       }}
     >
       <Tabs.Screen
@@ -75,7 +81,8 @@ export default function PatientTabsLayout() {
       <Tabs.Screen
         name="appointments"
         options={{
-          title: "Appointments",
+          title: "Bookings",
+          headerShown: false,
           tabBarLabel: tabLabel("Bookings"),
           tabBarIcon: ({ focused }) => <TabIcon name="calendar" focused={focused} />,
         }}
@@ -101,9 +108,9 @@ export default function PatientTabsLayout() {
         name="profile"
         options={{
           title: "Profile & settings",
-          tabBarLabel: tabLabel("Profile"),
+          // Keep the route and top profile shortcut; remove the duplicate tab.
+          href: null,
           headerShown: false,
-          tabBarIcon: ({ focused }) => <TabIcon name="profile" focused={focused} />,
         }}
       />
     </Tabs>
@@ -112,20 +119,25 @@ export default function PatientTabsLayout() {
 
 const styles = StyleSheet.create({
   iconWrap: {
+    top: -1,
     alignItems: "center",
     justifyContent: "center",
     minHeight: 28,
     minWidth: 44,
   },
   tabLabel: {
-    marginTop: 2,
+    top: -1,
+    marginTop: 8,
+    fontSize: 12,
+    lineHeight: 16,
   },
   tabLabelActive: {
     color: colors.ink,
-    fontWeight: "600",
+    fontWeight: "700",
   },
   tabLabelIdle: {
-    // One step darker than the idle icon so the label keeps AA contrast
-    color: colors.secondaryLabel,
+    // Slightly darker than the idle glyph to keep small text readable.
+    color: "#737573",
+    fontWeight: "400",
   },
 });

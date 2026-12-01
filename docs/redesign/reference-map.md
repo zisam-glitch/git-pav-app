@@ -1,6 +1,6 @@
 # Reference map
 
-Mobbin is connected. The design system (Phase 2) is taken from these Wise iOS screens:
+Wise iOS is the primary Mobbin reference for interaction patterns. Pav Dental uses its own colours, type choices, artwork, and copy for the revised welcome flow.
 
 | Pattern | Wise screen on Mobbin |
 |---|---|
@@ -22,14 +22,14 @@ Legend for "Ref app": **Wise** = primary baseline. Anything else = Wise has no m
 
 | # | Pav screen | Ref app | Reference screen (Mobbin link to add) | Why |
 |---|---|---|---|---|
-| 1 | Welcome | Wise | Onboarding welcome: full-bleed brand colour, short promise, "Get started" + "Log in" | Same job: first launch, two choices |
-| 2 | Sign in | Wise | Log in (email, password, "Trouble logging in?") | Same form |
-| 3 | Create account | Wise | Sign up: email first, then name, country/phone, password on separate steps | Wise splits sign-up into one-question steps; we keep our fields, maybe split |
-| 4 | Phone sign in (OTP) | Wise | 2-step verification: phone number, then 6-digit code entry | Same pattern |
+| 1 | Welcome | Wise | [Onboarding flow](https://mobbin.com/flows/8853035c-aba6-493c-81bf-bb06d2f4f0fc?tab=screens) | Four opening animation beats lead into three selectable welcome cards about ways to get care, preparing for a visit, and dental van visits. Each uses original Pav Dental artwork. Get started advances through the first two cards. Only the final card offers Log in and Sign up, with Sign up opening registration. Cards use standalone headings without descriptions. The texture and last two illustrations were generated in Gemini using attached Wise frames, then refined with OpenAI. |
+| 2 | Sign in | Wise | [Email entry](https://mobbin.com/screens/c5759628-9043-4599-8624-e12bb4c25bc3) and [log in](https://mobbin.com/screens/c4d7f38e-4e0d-4367-a3de-6d8a5d80b326) | Log in opens directly from onboarding with email and password together. Recovery and text-code entry remain available. Registration splits email, name, optional contact details and password into separate steps with retained values when going back. |
+| 3 | Create account | Wise | [Creating an account](https://mobbin.com/flows/24d9850e-a8df-40e4-8a6f-601c6fcb2910?tab=screens) | Reference for sequencing account setup. Pav Dental keeps its own registration fields and verification requirements. |
+| 4 | Phone sign in (OTP) | Wise | [Creating an account](https://mobbin.com/flows/24d9850e-a8df-40e4-8a6f-601c6fcb2910?tab=screens), phone and SMS verification | Masks the destination, shows six code cells, and keeps verification above the keypad. |
 | 5–6 | Forgot / reset | Wise | Reset password: email entry, then "Check your email" state | Same pattern |
 | 7 | Reset password (link) | Wise | Set new password | Same |
-| 8 | Verify email | Wise | Verify email: code entry + resend timer | Same |
-| 9 | Account created | Wise | Success state: illustration, title, single primary button | Same |
+| 8 | Verify email | Wise | [Logging in](https://mobbin.com/flows/5abb4417-648a-4e7d-9dac-31327f40423f?tab=screens), verification code | Uses the same code cells as SMS sign-in, with errors below the input and a resend timer. |
+| 9 | Account created and app lock setup | Wise | [Creating an account](https://mobbin.com/flows/24d9850e-a8df-40e4-8a6f-601c6fcb2910?tab=screens), passcode setup and confirmation | Optional setup opens device authentication. Pav shows a separate confirmation after saving app lock, then offers profile setup. |
 | 10 | Access denied | Wise | Generic "can't do this here" info state | Info screen |
 | 11 | Guest limit | Wise | Upsell / "finish setting up your account" prompt | Same intent |
 | 12 | App locked | Wise | Passcode / Face ID unlock screen | Same |
@@ -148,3 +148,7 @@ Legend for "Ref app": **Wise** = primary baseline. Anything else = Wise has no m
 | 94 | Toast | Wise | Snackbar | |
 | 95 | Offline | Wise | No connection state | |
 | 96–98 | Loading / error / empty | Wise | Skeleton rows; error with retry; empty with illustration + action | |
+
+
+### Full patient homepage · 30 November 2026
+Wise Home flow `7848a738-e6f7-4d92-8e6d-70b40270fd9d`, ten original frames. Authorized full homepage redesign, superseding the earlier frozen-header constraint. Evidence and final decisions: `pavdental/docs/visual-review/home-redesign-2026-11-30/`. Six current native prebuild captures, paired Wise comparison and earlier before capture. Local review: http://127.0.0.1:8768/.

@@ -1,0 +1,234 @@
+{
+  "title": "Pav \u00b7 Homepage actions and optional setup",
+  "buildLabel": "Native prebuild \u00b7 iPhone 17 Pro \u00b7 iOS 26.5 \u00b7 home-cards-v3-e11e83ebe22b",
+  "note": "Refined against the matching original 3x Wise frame: 80pt cards, 16pt corners, measured dashes, badge rim and stronger icon strokes. Dependants & family wording replaces the child suggestion. Header and setup behavior are preserved.",
+  "pairs": [
+    {
+      "id": "mixed-actions-three",
+      "title": "Actions \u00b7 three cards maximum",
+      "state": "Two required actions + one optional",
+      "note": "Required tasks come first; optional profile suggestions fill the remaining places. The greeting, header and tab shell are unchanged.",
+      "reference": {
+        "path": "references/wise-actions-original.webp",
+        "scale": 3,
+        "role": "Wise \u00b7 original 3x action-card reference",
+        "sourceUrl": "https://mobbin.com/screens/dbcd1a60-6390-4991-b749-a27f38f64bfd"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T21:59:21.767Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.59.22\u202fAM.png",
+        "sha256": "e1936054fba6c4e73b88d78f3572327227623c9f155b87b21dc7491325ad0dbf",
+        "path": "v3-mixed-actions-three.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "home-cards-v3-e11e83ebe22b"
+      }
+    },
+    {
+      "id": "optional-profile-suggestions",
+      "title": "Optional \u00b7 profile suggestions",
+      "state": "Emergency contact, notifications, Dependants & family and payment method",
+      "note": "Existing Profile destinations include Emergency contact, Notification preferences, Dependants & family and Payment methods. The same outline family uses a measured local 2pt stroke.",
+      "reference": {
+        "path": "references/wise-actions-original.webp",
+        "scale": 3,
+        "role": "Wise \u00b7 original 3x action-card reference",
+        "sourceUrl": "https://mobbin.com/screens/dbcd1a60-6390-4991-b749-a27f38f64bfd"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T21:59:39.888Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.59.41\u202fAM.png",
+        "sha256": "76e23a3c4d5f8cf29069dbfcd3914fee9606bd0c6073d4201fccb3a9e4b6266a",
+        "path": "v3-optional-profile-suggestions.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "home-cards-v3-e11e83ebe22b"
+      }
+    },
+    {
+      "id": "optional-opened-no-save",
+      "title": "Opened optional \u00b7 no save needed",
+      "state": "Emergency contact opened, then Go back",
+      "note": "The unsaved emergency-contact suggestion disappears. Actions refills with notification preferences while required verification and setup remain.",
+      "reference": {
+        "path": "v3-mixed-actions-three.png",
+        "scale": 3,
+        "role": "Pav \u00b7 before opening emergency contact"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T22:00:19.543Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.00.21\u202fAM.png",
+        "sha256": "b4f6ed0a7cd18ba4649480e99e893fa47895749c3e2b6e019ce0c097948c0d27",
+        "path": "v3-optional-opened-no-save.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "home-cards-v3-e11e83ebe22b"
+      }
+    },
+    {
+      "id": "existing-details-filtered",
+      "title": "Existing details \u00b7 omitted",
+      "state": "Saved emergency contact, preferences and payment method",
+      "note": "Already-saved items do not appear. Remaining passcode and family suggestions fill the two places after required phone verification.",
+      "reference": {
+        "path": "references/wise-actions-original.webp",
+        "scale": 3,
+        "role": "Wise \u00b7 original 3x action-card reference",
+        "sourceUrl": "https://mobbin.com/screens/dbcd1a60-6390-4991-b749-a27f38f64bfd"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T22:01:37.753Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.01.38\u202fAM.png",
+        "sha256": "ce460730cfe2be3d21a8a32b6de1956ef39aa6f85f6cf4d81f4518fe1ae975f4",
+        "path": "v3-existing-details-filtered.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "home-cards-v3-e11e83ebe22b"
+      }
+    },
+    {
+      "id": "required-done-optional-unseen",
+      "title": "Required done \u00b7 section remains",
+      "state": "Phone verified; Optional has not been opened",
+      "note": "Unlike the earlier rule, completing required work alone does not hide the section. Optional suggestions remain in Actions.",
+      "reference": {
+        "path": "v3-existing-details-filtered.png",
+        "scale": 3,
+        "role": "Pav \u00b7 before required phone verification"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T22:02:00.933Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.02.01\u202fAM.png",
+        "sha256": "9233faa8adc9865d47d0d06dda6ca030790d4ca0c1caaf0242813bd7f6b05b02",
+        "path": "v3-required-done-optional-unseen.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "home-cards-v3-e11e83ebe22b"
+      }
+    },
+    {
+      "id": "optional-acknowledged-readable",
+      "title": "Optional opened \u00b7 stays readable",
+      "state": "Required work complete; Optional opened once",
+      "note": "Acknowledgement is recorded per account. The open list stays visible for this visit so it can actually be read.",
+      "reference": {
+        "path": "v3-required-done-optional-unseen.png",
+        "scale": 3,
+        "role": "Pav \u00b7 before opening Optional"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T22:02:10.575Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.02.11\u202fAM.png",
+        "sha256": "14fe11e7755056f0c45b70b4fa6df2ef793f210b27a30be8af7df25541c61059",
+        "path": "v3-optional-acknowledged-readable.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "home-cards-v3-e11e83ebe22b"
+      }
+    },
+    {
+      "id": "required-done-optional-seen-hidden",
+      "title": "Acknowledged \u00b7 hidden on return",
+      "state": "Required done + Optional seen; left Home and returned",
+      "note": "The section is now hidden. Optional passcode and family setup were not saved. Required completion uses synthetic API responses; no live SMS or payment.",
+      "reference": {
+        "path": "v3-optional-acknowledged-readable.png",
+        "scale": 3,
+        "role": "Pav \u00b7 Optional just acknowledged"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T22:02:25.385Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.02.26\u202fAM.png",
+        "sha256": "8de6901ccf7cc7952fee721d9bf341526adfd8f779bd5e4c7c850b8b9293f339",
+        "path": "v3-required-done-optional-seen-hidden.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "home-cards-v3-e11e83ebe22b"
+      }
+    }
+  ],
+  "details": [
+    {
+      "id": "v3-card-stack",
+      "title": "Wise / Pav \u00b7 exact-scale card stack",
+      "state": "3x originals \u00b7 three 80pt rows",
+      "note": "Unretouched crops, with the same 3 source pixels per point. Different phone widths and dental icon meanings are intentional. Inspect at 200\u2013400% for corners, dash rhythm, fill, title and badge alignment.",
+      "reference": {
+        "path": "crops/v3-wise-cards.png",
+        "scale": 3,
+        "role": "Wise \u00b7 original 3x action-card reference",
+        "sourceUrl": "https://mobbin.com/screens/dbcd1a60-6390-4991-b749-a27f38f64bfd"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T21:59:21.767Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.59.22\u202fAM.png",
+        "sha256": "e1936054fba6c4e73b88d78f3572327227623c9f155b87b21dc7491325ad0dbf",
+        "path": "crops/v3-app-cards.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "home-cards-v3-e11e83ebe22b"
+      }
+    },
+    {
+      "id": "v3-before-after",
+      "title": "Card refinement \u00b7 before / after",
+      "state": "Earlier 12pt corners \u2192 measured 16pt corners",
+      "note": "Earlier native capture remains saved as a baseline. Text remains the matching 16/22pt Inter SemiBold; the row geometry, border and glyph stroke were refined.",
+      "reference": {
+        "path": "crops/v2-required-section.png",
+        "scale": 3,
+        "role": "Pav \u00b7 earlier cards"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T21:59:21.767Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.59.22\u202fAM.png",
+        "sha256": "e1936054fba6c4e73b88d78f3572327227623c9f155b87b21dc7491325ad0dbf",
+        "path": "crops/v3-required-section.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "home-cards-v3-e11e83ebe22b"
+      }
+    },
+    {
+      "id": "v3-icon",
+      "title": "Icon and plus badge \u00b7 enlarged",
+      "state": "Same point scale",
+      "note": "Wise globe and Pav phone have different meanings. Compare 48pt circles, outline weight, green badge and pale rim.",
+      "reference": {
+        "path": "crops/v3-wise-icon.png",
+        "scale": 3,
+        "role": "Wise \u00b7 original 3x action-card reference",
+        "sourceUrl": "https://mobbin.com/screens/dbcd1a60-6390-4991-b749-a27f38f64bfd"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T21:59:21.767Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.59.22\u202fAM.png",
+        "sha256": "e1936054fba6c4e73b88d78f3572327227623c9f155b87b21dc7491325ad0dbf",
+        "path": "crops/v3-app-icon.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "home-cards-v3-e11e83ebe22b"
+      }
+    },
+    {
+      "id": "v3-header",
+      "title": "Approved header \u00b7 unchanged",
+      "state": "First 180pt",
+      "note": "Zero changed pixels. Shared AppIcon source and global header/tab geometry were not edited.",
+      "reference": {
+        "path": "crops/approved-header.png",
+        "scale": 3,
+        "role": "Approved Pav header"
+      },
+      "app": {
+        "capturedAt": "2026-11-29T21:59:21.767Z",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.59.22\u202fAM.png",
+        "sha256": "e1936054fba6c4e73b88d78f3572327227623c9f155b87b21dc7491325ad0dbf",
+        "path": "crops/v3-header.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "home-cards-v3-e11e83ebe22b"
+      }
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "wise-header": {
+    "source": "references/wise-bookings-06.webp",
+    "rectPixels": [
+      0,
+      210,
+      1179,
+      690
+    ],
+    "scale": 3
+  },
+  "app-header": {
+    "source": "upcoming.png",
+    "rectPixels": [
+      0,
+      210,
+      1206,
+      690
+    ],
+    "scale": 3
+  },
+  "wise-row": {
+    "source": "references/wise-bookings-06.webp",
+    "rectPixels": [
+      36,
+      894,
+      1143,
+      1164
+    ],
+    "scale": 3
+  },
+  "app-row": {
+    "source": "upcoming.png",
+    "rectPixels": [
+      36,
+      906,
+      1170,
+      1182
+    ],
+    "scale": 3
+  }
+}

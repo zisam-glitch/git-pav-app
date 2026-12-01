@@ -28,6 +28,17 @@
         "EXPO_PUBLIC_SENTRY_DSN": "https://244e918d7ab3b9c13e6cc202aaabd2c8@o4512306402885632.ingest.de.sentry.io/4512392422293584"
       }
     },
+    "device-test": {
+      "extends": "preview",
+      "channel": "device-test",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://pavdental-staging-api.onrender.com",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
+      }
+    },
     "production": {
       "autoIncrement": true,
       "channel": "production",

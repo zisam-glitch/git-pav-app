@@ -1,0 +1,44 @@
+{
+  "mixed-actions-three": {
+    "capturedAt": "2026-11-29T21:59:21.767Z",
+    "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.59.22\u202fAM.png",
+    "sha256": "e1936054fba6c4e73b88d78f3572327227623c9f155b87b21dc7491325ad0dbf",
+    "path": "v3-mixed-actions-three.png"
+  },
+  "optional-profile-suggestions": {
+    "capturedAt": "2026-11-29T21:59:39.888Z",
+    "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.59.41\u202fAM.png",
+    "sha256": "76e23a3c4d5f8cf29069dbfcd3914fee9606bd0c6073d4201fccb3a9e4b6266a",
+    "path": "v3-optional-profile-suggestions.png"
+  },
+  "optional-opened-no-save": {
+    "capturedAt": "2026-11-29T22:00:19.543Z",
+    "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.00.21\u202fAM.png",
+    "sha256": "b4f6ed0a7cd18ba4649480e99e893fa47895749c3e2b6e019ce0c097948c0d27",
+    "path": "v3-optional-opened-no-save.png"
+  },
+  "existing-details-filtered": {
+    "capturedAt": "2026-11-29T22:01:37.753Z",
+    "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.01.38\u202fAM.png",
+    "sha256": "ce460730cfe2be3d21a8a32b6de1956ef39aa6f85f6cf4d81f4518fe1ae975f4",
+    "path": "v3-existing-details-filtered.png"
+  },
+  "required-done-optional-unseen": {
+    "capturedAt": "2026-11-29T22:02:00.933Z",
+    "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.02.01\u202fAM.png",
+    "sha256": "9233faa8adc9865d47d0d06dda6ca030790d4ca0c1caaf0242813bd7f6b05b02",
+    "path": "v3-required-done-optional-unseen.png"
+  },
+  "optional-acknowledged-readable": {
+    "capturedAt": "2026-11-29T22:02:10.575Z",
+    "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.02.11\u202fAM.png",
+    "sha256": "14fe11e7755056f0c45b70b4fa6df2ef793f210b27a30be8af7df25541c61059",
+    "path": "v3-optional-acknowledged-readable.png"
+  },
+  "required-done-optional-seen-hidden": {
+    "capturedAt": "2026-11-29T22:02:25.385Z",
+    "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 4.02.26\u202fAM.png",
+    "sha256": "8de6901ccf7cc7952fee721d9bf341526adfd8f779bd5e4c7c850b8b9293f339",
+    "path": "v3-required-done-optional-seen-hidden.png"
+  }
+}

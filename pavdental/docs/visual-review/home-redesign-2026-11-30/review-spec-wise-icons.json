@@ -1,0 +1,300 @@
+{
+  "title": "Pav Dental \u00b7 homepage with shared Wise icons",
+  "buildLabel": "Native prebuild \u00b7 iPhone 17 Pro \u00b7 iOS 26.5 \u00b7 wise-icons-66d78a77a133",
+  "note": "Current captures show the new shared Wise icons on the new-user homepage and discovery cards. Other state captures are labelled earlier because they predate the global icon migration. Open the shared icon review for all 96 glyphs plus native profile/form captures. Dental behavior, artwork, spacing and fonts are unchanged.",
+  "pairs": [
+    {
+      "id": "before-after-v2",
+      "title": "Before / after \u00b7 homepage",
+      "state": "Earlier accepted home \u2192 current refinement",
+      "note": "Actual earlier native screen at left. Latest owner requests supersede the visible Actions/Optional pills and Message us shortcut. Current shared Wise icon renderer.",
+      "reference": {
+        "path": "home-before.png",
+        "scale": 3,
+        "role": "Earlier Pav Dental native homepage"
+      },
+      "app": {
+        "path": "wise-home.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "wise-icons-66d78a77a133",
+        "capturedAt": "2026-11-30T00:01:25.397532+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 6.01.25\u202fAM.png",
+        "sha256": "fd444b29ca217e481f3f094fa4a4a1624ed82075ed8eca4d8269704558c20d82"
+      }
+    },
+    {
+      "id": "v2-new-user-home",
+      "title": "New user \u00b7 one setup queue",
+      "state": "Native prebuild \u00b7 synthetic review data",
+      "note": "Required actions precede optional suggestions; at most three cards. No filter pills. A plus booking card replaces the empty visit tile. Current shared Wise icon renderer.",
+      "reference": {
+        "path": "references/wise-new-card-provided.png",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/flows/7848a738-e6f7-4d92-8e6d-70b40270fd9d"
+      },
+      "app": {
+        "path": "wise-home.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "wise-icons-66d78a77a133",
+        "capturedAt": "2026-11-30T00:01:25.397532+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 6.01.25\u202fAM.png",
+        "sha256": "fd444b29ca217e481f3f094fa4a4a1624ed82075ed8eca4d8269704558c20d82"
+      }
+    },
+    {
+      "id": "v2-empty-home",
+      "title": "Complete account \u00b7 new booking",
+      "state": "Native prebuild \u00b7 synthetic review data",
+      "note": "Earlier icon set. Completed required work and opened optional destinations leave no setup suggestions. The booking card opens the existing catalogue.",
+      "reference": {
+        "path": "references/wise-new-card-provided.png",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/flows/7848a738-e6f7-4d92-8e6d-70b40270fd9d"
+      },
+      "app": {
+        "path": "v2-empty-home.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "home-v2-e11bfc48c2fd",
+        "capturedAt": "2026-11-29T23:39:53.671209+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 5.39.53\u202fAM.png",
+        "sha256": "b7e2c50ce0383d535860cbc78a0479e55d96ce5800b6ee8f2169c82af15b0a8b"
+      }
+    },
+    {
+      "id": "v2-populated-home",
+      "title": "Next visit and appointments",
+      "state": "Native prebuild \u00b7 synthetic review data",
+      "note": "Earlier icon set. Synthetic confirmed appointment, real status helpers and existing destinations. Header is fixed; greeting and body scroll.",
+      "reference": {
+        "path": "references/wise-05.webp",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/flows/7848a738-e6f7-4d92-8e6d-70b40270fd9d"
+      },
+      "app": {
+        "path": "v2-populated-home.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "home-v2-e11bfc48c2fd",
+        "capturedAt": "2026-11-29T23:42:52.879390+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 5.42.52\u202fAM.png",
+        "sha256": "437aef20f3525f1056a99a8d351fce82b5b343cc92dc95fac82f707d87f5e0f2"
+      }
+    },
+    {
+      "id": "v2-do-more-01",
+      "title": "Do more \u00b7 dental chart",
+      "state": "Native prebuild \u00b7 synthetic review data",
+      "note": "Fresh unique dental-arch artwork, 208 \u00d7 232pt cards, 16pt corners, 12pt rail gap and 32pt bottom gap. Initial viewport fixture only. Current shared Wise icon renderer.",
+      "reference": {
+        "path": "references/wise-10.webp",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/flows/7848a738-e6f7-4d92-8e6d-70b40270fd9d"
+      },
+      "app": {
+        "path": "wise-discovery.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "wise-icons-66d78a77a133",
+        "capturedAt": "2026-11-30T00:01:13.947655+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 6.01.13\u202fAM.png",
+        "sha256": "a71c77a6424574456387c3bd763f2836be9cfedb491d4f96d4fe5179e81de87c"
+      }
+    },
+    {
+      "id": "v2-loading-and-family",
+      "title": "Do more \u00b7 family care / service loading",
+      "state": "Native prebuild \u00b7 synthetic review data",
+      "note": "Earlier icon set. Unique family-heart artwork; genuine query loading with skeletons. Initial viewport fixture only.",
+      "reference": {
+        "path": "references/wise-10.webp",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/flows/7848a738-e6f7-4d92-8e6d-70b40270fd9d"
+      },
+      "app": {
+        "path": "v2-loading-and-family.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "home-v2-e11bfc48c2fd",
+        "capturedAt": "2026-11-29T23:40:25.987586+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 5.40.25\u202fAM.png",
+        "sha256": "9bb521508061d58fc92e27064f4a8d0f85df0ae31331184980e6d989e12ce475"
+      }
+    },
+    {
+      "id": "v2-error-and-records",
+      "title": "Do more \u00b7 dental records",
+      "state": "Native prebuild \u00b7 synthetic review data",
+      "note": "Earlier icon set. Records moved into the same six-card carousel. Existing record navigation is retained. Synthetic successful services; initial viewport fixture only.",
+      "reference": {
+        "path": "references/wise-10.webp",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/flows/7848a738-e6f7-4d92-8e6d-70b40270fd9d"
+      },
+      "app": {
+        "path": "v2-error-and-records.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "home-v2-e11bfc48c2fd",
+        "capturedAt": "2026-11-29T23:42:42.939342+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 5.42.42\u202fAM.png",
+        "sha256": "364d77e67f24e06fda132590391448725ec3bf19e54cddd8896e5045c9d2ea2b"
+      }
+    },
+    {
+      "id": "v2-cached-and-contact",
+      "title": "Do more \u00b7 help / cached refresh failure",
+      "state": "Native prebuild \u00b7 synthetic review data",
+      "note": "Earlier icon set. Contact artwork. Last successful treatment rows stay visible during a synthetic failed refresh. Initial viewport fixture only.",
+      "reference": {
+        "path": "references/wise-10.webp",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/flows/7848a738-e6f7-4d92-8e6d-70b40270fd9d"
+      },
+      "app": {
+        "path": "v2-cached-and-contact.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "home-v2-e11bfc48c2fd",
+        "capturedAt": "2026-11-29T23:43:45.960819+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 5.43.45\u202fAM.png",
+        "sha256": "e2a4d9ea429075b6060d50d980bea3cce05f43e8610593c7dbd6e1844448e2e9"
+      }
+    },
+    {
+      "id": "v2-van-and-discovery",
+      "title": "Do more \u00b7 dental van",
+      "state": "Native prebuild \u00b7 synthetic review data",
+      "note": "Earlier icon set. Final regenerated van artwork and shared carousel geometry. Initial viewport fixture only.",
+      "reference": {
+        "path": "references/wise-10.webp",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/flows/7848a738-e6f7-4d92-8e6d-70b40270fd9d"
+      },
+      "app": {
+        "path": "v2-van-and-discovery.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "home-v2-e11bfc48c2fd",
+        "capturedAt": "2026-11-29T23:44:23.545764+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 5.44.23\u202fAM.png",
+        "sha256": "0d448b8b9963ded6413f0f632995ae7ff8ef052af44be3b40991d95c015307ca"
+      }
+    },
+    {
+      "id": "v2-loading-home",
+      "title": "Loading visits",
+      "state": "Native prebuild \u00b7 synthetic review data",
+      "note": "Earlier icon set. Disabled checking-visits tile and skeleton activity, distinct from an empty account.",
+      "reference": {
+        "path": "references/wise-05.webp",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/flows/7848a738-e6f7-4d92-8e6d-70b40270fd9d"
+      },
+      "app": {
+        "path": "v2-loading-home.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "home-v2-e11bfc48c2fd",
+        "capturedAt": "2026-11-29T23:40:34.656882+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 5.40.34\u202fAM.png",
+        "sha256": "73e616fafd1b7bb90e2af07efed01b8fe8b047f12ffe1bfa07d056474deb223f"
+      }
+    },
+    {
+      "id": "v2-error-home",
+      "title": "Initial appointment failure",
+      "state": "Native prebuild \u00b7 synthetic review data",
+      "note": "Earlier icon set. Retry state remains distinct from a successful empty list.",
+      "reference": {
+        "path": "references/wise-05.webp",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/flows/7848a738-e6f7-4d92-8e6d-70b40270fd9d"
+      },
+      "app": {
+        "path": "v2-error-home.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "home-v2-e11bfc48c2fd",
+        "capturedAt": "2026-11-29T23:42:00.738995+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 5.42.00\u202fAM.png",
+        "sha256": "91ff2ed5796b78b2b075e9ce9d97e2554ee3403510d8acfcc0c4849d9206b44a"
+      }
+    },
+    {
+      "id": "v2-cached-home",
+      "title": "Cached appointments after refresh failure",
+      "state": "Native prebuild \u00b7 synthetic review data",
+      "note": "Earlier icon set. Cached visit remains visible and actionable alongside a simple refresh notice.",
+      "reference": {
+        "path": "references/wise-05.webp",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/flows/7848a738-e6f7-4d92-8e6d-70b40270fd9d"
+      },
+      "app": {
+        "path": "v2-cached-home.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "home-v2-e11bfc48c2fd",
+        "capturedAt": "2026-11-29T23:38:49.889052+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 5.38.49\u202fAM.png",
+        "sha256": "652e023647b4eb0a80a3f0f5d895df4b08bab5a6ecc770b1aa60dfe7e83eca22"
+      }
+    },
+    {
+      "id": "v2-active-van-home",
+      "title": "In-progress van visit",
+      "state": "Native prebuild \u00b7 synthetic review data",
+      "note": "Earlier icon set. Synthetic active request and existing tracking destination. Appointment status follows server data.",
+      "reference": {
+        "path": "references/wise-05.webp",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/flows/7848a738-e6f7-4d92-8e6d-70b40270fd9d"
+      },
+      "app": {
+        "path": "v2-active-van-home.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "home-v2-e11bfc48c2fd",
+        "capturedAt": "2026-11-29T23:44:35.746479+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 5.44.35\u202fAM.png",
+        "sha256": "ffe51e6b8ec9c83013b640065846f0458ae4e20a1f6a3280974972319acf15d6"
+      }
+    },
+    {
+      "id": "v2-optional-long-name",
+      "title": "Optional setup \u00b7 long name",
+      "state": "Native prebuild \u00b7 synthetic review data",
+      "note": "Earlier icon set. Required setup is complete. Optional suggestions persist until their destinations open; legacy Optional-tab acknowledgement cannot hide them. Long greeting wraps naturally.",
+      "reference": {
+        "path": "references/wise-new-card-provided.png",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/flows/7848a738-e6f7-4d92-8e6d-70b40270fd9d"
+      },
+      "app": {
+        "path": "v2-optional-long-name.png",
+        "scale": 3,
+        "status": "earlier",
+        "buildId": "home-v2-e11bfc48c2fd",
+        "capturedAt": "2026-11-29T23:45:21.903364+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 5.45.21\u202fAM.png",
+        "sha256": "717c30904d0d67217c3e2cb7f3f6e6bc2fd414e77cd9d24cc90c03af1f240137"
+      }
+    }
+  ]
+}

@@ -1,0 +1,499 @@
+{
+  "generator": "pav-native-design-match",
+  "spec": "review-spec-optical.json",
+  "title": "Pav Dental · final icon and spacing comparison",
+  "buildLabel": "Native prebuild · iPhone 17 Pro · iOS 26.5 · optical-a885f140a697",
+  "pairs": [
+    {
+      "id": "before-after-v2",
+      "title": "Before / after · homepage",
+      "state": "Earlier accepted home → current refinement",
+      "note": "Actual earlier native screen at left. Latest owner requests supersede the visible Actions/Optional pills and Message us shortcut.",
+      "reference": {
+        "path": "home-before.png",
+        "scale": 3,
+        "role": "Earlier Pav Dental native homepage",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "e1936054fba6c4e73b88d78f3572327227623c9f155b87b21dc7491325ad0dbf",
+        "url": "home-before.png?v=e1936054fba6"
+      },
+      "app": {
+        "path": "optical-home.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "optical-a885f140a697",
+        "capturedAt": "2026-11-30T00:08:23.744524+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 6.08.23 AM.png",
+        "sha256": "6de280969b575a58c1f58a4aed2e1f2dfdff261d74175eaf9dc09bd30f348a20",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "optical-home.png?v=6de280969b57"
+      }
+    },
+    {
+      "id": "v2-new-user-home",
+      "title": "New user · one setup queue",
+      "state": "Native prebuild · synthetic review data",
+      "note": "One mixed setup queue, original Wise icons, 48pt icon circles and preserved 16pt setup-label gap. New booking uses an 8pt gap between its icon circle and label.",
+      "reference": {
+        "path": "references/wise-01.webp",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/flows/7848a738-e6f7-4d92-8e6d-70b40270fd9d",
+        "status": "unknown",
+        "pixelWidth": 1180,
+        "pointWidth": 393.3333333333333,
+        "sha256": "108f22ea939c6bac028e19ad743b6cd481594f58f82e7c484831ddb49aa382f3",
+        "url": "references/wise-01.webp?v=108f22ea939c"
+      },
+      "app": {
+        "path": "optical-home.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "optical-a885f140a697",
+        "capturedAt": "2026-11-30T00:08:23.744524+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 6.08.23 AM.png",
+        "sha256": "6de280969b575a58c1f58a4aed2e1f2dfdff261d74175eaf9dc09bd30f348a20",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "optical-home.png?v=6de280969b57"
+      }
+    },
+    {
+      "id": "v2-empty-home",
+      "title": "Complete account · new booking",
+      "state": "Native prebuild · synthetic review data",
+      "note": "Completed required work and opened optional destinations leave no setup suggestions. The booking card opens the existing catalogue.",
+      "reference": {
+        "path": "references/wise-new-card-provided.png",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/flows/7848a738-e6f7-4d92-8e6d-70b40270fd9d",
+        "status": "unknown",
+        "pixelWidth": 1180,
+        "pointWidth": 393.3333333333333,
+        "sha256": "edf3a4276c721d79a41f115e38e2e024230126490d7c276d57716bde13d7edca",
+        "url": "references/wise-new-card-provided.png?v=edf3a4276c72"
+      },
+      "app": {
+        "path": "optical-empty.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "optical-a885f140a697",
+        "capturedAt": "2026-11-30T07:59:14.915093+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 1.59.14 PM.png",
+        "sha256": "8201bf521260ab0b21f8bc280a1bc5b3195cd7f0ba6166f26290a388a4364b85",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "optical-empty.png?v=8201bf521260"
+      }
+    },
+    {
+      "id": "v2-populated-home",
+      "title": "Next visit and appointments",
+      "state": "Native prebuild · synthetic review data",
+      "note": "Synthetic confirmed appointment, real status helpers and existing destinations. Header is fixed; greeting and body scroll.",
+      "reference": {
+        "path": "references/wise-05.webp",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/flows/7848a738-e6f7-4d92-8e6d-70b40270fd9d",
+        "status": "unknown",
+        "pixelWidth": 1179,
+        "pointWidth": 393.0,
+        "sha256": "6f314e3f83c6f7a827a1144877c2d5d8d0c2cb912e158a543fa42708497428fb",
+        "url": "references/wise-05.webp?v=6f314e3f83c6"
+      },
+      "app": {
+        "path": "optical-populated.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "optical-a885f140a697",
+        "capturedAt": "2026-11-30T00:10:07.663392+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 6.10.07 AM.png",
+        "sha256": "9aceeba1e749e0d08af99056dc0e9f5898f9f6102f82c3ca220881e426947c55",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "optical-populated.png?v=9aceeba1e749"
+      }
+    },
+    {
+      "id": "v2-do-more-01",
+      "title": "Do more · dental chart",
+      "state": "Native prebuild · synthetic review data",
+      "note": "Final 16pt Wise cross in a 24pt circle, positioned 8pt from the card edges; 44pt target retained. Home uses a 28pt box for its intrinsic 18-unit ink bounds. Native preview initial viewport.",
+      "reference": {
+        "path": "references/wise-10.webp",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/flows/7848a738-e6f7-4d92-8e6d-70b40270fd9d",
+        "status": "unknown",
+        "pixelWidth": 1179,
+        "pointWidth": 393.0,
+        "sha256": "5c9d5ed258f16bcc30eb0ea1661dc561da59ecde8463620072b1c8ef03660f87",
+        "url": "references/wise-10.webp?v=5c9d5ed258f1"
+      },
+      "app": {
+        "path": "optical-discovery.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "optical-a885f140a697",
+        "capturedAt": "2026-11-30T00:08:03.303748+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 6.08.03 AM.png",
+        "sha256": "ddc884380671edeca57ceb06cce289844131d2a417e9901cc63e2c8e5e5e6401",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "optical-discovery.png?v=ddc884380671"
+      }
+    },
+    {
+      "id": "v2-loading-and-family",
+      "title": "Do more · family care / service loading",
+      "state": "Native prebuild · synthetic review data",
+      "note": "Unique family-heart artwork; genuine query loading with skeletons. Initial viewport fixture only.",
+      "reference": {
+        "path": "references/wise-10.webp",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/flows/7848a738-e6f7-4d92-8e6d-70b40270fd9d",
+        "status": "unknown",
+        "pixelWidth": 1179,
+        "pointWidth": 393.0,
+        "sha256": "5c9d5ed258f16bcc30eb0ea1661dc561da59ecde8463620072b1c8ef03660f87",
+        "url": "references/wise-10.webp?v=5c9d5ed258f1"
+      },
+      "app": {
+        "path": "optical-family.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "optical-a885f140a697",
+        "capturedAt": "2026-11-30T00:11:06.925580+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 6.11.06 AM.png",
+        "sha256": "4ae9919309328a56bbfade584efca861ad9acd2d920b22b526c68a1a24f66dd7",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "optical-family.png?v=4ae991930932"
+      }
+    },
+    {
+      "id": "v2-error-and-records",
+      "title": "Do more · dental records",
+      "state": "Native prebuild · synthetic review data",
+      "note": "Final records/urgent carousel, with actual service rows and shared tab/dismiss refinements. Synthetic successful query data; native initial viewport.",
+      "reference": {
+        "path": "references/wise-10.webp",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/flows/7848a738-e6f7-4d92-8e6d-70b40270fd9d",
+        "status": "unknown",
+        "pixelWidth": 1179,
+        "pointWidth": 393.0,
+        "sha256": "5c9d5ed258f16bcc30eb0ea1661dc561da59ecde8463620072b1c8ef03660f87",
+        "url": "references/wise-10.webp?v=5c9d5ed258f1"
+      },
+      "app": {
+        "path": "optical-records.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "optical-a885f140a697",
+        "capturedAt": "2026-11-30T00:09:49.473366+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 6.09.49 AM.png",
+        "sha256": "551c7f1a010146416ab7dab040d8386ae2f2439909b108937b242b6a41231737",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "optical-records.png?v=551c7f1a0101"
+      }
+    },
+    {
+      "id": "v2-cached-and-contact",
+      "title": "Do more · help / cached refresh failure",
+      "state": "Native prebuild · synthetic review data",
+      "note": "Contact artwork. Last successful treatment rows stay visible during a synthetic failed refresh. Initial viewport fixture only.",
+      "reference": {
+        "path": "references/wise-10.webp",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/flows/7848a738-e6f7-4d92-8e6d-70b40270fd9d",
+        "status": "unknown",
+        "pixelWidth": 1179,
+        "pointWidth": 393.0,
+        "sha256": "5c9d5ed258f16bcc30eb0ea1661dc561da59ecde8463620072b1c8ef03660f87",
+        "url": "references/wise-10.webp?v=5c9d5ed258f1"
+      },
+      "app": {
+        "path": "optical-contact.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "optical-a885f140a697",
+        "capturedAt": "2026-11-30T00:12:34.978751+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 6.12.34 AM.png",
+        "sha256": "ffb5e3d70b4e29918073e79c21f59c021155d2fe81e33350a7392c5a3276000f",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "optical-contact.png?v=ffb5e3d70b4e"
+      }
+    },
+    {
+      "id": "v2-van-and-discovery",
+      "title": "Do more · dental van",
+      "state": "Native prebuild · synthetic review data",
+      "note": "Final regenerated van artwork and shared carousel geometry. Initial viewport fixture only.",
+      "reference": {
+        "path": "references/wise-10.webp",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/flows/7848a738-e6f7-4d92-8e6d-70b40270fd9d",
+        "status": "unknown",
+        "pixelWidth": 1179,
+        "pointWidth": 393.0,
+        "sha256": "5c9d5ed258f16bcc30eb0ea1661dc561da59ecde8463620072b1c8ef03660f87",
+        "url": "references/wise-10.webp?v=5c9d5ed258f1"
+      },
+      "app": {
+        "path": "optical-van.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "optical-a885f140a697",
+        "capturedAt": "2026-11-30T00:13:53.609276+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 6.13.53 AM.png",
+        "sha256": "6bfb7d81d5556fdd84d23c31aded1fdb260a37d1017f06c5d48dce9765bef5f2",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "optical-van.png?v=6bfb7d81d555"
+      }
+    },
+    {
+      "id": "v2-loading-home",
+      "title": "Loading visits",
+      "state": "Native prebuild · synthetic review data",
+      "note": "Disabled checking-visits tile and skeleton activity, distinct from an empty account.",
+      "reference": {
+        "path": "references/wise-05.webp",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/flows/7848a738-e6f7-4d92-8e6d-70b40270fd9d",
+        "status": "unknown",
+        "pixelWidth": 1179,
+        "pointWidth": 393.0,
+        "sha256": "6f314e3f83c6f7a827a1144877c2d5d8d0c2cb912e158a543fa42708497428fb",
+        "url": "references/wise-05.webp?v=6f314e3f83c6"
+      },
+      "app": {
+        "path": "optical-loading.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "optical-a885f140a697",
+        "capturedAt": "2026-11-30T00:11:17.137722+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 6.11.17 AM.png",
+        "sha256": "38c255b47e8bab18201c2645997c7445a66574afd488521daf17ec50526c2340",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "optical-loading.png?v=38c255b47e8b"
+      }
+    },
+    {
+      "id": "v2-error-home",
+      "title": "Initial appointment failure",
+      "state": "Native prebuild · synthetic review data",
+      "note": "Retry state remains distinct from a successful empty list.",
+      "reference": {
+        "path": "references/wise-05.webp",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/flows/7848a738-e6f7-4d92-8e6d-70b40270fd9d",
+        "status": "unknown",
+        "pixelWidth": 1179,
+        "pointWidth": 393.0,
+        "sha256": "6f314e3f83c6f7a827a1144877c2d5d8d0c2cb912e158a543fa42708497428fb",
+        "url": "references/wise-05.webp?v=6f314e3f83c6"
+      },
+      "app": {
+        "path": "optical-error.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "optical-a885f140a697",
+        "capturedAt": "2026-11-30T07:58:10.536694+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 1.58.10 PM.png",
+        "sha256": "530f2192f391b3cc70af643df8d1884f9e6d99fc5916e33e01416318ec9bd2e1",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "optical-error.png?v=530f2192f391"
+      }
+    },
+    {
+      "id": "v2-cached-home",
+      "title": "Cached appointments after refresh failure",
+      "state": "Native prebuild · synthetic review data",
+      "note": "Cached visit remains visible and actionable alongside a simple refresh notice.",
+      "reference": {
+        "path": "references/wise-05.webp",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/flows/7848a738-e6f7-4d92-8e6d-70b40270fd9d",
+        "status": "unknown",
+        "pixelWidth": 1179,
+        "pointWidth": 393.0,
+        "sha256": "6f314e3f83c6f7a827a1144877c2d5d8d0c2cb912e158a543fa42708497428fb",
+        "url": "references/wise-05.webp?v=6f314e3f83c6"
+      },
+      "app": {
+        "path": "optical-cached.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "optical-a885f140a697",
+        "capturedAt": "2026-11-30T00:12:52.550826+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 6.12.52 AM.png",
+        "sha256": "e8884dc557ed9733ab3e573757cb306c7965c1d4137de5423f19eb29f531a9df",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "optical-cached.png?v=e8884dc557ed"
+      }
+    },
+    {
+      "id": "v2-active-van-home",
+      "title": "In-progress van visit",
+      "state": "Native prebuild · synthetic review data",
+      "note": "Synthetic active request and existing tracking destination. Appointment status follows server data.",
+      "reference": {
+        "path": "references/wise-05.webp",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/flows/7848a738-e6f7-4d92-8e6d-70b40270fd9d",
+        "status": "unknown",
+        "pixelWidth": 1179,
+        "pointWidth": 393.0,
+        "sha256": "6f314e3f83c6f7a827a1144877c2d5d8d0c2cb912e158a543fa42708497428fb",
+        "url": "references/wise-05.webp?v=6f314e3f83c6"
+      },
+      "app": {
+        "path": "optical-active-van.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "optical-a885f140a697",
+        "capturedAt": "2026-11-30T00:14:09.978513+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 6.14.09 AM.png",
+        "sha256": "b6f02952e05fd094e137e51153cd6b35276d823b9adbf7612814e3d9c00b9294",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "optical-active-van.png?v=b6f02952e05f"
+      }
+    },
+    {
+      "id": "v2-optional-long-name",
+      "title": "Optional setup · long name",
+      "state": "Native prebuild · synthetic review data",
+      "note": "Required setup is complete. Optional suggestions persist until their destinations open; legacy Optional-tab acknowledgement cannot hide them. Long greeting wraps naturally.",
+      "reference": {
+        "path": "references/wise-new-card-provided.png",
+        "scale": 3,
+        "role": "Wise layout reference",
+        "sourceUrl": "https://mobbin.com/flows/7848a738-e6f7-4d92-8e6d-70b40270fd9d",
+        "status": "unknown",
+        "pixelWidth": 1180,
+        "pointWidth": 393.3333333333333,
+        "sha256": "edf3a4276c721d79a41f115e38e2e024230126490d7c276d57716bde13d7edca",
+        "url": "references/wise-new-card-provided.png?v=edf3a4276c72"
+      },
+      "app": {
+        "path": "optical-optional.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "optical-a885f140a697",
+        "capturedAt": "2026-11-30T08:00:49.954905+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 2.00.49 PM.png",
+        "sha256": "88069d3213f446c05f93ea8e31f5f921809c3056cab55ca03f5675aa8be3a20b",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "optical-optional.png?v=88069d3213f4"
+      }
+    },
+    {
+      "id": "profile-final",
+      "title": "Profile · final shared tab sizing",
+      "state": "Native prebuild · synthetic account",
+      "note": "Profile row glyphs retain the supplied Wise geometry. The current Home tab uses the final optical size; typography and destinations are unchanged.",
+      "reference": {
+        "path": "wise-profile.png",
+        "scale": 3,
+        "role": "Earlier Pav Dental profile",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "773a29d32387e3c06cb8e4d51693ad948cd74f8311b1aa8c5d0eefbb9f36f9ff",
+        "url": "wise-profile.png?v=773a29d32387"
+      },
+      "app": {
+        "path": "optical-profile.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "optical-a885f140a697",
+        "capturedAt": "2026-11-30T00:08:37.627450+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 6.08.37 AM.png",
+        "sha256": "890414698c1393ee39e426346aa51a8fd46aaea8be5e4c27ad2e213f7ec35206",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "url": "optical-profile.png?v=890414698c13"
+      }
+    }
+  ],
+  "details": [
+    {
+      "id": "close-final-wise",
+      "title": "Carousel close · actual 44pt detail",
+      "state": "Equal point scale · unretouched crops",
+      "note": "The final glyph is 16pt, with its natural Wise filled-path weight. Visible circle is inset 8pt; the interaction target remains 44pt. Crops preserve original pixels; rectangles/hashes are in icon-detail-crops/manifest.json.",
+      "reference": {
+        "path": "icon-detail-crops/wise-close.png",
+        "scale": 3,
+        "role": "Original Wise close control",
+        "status": "unknown",
+        "pixelWidth": 132,
+        "pointWidth": 44.0,
+        "sha256": "52f648a2476416dbcce249258531e6f13daa1e3f431609e8edaa8db134cee960",
+        "url": "icon-detail-crops/wise-close.png?v=52f648a24764"
+      },
+      "app": {
+        "path": "icon-detail-crops/final-close.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "optical-a885f140a697",
+        "capturedAt": "2026-11-30T00:08:03.303748+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 6.08.03 AM.png",
+        "pixelWidth": 132,
+        "pointWidth": 44.0,
+        "sha256": "b56171b968a7a2d823bfe94db0b94773321fd1fd66667ed200229a4f0e4304da",
+        "url": "icon-detail-crops/final-close.png?v=b56171b968a7"
+      }
+    },
+    {
+      "id": "close-before-after",
+      "title": "Carousel close · before / after",
+      "state": "Earlier oversized cross → final native control",
+      "note": "Original screenshots cropped at identical 3x point scale; no pixel retouching.",
+      "reference": {
+        "path": "icon-detail-crops/before-close.png",
+        "scale": 3,
+        "role": "Earlier Pav Dental close",
+        "status": "unknown",
+        "pixelWidth": 132,
+        "pointWidth": 44.0,
+        "sha256": "ef8495f1f3091e4f7b666c4a23c8f7cc02202775302b632707b3ba9806f25351",
+        "url": "icon-detail-crops/before-close.png?v=ef8495f1f309"
+      },
+      "app": {
+        "path": "icon-detail-crops/final-close.png",
+        "scale": 3,
+        "status": "current",
+        "buildId": "optical-a885f140a697",
+        "capturedAt": "2026-11-30T00:08:03.303748+00:00",
+        "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 6.08.03 AM.png",
+        "pixelWidth": 132,
+        "pointWidth": 44.0,
+        "sha256": "b56171b968a7a2d823bfe94db0b94773321fd1fd66667ed200229a4f0e4304da",
+        "url": "icon-detail-crops/final-close.png?v=b56171b968a7"
+      }
+    }
+  ]
+}

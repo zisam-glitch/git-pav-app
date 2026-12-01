@@ -1,0 +1,33 @@
+# The Expo app installs from its own package and lockfile.
+/*
+!/.easignore
+!/pavdental
+
+# Keep local dependencies, generated projects, and test outputs out of EAS.
+node_modules/
+.npm/
+.expo/
+.kotlin/
+coverage/
+dist/
+web-build/
+/pavdental/android/
+/pavdental/ios/
+/pavdental/testsprite_tests/tmp/
+expo-env.d.ts
+*.tsbuildinfo
+*.log
+.DS_Store
+Thumbs.db
+
+# Read signing and environment values from EAS, not the upload.
+.env*
+credentials.json
+google-service-account*.json
+*.jks
+*.keystore
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision

@@ -1,122 +1,138 @@
-import { View, StyleSheet } from "react-native";
-import { useRouter } from "expo-router";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ThemedText, Button, AppIcon, Card, Illustration } from "@/components";
-import { colors, spacing, radius } from "@/theme";
+import { useEffect, useState } from "react";
+import { ScrollView, StyleSheet, View } from "react-native";
+import { StatusBar } from "expo-status-bar";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useRouter, useLocalSearchParams } from "expo-router";
+import * as LocalAuthentication from "expo-local-authentication";
+import { Button, IconButton, ThemedText } from "@/components";
+import { RegistrationHero, authFormStyles } from "@/features/auth/auth-form";
+import { authVisuals } from "@/features/auth/auth-visuals";
+import { useAppLockStore } from "@/features/app-lock/app-lock-store";
+import { useHomeActionProgressStore } from "@/features/onboarding/home-action-progress";
+import { useIsAuthenticated, useAuthStore } from "@/features/auth/auth-store";
+import { reportCaughtError } from "@/lib/caught-errors";
+import { tokenStore } from "@/lib/token-store";
+import { colors, spacing } from "@/theme";
 
-// ─── Account created — soft success after late-auth sign-up ───────────────────
-// Reference pattern: Zocdoc confirms the account, then invites (never forces)
-// profile setup so momentum from booking is preserved.
+const content = {
+  verified: ["Email verified", "Your Pav Dental account is ready."],
+  passcode: ["Set up passcode protection", "Lock Pav Dental when you leave the app. Unlock it with your device passcode or biometrics."],
+  protected: ["App lock enabled", "Use device authentication the next time you need to unlock Pav Dental."],
+  profile: ["Tell us about yourself", "Add your personal details to help us prepare for your first visit."],
+} as const;
 
 export default function AccountCreatedScreen() {
   const router = useRouter();
-  const insets = useSafeAreaInsets();
+  const isAuthenticated = useIsAuthenticated();
+  const { step: resumeStep } = useLocalSearchParams<{ step?: string }>();
+  const [step, setStep] = useState<keyof typeof content>(resumeStep === "passcode" ? "passcode" : "verified");
+  useEffect(() => {
+    const userId = useAuthStore.getState().user?.id;
+    if (step === 'passcode' && userId) useHomeActionProgressStore.getState().openItem(userId, 'protection');
+  }, [step]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const enableProtection = async () => {
+    if (loading) return;
+    setLoading(true);
+    setError(null);
+    try {
+      if (await LocalAuthentication.getEnrolledLevelAsync() === LocalAuthentication.SecurityLevel.NONE) {
+        setError("Set a device passcode in your phone settings, then try again.");
+        return;
+      }
+
+      const confirmed = await useAppLockStore.getState().unlock();
+      if (!confirmed) {
+        setError("Device authentication did not complete. You can retry or skip this step.");
+        return;
+      }
+      await tokenStore.setBiometricEnabled(true);
+      useAppLockStore.getState().setRequiresBiometric(true);
+      setStep("protected");
+    } catch (cause) {
+      reportCaughtError(cause, "register app lock setup");
+      setError("Could not enable app lock. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const openProfile = () => {
+    if (isAuthenticated) router.replace("/onboarding/profile");
+    else router.replace({ pathname: "/(auth)/sign-in", params: { setupProfile: "1" } });
+  };
+
+  const [title, description] = content[step];
+  const settingUpPasscode = step === "passcode";
+  const protectionEnabled = step === "protected";
+  const settingUpProfile = step === "profile";
+
+  const skipPasscode = () => {
+    setError(null);
+    setStep("profile");
+  };
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
-      <View style={styles.hero}>
-        <Illustration name="accountCreated" size={170} />
-        <ThemedText variant="largeTitle" style={styles.title}>
-          Account created
+    <SafeAreaView style={[styles.screen, protectionEnabled && styles.protectedScreen]}>
+      {protectionEnabled && <StatusBar style="light" />}
+      {(settingUpPasscode || settingUpProfile) && (
+        <View style={styles.setupNav}>
+          <IconButton icon="close" label={settingUpProfile ? "Close profile setup" : "Close passcode setup"} variant="soft" size={28} style={authFormStyles.control} disabled={loading} onPress={settingUpProfile ? () => router.replace(isAuthenticated ? "/(patient)/(tabs)/home" : "/(auth)/sign-in") : skipPasscode} />
+        </View>
+      )}
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[
+        styles.content, styles.heroContent,
+        (settingUpPasscode || settingUpProfile) && styles.setupHeroContent,
+      ]}>
+        <RegistrationHero artwork={protectionEnabled ? "security" : step === "verified" ? "email" : settingUpPasscode ? "passcode" : "profile"}
+          title={title} inverse={protectionEnabled} />
+        <ThemedText variant="body" style={[styles.description, protectionEnabled && styles.protectedText]}>
+          {description}
         </ThemedText>
-        <ThemedText variant="subhead" style={styles.subtitle}>
-          Welcome to Pav Dental. Set up your profile now so booking takes seconds
-          later — or skip and do it any time.
-        </ThemedText>
-
-        <Card elevation="flat" style={styles.summaryCard}>
-          <View style={styles.summaryRow}>
-            <View style={styles.checkIconBox}>
-              <AppIcon name="checkCircle" size={16} color={colors.success} />
-            </View>
-            <ThemedText variant="subhead" style={styles.summaryText}>
-              Your email address is verified
-            </ThemedText>
-          </View>
-          <View style={styles.summaryRow}>
-            <View style={styles.checkIconBox}>
-              <AppIcon name="checkCircle" size={16} color={colors.success} />
-            </View>
-            <ThemedText variant="subhead" style={styles.summaryText}>
-              Your health details are encrypted
-            </ThemedText>
-          </View>
-        </Card>
+        {loading && <ThemedText variant="subhead" accessibilityLiveRegion="polite">Confirm in your device’s security prompt.</ThemedText>}
+        {error && <ThemedText accessibilityRole="alert" style={styles.error}>{error}</ThemedText>}
+      </ScrollView>
+      <View style={styles.footer}>
+        {step === "verified" && <Button style={authFormStyles.button} title="Continue" onPress={() => setStep("passcode")} />}
+        {step === "passcode" && (
+          <>
+            <Button style={authFormStyles.button} title="Enable passcode protection" onPress={enableProtection} loading={loading} />
+            <Button style={authFormStyles.button} title="Skip passcode setup" variant="ghost" disabled={loading} onPress={settingUpProfile ? () => router.replace(isAuthenticated ? "/(patient)/(tabs)/home" : "/(auth)/sign-in") : skipPasscode} />
+          </>
+        )}
+        {step === "protected" && <Button style={authFormStyles.button} title="Continue" onPress={() => setStep("profile")} />}
+        {step === "profile" && (
+          <>
+            <Button style={authFormStyles.button} title={isAuthenticated ? "Set up my profile" : "Log in to set up my profile"} onPress={openProfile} />
+            <Button style={authFormStyles.button} title="I'll do this later" variant="ghost" onPress={() => router.replace(
+              isAuthenticated ? "/(patient)/(tabs)/home" : "/(auth)/sign-in"
+            )} />
+          </>
+        )}
       </View>
-
-      <View style={[styles.footer, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
-        <Button
-          title="Set up my profile"
-          size="lg"
-          arrow={true}
-          accessibilityLabel="Continue to profile setup"
-          onPress={() => router.replace("/onboarding/profile" as never)}
-        />
-        <Button
-          title="I'll do this later"
-          variant="ghost"
-          size="sm"
-          onPress={() => router.replace("/(patient)/(tabs)/home" as never)}
-        />
-      </View>
-    </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  checkIconBox: {
+  screen: { flex: 1, backgroundColor: authVisuals.canvas },
+  content: {
     alignItems: "center",
+    flexGrow: 1,
+    gap: spacing.md,
     justifyContent: "center",
-    width: 24,
-    height: 24,
+    padding: spacing.gutter,
   },
-  container: {
-    backgroundColor: colors.background,
-    flex: 1,
-  },
-  footer: {
-    bottom: 0,
-    gap: spacing.xs,
-    left: 0,
-    padding: spacing.md,
-    position: "absolute",
-    right: 0,
-  },
-  hero: {
-    alignItems: "center",
-    flex: 1,
-    gap: spacing.sm,
-    justifyContent: "center",
-    padding: spacing.xl,
-  },
-  subtitle: {
-    color: colors.secondaryLabel,
-    fontSize: 15,
-    lineHeight: 22,
-    textAlign: "center",
-  },
-  summaryCard: {
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.lg,
-    gap: spacing.sm,
-    marginTop: spacing.md,
-    padding: spacing.md + 2,
-    width: "100%",
-  },
-  summaryRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.xs,
-  },
-  summaryText: {
-    color: colors.label,
-    fontSize: 14,
-    fontWeight: "500",
-  },
-  title: {
-    color: colors.label,
-    fontSize: 30,
-    fontWeight: "700",
-    textAlign: "center",
-  },
+  heroContent: { justifyContent: "flex-start", paddingTop: 112 },
+  setupNav: { paddingHorizontal: spacing.gutter, paddingTop: spacing.xs },
+  // The close row occupies 48pt; subtract it from the verified hero's 112pt
+  // inset so all three artwork boxes share the same vertical position.
+  setupHeroContent: { paddingTop: 64 },
+  protectedScreen: { backgroundColor: colors.ink },
+  description: { textAlign: "center", maxWidth: 340, fontSize: 16, lineHeight: 22 },
+  protectedText: { color: colors.onInk, maxWidth: 290 },
+  error: { color: colors.danger, textAlign: "center" },
+  footer: { gap: spacing.xs, padding: spacing.gutter },
 });

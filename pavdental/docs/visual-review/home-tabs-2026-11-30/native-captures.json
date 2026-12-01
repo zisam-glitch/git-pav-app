@@ -1,0 +1,32 @@
+{
+  "home-before": {
+    "capturedAt": "2026-11-29T20:36:15.313Z",
+    "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 2.36.14\u202fAM.png",
+    "sha256": "925ecdf03cdfa6d56509e16653e056a25bd73a3769b1604a30702a0434f605cb"
+  },
+  "home-after": {
+    "capturedAt": "2026-11-29T21:08:14.298Z",
+    "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.08.15\u202fAM.png",
+    "sha256": "2032de8fd4b27a0e2f2c924224d427b5643d5ef3db2f3e9a24ab74cc35162705"
+  },
+  "profile-from-header": {
+    "capturedAt": "2026-11-29T21:08:44.361Z",
+    "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.08.45\u202fAM.png",
+    "sha256": "76275b61d09d204baaafc889c0e5794251d2228f7062cc989238f19252bdcc98"
+  },
+  "bookings-active": {
+    "capturedAt": "2026-11-29T21:08:22.751Z",
+    "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.08.23\u202fAM.png",
+    "sha256": "4dbbd6ff5bf4949ed2f63de8a6f345756421eca4b99c8f156c33d5411dcbae0c"
+  },
+  "records-active": {
+    "capturedAt": "2026-11-29T21:08:28.357Z",
+    "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.08.29\u202fAM.png",
+    "sha256": "d979d0effe983316fbf49f1832ff283d049005f0d2a135ae4f7fa0070a1cf13a"
+  },
+  "messages-active": {
+    "capturedAt": "2026-11-29T21:08:34.104Z",
+    "sourceCapture": "Screenshot iPhone 17 Pro 11-30-2026 at 3.08.34\u202fAM.png",
+    "sha256": "6d99252478a41e200c23e4467eb3dbe34fa28e18277289cfa2f865cbbad85725"
+  }
+}

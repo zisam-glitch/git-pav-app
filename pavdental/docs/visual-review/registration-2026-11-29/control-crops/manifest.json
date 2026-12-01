@@ -1,0 +1,112 @@
+[
+  {
+    "name" : "field-rest-wise",
+    "rectPoints" : [
+      20,
+      628,
+      352,
+      78
+    ],
+    "source" : "references\/wise-edit-name.webp",
+    "sourceScale" : 3
+  },
+  {
+    "name" : "field-rest-pav",
+    "rectPoints" : [
+      20,
+      662,
+      362,
+      78
+    ],
+    "source" : "shared-field-sheet.png",
+    "sourceScale" : 3
+  },
+  {
+    "name" : "field-focus-wise",
+    "rectPoints" : [
+      12,
+      180,
+      370,
+      82
+    ],
+    "source" : "references\/reg-3.webp",
+    "sourceScale" : 3
+  },
+  {
+    "name" : "field-focus-pav",
+    "rectPoints" : [
+      12,
+      180,
+      378,
+      82
+    ],
+    "source" : "registration-email.png",
+    "sourceScale" : 3
+  },
+  {
+    "name" : "button-form-wise",
+    "rectPoints" : [
+      12,
+      758,
+      370,
+      68
+    ],
+    "source" : "references\/reg-2.webp",
+    "sourceScale" : 3
+  },
+  {
+    "name" : "button-form-pav",
+    "rectPoints" : [
+      12,
+      736,
+      378,
+      68
+    ],
+    "source" : "registration-email-rest.png",
+    "sourceScale" : 3
+  },
+  {
+    "name" : "button-sheet-wise",
+    "rectPoints" : [
+      20,
+      751,
+      352,
+      65
+    ],
+    "source" : "references\/wise-edit-name.webp",
+    "sourceScale" : 3
+  },
+  {
+    "name" : "button-sheet-pav",
+    "rectPoints" : [
+      20,
+      770,
+      362,
+      65
+    ],
+    "source" : "shared-field-sheet.png",
+    "sourceScale" : 3
+  },
+  {
+    "name" : "close-wise",
+    "rectPoints" : [
+      12,
+      69,
+      48,
+      48
+    ],
+    "source" : "references\/reg-3.webp",
+    "sourceScale" : 3
+  },
+  {
+    "name" : "close-pav",
+    "rectPoints" : [
+      12,
+      65,
+      48,
+      48
+    ],
+    "source" : "registration-email.png",
+    "sourceScale" : 3
+  }
+]

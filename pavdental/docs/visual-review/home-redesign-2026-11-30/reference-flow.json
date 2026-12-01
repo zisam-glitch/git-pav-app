@@ -1,0 +1,61 @@
+{
+  "id": "7848a738-e6f7-4d92-8e6d-70b40270fd9d",
+  "name": "Home",
+  "actions": [],
+  "mobbin_url": "https://mobbin.com/flows/7848a738-e6f7-4d92-8e6d-70b40270fd9d?tab=screens&utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Wise",
+  "platform": "ios",
+  "screen_count": 10,
+  "screens": [
+    {
+      "screen_id": "dbcd1a60-6390-4991-b749-a27f38f64bfd",
+      "image_url": "https://mobbin.com/api/mcp/short/Blnejp47",
+      "position": 1
+    },
+    {
+      "screen_id": "c9392ea7-3dc3-408a-84d2-df4804883fb8",
+      "image_url": "https://mobbin.com/api/mcp/short/By9qW6MU",
+      "position": 2
+    },
+    {
+      "screen_id": "7e0d7d7a-a184-42f0-87dc-6be74cf68a2a",
+      "image_url": "https://mobbin.com/api/mcp/short/cj31cwrw",
+      "position": 3
+    },
+    {
+      "screen_id": "80447118-2f07-41ab-89a0-2a2da94d4040",
+      "image_url": "https://mobbin.com/api/mcp/short/SHSq96Mf",
+      "position": 4
+    },
+    {
+      "screen_id": "1e237f3b-36d3-428c-b5a2-e3155aefa070",
+      "image_url": "https://mobbin.com/api/mcp/short/NsQOEgB2",
+      "position": 5
+    },
+    {
+      "screen_id": "107ac5a1-1244-479e-81aa-000aba3f3a2c",
+      "image_url": "https://mobbin.com/api/mcp/short/YHgj0EIh",
+      "position": 6
+    },
+    {
+      "screen_id": "86f9b805-edf0-47fe-97cf-9381f6ee6fd2",
+      "image_url": "https://mobbin.com/api/mcp/short/fOCJ0NMR",
+      "position": 7
+    },
+    {
+      "screen_id": "bc7ac42c-f96c-43b7-adeb-6b35b11474d8",
+      "image_url": "https://mobbin.com/api/mcp/short/KeD0bY90",
+      "position": 8
+    },
+    {
+      "screen_id": "7f3cd430-4ce7-49f4-865c-67b15b0f92e1",
+      "image_url": "https://mobbin.com/api/mcp/short/naVMCwO2",
+      "position": 9
+    },
+    {
+      "screen_id": "4db465a2-ec7c-4eeb-8664-3b043bb6445a",
+      "image_url": "https://mobbin.com/api/mcp/short/6byWMxbL",
+      "position": 10
+    }
+  ]
+}

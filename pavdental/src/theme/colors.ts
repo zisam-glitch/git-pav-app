@@ -8,6 +8,8 @@
 // Every text colour passes WCAG AA (4.5:1) on both the canvas and the card
 // surface; src/__tests__/accessibility.test.ts checks this.
 export const colors = {
+  clinicInk: "#103B39",
+  clinicCanvas: "#FBF8F2",
   // Core ink — Wise "forest green": icons, links, dark surfaces, selected chips
   ink: "#163300", // 13.9:1 on white
   inkSoft: "#0E2400", // pressed ink

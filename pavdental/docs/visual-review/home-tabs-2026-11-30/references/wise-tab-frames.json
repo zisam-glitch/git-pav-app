@@ -1,0 +1,92 @@
+[
+  {
+    "id": "7e0d7d7a-a184-42f0-87dc-6be74cf68a2a",
+    "app": "Wise",
+    "platform": "ios",
+    "state": "home",
+    "path": "wise-tabs-7e0d7d7a-a184-42f0-87dc-6be74cf68a2a.webp",
+    "imageUrl": "https://mobbin.com/api/mcp/short/m4K0d8s9",
+    "sourceUrl": "https://mobbin.com/screens/7e0d7d7a-a184-42f0-87dc-6be74cf68a2a"
+  },
+  {
+    "id": "1e237f3b-36d3-428c-b5a2-e3155aefa070",
+    "app": "Wise",
+    "platform": "ios",
+    "state": "home",
+    "path": "wise-tabs-1e237f3b-36d3-428c-b5a2-e3155aefa070.webp",
+    "imageUrl": "https://mobbin.com/api/mcp/short/K5rJ5XtK",
+    "sourceUrl": "https://mobbin.com/screens/1e237f3b-36d3-428c-b5a2-e3155aefa070"
+  },
+  {
+    "id": "e3909f18-3d70-401f-9fd9-9f39e081c703",
+    "app": "Wise",
+    "platform": "ios",
+    "state": "home",
+    "path": "wise-tabs-e3909f18-3d70-401f-9fd9-9f39e081c703.webp",
+    "imageUrl": "https://mobbin.com/api/mcp/short/oaxfyZvF",
+    "sourceUrl": "https://mobbin.com/screens/e3909f18-3d70-401f-9fd9-9f39e081c703"
+  },
+  {
+    "id": "091bf508-6807-466b-aa28-0466d43afebd",
+    "app": "Wise",
+    "platform": "ios",
+    "state": "home",
+    "path": "wise-tabs-091bf508-6807-466b-aa28-0466d43afebd.webp",
+    "imageUrl": "https://mobbin.com/api/mcp/short/hMCFyHg2",
+    "sourceUrl": "https://mobbin.com/screens/091bf508-6807-466b-aa28-0466d43afebd"
+  },
+  {
+    "id": "107ac5a1-1244-479e-81aa-000aba3f3a2c",
+    "app": "Wise",
+    "platform": "ios",
+    "state": "home",
+    "path": "wise-tabs-107ac5a1-1244-479e-81aa-000aba3f3a2c.webp",
+    "imageUrl": "https://mobbin.com/api/mcp/short/N1B0LJmc",
+    "sourceUrl": "https://mobbin.com/screens/107ac5a1-1244-479e-81aa-000aba3f3a2c"
+  },
+  {
+    "id": "7f3cd430-4ce7-49f4-865c-67b15b0f92e1",
+    "app": "Wise",
+    "platform": "ios",
+    "state": "home scrolled",
+    "path": "wise-tabs-7f3cd430-4ce7-49f4-865c-67b15b0f92e1.webp",
+    "imageUrl": "https://mobbin.com/api/mcp/short/hYT7pfdw",
+    "sourceUrl": "https://mobbin.com/screens/7f3cd430-4ce7-49f4-865c-67b15b0f92e1"
+  },
+  {
+    "id": "65a4eba8-dd4e-4ed5-9e19-431b6c5af661",
+    "app": "Wise",
+    "platform": "ios",
+    "state": "payments dark",
+    "path": "wise-tabs-65a4eba8-dd4e-4ed5-9e19-431b6c5af661.webp",
+    "imageUrl": "https://mobbin.com/api/mcp/short/OPnCWwOd",
+    "sourceUrl": "https://mobbin.com/screens/65a4eba8-dd4e-4ed5-9e19-431b6c5af661"
+  },
+  {
+    "id": "3c28c813-cfc5-4fef-97bf-d65935f39bdd",
+    "app": "Wise",
+    "platform": "ios",
+    "state": "payments",
+    "path": "wise-tabs-3c28c813-cfc5-4fef-97bf-d65935f39bdd.webp",
+    "imageUrl": "https://mobbin.com/api/mcp/short/wcT5K8tD",
+    "sourceUrl": "https://mobbin.com/screens/3c28c813-cfc5-4fef-97bf-d65935f39bdd"
+  },
+  {
+    "id": "4e057c66-e0d8-4438-a15b-b6c6e1eced68",
+    "app": "Wise",
+    "platform": "ios",
+    "state": "payments scrolled",
+    "path": "wise-tabs-4e057c66-e0d8-4438-a15b-b6c6e1eced68.webp",
+    "imageUrl": "https://mobbin.com/api/mcp/short/WTgE5lkF",
+    "sourceUrl": "https://mobbin.com/screens/4e057c66-e0d8-4438-a15b-b6c6e1eced68"
+  },
+  {
+    "id": "bcdd5fa6-68ae-47df-83f4-cf217aba4a9c",
+    "app": "Wise",
+    "platform": "ios",
+    "state": "cards",
+    "path": "wise-tabs-bcdd5fa6-68ae-47df-83f4-cf217aba4a9c.webp",
+    "imageUrl": "https://mobbin.com/api/mcp/short/uAFwbCEh",
+    "sourceUrl": "https://mobbin.com/screens/bcdd5fa6-68ae-47df-83f4-cf217aba4a9c"
+  }
+]

@@ -1,5 +1,6 @@
 import { act, fireEvent, screen } from "@testing-library/react-native";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { createTestQueryClient } from "./query-test-client";
 import { renderScreen } from "./test-utils";
 import VideoCallScreen from "@/app/(patient)/video/call";
 
@@ -40,7 +41,7 @@ beforeEach(() => {
 });
 
 const open = async () => {
-  const client = new QueryClient({
+  const client = createTestQueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
   renderScreen(

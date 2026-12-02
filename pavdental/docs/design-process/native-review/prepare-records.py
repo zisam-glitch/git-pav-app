@@ -86,6 +86,22 @@ appointments = {
     'video': appt('video', 'confirmed', 'video', '2026-12-10T14:00:00Z'),
     'cancelled': appt('cancelled', 'cancelled', 'clinic', '2026-12-10T10:00:00Z'),
 }
+clinics = [{'id': 'clinic-1', 'name': 'Example clinic', 'address': '1 Example Street', 'postcode': 'SW1A 1AA', 'operatingHours': 'Mon-Fri 09:00-17:30'},
+           {'id': 'clinic-2', 'name': 'Example clinic North', 'address': '2 Example Road', 'postcode': 'M1 1AE', 'operatingHours': 'Mon-Sat 08:30-18:00'}]
+clinicians = [
+    {'id': 'clin-1', 'fullName': 'Dr Example', 'roleTitle': 'Principal dentist', 'gdcNumber': '000001', 'photoUrl': None,
+     'bio': 'Synthetic review profile. Has an interest in preventive care and anxious patients.', 'specialisms': ['Preventive care', 'Anxious patients']},
+    {'id': 'clin-2', 'fullName': 'Dr Sample', 'roleTitle': 'Dentist', 'gdcNumber': '000002', 'photoUrl': None, 'bio': '', 'specialisms': []},
+    {'id': 'clin-3', 'fullName': 'Sam Hygienist', 'roleTitle': 'Dental hygienist', 'gdcNumber': '000003', 'photoUrl': None,
+     'bio': 'Synthetic review profile.', 'specialisms': ['Gum health']},
+]
+# DRAFT=1 starts with a treatment and practice already chosen, as the later booking steps expect.
+draft_js = ""
+if os.environ.get('DRAFT'):
+    draft_js = ("const bs=require('../src/features/booking/booking-store').useBookingStore;"
+                "const DRAFT={channel:'clinic',service:{id:'preview-checkup',name:'Dental check-up',category:'checkup',description:'',durationMinutes:30,pricePence:5000,depositPence:1000,supportedChannels:['clinic','van'],prepInstructions:[],requiresPriorConsult:false,isActive:true},"
+                "clinic:" + json.dumps(clinics[0]) + ",clinician:null};"
+                "const applyDraft=()=>bs.setState(DRAFT);bs.persist.onFinishHydration(applyDraft);if(bs.persist.hasHydrated())applyDraft();\n")
 if state == 'new':
     teeth = []
     insights = {'recallDaysRemaining': None, 'weeklyBrushing': [{'day': d, 'am': False, 'pm': False, 'durationSec': 0} for d in WEEK],
@@ -136,7 +152,9 @@ if state == 'new':
     rxs = []
     docs = []
     threads = []
-route = ("const apptMatch = path.match(/^\\/api\\/booking\\/appointments\\/([^/]+)$/); const appts = " + json.dumps(appointments) + ";\n"
+route = ("if (path === '/api/services/clinics') body = " + json.dumps(clinics) + ";\n"
+         " if (path === '/api/services/clinicians') body = " + json.dumps(clinicians) + ";\n"
+         " const apptMatch = path.match(/^\\/api\\/booking\\/appointments\\/([^/]+)$/); const appts = " + json.dumps(appointments) + ";\n"
          " if (apptMatch && (init?.method||'GET')==='GET') { if (appts[apptMatch[1]]) body = appts[apptMatch[1]]; else { status = 404; body = {error: 'Not found'}; } }\n"
          " if (path === '/api/booking/slots') { const d = parsedUrl.searchParams.get('date') || '2026-12-10'; body = ['09:00','09:30','10:30','11:00','14:00','15:30'].map((t, i) => ({id: 'slot-' + i, startTimeUtc: d + 'T' + t + ':00Z', endTimeUtc: d + 'T' + t + ':00Z', available: i !== 2})); }\n"
          " if (path === '/api/payments/methods') body = " + json.dumps(payment_methods) + ";\n"
@@ -155,7 +173,7 @@ route = ("const apptMatch = path.match(/^\\/api\\/booking\\/appointments\\/([^/]
          " if (/^\\/api\\/patients\\/[^/]+\\/odontogram$/.test(path)) body = " + json.dumps(teeth) + ";\n"
          " if (path === '/api/rewards/insights') body = " + json.dumps(insights) + ";\n")
 if state == 'loading':
-    route = ("if (/^\\/api\\/patients\\/[^/]+\\/(odontogram|plans|documents|profile)$/.test(path) || /^\\/api\\/prescriptions\\/patient\\//.test(path) || path.startsWith('/api/messages') || path === '/api/auth/sessions' || path.startsWith('/api/booking/appointments/') || path === '/api/booking/slots' || path === '/api/payments/methods' || path === '/api/patients/dependants' || path === '/api/referrals' || path === '/api/notifications/preferences' || path.startsWith('/api/consents/') || path === '/api/rewards/insights') return new Promise(()=>{});\n")
+    route = ("if (/^\\/api\\/patients\\/[^/]+\\/(odontogram|plans|documents|profile)$/.test(path) || /^\\/api\\/prescriptions\\/patient\\//.test(path) || path.startsWith('/api/messages') || path === '/api/services/clinics' || path === '/api/services/clinicians' || path === '/api/auth/sessions' || path.startsWith('/api/booking/appointments/') || path === '/api/booking/slots' || path === '/api/payments/methods' || path === '/api/patients/dependants' || path === '/api/referrals' || path === '/api/notifications/preferences' || path.startsWith('/api/consents/') || path === '/api/rewards/insights') return new Promise(()=>{});\n")
 if state == 'error':
     route = ("if (/^\\/api\\/patients\\/[^/]+\\/(odontogram|plans|documents|profile)$/.test(path) || /^\\/api\\/prescriptions\\/patient\\//.test(path) || path.startsWith('/api/messages') || path.startsWith('/api/booking/appointments/') || path === '/api/booking/slots' || path === '/api/auth/sessions' || path === '/api/payments/methods' || path === '/api/patients/dependants' || path === '/api/referrals' || path === '/api/notifications/preferences' || path.startsWith('/api/consents/') || path === '/api/rewards/insights') {status=503;body={error:'Synthetic review failure'};}\n")
 if state == 'cached-error':
@@ -168,10 +186,12 @@ base = base.replace("if (path.includes('/profile')) body =", "if (path.includes(
 base = base.replace("if (path === '/api/payments/methods') body = [];", "if (false) body = [];")
 base = base.replace("if (path === '/api/patients/dependants') body = [];", "if (false) body = [];")
 base = base.replace("if (path === '/api/consents/current') body = [{consentType:", "if (false) body = [{consentType:")
-base = base.replace("if (path === '/api/services/clinics' || path === '/api/messages') body = [];", "if (path === '/api/services/clinics') body = [];")
+base = base.replace("if (path === '/api/services/clinics' || path === '/api/messages') body = [];", "if (false) body = [];")
 marker = " if (path === '/api/rewards') body"
 assert marker in base
 base = base.replace(marker, ' ' + route + marker, 1)
+if draft_js:
+    base = base.replace("require('../index.ts');", draft_js + "require('../index.ts');")
 (app / '.expo').mkdir(exist_ok=True)
 (app / '.expo/records-review-entry.cjs').write_text(base)
 print('Records native fixture:', state)

@@ -156,6 +156,7 @@ export default function SlotPickerScreen() {
       {/* Top Navigation */}
       <View style={styles.topNav}>
         <FlowHeader step={bookingStep(channel, "time")} />
+        <ThemedText accessibilityRole="header" style={styles.title}>Choose a time</ThemedText>
       </View>
 
       {/* Date Selector Row */}
@@ -202,7 +203,6 @@ export default function SlotPickerScreen() {
         <View style={styles.quickRow}>
           <ChipPill
             label="Soonest available"
-            tone="ink"
             selected={!!selectedSlot && selectedSlot.id === soonestSlot?.id}
             onPress={() => {
               setPartOfDay("any");
@@ -227,7 +227,7 @@ export default function SlotPickerScreen() {
           />
         </View>
 
-        <ThemedText variant="headline" style={styles.sectionHeader}>
+        <ThemedText accessibilityRole="header" style={styles.sectionHeader}>
           Available Times for {selectedDate}
         </ThemedText>
 
@@ -244,7 +244,7 @@ export default function SlotPickerScreen() {
           ) : weeks < MAX_WEEKS_AHEAD ? (
             <Button title="Look at the following week" variant="secondary" onPress={() => setWeeks((w) => w + 1)} />
           ) : (
-            <ThemedText variant="caption" style={styles.sectionHeader}>
+            <ThemedText style={styles.noTimes}>
               No times in the next {MAX_WEEKS_AHEAD} weeks. Please call us on {PRACTICE_CONFIG.phone}.
             </ThemedText>
           )
@@ -365,10 +365,9 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     gap: spacing.xs,
   },
-  sectionHeader: {
-    color: colors.label,
-    fontWeight: "700",
-  },
+  sectionHeader: { color: colors.label, fontSize: 22, lineHeight: 28, letterSpacing: -0.3, fontWeight: "600" },
+  noTimes: { color: colors.label, fontSize: 14, lineHeight: 20, fontWeight: "600" },
+  title: { fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "600", color: colors.label, marginTop: 16 },
   slotGrid: {
     flexDirection: "row",
     flexWrap: "wrap",

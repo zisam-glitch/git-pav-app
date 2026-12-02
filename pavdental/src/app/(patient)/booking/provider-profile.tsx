@@ -1,8 +1,8 @@
 import { View, StyleSheet, ScrollView, Image } from "react-native";
-import { useLocalSearchParams, useRouter, Stack } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ThemedText, Card, Button, AppIcon, ChipPill } from "@/components";
-import { colors, spacing, radius } from "@/theme";
+import { ThemedText, Button, AppIcon, ChipPill, FlowHeader, FormLoadError, FormLoading } from "@/components";
+import { colors, spacing } from "@/theme";
 import { useClinicians } from "@/features/hooks/use-dental-api";
 import { useBookingStore } from "@/features/booking/booking-store";
 import { Clinician } from "@/features/booking/booking-types";
@@ -19,16 +19,36 @@ export default function ProviderProfileScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const setClinician = useBookingStore((s) => s.setClinician);
 
-  const { data: apiClinicians } = useClinicians();
+  const { data: apiClinicians, isLoading, isError, refetch } = useClinicians();
   const clinicians = (apiClinicians ?? []) as Clinician[];
   const clinician = (id ? clinicians.find((c) => c.id === id) : clinicians[0]) ?? null;
 
+  // Every state keeps the back circle, so no screen is a dead end.
+  const frame = (body: React.ReactNode, footer?: React.ReactNode) => (
+    <View style={[styles.container, { paddingTop: insets.top }]}>
+      <View style={styles.headerWrap}>
+        <FlowHeader insetHandled />
+      </View>
+      {body}
+      {footer}
+    </View>
+  );
+
+  if (isLoading) {
+    return frame(<View style={styles.stateWrap}><FormLoading label="Loading the practitioner" /></View>);
+  }
+  // A failed load is not "unavailable": the practitioner is probably still there.
+  if (isError && !apiClinicians) {
+    return frame(
+      <View style={styles.stateWrap}>
+        <FormLoadError message="We couldn't load this practitioner. Check your connection and try again." onRetry={() => refetch()} />
+      </View>
+    );
+  }
   if (!clinician) {
-    return (
-      <View style={[styles.container, styles.centered]}>
-        <ThemedText variant="body" style={styles.muted}>
-          Practitioner details are unavailable right now.
-        </ThemedText>
+    return frame(
+      <View style={styles.stateWrap}>
+        <ThemedText style={styles.muted}>Practitioner details are unavailable right now.</ThemedText>
       </View>
     );
   }
@@ -40,78 +60,58 @@ export default function ProviderProfileScreen() {
     router.push("/(patient)/booking/slot-picker");
   };
 
-  return (
-    <View style={styles.container}>
-      <Stack.Screen
-        options={{
-          headerShown: true,
-          title: clinician.fullName,
-          headerTitleStyle: { color: colors.label, fontWeight: "700" },
-          headerStyle: { backgroundColor: colors.background },
-          headerShadowVisible: false,
-        }}
-      />
-      <ScrollView contentContainerStyle={styles.content}>
-        {/* Identity */}
-        <View style={styles.identity}>
-          {clinician.photoUrl ? (
-            <Image
-              source={{ uri: clinician.photoUrl }}
-              style={styles.avatar}
-              accessibilityLabel={`Photo of ${clinician.fullName}`}
-            />
-          ) : (
-            <View style={styles.avatar}>
-              <ThemedText variant="title" style={styles.avatarText}>
-                {shortName.charAt(0)}
-              </ThemedText>
-            </View>
-          )}
-          <View style={styles.identityInfo}>
-            <ThemedText variant="title">{clinician.fullName}</ThemedText>
-            <ThemedText variant="caption" style={styles.muted}>
-              {clinician.roleTitle} · GDC {clinician.gdcNumber}
-            </ThemedText>
+  return frame(
+    <ScrollView contentContainerStyle={styles.content}>
+      {/* Identity */}
+      <View style={styles.identity}>
+        {clinician.photoUrl ? (
+          <Image
+            source={{ uri: clinician.photoUrl }}
+            style={styles.avatar}
+            accessibilityLabel={`Photo of ${clinician.fullName}`}
+          />
+        ) : (
+          <View style={styles.avatar}>
+            <ThemedText style={styles.avatarText}>{shortName.charAt(0)}</ThemedText>
           </View>
-        </View>
-
-        {/* Bio */}
-        {clinician.bio || clinician.specialisms.length > 0 ? (
-          <Card style={styles.card}>
-            <ThemedText variant="overline">About</ThemedText>
-            {clinician.bio ? (
-              <ThemedText variant="body" style={styles.bioText}>
-                {clinician.bio}
-              </ThemedText>
-            ) : null}
-            {clinician.specialisms.length > 0 ? (
-              <View style={styles.chipWrap}>
-                {clinician.specialisms.map((spec) => (
-                  <ChipPill key={spec} label={spec} />
-                ))}
-              </View>
-            ) : null}
-          </Card>
-        ) : null}
-
-        {/* Payment (D-07) */}
-        <Card elevation="flat" style={styles.card}>
-          <View style={styles.paymentRow}>
-            <AppIcon name="creditCard" size={16} color={colors.ink} />
-            <ThemedText variant="body" style={styles.paymentText}>
-              Paying for your visit
-            </ThemedText>
-          </View>
-          <ThemedText variant="caption" style={styles.muted}>
-            Some treatments need a deposit when you book. You pay the rest at your visit.
+        )}
+        <View style={styles.identityInfo}>
+          <ThemedText accessibilityRole="header" style={styles.title}>{clinician.fullName}</ThemedText>
+          <ThemedText style={styles.muted}>
+            {clinician.roleTitle} · GDC {clinician.gdcNumber}
           </ThemedText>
-        </Card>
-      </ScrollView>
-
-      {/* Sticky book CTA */}
-      <View style={[styles.footerBar, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
-        <Button title={`Book with ${shortName}`} size="lg" onPress={handleBook} />
+        </View>
       </View>
+
+      {/* Bio */}
+      {clinician.bio || clinician.specialisms.length > 0 ? (
+        <View style={styles.section}>
+          <ThemedText accessibilityRole="header" style={styles.sectionTitle}>About</ThemedText>
+          {clinician.bio ? <ThemedText style={styles.bioText}>{clinician.bio}</ThemedText> : null}
+          {clinician.specialisms.length > 0 ? (
+            <View style={styles.chipWrap}>
+              {clinician.specialisms.map((spec) => (
+                <ChipPill key={spec} label={spec} />
+              ))}
+            </View>
+          ) : null}
+        </View>
+      ) : null}
+
+      {/* Payment (D-07) */}
+      <View style={styles.section}>
+        <View style={styles.paymentRow}>
+          <AppIcon name="creditCard" size={20} color={colors.ink} />
+          <ThemedText style={styles.paymentText}>Paying for your visit</ThemedText>
+        </View>
+        <ThemedText style={styles.muted}>
+          Some treatments need a deposit when you book. You pay the rest at your visit.
+        </ThemedText>
+      </View>
+    </ScrollView>,
+    // Sticky book CTA
+    <View style={[styles.footerBar, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
+      <Button title={`Book with ${clinician.fullName}`} size="lg" onPress={handleBook} />
     </View>
   );
 }
@@ -119,29 +119,15 @@ export default function ProviderProfileScreen() {
 const styles = StyleSheet.create({
   avatar: {
     alignItems: "center",
-    backgroundColor: colors.inkSubtle,
-    borderRadius: radius.full,
+    borderColor: "#D6D6D3",
+    borderRadius: 32,
+    borderWidth: 1,
     height: 64,
     justifyContent: "center",
     width: 64,
   },
-  avatarText: {
-    color: colors.ink,
-    fontWeight: "700",
-  },
-  bioText: {
-    color: colors.label,
-    lineHeight: 22,
-  },
-  card: {
-    gap: spacing.xs,
-    padding: spacing.md,
-  },
-  centered: {
-    alignItems: "center",
-    justifyContent: "center",
-    padding: spacing.xl,
-  },
+  avatarText: { fontSize: 24, lineHeight: 30, fontWeight: "600", color: colors.ink },
+  bioText: { color: colors.label, fontSize: 16, lineHeight: 24 },
   chipWrap: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -153,7 +139,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    gap: spacing.md,
+    gap: spacing.lg,
     paddingHorizontal: spacing.gutter,
     paddingVertical: spacing.md,
     paddingBottom: spacing.xxl,
@@ -163,6 +149,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.gutter,
     paddingVertical: spacing.sm,
   },
+  headerWrap: { paddingHorizontal: spacing.gutter },
   identity: {
     alignItems: "center",
     flexDirection: "row",
@@ -172,16 +159,15 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 2,
   },
-  muted: {
-    color: colors.secondaryLabel,
-  },
+  muted: { color: colors.secondaryLabel, fontSize: 14, lineHeight: 20 },
   paymentRow: {
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.xs,
   },
-  paymentText: {
-    color: colors.label,
-    fontWeight: "600",
-  },
+  paymentText: { color: colors.label, fontSize: 16, lineHeight: 22, fontWeight: "600" },
+  section: { gap: spacing.xs },
+  sectionTitle: { color: colors.label, fontSize: 22, lineHeight: 28, letterSpacing: -0.3, fontWeight: "600" },
+  stateWrap: { paddingHorizontal: spacing.gutter },
+  title: { color: colors.label, fontSize: 24, lineHeight: 30, letterSpacing: -0.4, fontWeight: "600" },
 });

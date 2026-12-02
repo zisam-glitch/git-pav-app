@@ -1,0 +1,7 @@
+clinician-before 2026-12-02T06:04:00Z bundle cac96f3e0f06 (code at 366fe82; DRAFT=1)
+profile-before 2026-12-02T06:04:10Z bundle cac96f3e0f06 (code at 366fe82; tapped View profile for Dr Example)
+slots-before 2026-12-02T06:04:42Z bundle 6a08d6704e2a (code at 366fe82; DRAFT=1; nothing picked)
+clinician 2026-12-02T06:06:35Z bundle c2cb02ae61e0 (redesign; DRAFT=1)
+profile 2026-12-02T06:06:44Z bundle c2cb02ae61e0 (redesign; tapped View profile for Dr Example)
+slots 2026-12-02T06:07:11Z bundle 0a4bed836a95 (redesign; DRAFT=1; nothing picked: Soonest available is no longer drawn selected)
+slots-picked 2026-12-02T06:07:30Z bundle 0a4bed836a95 (redesign; tapped Soonest available: 09:00 chosen, Confirm shows the time)

@@ -1,0 +1,151 @@
+{
+  "generator": "pav-native-design-match",
+  "spec": "review-spec.json",
+  "title": "Pav Dental · Booking journey comparison (practitioner and time)",
+  "buildLabel": "Native iOS prebuild shell · iPhone 17 Pro · iOS 26.5 · 2 December 2026",
+  "pairs": [
+    {
+      "id": "clinician-before-after",
+      "title": "Select a practitioner before / after",
+      "state": "Three practitioners, one without a bio",
+      "note": "Before: grey cards with a link at the foot of each. After: Wise rows with a 48pt outlined circle, and \"View profile\" as its own 44pt link, so choosing and reading are separate targets.",
+      "reference": {
+        "path": "native/clinician-before.png",
+        "scale": 3,
+        "role": "Earlier native capture (before this change)",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "d62fe15b8c3cc5c26f518814386d4c31b29cfcda4fa6f1caff21232ac6749103",
+        "url": "native/clinician-before.png?v=d62fe15b8c3c"
+      },
+      "app": {
+        "path": "native/clinician.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-02T06:06:35Z",
+        "buildId": "records-review bundle c2cb02ae61e0",
+        "sourceCapture": "clinician.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "4d52f7420d6452da9237c707b260048c104c5f4b593127ff186a3fa5915dc99e",
+        "url": "native/clinician.png?v=4d52f7420d64"
+      }
+    },
+    {
+      "id": "profile-before-after",
+      "title": "Practitioner profile before / after",
+      "state": "Dr Example",
+      "note": "Before: the button read \"Book with Example\" (the title stripped from the name), and there was no loading or error state. After: back circle, \"Book with Dr Example\", and a loading placeholder and Try again.",
+      "reference": {
+        "path": "native/profile-before.png",
+        "scale": 3,
+        "role": "Earlier native capture (before this change)",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "5b87372d5498ab44503bfe1cb39445d99f42c5298e907f79dc0df0caf4962336",
+        "url": "native/profile-before.png?v=5b87372d5498"
+      },
+      "app": {
+        "path": "native/profile.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-02T06:06:44Z",
+        "buildId": "records-review bundle c2cb02ae61e0",
+        "sourceCapture": "profile.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "e85a2301be76892e5ec7930885e9b6543e0d5854ba335d184e35cb9b8d18343a",
+        "url": "native/profile.png?v=e85a2301be76"
+      }
+    },
+    {
+      "id": "slots-before-after",
+      "title": "Choose a time before / after",
+      "state": "Nothing picked yet",
+      "note": "Before: no title, and \"Soonest available\" was drawn in the chosen green before anything was chosen. After: a \"Choose a time\" title, and the chip turns green only when picked.",
+      "reference": {
+        "path": "native/slots-before.png",
+        "scale": 3,
+        "role": "Earlier native capture (before this change)",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "a09fcea651781cf020f27a14715aa6774962a0bf86c265a5fc7f67b215edcbee",
+        "url": "native/slots-before.png?v=a09fcea65178"
+      },
+      "app": {
+        "path": "native/slots.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-02T06:07:11Z",
+        "buildId": "records-review bundle 0a4bed836a95",
+        "sourceCapture": "slots.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "9f300cdf26cec613c1869415299c63bdee25195d0402d2073f9ee2e77e73b399",
+        "url": "native/slots.png?v=9f300cdf26ce"
+      }
+    },
+    {
+      "id": "slots-picked",
+      "title": "Choose a time, time picked",
+      "state": "Soonest available tapped",
+      "note": "The chip, the 09:00 time and the Confirm button all agree.",
+      "reference": {
+        "path": "references/wise-business-details.jpg",
+        "scale": 3,
+        "pixelWidth": 1180,
+        "role": "Layout reference · Wise business details form (Mobbin fe024deb)",
+        "sourceUrl": "https://mobbin.com/screens/fe024deb-7b16-461a-8e78-33f20fbe5c13",
+        "status": "unknown",
+        "pointWidth": 393.3333333333333,
+        "sha256": "392d7b7809d5ada64cc00a89efdd553f5ebb5757257b1963b1c185cadb49f118",
+        "url": "references/wise-business-details.jpg?v=392d7b7809d5"
+      },
+      "app": {
+        "path": "native/slots-picked.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-02T06:07:30Z",
+        "buildId": "records-review bundle 0a4bed836a95",
+        "sourceCapture": "slots-picked.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "e01d880ec9f68d22526bb26662a0637747a671e9ad7ab0933aab5ac5540709ae",
+        "url": "native/slots-picked.png?v=e01d880ec9f6"
+      }
+    },
+    {
+      "id": "layout-ref",
+      "title": "Row layout",
+      "state": "Reference",
+      "note": "Wise account-details list rows.",
+      "reference": {
+        "path": "references/wise-account-details.jpg",
+        "scale": 3,
+        "pixelWidth": 1179,
+        "role": "Layout reference · Wise account details (Mobbin d3ec2182)",
+        "sourceUrl": "https://mobbin.com/screens/d3ec2182-0a47-45d7-a002-f35a6744036a",
+        "status": "unknown",
+        "pointWidth": 393.0,
+        "sha256": "33280cf40486ddd9018bd3d12da8a8a45bcac6db16cb0e8792e86f49f49a4659",
+        "url": "references/wise-account-details.jpg?v=33280cf40486"
+      },
+      "app": {
+        "path": "native/clinician.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-02T06:06:35Z",
+        "buildId": "records-review bundle c2cb02ae61e0",
+        "sourceCapture": "clinician.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "4d52f7420d6452da9237c707b260048c104c5f4b593127ff186a3fa5915dc99e",
+        "url": "native/clinician.png?v=4d52f7420d64"
+      }
+    }
+  ],
+  "details": []
+}

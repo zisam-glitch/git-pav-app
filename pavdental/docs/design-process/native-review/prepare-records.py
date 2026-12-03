@@ -100,7 +100,7 @@ draft_js = ""
 if os.environ.get('DRAFT'):
     draft_js = ("const bs=require('../src/features/booking/booking-store').useBookingStore;"
                 "const DRAFT={channel:'clinic',service:{id:'preview-checkup',name:'Dental check-up',category:'checkup',description:'',durationMinutes:30,pricePence:5000,depositPence:1000,supportedChannels:['clinic','van'],prepInstructions:[],requiresPriorConsult:false,isActive:true},"
-                "clinic:" + json.dumps(clinics[0]) + ",clinician:null};"
+                "clinic:" + json.dumps(clinics[0]) + ",clinician:null," + ("slot:{id:'slot-1',clinicianId:'clin-1',startTimeUtc:'2026-12-10T10:00:00Z',endTimeUtc:'2026-12-10T10:30:00Z',displayTime:'10:00',dateFormatted:'Thu 10 Dec',channel:'clinic',isAvailable:true},holdExpiresAt:Date.now()+9*60*1000," if os.environ.get('DRAFT') == 'summary' else "") + "};"
                 "const applyDraft=()=>bs.setState(DRAFT);bs.persist.onFinishHydration(applyDraft);if(bs.persist.hasHydrated())applyDraft();\n")
 if state == 'new':
     teeth = []
@@ -185,6 +185,7 @@ if state == 'cached-error':
 base = base.replace("if (path.includes('/profile')) body =", "if (path.includes('/profile') && !/^\\/api\\/patients\\/[^/]+\\/profile$/.test(path)) body =")
 base = base.replace("if (path === '/api/payments/methods') body = [];", "if (false) body = [];")
 base = base.replace("if (path === '/api/patients/dependants') body = [];", "if (false) body = [];")
+base = base.replace("if (path === '/api/rewards') body = {pointsBalance:120};", "if (path === '/api/rewards') body = {pointsBalance:120,vouchers:[{voucherCode:'V-EX-0001',discountPence:500}]};")
 base = base.replace("if (path === '/api/consents/current') body = [{consentType:", "if (false) body = [{consentType:")
 base = base.replace("if (path === '/api/services/clinics' || path === '/api/messages') body = [];", "if (false) body = [];")
 marker = " if (path === '/api/rewards') body"

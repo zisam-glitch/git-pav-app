@@ -80,3 +80,7 @@ Stacked on the profile preferences branch. `npx tsc --noEmit` passed. `npm run l
 ## Booking journey part 1 (2 December 2026)
 
 Stacked on the appointment details branch. `npx tsc --noEmit` passed. `npm run lint`: 0 errors, 88 warnings. All 83 `test:all` steps passed, including 62 component suites / 356 tests. New: `booking-redesign.test.tsx` (6 tests). Native captures are in `visual-review/booking-journey-2026-12-02/`. The payment summary and confirmation were not changed or exercised.
+
+## Booking payment (3 December 2026)
+
+Stacked on the booking journey branch. `npx tsc --noEmit` passed. `npm run lint`: 0 errors, 88 warnings. All 83 `test:all` steps passed, including 63 component suites / 359 tests. New: `booking-payment-redesign.test.tsx` (3 tests); `booking-summary.test.tsx` unchanged. Native captures are in `visual-review/booking-payment-2026-12-03/`. Payment logic was not changed; the confirmation screen was not captured (needs a live appointment status).

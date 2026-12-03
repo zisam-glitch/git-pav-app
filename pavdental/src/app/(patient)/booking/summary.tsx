@@ -8,7 +8,7 @@ import { View, StyleSheet, ScrollView, Alert, Pressable, Platform } from "react-
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useStripe } from "@stripe/stripe-react-native";
-import { ThemedText, Card, Button, AppIcon, FlowHeader, DetailRow, CheckboxMark } from "@/components";
+import { ThemedText, Button, AppIcon, FlowHeader, DetailRow, CheckboxMark } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import { useShallow } from "zustand/react/shallow";
 import { useBookingStore } from "@/features/booking/booking-store";
@@ -193,6 +193,7 @@ export default function BookingSummaryScreen() {
     <View style={styles.container}>
       <View style={styles.topNav}>
         <FlowHeader step={bookingStep(channel, "pay")} />
+        <ThemedText accessibilityRole="header" style={styles.title}>Review and pay</ThemedText>
       </View>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -205,8 +206,8 @@ export default function BookingSummaryScreen() {
         </View>
 
         {dependants.length > 0 && (
-          <Card style={styles.card}>
-            <ThemedText variant="headline" style={styles.sectionTitle}>
+          <View style={styles.section}>
+            <ThemedText accessibilityRole="header" style={styles.sectionTitle}>
               Who is this appointment for?
             </ThemedText>
             <View style={styles.whoRow}>
@@ -229,12 +230,12 @@ export default function BookingSummaryScreen() {
                 }
               )}
             </View>
-          </Card>
+          </View>
         )}
 
         {/* Appointment Breakdown Card */}
-        <Card style={styles.card}>
-          <ThemedText variant="headline" style={styles.sectionTitle}>
+        <View style={styles.section}>
+          <ThemedText accessibilityRole="header" style={styles.sectionTitle}>
             Appointment details
           </ThemedText>
 
@@ -250,11 +251,11 @@ export default function BookingSummaryScreen() {
             value={slot.dateFormatted ? `${slot.dateFormatted} at ${slot.displayTime}` : slot.displayTime}
             emphasis
           />
-        </Card>
+        </View>
 
         {/* Payment & Deposit Summary */}
-        <Card style={styles.card}>
-          <ThemedText variant="headline" style={styles.sectionTitle}>
+        <View style={styles.section}>
+          <ThemedText accessibilityRole="header" style={styles.sectionTitle}>
             Payment breakdown
           </ThemedText>
 
@@ -298,7 +299,7 @@ export default function BookingSummaryScreen() {
             The remaining balance of {formatGbp(service.pricePence - service.depositPence)} is paid{" "}
             {channel === "video" ? "at your appointment." : "at your visit, at the practice or the van."}
           </ThemedText>
-        </Card>
+        </View>
 
         {/* Cancellation Policy */}
         <View style={styles.policyBox}>
@@ -384,18 +385,9 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     fontSize: 13,
   },
-  card: {
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.lg,
-    gap: spacing.sm,
-    padding: spacing.md,
-  },
-  sectionTitle: {
-    color: colors.label,
-    fontWeight: "700",
-    fontSize: 17,
-    marginBottom: spacing.xxs,
-  },
+  section: { gap: spacing.xs, marginTop: spacing.sm },
+  sectionTitle: { color: colors.label, fontSize: 22, lineHeight: 28, letterSpacing: -0.3, fontWeight: "600", marginBottom: spacing.xxs },
+  title: { color: colors.label, fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "600", marginTop: 16 },
   label: {
     color: colors.secondaryLabel,
   },

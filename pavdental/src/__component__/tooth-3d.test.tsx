@@ -246,9 +246,6 @@ describe("Tooth chart screen with the 3D model", () => {
     // Going back and choosing a tooth stay within reach.
     expect(screen.getByRole("button", { name: "Go back" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Tooth 46, Lower right first molar: Crown" })).toBeOnTheScreen();
-    // Part of the way back up is not the top.
-    scrollTo(10);
-    expect(screen.queryByRole("button", { name: "Open the mouth wider" })).toBeNull();
     scrollTo(0);
     expect(screen.getByRole("button", { name: "Open the mouth wider" })).toBeOnTheScreen();
   });

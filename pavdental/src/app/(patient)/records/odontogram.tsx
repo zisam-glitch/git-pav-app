@@ -5,7 +5,7 @@ import {
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Animated, { FadeInDown, interpolate, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { FadeInDown, useAnimatedRef, useAnimatedStyle, useScrollOffset } from "react-native-reanimated";
 import { LinearGradient } from "expo-linear-gradient";
 import { AppIcon, Button, FlowHeader, IconButton, Skeleton, ThemedText } from "@/components";
 import { usePullToRefresh } from "@/lib/pull-to-refresh";
@@ -74,15 +74,17 @@ function ToothColumn({ label, order, chart, selected, onSelect, style }: {
   label: string; order: readonly number[]; chart: ChartTooth[]; selected: number; onSelect: (n: number) => void; style: object;
 }) {
   const scroller = useRef<ScrollView>(null);
-  const [height, setHeight] = useState(0);
+  // The column's height changes as the stage shrinks; only its first measure and a new choice move the buttons.
+  const height = useRef(0);
+  const [measured, setMeasured] = useState(false);
   const index = order.indexOf(selected);
-  // Keep the chosen tooth near the middle of its column.
+  // Bring the chosen tooth to the middle of its column.
   useEffect(() => {
-    if (index < 0 || !height) return;
+    if (index < 0 || !measured) return;
     const y = COLUMN_FADE + ARCH_LABEL_HEIGHT + TAB_GAP + index * (TAB_HEIGHT + TAB_GAP);
-    scroller.current?.scrollTo({ y: Math.max(0, y - (height - TAB_HEIGHT) / 2), animated: true });
-  }, [index, height]);
-  return <View style={[styles.column, style]} onLayout={(e) => setHeight(e.nativeEvent.layout.height)}>
+    scroller.current?.scrollTo({ y: Math.max(0, y - (height.current - TAB_HEIGHT) / 2), animated: true });
+  }, [index, measured]);
+  return <View style={[styles.column, style]} onLayout={(e) => { height.current = e.nativeEvent.layout.height; setMeasured(true); }}>
     <ScrollView ref={scroller} showsVerticalScrollIndicator={false} contentContainerStyle={styles.columnTabs}>
       <ThemedText style={styles.archLabel}>{label}</ThemedText>
       {order.map((n) => {
@@ -146,14 +148,13 @@ export default function OdontogramScreen() {
   const windowHeight = useWindowDimensions().height;
   const stageHeight = Math.round(windowHeight * 0.5);
   const compactHeight = Math.round(windowHeight * 0.4);
+  const give = stageHeight - compactHeight;
+  // The stage gives way as the text is scrolled, a point for a point, so the text climbs with the finger and stays joined to it.
+  const scrollRef = useAnimatedRef<Animated.ScrollView>();
+  const offset = useScrollOffset(scrollRef);
+  // Past halfway the controls are out of reach as well as out of sight.
   const [compact, setCompact] = useState(false);
-  const shrink = useSharedValue(0);
-  useEffect(() => { shrink.value = withTiming(compact ? 1 : 0, { duration: 280 }); }, [compact, shrink]);
-  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const y = e.nativeEvent.contentOffset.y;
-    // It shrinks a little way into the scroll and only grows back at the very top, so it cannot flutter between the two.
-    setCompact((c) => (c ? y > 0 : y > 24));
-  };
+  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => setCompact(e.nativeEvent.contentOffset.y > give / 2);
   // The model keeps its full-size drawing and is scaled down with its stage, so nothing is redrawn while it moves.
   // At full size it sits under the row of controls; once they have gone it moves up into their room.
   const modelTop = insets.top + CONTROLS_HEIGHT;
@@ -161,11 +162,14 @@ export default function OdontogramScreen() {
   const compactTop = insets.top;
   const scale = Math.min(1, (compactHeight - compactTop - DOCK_HEIGHT) / modelHeight);
   const rise = compactTop + (modelHeight * scale) / 2 - (modelTop + modelHeight / 2);
-  const stageStyle = useAnimatedStyle(() => ({ height: interpolate(shrink.value, [0, 1], [stageHeight, compactHeight]) }));
-  const modelStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: shrink.value * rise }, { scale: interpolate(shrink.value, [0, 1], [1, scale]) }],
-  }));
-  const controlsStyle = useAnimatedStyle(() => ({ opacity: 1 - shrink.value }));
+  const stageStyle = useAnimatedStyle(() => ({ height: stageHeight - Math.min(give, Math.max(0, offset.value)) }));
+  const modelStyle = useAnimatedStyle(() => {
+    const t = Math.min(1, Math.max(0, offset.value / give));
+    return { transform: [{ translateY: t * rise }, { scale: 1 + t * (scale - 1) }] };
+  });
+  const controlsStyle = useAnimatedStyle(() => ({ opacity: 1 - Math.min(1, Math.max(0, offset.value / give)) }));
+  // The stage has already taken up that much of the scroll, so the text is held back by it and moves once, not twice.
+  const textStyle = useAnimatedStyle(() => ({ transform: [{ translateY: Math.min(give, Math.max(0, offset.value)) }] }));
   const selected = picked && picked >= 1 && picked <= 32 ? picked : firstCharted;
   const tooth = chart[selected - 1];
 
@@ -225,7 +229,7 @@ export default function OdontogramScreen() {
               <Pressable accessibilityRole="button" accessibilityLabel={`Open details for ${toothLabel(selected)}`} onPress={() => open(selected)}
                 style={({ pressed }) => [styles.focusPill, pressed && styles.pressed]}>
                 <ThemedText numberOfLines={1} style={styles.focusText}>
-                  <ThemedText style={styles.focusTooth}>{toothLabel(selected)}</ThemedText>{`  ${toothName(selected)}`}
+                  <ThemedText style={styles.focusTooth}>{`T${fdiText(selected)}`}</ThemedText>{`  ${toothName(selected)}`}
                 </ThemedText>
                 <AppIcon name="chevronRight" size={16} color={colors.ink} />
               </Pressable>
@@ -237,9 +241,10 @@ export default function OdontogramScreen() {
         <FlowHeader insetHandled />
       </View>}
 
-    <ScrollView testID="tooth-chart-text" onScroll={hasModel ? onScroll : undefined} scrollEventThrottle={16}
-      contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }, hasModel && { minHeight: windowHeight - compactHeight + 32 }]}
+    <Animated.ScrollView ref={scrollRef} testID="tooth-chart-text" onScroll={hasModel ? onScroll : undefined} scrollEventThrottle={16}
+      contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }, hasModel && { paddingBottom: insets.bottom + 32 + give, minHeight: windowHeight - compactHeight + give }]}
       refreshControl={<RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.onRefresh} />}>
+      <Animated.View style={hasModel && textStyle}>
       <ThemedText accessibilityRole="header" style={styles.title}>Tooth chart</ThemedText>
       {summary && <ThemedText style={styles.summary}>{summary}</ThemedText>}
 
@@ -284,7 +289,8 @@ export default function OdontogramScreen() {
           ? found.map((t) => <ToothRow key={t.toothNumber} tooth={t} detail={findingDetail(t)} onPress={() => open(t.toothNumber)} />)
           : <ThemedText style={styles.rowSubtitle}>No findings recorded. Every charted tooth is recorded as sound.</ThemedText>}
       </>}
-    </ScrollView>
+      </Animated.View>
+    </Animated.ScrollView>
 
     <Modal visible={sheetOpen} animationType="slide" transparent onRequestClose={() => setSheetOpen(false)}>
       <View style={styles.overlay}>
@@ -350,14 +356,14 @@ const styles = StyleSheet.create({
   tab: { width: 44, height: TAB_HEIGHT, borderRadius: 12, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   tabSelected: { borderColor: colors.ink, borderWidth: 3 },
   tabText: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: colors.label },
-  dock: { position: "absolute", left: spacing.gutter + 52, right: spacing.gutter + 52, bottom: 8, alignItems: "center", gap: 8 },
+  dock: { position: "absolute", left: spacing.gutter + 48, right: spacing.gutter + 48, bottom: 8, alignItems: "center", gap: 8 },
   tools: { position: "absolute", right: spacing.gutter, flexDirection: "row", alignItems: "center", gap: 8 },
   toolGroup: { flexDirection: "row", alignItems: "center", borderRadius: 22, backgroundColor: colors.inkSubtle },
   tool: { width: 44, height: 44 },
   toolValue: { minWidth: 28, textAlign: "center", fontSize: 12, lineHeight: 16, fontWeight: "600", color: colors.ink },
-  focusBar: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
-  focusPill: { flexShrink: 1, height: 44, paddingLeft: 16, paddingRight: 12, borderRadius: 22, backgroundColor: colors.inkSubtle, flexDirection: "row", alignItems: "center", gap: 6 },
-  focusText: { flexShrink: 1, fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
+  focusBar: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
+  focusPill: { flexShrink: 1, height: 44, paddingLeft: 14, paddingRight: 8, borderRadius: 22, backgroundColor: colors.inkSubtle, flexDirection: "row", alignItems: "center", gap: 2 },
+  focusText: { flexShrink: 1, fontSize: 13, lineHeight: 20, color: colors.secondaryLabel },
   focusTooth: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: colors.ink },
   stageHint: { textAlign: "center", fontSize: 12, lineHeight: 16, color: colors.secondaryLabel },
   stageCredit: { marginTop: 12, fontSize: 11, lineHeight: 14, color: colors.secondaryLabel },

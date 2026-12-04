@@ -62,11 +62,8 @@ export function ToothModel3D({ looks, selected, focused, view, mouthOpen, bone, 
         gl.endFrameEXP();
         gl.flushEXP();
         slowFrames.current = Date.now() - started > SLOW_FRAME_MS ? slowFrames.current + 1 : 0;
-        // Too slow to animate: go straight to where everything was heading, and stay still from here on.
-        if (slowFrames.current >= 2) {
-          r.still = true;
-          if (moving) r.finishMove();
-        }
+        // Too slow for anything that loops. Camera moves still run by the clock, with as many frames as there is time for.
+        if (slowFrames.current >= 2) r.slow = true;
       }
       if (moving) frame.current = requestAnimationFrame(tick);
     };
@@ -108,7 +105,8 @@ export function ToothModel3D({ looks, selected, focused, view, mouthOpen, bone, 
   useEffect(() => {
     const r = renderer.current;
     if (!r) return;
-    r.still = reducedMotion || slowFrames.current >= 2;
+    r.still = reducedMotion;
+    r.slow = slowFrames.current >= 2;
     r.setSelected(selected);
     if (focused) r.focusOn(selected);
     else if (r.isFocused) r.focusOn(null);

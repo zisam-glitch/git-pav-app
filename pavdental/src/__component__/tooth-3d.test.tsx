@@ -123,7 +123,7 @@ describe("3D model motion", () => {
     expect(renderer.frame(5016).moving).toBe(false);
   });
 
-  it("eases between views, glides after a drag and holds still when asked to", () => {
+  it("eases between views and teeth, glides after a drag and holds still when asked to", () => {
     const renderer = new JawRenderer(fakeGl(), 800, 700, MODEL_COLORS);
     expect(renderer.frame(0).moving).toBe(false);
     renderer.setView("side");
@@ -143,13 +143,25 @@ describe("3D model motion", () => {
     expect(renderer.jaw.open).toBeLessThan(30);
     renderer.frame(t += 1000);
     expect(renderer.jaw.open).toBe(30);
-    // A tooth in focus turns by itself until it is touched.
+    // The camera flies to a tooth and then rests: nothing turns by itself.
     renderer.focusOn(30);
-    renderer.frame(t += 16);
-    renderer.frame(t += 1000);
     expect(renderer.frame(t += 16).moving).toBe(true);
-    renderer.rotateBy(1, 0);
+    renderer.frame(t += 1000);
     expect(renderer.frame(t += 16).moving).toBe(false);
+    // Going on to the next tooth is another move of the same kind.
+    renderer.focusOn(29);
+    expect(renderer.frame(t += 16).moving).toBe(true);
+    renderer.frame(t += 1000);
+    expect(renderer.isFocused).toBe(true);
+    // A slow renderer still makes its camera moves, but a released drag does not go on turning.
+    renderer.slow = true;
+    renderer.setView("front");
+    expect(renderer.frame(t += 16).moving).toBe(true);
+    renderer.frame(t += 1000);
+    renderer.rotateBy(12, 0);
+    renderer.release();
+    expect(renderer.frame(t += 16).moving).toBe(false);
+    renderer.slow = false;
     // Still: nothing moves by itself, and every change lands at once.
     renderer.still = true;
     renderer.setView("upper");
@@ -166,8 +178,8 @@ describe("3D model picking", () => {
     expect(renderer.pick(0.01, 0.01)).toBeNull();
     for (const n of [3, 8, 14, 19, 24, 30]) {
       renderer.focusOn(n, false);
-      // The view centres on the whole tooth, so the crown is below centre for upper teeth and above it for lower ones.
-      expect(renderer.pick(0.5, n <= 16 ? 0.62 : 0.38)).toBe(n);
+      // The camera looks straight at the crown.
+      expect(renderer.pick(0.5, 0.5)).toBe(n);
     }
     renderer.focusOn(null, false);
     expect(renderer.isFocused).toBe(false);

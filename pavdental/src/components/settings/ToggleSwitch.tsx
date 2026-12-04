@@ -55,9 +55,9 @@ export function ToggleSwitch({
         value={value}
         onValueChange={onValueChange}
         disabled={disabled}
-        trackColor={{ false: colors.inkSubtle, true: colors.successFill }}
-        thumbColor={colors.systemBackground}
-        ios_backgroundColor={colors.inkSubtle}
+        trackColor={{ false: colors.switchOff, true: colors.switchOn }}
+        thumbColor={colors.background}
+        ios_backgroundColor={colors.switchOff}
         importantForAccessibility="no"
         accessibilityElementsHidden={true}
       />

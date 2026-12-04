@@ -4,8 +4,8 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { pickTriagePhoto, uploadFileName } from '@/features/video/pick-photo';
-import { ThemedText, Card, Button, AppIcon, Toast } from '@/components';
-import { colors, spacing, radius } from '@/theme';
+import { ThemedText, Button, AppIcon, Toast } from '@/components';
+import { colors, spacing } from '@/theme';
 import { useUploadTriagePhotoMutation, useSubmitVideoTriageMutation } from '@/features/video/use-video-queries';
 
 interface ReviewSlot {
@@ -161,7 +161,7 @@ export default function PhotoReviewScreen() {
 
         <View style={styles.list}>
           {slots.map((slot) => (
-            <Card key={slot.id} style={styles.rowCard}>
+            <View key={slot.id} style={styles.rowCard}>
               <View style={[styles.thumb, !slot.captured && styles.thumbEmpty]}>
                 {slot.uri ? (
                   <Image
@@ -196,7 +196,7 @@ export default function PhotoReviewScreen() {
                   {slot.captured ? 'Replace' : 'Add'}
                 </ThemedText>
               </Pressable>
-            </Card>
+            </View>
           ))}
         </View>
 
@@ -274,8 +274,9 @@ const styles = StyleSheet.create({
   rowCard: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: spacing.sm,
-    padding: spacing.sm,
+    gap: spacing.md,
+    minHeight: 72,
+    paddingVertical: spacing.sm,
   },
   rowInfo: {
     flex: 1,
@@ -297,19 +298,20 @@ const styles = StyleSheet.create({
   },
   thumb: {
     alignItems: 'center',
-    backgroundColor: colors.ink,
-    borderRadius: radius.lg,
-    height: 72,
+    borderColor: colors.separator,
+    borderRadius: 24,
+    borderWidth: 1,
+    height: 48,
     justifyContent: 'center',
     overflow: 'hidden',
-    width: 72,
+    width: 48,
   },
   thumbImage: {
-    height: 72,
-    width: 72,
+    height: 48,
+    width: 48,
   },
   thumbEmpty: {
-    backgroundColor: colors.inkSubtle,
+    backgroundColor: colors.background,
   },
   title: {
     color: colors.label,

@@ -29,7 +29,7 @@ export const colors = {
 
   // Surfaces
   background: "#FFFFFF", // screen canvas
-  systemBackground: "#F2F4EF", // cards and grouped surfaces on the canvas
+  systemBackground: "#EBEEE9", // cards and grouped surfaces on the canvas
   secondaryBackground: "#FFFFFF", // subtle fill on a card
   tertiaryBackground: "#FFFFFF", // text fields
   sheet: "#FFFFFF", // bottom sheets and modals
@@ -41,7 +41,9 @@ export const colors = {
 
   // Status semantics
   success: "#2F5711", // text-safe green
-  successFill: "#2F5711", // switches, check circles
+  successFill: "#2F5711", // check circles
+  switchOn: "#153301", // switch track when on (matches the Wise reference)
+  switchOff: "#E9E9E9", // switch track when off
   successSubtle: "#E2F6D5",
   warning: "#5C4A00",
   warningFill: "#EDC843",

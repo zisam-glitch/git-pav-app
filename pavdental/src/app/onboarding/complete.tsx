@@ -43,12 +43,15 @@ export default function OnboardingCompleteScreen() {
           onPress={() => enter('video')}
         >
           <View style={styles.icon}>
-            <AppIcon name="video" size={28} color={colors.label} />
+            <AppIcon name="video" size={24} color={colors.label} />
           </View>
-          <ThemedText style={styles.choiceTitle}>Book online</ThemedText>
-          <ThemedText style={styles.description}>
-            Choose a video consultation with a dentist.
-          </ThemedText>
+          <View style={styles.choiceText}>
+            <ThemedText style={styles.choiceTitle}>Book online</ThemedText>
+            <ThemedText style={styles.description}>
+              Choose a video consultation with a dentist.
+            </ThemedText>
+          </View>
+          <AppIcon name="chevronRight" size={20} color={colors.secondaryLabel} />
         </Pressable>
         <Pressable
           accessibilityRole="button"
@@ -57,12 +60,15 @@ export default function OnboardingCompleteScreen() {
           onPress={() => enter('van')}
         >
           <View style={styles.icon}>
-            <AppIcon name="truck" size={28} color={colors.label} />
+            <AppIcon name="truck" size={24} color={colors.label} />
           </View>
-          <ThemedText style={styles.choiceTitle}>Visit a dental van</ThemedText>
-          <ThemedText style={styles.description}>
-            Find a mobile dental van and book your visit.
-          </ThemedText>
+          <View style={styles.choiceText}>
+            <ThemedText style={styles.choiceTitle}>Visit a dental van</ThemedText>
+            <ThemedText style={styles.description}>
+              Find a mobile dental van and book your visit.
+            </ThemedText>
+          </View>
+          <AppIcon name="chevronRight" size={20} color={colors.secondaryLabel} />
         </Pressable>
         <Pressable
           accessibilityRole="button"
@@ -81,40 +87,32 @@ const styles = StyleSheet.create({
   nav: { paddingHorizontal: spacing.gutter, paddingTop: 8, paddingBottom: 12 },
   content: { paddingHorizontal: spacing.gutter, paddingTop: 14, paddingBottom: 32, gap: 8 },
   title: {
-    fontSize: 29,
-    lineHeight: 32,
-    fontWeight: '600',
-    letterSpacing: -0.7,
+    fontSize: 32,
+    lineHeight: 38,
+    fontWeight: '700',
+    letterSpacing: -0.5,
     color: colors.label,
   },
   subtitle: { fontSize: 17, lineHeight: 24, color: colors.secondaryLabel, marginBottom: 4 },
   choice: {
-    backgroundColor: authVisuals.control,
-    borderRadius: 16,
-    paddingHorizontal: 24,
-    paddingTop: 22,
-    paddingBottom: 26,
-    marginBottom: 8,
+    flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 16,
+    minHeight: 72,
+    paddingVertical: 12,
   },
   icon: {
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: colors.alwaysWhite,
+    borderWidth: 1,
+    borderColor: colors.separator,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  choiceTitle: {
-    marginTop: 4,
-    fontSize: 24,
-    lineHeight: 30,
-    fontWeight: '600',
-    color: colors.label,
-    textAlign: 'center',
-  },
-  description: { fontSize: 15, lineHeight: 22, color: colors.secondaryLabel, textAlign: 'center' },
+  choiceText: { flex: 1, gap: 2 },
+  choiceTitle: { fontSize: 17, lineHeight: 24, fontWeight: '600', color: colors.label },
+  description: { fontSize: 15, lineHeight: 22, color: colors.secondaryLabel },
   explore: { paddingVertical: 16, alignItems: 'center', minHeight: 48 },
   link: {
     fontSize: 16,

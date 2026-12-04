@@ -549,6 +549,8 @@ const styles = StyleSheet.create({
   },
   title: {
     color: colors.label,
+    fontSize: 32,
+    lineHeight: 38,
   },
   toothButton: {
     alignItems: "center",

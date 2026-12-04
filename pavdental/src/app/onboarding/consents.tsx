@@ -199,7 +199,7 @@ export default function OnboardingConsentsScreen() {
             <Switch
               value={draftChoice}
               onValueChange={setDraftChoice}
-              trackColor={{ true: colors.successFill, false: colors.inkSubtle }}
+              trackColor={{ true: colors.switchOn, false: colors.switchOff }}
               accessibilityRole="switch"
               accessibilityLabel={details[detail].label}
             />

@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { View, StyleSheet, ScrollView, Switch, Alert } from "react-native";
 import { useRouter } from "expo-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { ThemedText, Card, Badge, Button, ErrorState, Skeleton } from "@/components";
+import { ThemedText, Card, Badge, Button, ErrorState, Skeleton, IconButton } from "@/components";
 import { colors, spacing } from "@/theme";
 import {
   fetchCurrentShift,
@@ -137,12 +137,17 @@ export default function OperatorShiftScreen() {
   return (
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Button
-          title="Settings and sign out"
-          variant="ghost"
-          size="sm"
-          onPress={() => router.push("/(operator)/operator-settings" as never)}
-        />
+        <View style={styles.titleRow}>
+          <ThemedText variant="largeTitle" accessibilityRole="header" style={styles.pageTitle}>
+            Dispatch
+          </ThemedText>
+          <IconButton
+            icon="profile"
+            variant="soft"
+            label="Settings and sign out"
+            onPress={() => router.push("/(operator)/operator-settings" as never)}
+          />
+        </View>
         {/* Shift Status Header */}
         <Card style={styles.statusCard}>
           <View style={styles.statusRow}>
@@ -164,7 +169,7 @@ export default function OperatorShiftScreen() {
               value={isOnShift}
               onValueChange={handleToggleShift}
               disabled={startMutation.isPending || endMutation.isPending}
-              trackColor={{ false: colors.inkSubtle, true: colors.successFill }}
+              trackColor={{ false: colors.switchOff, true: colors.switchOn }}
               accessibilityRole="switch"
               accessibilityLabel="On shift"
             />
@@ -292,6 +297,8 @@ export default function OperatorShiftScreen() {
 }
 
 const styles = StyleSheet.create({
+  titleRow: { alignItems: "center", flexDirection: "row", justifyContent: "space-between" },
+  pageTitle: { flex: 1, fontSize: 32, lineHeight: 38 },
   switchCol: {
     alignItems: "center",
     gap: spacing.xxs,

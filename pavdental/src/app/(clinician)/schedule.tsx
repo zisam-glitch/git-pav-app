@@ -2,7 +2,7 @@ import { useState } from "react";
 import { View, StyleSheet, ScrollView, ActivityIndicator, RefreshControl } from "react-native";
 import { usePullToRefresh } from "@/lib/pull-to-refresh";
 import { useRouter } from "expo-router";
-import { ThemedText, Card, Badge, Button, AppIcon, EmptyState } from "@/components";
+import { ThemedText, Card, Badge, Button, AppIcon, EmptyState, IconButton } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import { useMyAppointments } from "@/features/hooks/use-dental-api";
 import { useCurrentUser, useAuthStore } from "@/features/auth/auth-store";
@@ -155,12 +155,17 @@ export default function ClinicianScheduleScreen() {
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.onRefresh} />}
       >
-        <Button
-          title="Settings and sign out"
-          variant="ghost"
-          size="sm"
-          onPress={() => router.push("/(clinician)/clinician-settings" as never)}
-        />
+        <View style={styles.titleRow}>
+          <ThemedText variant="largeTitle" accessibilityRole="header" style={styles.pageTitle}>
+            Schedule
+          </ThemedText>
+          <IconButton
+            icon="profile"
+            variant="soft"
+            label="Settings and sign out"
+            onPress={() => router.push("/(clinician)/clinician-settings" as never)}
+          />
+        </View>
         {/* Clinician Header (MB-4: No clipping at 320/375px) */}
         <View style={styles.header}>
           <View style={styles.docRow}>
@@ -317,6 +322,8 @@ export default function ClinicianScheduleScreen() {
 }
 
 const styles = StyleSheet.create({
+  titleRow: { alignItems: "center", flexDirection: "row", justifyContent: "space-between" },
+  pageTitle: { flex: 1, fontSize: 32, lineHeight: 38 },
   dayEmpty: { color: colors.secondaryLabel },
   dayGroup: { gap: spacing.xs },
   dayHeading: { color: colors.label, fontWeight: "700" },

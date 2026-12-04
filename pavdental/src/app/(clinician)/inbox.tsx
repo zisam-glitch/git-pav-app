@@ -286,6 +286,10 @@ export default function ClinicianInboxScreen() {
     <View style={styles.container}>
       {toast ? <Toast message={toast.message} tone={toast.tone} onDismiss={() => setToast(null)} /> : null}
 
+      <ThemedText variant="largeTitle" accessibilityRole="header" style={styles.pageTitle}>
+        Messages
+      </ThemedText>
+
       {/* Emergency Guidance & SLA Notice */}
       <View style={styles.slaBanner}>
         <View style={styles.slaBadge}>
@@ -399,6 +403,7 @@ export default function ClinicianInboxScreen() {
 }
 
 const styles = StyleSheet.create({
+  pageTitle: { fontSize: 32, lineHeight: 38, paddingHorizontal: spacing.gutter, paddingBottom: spacing.sm },
   segmentWrap: {
     paddingHorizontal: spacing.gutter,
     paddingVertical: spacing.xs,

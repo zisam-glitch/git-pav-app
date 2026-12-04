@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { View, StyleSheet } from "react-native";
-import { ThemedText, Card, Button, ConfirmSheet, DetailRow } from "@/components";
+import { ThemedText, Button, ConfirmSheet, DetailRow } from "@/components";
 import { colors, spacing } from "@/theme";
 import { authApi } from "@/features/auth/auth-api";
 import { useCurrentUser } from "@/features/auth/auth-store";
@@ -32,12 +32,15 @@ export function StaffSettingsScreen() {
 
   return (
     <View style={styles.container}>
-      <Card elevation="flat" style={styles.card}>
-        <ThemedText variant="overline" style={styles.overline}>Signed in as</ThemedText>
+      <ThemedText variant="largeTitle" accessibilityRole="header" style={styles.pageTitle}>
+        Settings
+      </ThemedText>
+      <View style={styles.card}>
+        <ThemedText variant="headline" style={styles.overline}>Signed in as</ThemedText>
         {name ? <DetailRow label="Name" value={name} /> : null}
         {user?.email ? <DetailRow label="Email" value={user.email} /> : null}
         {user?.role ? <DetailRow label="Role" value={toLabel(user.role)} /> : null}
-      </Card>
+      </View>
 
       <Button title="Sign out" variant="destructive" size="lg" loading={busy} onPress={() => setConfirming(true)} />
 
@@ -58,10 +61,9 @@ export function StaffSettingsScreen() {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.systemBackground,
     gap: spacing.xs,
-    padding: spacing.md,
   },
+  pageTitle: { fontSize: 32, lineHeight: 38 },
   container: {
     backgroundColor: colors.background,
     flex: 1,

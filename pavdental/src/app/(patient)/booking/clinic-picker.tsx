@@ -37,7 +37,7 @@ export default function ClinicPickerScreen() {
         <ThemedText variant="largeTitle" style={styles.title}>
           {service ? `Where for your\n${service.name}?` : "Select a clinic"}
         </ThemedText>
-        <ThemedText variant="subhead" style={styles.sub}>
+        <ThemedText style={styles.sub}>
           Choose where you would like to be seen.
         </ThemedText>
       </View>
@@ -102,6 +102,8 @@ const styles = StyleSheet.create({
   },
   sub: {
     color: colors.secondaryLabel,
+    fontSize: 16,
+    lineHeight: 24,
   },
   title: {
     color: colors.label,

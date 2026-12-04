@@ -72,7 +72,7 @@ export default function CheckInScreen() {
           <ThemedText variant="largeTitle" style={styles.title}>
             Let us know you're coming
           </ThemedText>
-          <ThemedText variant="subhead" style={styles.subtitle}>
+          <ThemedText style={styles.subtitle}>
             {booking.service?.name || "Appointment"} · {whenLine}
           </ThemedText>
         </View>
@@ -115,6 +115,8 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     color: colors.secondaryLabel,
+    fontSize: 16,
+    lineHeight: 24,
   },
   title: {
     color: colors.label,

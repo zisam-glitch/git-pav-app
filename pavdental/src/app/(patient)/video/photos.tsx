@@ -88,10 +88,10 @@ export default function IntraoralPhotosScreen() {
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
-          <ThemedText variant="headline" style={styles.title}>
-            Guided dental photos
+          <ThemedText accessibilityRole="header" style={styles.title}>
+            Photos of your teeth
           </ThemedText>
-          <ThemedText variant="caption" style={styles.subtitle}>
+          <ThemedText style={styles.subtitle}>
             Clear photos help your dentist understand the problem before your video call.
           </ThemedText>
         </View>
@@ -189,11 +189,13 @@ const styles = StyleSheet.create({
   },
   slotCard: {
     alignItems: 'center',
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.lg,
     flexDirection: 'row',
     gap: spacing.md,
-    padding: spacing.md,
+    backgroundColor: "transparent",
+    borderRadius: 0,
+    padding: 0,
+    paddingHorizontal: 0,
+    paddingVertical: 12,
   },
   slotCardCaptured: {
     backgroundColor: colors.inkSubtle,
@@ -225,6 +227,8 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     color: colors.secondaryLabel,
+    fontSize: 16,
+    lineHeight: 24,
   },
   thumbnailBox: {
     alignItems: 'center',
@@ -253,5 +257,9 @@ const styles = StyleSheet.create({
   },
   title: {
     color: colors.label,
+    fontSize: 32,
+    lineHeight: 38,
+    letterSpacing: -0.8,
+    fontWeight: "600",
   },
 });

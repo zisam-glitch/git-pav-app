@@ -128,14 +128,14 @@ export default function VanAccessDetailsScreen() {
           <ThemedText variant="largeTitle" style={styles.title}>
             Van parking & property access
           </ThemedText>
-          <ThemedText variant="subhead" style={styles.subtitle}>
+          <ThemedText style={styles.subtitle}>
             The dental van is a large van and needs space to park close to you. Tell us how to reach you and where it can park.
           </ThemedText>
         </View>
 
         {/* Destination Address */}
         <View style={styles.sectionCard}>
-          <ThemedText accessibilityRole="header" variant="headline">Destination address</ThemedText>
+          <ThemedText accessibilityRole="header" style={styles.sectionTitle}>Destination address</ThemedText>
           <Input
             label="Street address"
             placeholder={`e.g. ${PRACTICE_CONFIG.exampleStreet}`}
@@ -171,7 +171,7 @@ export default function VanAccessDetailsScreen() {
 
         {/* Treatment Selection */}
         <View style={styles.section}>
-          <ThemedText variant="headline">Select clinical treatment</ThemedText>
+          <ThemedText accessibilityRole="header" style={styles.sectionTitle}>Select clinical treatment</ThemedText>
           {loadingServices ? (
             <View style={styles.loadingContainer}>
               <ActivityIndicator size="small" color={colors.ink} />
@@ -224,7 +224,7 @@ export default function VanAccessDetailsScreen() {
 
         {/* Parking Type Selector */}
         <View style={styles.section}>
-          <ThemedText variant="headline">Where will the dental van park?</ThemedText>
+          <ThemedText accessibilityRole="header" style={styles.sectionTitle}>Where will the dental van park?</ThemedText>
           <View style={styles.optionGroup}>
             <Pressable accessibilityLabel="Private driveway"
               accessibilityRole="radio"
@@ -363,6 +363,13 @@ export default function VanAccessDetailsScreen() {
 }
 
 const styles = StyleSheet.create({
+  sectionTitle: {
+    color: colors.label,
+    fontSize: 22,
+    lineHeight: 28,
+    letterSpacing: -0.3,
+    fontWeight: "600",
+  },
   container: {
     backgroundColor: colors.background,
     flex: 1,
@@ -401,19 +408,20 @@ const styles = StyleSheet.create({
     color: colors.secondaryLabel,
   },
   optionCard: {
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.lg,
     // Transparent until selected, so the selected card gets a visible ink outline.
-    borderColor: "transparent",
-    borderWidth: 2,
     gap: 2,
+    backgroundColor: colors.background,
+    borderRadius: radius.lg,
+    borderColor: colors.separator,
+    borderWidth: 2,
   },
   optionCardActive: {
-    backgroundColor: colors.inkSubtle,
+    backgroundColor: colors.background,
     borderColor: colors.ink,
   },
   optionGroup: {
     gap: spacing.xs,
+    marginTop: spacing.xs,
   },
   optionSub: {
     color: colors.secondaryLabel,
@@ -441,14 +449,14 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   serviceCard: {
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.lg,
-    borderColor: "transparent",
-    borderWidth: 2,
     gap: 4,
+    backgroundColor: colors.background,
+    borderRadius: radius.lg,
+    borderColor: colors.separator,
+    borderWidth: 2,
   },
   serviceCardActive: {
-    backgroundColor: colors.inkSubtle,
+    backgroundColor: colors.background,
     borderColor: colors.ink,
   },
   serviceDesc: {
@@ -472,6 +480,8 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     color: colors.secondaryLabel,
+    fontSize: 16,
+    lineHeight: 24,
   },
   switchInfo: {
     flex: 1,
@@ -480,11 +490,11 @@ const styles = StyleSheet.create({
   },
   switchRow: {
     alignItems: "center",
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.lg,
     flexDirection: "row",
     justifyContent: "space-between",
-    padding: spacing.md,
+    backgroundColor: "transparent",
+    borderRadius: 0,
+    padding: 0,
   },
   title: {
     color: colors.label,

@@ -189,6 +189,7 @@ export default function VanConfirmScreen() {
   return (
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
+        <ThemedText accessibilityRole="header" style={styles.pageTitle}>Review your van visit</ThemedText>
         {/* Banner */}
         <View style={styles.holdBanner}>
           <ThemedText variant="caption" style={styles.holdText}>
@@ -199,7 +200,7 @@ export default function VanConfirmScreen() {
         {/* Visit Breakdown */}
         <Card style={styles.card}>
           <View style={styles.cardHeaderRow}>
-            <ThemedText variant="headline" style={styles.title}>
+            <ThemedText accessibilityRole="header" style={styles.title}>
               Mobile van visit summary
             </ThemedText>
             <Badge label="Live dispatch" variant="info" />
@@ -221,7 +222,7 @@ export default function VanConfirmScreen() {
 
         {/* Financials & Transparent Policy */}
         <Card style={styles.card}>
-          <ThemedText variant="headline" style={styles.title}>
+          <ThemedText accessibilityRole="header" style={styles.title}>
             Pricing & payment terms
           </ThemedText>
 
@@ -266,10 +267,12 @@ export default function VanConfirmScreen() {
 }
 
 const styles = StyleSheet.create({
+  pageTitle: { color: colors.label, fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "600" },
   card: {
-    backgroundColor: colors.systemBackground,
     gap: spacing.sm,
-    padding: spacing.md,
+    backgroundColor: "transparent",
+    borderRadius: 0,
+    padding: 0,
   },
   cardHeaderRow: {
     alignItems: "center",
@@ -323,5 +326,9 @@ const styles = StyleSheet.create({
   },
   title: {
     color: colors.label,
+    fontSize: 22,
+    lineHeight: 28,
+    letterSpacing: -0.3,
+    fontWeight: "600",
   },
 });

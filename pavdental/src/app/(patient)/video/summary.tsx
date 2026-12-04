@@ -34,7 +34,7 @@ export default function VideoSummaryScreen() {
                 <ThemedText variant="headline">Completed</ThemedText>
               </View>
             ) : null}
-            <ThemedText variant="largeTitle" style={styles.title}>
+            <ThemedText accessibilityRole="header" style={styles.title}>
               Consultation summary
             </ThemedText>
             <ThemedText variant="subhead" style={styles.subtitle}>
@@ -44,7 +44,7 @@ export default function VideoSummaryScreen() {
 
           {/* Clinician recorded summary (MC-3) */}
           <Card style={styles.card}>
-            <ThemedText variant="headline" style={styles.cardHeader}>
+            <ThemedText accessibilityRole="header" style={styles.cardHeader}>
               Clinical summary
             </ThemedText>
             {loading ? (
@@ -113,7 +113,7 @@ export default function VideoSummaryScreen() {
           </Card>
 
           <Card style={styles.actionCard}>
-            <ThemedText variant="headline" style={styles.actionTitle}>
+            <ThemedText accessibilityRole="header" style={styles.actionTitle}>
               Need a follow-up visit?
             </ThemedText>
             <ThemedText variant="subhead" style={styles.actionBody}>
@@ -155,22 +155,30 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   actionCard: {
-    backgroundColor: colors.inkSubtle,
-    borderColor: colors.ink,
-    borderWidth: 1,
     gap: spacing.xs,
-    padding: spacing.md,
+    backgroundColor: "transparent",
+    borderRadius: 0,
+    padding: 0,
   },
   actionTitle: {
-    color: colors.ink,
+    color: colors.label,
+    fontSize: 22,
+    lineHeight: 28,
+    letterSpacing: -0.3,
+    fontWeight: "600",
   },
   card: {
-    backgroundColor: colors.systemBackground,
     gap: spacing.xs,
-    padding: spacing.md,
+    backgroundColor: "transparent",
+    borderRadius: 0,
+    padding: 0,
   },
   cardHeader: {
     color: colors.label,
+    fontSize: 22,
+    lineHeight: 28,
+    letterSpacing: -0.3,
+    fontWeight: "600",
   },
   checkBadge: {
     alignItems: "center",
@@ -234,6 +242,10 @@ const styles = StyleSheet.create({
   },
   title: {
     color: colors.label,
+    fontSize: 32,
+    lineHeight: 38,
+    letterSpacing: -0.8,
+    fontWeight: "600",
   },
 });
 

@@ -27,3 +27,20 @@ Native captures (iPhone 17 Pro, iOS 26.5, 3x) from `prepare-records.py populated
 ## Tests
 
 `src/__component__/design-audit.test.tsx` has 3 tests: titles on Help, Notifications and Rewards, the contact rows, the voucher code and the redeem button. `notifications-list.test.tsx` and `help-contact.test.ts` are unchanged and pass.
+
+## Second pass (same day)
+
+All 46 patient screens the simulator fixture can open were captured again and compared with the same Wise references. 31 were already in line. Fixed in this pass, layout only:
+
+- Video: triage (22pt headings, 16pt lede, flat switch row), photos, device check and message (one large title instead of a bar title plus a smaller one, flat rows), summary (flat sections).
+- Van: address and access (22pt headings, outlined options on white instead of grey cards), review (large title added, flat rows), visit complete, not covered.
+- Profile: privacy and consent, refer a friend, delete account (grey cards became flat sections).
+- Check-in, van coverage check and the clinic step of booking: intro text 14pt to 16pt.
+
+No wording, clinical question, consent text, price or payment logic changed.
+
+Left as they are: grey panels that hold a notice or a widget (Messages emergency banner, tooth chart, brushing grid, verified email, two-step sign-in, allergy picker), and the camera heading inside the shared camera component.
+
+Still not audited on a device: video photo review and the live call, live van tracking, and the 14 staff screens.
+
+Before and after frames are in `native/second-pass/` (760px JPEGs). `src/__component__/design-audit-flows.test.tsx` adds 2 tests for the section headings on the video summary and van completion screens.

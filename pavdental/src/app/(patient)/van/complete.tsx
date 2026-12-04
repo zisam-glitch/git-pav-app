@@ -43,7 +43,7 @@ export default function VanCompleteScreen() {
 
           {/* What the visit was booked for. What was actually done is in the clinician's notes. */}
           <Card style={styles.card}>
-            <ThemedText variant="headline" style={styles.cardTitle}>
+            <ThemedText accessibilityRole="header" style={styles.cardTitle}>
               Your visit
             </ThemedText>
             <View style={styles.treatmentRow}>
@@ -60,7 +60,7 @@ export default function VanCompleteScreen() {
           </Card>
 
           <Card style={styles.card}>
-            <ThemedText variant="headline" style={styles.cardTitle}>
+            <ThemedText accessibilityRole="header" style={styles.cardTitle}>
               Post-care & records
             </ThemedText>
             <ThemedText variant="caption" style={styles.sub}>
@@ -90,13 +90,18 @@ export default function VanCompleteScreen() {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.systemBackground,
     gap: spacing.xs,
-    padding: spacing.md,
+    backgroundColor: "transparent",
+    borderRadius: 0,
+    padding: 0,
   },
   cardTitle: {
-    color: colors.label,
     marginBottom: spacing.xxs,
+    color: colors.label,
+    fontSize: 22,
+    lineHeight: 28,
+    letterSpacing: -0.3,
+    fontWeight: "600",
   },
   centerHeader: {
     alignItems: "center",

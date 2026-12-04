@@ -63,7 +63,7 @@ export default function VideoMessageScreen() {
     >
       {error ? <Toast message={error} tone="error" onDismiss={() => setError(null)} /> : null}
       <View style={[styles.content, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
-        <ThemedText variant="title">Message your dentist</ThemedText>
+        <ThemedText accessibilityRole="header" style={styles.title}>Message your dentist</ThemedText>
         <ThemedText variant="subhead" style={styles.muted}>
           Write about this video visit. Your dentist will see it in the app. If this is an emergency, call 999.
         </ThemedText>
@@ -83,6 +83,7 @@ export default function VideoMessageScreen() {
 }
 
 const styles = StyleSheet.create({
+  title: { color: colors.label, fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "600" },
   container: { backgroundColor: colors.background, flex: 1 },
   content: { gap: spacing.sm, paddingHorizontal: spacing.gutter, paddingTop: spacing.md },
   muted: { color: colors.secondaryLabel },

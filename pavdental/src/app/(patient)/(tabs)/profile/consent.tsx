@@ -254,10 +254,11 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   card: {
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.lg,
     gap: spacing.sm,
-    padding: spacing.md,
+    backgroundColor: "transparent",
+    borderRadius: 0,
+    padding: 0,
+    paddingVertical: spacing.sm,
   },
   cardDesc: {
     color: colors.secondaryLabel,

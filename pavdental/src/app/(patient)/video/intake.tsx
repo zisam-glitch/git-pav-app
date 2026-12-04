@@ -91,7 +91,7 @@ export default function VideoIntakeScreen() {
           <ThemedText variant="largeTitle" style={styles.title}>
             What's bothering you?
           </ThemedText>
-          <ThemedText variant="subhead" style={styles.subtitle}>
+          <ThemedText style={styles.subtitle}>
             Your triage answers are sent directly to the examining dentist before they connect.
           </ThemedText>
         </View>
@@ -121,7 +121,7 @@ export default function VideoIntakeScreen() {
 
         {/* Pain Severity Scale */}
         <View style={styles.section}>
-          <ThemedText variant="headline">
+          <ThemedText accessibilityRole="header" style={styles.sectionTitle}>
             {painLevel === null ? "Pain severity (0 to 10)" : `Pain severity: ${painLevel} / 10`}
           </ThemedText>
           <ThemedText variant="caption" style={styles.sub}>
@@ -174,7 +174,7 @@ export default function VideoIntakeScreen() {
 
         {/* Duration */}
         <View style={styles.section}>
-          <ThemedText variant="headline">Duration of problem</ThemedText>
+          <ThemedText accessibilityRole="header" style={styles.sectionTitle}>Duration of problem</ThemedText>
           <View style={styles.durationList}>
             {durations.map((d) => {
               const active = duration === d;
@@ -226,6 +226,13 @@ export default function VideoIntakeScreen() {
 }
 
 const styles = StyleSheet.create({
+  sectionTitle: {
+    color: colors.label,
+    fontSize: 22,
+    lineHeight: 28,
+    letterSpacing: -0.3,
+    fontWeight: "600",
+  },
   consentCard: {
     backgroundColor: colors.systemBackground,
     padding: spacing.md,
@@ -312,14 +319,16 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     color: colors.secondaryLabel,
+    fontSize: 16,
+    lineHeight: 24,
   },
   switchCard: {
     alignItems: "center",
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.lg,
     flexDirection: "row",
     justifyContent: "space-between",
-    padding: spacing.md,
+    backgroundColor: "transparent",
+    borderRadius: 0,
+    padding: 0,
   },
   switchInfo: {
     flex: 1,

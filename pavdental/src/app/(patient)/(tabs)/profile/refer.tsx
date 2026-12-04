@@ -1,7 +1,7 @@
 import { ukDateLabel } from "@/features/booking/uk-time";
 import { View, StyleSheet, Share } from "react-native";
 import { ThemedText, Card, Button, Badge, QueryState, FormFrame, FormSection } from "@/components";
-import { colors, spacing, radius } from "@/theme";
+import { colors, spacing } from "@/theme";
 import {
   useReferrals,
   formatPounds,
@@ -48,7 +48,7 @@ export default function ReferScreen() {
             </Card>
 
             <Card style={styles.card}>
-              <ThemedText variant="headline">How it works</ThemedText>
+              <ThemedText accessibilityRole="header" style={styles.sectionTitle}>How it works</ThemedText>
               <ThemedText variant="subhead" style={styles.muted}>
                 1. Your friend enters your code when they create their account.
               </ThemedText>
@@ -97,11 +97,18 @@ export default function ReferScreen() {
 }
 
 const styles = StyleSheet.create({
+  sectionTitle: {
+    color: colors.label,
+    fontSize: 22,
+    lineHeight: 28,
+    letterSpacing: -0.3,
+    fontWeight: "600",
+  },
   card: {
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.lg,
     gap: spacing.sm,
-    padding: spacing.md,
+    backgroundColor: "transparent",
+    borderRadius: 0,
+    padding: 0,
   },
   code: {
     color: colors.label,

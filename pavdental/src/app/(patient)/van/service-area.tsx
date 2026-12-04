@@ -187,7 +187,7 @@ export default function VanServiceAreaScreen() {
           <ThemedText variant="largeTitle" style={styles.title}>
             Check if the van comes to you
           </ThemedText>
-          <ThemedText variant="subhead" style={styles.subtitle}>
+          <ThemedText style={styles.subtitle}>
             Enter your location to verify coverage and view live estimated arrival times from our dental van.
           </ThemedText>
         </View>
@@ -467,6 +467,8 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     color: colors.secondaryLabel,
+    fontSize: 16,
+    lineHeight: 24,
   },
   title: {
     color: colors.label,

@@ -46,10 +46,10 @@ export default function DeviceCheckScreen() {
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
-          <ThemedText variant="headline" style={styles.title}>
+          <ThemedText accessibilityRole="header" style={styles.title}>
             Before your video call
           </ThemedText>
-          <ThemedText variant="caption" style={styles.subtitle}>
+          <ThemedText style={styles.lede}>
             Your call runs here in the app. When it starts, allow the camera and microphone so your dentist can see and
             hear you.
           </ThemedText>
@@ -109,8 +109,9 @@ export default function DeviceCheckScreen() {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.systemBackground,
-    padding: spacing.md,
+    backgroundColor: "transparent",
+    borderRadius: 0,
+    padding: 0,
   },
   checkItem: {
     alignItems: "center",
@@ -167,8 +168,13 @@ const styles = StyleSheet.create({
   subtitle: {
     color: colors.secondaryLabel,
   },
+  lede: { color: colors.secondaryLabel, fontSize: 16, lineHeight: 24 },
   title: {
     color: colors.label,
+    fontSize: 32,
+    lineHeight: 38,
+    letterSpacing: -0.8,
+    fontWeight: "600",
   },
 });
 

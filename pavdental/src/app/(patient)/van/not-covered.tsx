@@ -118,10 +118,13 @@ const styles = StyleSheet.create({
   },
   optionCard: {
     alignItems: "center",
-    backgroundColor: colors.systemBackground,
     flexDirection: "row",
     gap: spacing.sm,
-    padding: spacing.md,
+    backgroundColor: "transparent",
+    borderRadius: 0,
+    padding: 0,
+    paddingHorizontal: 0,
+    paddingVertical: 12,
   },
   optionDesc: {
     color: colors.secondaryLabel,

@@ -151,10 +151,10 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   retentionCard: {
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.lg,
     gap: spacing.xs,
-    padding: spacing.md,
+    backgroundColor: "transparent",
+    borderRadius: 0,
+    padding: 0,
   },
   retentionText: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
   warningCard: {

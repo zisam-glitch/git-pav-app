@@ -92,3 +92,19 @@ export const illustrationColors = {
 } as const;
 
 export type IllustrationColor = keyof typeof illustrationColors;
+
+// ─── 3D tooth model palette ───────────────────────────────────────────────────
+// Material colours for the tooth chart's 3D model. The owner asked for a
+// skeleton look, not lifelike colours: ivory teeth set in pale jaw bone, with
+// no pink gum. The status colours are brighter than the text-safe ones above
+// because they tint a lit surface, not text. Never used for text.
+export const toothModelColors = {
+  stage: "#F3F4F1", // the panel behind the model
+  enamel: "#F7F4EC",
+  root: "#E2D8C2",
+  bone: "#DCD5C4",
+  unrecorded: "#C9CDC6",
+  decay: "#D9412B",
+  treated: colors.warningFill,
+  selected: colors.accent,
+} as const;

@@ -1,0 +1,283 @@
+import { clamp, lerp, smoothstep, type Vec3 } from "./mat";
+
+// Tooth shapes for the 3D chart, built from measurements instead of a model
+// file so the app ships no extra asset. A tooth sits in its own frame, in
+// millimetres:
+//   +x distal (away from the midline along the arch), -x mesial
+//   +y buccal (towards the cheek or lip), -y lingual
+//   +z towards the biting surface; z = 0 is the gum line; roots run to -z
+// The shapes are schematic, not anatomical records: they show which tooth is
+// which, not what a patient's own tooth looks like.
+
+export type Arch = "upper" | "lower";
+export type ToothKind = "incisor" | "canine" | "premolar" | "molar";
+
+export interface ToothSpec {
+  kind: ToothKind;
+  /** Mesiodistal width, buccolingual depth, crown height, root length (mm). */
+  w: number; d: number; h: number; root: number;
+  roots: 1 | 2 | 3;
+}
+
+/** Index 0 is the central incisor (FDI x1), index 7 the third molar (FDI x8). */
+export const TOOTH_SPECS: Record<Arch, readonly ToothSpec[]> = {
+  upper: [
+    { kind: "incisor", w: 8.6, d: 7.0, h: 10.5, root: 13, roots: 1 },
+    { kind: "incisor", w: 6.6, d: 6.2, h: 9.3, root: 13, roots: 1 },
+    { kind: "canine", w: 7.6, d: 8.0, h: 10.2, root: 16.5, roots: 1 },
+    { kind: "premolar", w: 7.0, d: 9.0, h: 8.2, root: 14, roots: 1 },
+    { kind: "premolar", w: 6.8, d: 9.0, h: 7.6, root: 14, roots: 1 },
+    { kind: "molar", w: 10.2, d: 11.0, h: 7.2, root: 12.5, roots: 3 },
+    { kind: "molar", w: 9.2, d: 10.8, h: 6.8, root: 11.5, roots: 3 },
+    { kind: "molar", w: 8.4, d: 10.0, h: 6.2, root: 10.5, roots: 3 },
+  ],
+  lower: [
+    { kind: "incisor", w: 5.3, d: 6.0, h: 9.0, root: 12.5, roots: 1 },
+    { kind: "incisor", w: 5.9, d: 6.4, h: 9.4, root: 13.5, roots: 1 },
+    { kind: "canine", w: 6.9, d: 7.6, h: 10.6, root: 15.5, roots: 1 },
+    { kind: "premolar", w: 7.0, d: 7.6, h: 8.4, root: 14, roots: 1 },
+    { kind: "premolar", w: 7.2, d: 8.2, h: 7.8, root: 14.5, roots: 1 },
+    { kind: "molar", w: 11.0, d: 10.2, h: 7.4, root: 13, roots: 2 },
+    { kind: "molar", w: 10.4, d: 10.0, h: 6.9, root: 12.5, roots: 2 },
+    { kind: "molar", w: 9.8, d: 9.4, h: 6.6, root: 11, roots: 2 },
+  ],
+};
+
+/** Interleaved per vertex: position (3), normal (3), part (1: 0 crown, 1 root), shade (1). */
+export const VERTEX_SIZE = 8;
+
+export interface MeshData {
+  vertices: Float32Array;
+  indices: Uint16Array;
+}
+
+class Builder {
+  pos: number[] = [];
+  aux: number[] = [];
+  idx: number[] = [];
+
+  vertex(p: Vec3, part: number, shade: number): number {
+    this.pos.push(p[0], p[1], p[2]);
+    this.aux.push(part, shade);
+    return this.pos.length / 3 - 1;
+  }
+
+  /**
+   * A closed or open tube of rings. `ring(i, j)` gives the point on ring i
+   * (0..rings) at segment j (0..segs-1). A pole closes the first and/or last ring.
+   */
+  tube(rings: number, segs: number, ring: (i: number, j: number) => { p: Vec3; shade?: number },
+    part: number, poleStart: Vec3 | null, poleEnd: Vec3 | null) {
+    const start = this.pos.length / 3;
+    for (let i = 0; i <= rings; i++) {
+      for (let j = 0; j < segs; j++) {
+        const v = ring(i, j);
+        this.vertex(v.p, part, v.shade ?? 1);
+      }
+    }
+    const at = (i: number, j: number) => start + i * segs + (j % segs);
+    for (let i = 0; i < rings; i++) {
+      for (let j = 0; j < segs; j++) {
+        this.idx.push(at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j), at(i + 1, j + 1), at(i, j + 1));
+      }
+    }
+    if (poleStart) {
+      const pole = this.vertex(poleStart, part, 1);
+      for (let j = 0; j < segs; j++) this.idx.push(pole, at(0, j), at(0, j + 1));
+    }
+    if (poleEnd) {
+      const pole = this.vertex(poleEnd, part, 1);
+      for (let j = 0; j < segs; j++) this.idx.push(pole, at(rings, j + 1), at(rings, j));
+    }
+  }
+
+  build(): MeshData {
+    const count = this.pos.length / 3;
+    const { pos, idx } = this;
+    // Make every triangle face outwards: a closed shape wound the wrong way has negative volume.
+    let volume = 0;
+    for (let t = 0; t < idx.length; t += 3) {
+      const a = idx[t] * 3, b = idx[t + 1] * 3, c = idx[t + 2] * 3;
+      volume += pos[a] * (pos[b + 1] * pos[c + 2] - pos[b + 2] * pos[c + 1])
+        - pos[a + 1] * (pos[b] * pos[c + 2] - pos[b + 2] * pos[c])
+        + pos[a + 2] * (pos[b] * pos[c + 1] - pos[b + 1] * pos[c]);
+    }
+    if (volume < 0) for (let t = 0; t < idx.length; t += 3) { const s = idx[t + 1]; idx[t + 1] = idx[t + 2]; idx[t + 2] = s; }
+
+    const normals = new Float32Array(count * 3);
+    for (let t = 0; t < idx.length; t += 3) {
+      const a = idx[t] * 3, b = idx[t + 1] * 3, c = idx[t + 2] * 3;
+      const ux = pos[b] - pos[a], uy = pos[b + 1] - pos[a + 1], uz = pos[b + 2] - pos[a + 2];
+      const vx = pos[c] - pos[a], vy = pos[c + 1] - pos[a + 1], vz = pos[c + 2] - pos[a + 2];
+      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      for (const k of [a, b, c]) { normals[k] += nx; normals[k + 1] += ny; normals[k + 2] += nz; }
+    }
+    const vertices = new Float32Array(count * VERTEX_SIZE);
+    for (let i = 0; i < count; i++) {
+      const nx = normals[i * 3], ny = normals[i * 3 + 1], nz = normals[i * 3 + 2];
+      const l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+      vertices.set([pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2], nx / l, ny / l, nz / l, this.aux[i * 2], this.aux[i * 2 + 1]], i * VERTEX_SIZE);
+    }
+    return { vertices, indices: new Uint16Array(idx) };
+  }
+}
+
+const spow = (v: number, e: number) => Math.sign(v) * Math.pow(Math.abs(v), e);
+const bump = (x: number, y: number, cx: number, cy: number, s: number) => Math.exp(-((x - cx) ** 2 + (y - cy) ** 2) / s);
+
+/** Where the crown's centre sits, as a share of crown height above the gum line. */
+export const CROWN_CENTRE = 0.38;
+
+/** One point on the crown: phi runs from the biting surface (0) to under the gum (pi). */
+function crownPoint(spec: ToothSpec, arch: Arch, type: number, phi: number, theta: number): { p: Vec3; shade: number } {
+  const { kind, w, d, h } = spec;
+  const [e1, e2] = kind === "molar" ? [0.66, 0.74] : kind === "premolar" ? [0.78, 0.86] : kind === "canine" ? [1.05, 0.95] : [0.72, 0.7];
+  const sp = Math.pow(Math.sin(phi), e1);
+  const nx = spow(Math.cos(theta), e2) * sp;
+  const ny = spow(Math.sin(theta), e2) * sp;
+  const sz = spow(Math.cos(phi), e1);
+  const t = CROWN_CENTRE + (1 - CROWN_CENTRE) * sz; // 0 at the gum line, 1 at the tip
+  let x = (w / 2) * nx, y = (d / 2) * ny, z = h * t;
+  let shade = 1;
+  const top = smoothstep(0.15, 0.75, sz);
+
+  if (kind === "molar" || kind === "premolar") {
+    // Narrow towards the gum line, as real crowns do.
+    const neck = lerp(0.8, 1, smoothstep(-0.05, 0.42, t));
+    x *= neck; y *= neck;
+  }
+
+  if (kind === "molar") {
+    const soft = type === 8 ? 0.6 : 1; // wisdom teeth are rounder
+    const cusps = bump(nx, ny, -0.5, 0.5, 0.1) + bump(nx, ny, 0.5, 0.5, 0.1) + bump(nx, ny, -0.5, -0.5, 0.1) * 0.92 + bump(nx, ny, 0.5, -0.5, 0.1) * 0.85;
+    const inner = Math.exp(-(nx * nx + ny * ny) / 0.55);
+    const grooves = (Math.exp(-((nx / 0.15) ** 2)) + Math.exp(-((ny / 0.15) ** 2))) * inner;
+    const pit = Math.exp(-(nx * nx + ny * ny) / 0.05);
+    z += top * h * soft * (0.19 * cusps - 0.1 * grooves - 0.06 * pit - 0.04);
+    shade = 1 - top * soft * clamp(0.28 * grooves + 0.2 * pit, 0, 0.55);
+    if (arch === "upper") x += 0.07 * w * ny * top; // upper molars are slightly rhomboid
+  } else if (kind === "premolar") {
+    const lingual = arch === "upper" ? 0.17 : type === 4 ? 0.07 : 0.12;
+    const cusps = 0.22 * bump(nx, ny, 0, 0.5, 0.16) + lingual * bump(nx, ny, 0, -0.5, 0.14);
+    const groove = Math.exp(-((ny / 0.17) ** 2)) * Math.exp(-((nx / 0.7) ** 2));
+    z += top * h * (cusps - 0.1 * groove - 0.03);
+    shade = 1 - top * clamp(0.3 * groove, 0, 0.5);
+  } else if (kind === "canine") {
+    const taper = smoothstep(0.42, 1, t);
+    x *= 1 - 0.52 * taper;
+    y *= 1 - 0.38 * taper;
+    if (ny < 0) y *= 0.86;
+    y += 0.05 * d * taper;
+    z += 0.05 * h * taper;
+  } else {
+    // Incisors: a wedge that thins to a straight biting edge.
+    x *= lerp(0.74, 1, smoothstep(0, 0.75, t));
+    y *= lerp(1, 0.2, smoothstep(0.1, 0.98, t));
+    const mid = Math.sin(Math.PI * clamp(t, 0, 1));
+    if (ny < 0) y += 0.09 * d * mid * (1 - nx * nx); // hollow on the tongue side
+    y -= 0.05 * d * nx * nx * mid; // the lip side follows the arch
+    y += 0.1 * d * smoothstep(0.2, 1, t); // the edge sits towards the lip
+  }
+  // Under the gum line the crown tucks inside the root, so no rim shows round the neck.
+  const tuck = 1 - 0.45 * smoothstep(0, 0.16, -t);
+  return { p: [x * tuck, y * tuck, z], shade };
+}
+
+/** A tapering root from `base` to `apex`, wider one way than the other. `capped` closes the top, for roots that branch off a trunk. */
+function addRoot(b: Builder, base: Vec3, apex: Vec3, rx: number, ry: number, bend: Vec3, blunt = false, square = 1, capped = false) {
+  const rings = 9, segs = 18;
+  const centre = (s: number): Vec3 => [
+    lerp(base[0], apex[0], s) + bend[0] * s * s,
+    lerp(base[1], apex[1], s) + bend[1] * s * s,
+    lerp(base[2], apex[2], s),
+  ];
+  b.tube(rings, segs, (i, j) => {
+    // A blunt end needs its rings packed towards the tip to stay round.
+    const s = blunt ? (1 - Math.pow(1 - i / rings, 1.9)) * 0.985 : (i / rings) * 0.94;
+    const f = blunt ? Math.pow(1 - Math.pow(s, 3), 0.5) : Math.pow(1 - Math.pow(s, 2.2), 0.62);
+    const a = (j / segs) * Math.PI * 2;
+    const c = centre(s);
+    return { p: [c[0] + spow(Math.cos(a), square) * rx * f, c[1] + spow(Math.sin(a), square) * ry * f, c[2]] };
+  }, 1, capped ? [base[0], base[1], base[2] + 0.5 * Math.min(rx, ry)] : null, centre(1));
+}
+
+/** Crown radius at the gum line, so the root meets it without a step. */
+function neckRadii(spec: ToothSpec, arch: Arch, type: number): [number, number] {
+  let rx = 0, ry = 0, bestX = Infinity, bestY = Infinity;
+  for (let i = 1; i < 60; i++) {
+    const phi = (i / 60) * Math.PI;
+    const px = crownPoint(spec, arch, type, phi, 0).p;
+    const py = crownPoint(spec, arch, type, phi, Math.PI / 2).p;
+    if (Math.abs(px[2]) < bestX) { bestX = Math.abs(px[2]); rx = Math.abs(px[0]); }
+    if (Math.abs(py[2]) < bestY) { bestY = Math.abs(py[2]); ry = Math.abs(py[1]); }
+  }
+  return [rx, ry];
+}
+
+/** The mesh for one tooth type (1 central incisor to 8 third molar) of an arch. */
+export function buildToothMesh(arch: Arch, type: number): MeshData {
+  const spec = TOOTH_SPECS[arch][type - 1];
+  const b = new Builder();
+  const rings = 22, segs = 36;
+  const tip = crownPoint(spec, arch, type, 0, 0);
+  const under = crownPoint(spec, arch, type, Math.PI, 0);
+  b.tube(rings - 2, segs, (i, j) => crownPoint(spec, arch, type, ((i + 1) / rings) * Math.PI, (j / segs) * Math.PI * 2),
+    0, tip.p, under.p);
+
+  const [rx, ry] = neckRadii(spec, arch, type);
+  const { w, d, root: len } = spec;
+  // The root starts on the gum line with the crown's own outline, so the two meet cleanly.
+  const square = spec.kind === "molar" ? 0.74 : spec.kind === "premolar" ? 0.86 : 1;
+  if (spec.roots === 1) {
+    const lean: Vec3 = spec.kind === "incisor" ? [0.4, -0.6, 0] : [1.1, 0, 0];
+    addRoot(b, [0, 0, 0], [0, 0, -len], rx, ry, lean, false, square);
+  } else {
+    // A short trunk, then the roots part.
+    addRoot(b, [0, 0, 0], [0, 0, -0.36 * len], rx, ry, [0, 0, 0], true, square);
+    const fork = -0.12 * len;
+    if (spec.roots === 2) {
+      addRoot(b, [-0.25 * w, 0, fork], [-0.3 * w, 0, -len], 0.2 * w, 0.36 * d, [0.8, 0, 0], false, 1, true);
+      addRoot(b, [0.25 * w, 0, fork], [0.34 * w, 0, -0.94 * len], 0.18 * w, 0.32 * d, [0.9, 0, 0], false, 1, true);
+    } else {
+      addRoot(b, [-0.24 * w, 0.2 * d, fork], [-0.3 * w, 0.27 * d, -0.95 * len], 0.18 * w, 0.19 * d, [0.7, 0, 0], false, 1, true);
+      addRoot(b, [0.24 * w, 0.2 * d, fork], [0.32 * w, 0.25 * d, -0.9 * len], 0.16 * w, 0.17 * d, [0.5, 0, 0], false, 1, true);
+      addRoot(b, [0, -0.2 * d, fork], [0, -0.52 * d, -len], 0.24 * w, 0.2 * d, [0, 0.9, 0], false, 1, true);
+    }
+  }
+  return b.build();
+}
+
+/** A gum ridge swept along an arch. `frame(s)` gives the arch point and axes at arc length s. */
+export function buildGumMesh(
+  half: number,
+  frame: (s: number) => { origin: Vec3; outward: Vec3; rootward: Vec3 },
+  thickness: (s: number) => number,
+  papilla: (s: number) => number,
+): MeshData {
+  const b = new Builder();
+  const rings = 110, segs = 18;
+  const point = (s: number, a: number, grow: number): Vec3 => {
+    const f = frame(s);
+    const ca = spow(Math.cos(a), 0.45), sa = spow(Math.sin(a), 0.5);
+    const out = ca * thickness(s) * grow;
+    // The edge by the crowns rises between teeth and dips around each one.
+    const margin = sa < 0 ? -sa * (1.5 * papilla(s) - 0.4) : 0;
+    const depth = 7.3 + sa * 7.4 * grow - margin;
+    return [
+      f.origin[0] + f.outward[0] * out + f.rootward[0] * depth,
+      f.origin[1] + f.outward[1] * out + f.rootward[1] * depth,
+      f.origin[2] + f.outward[2] * out + f.rootward[2] * depth,
+    ];
+  };
+  const sAt = (i: number) => -half + (i / rings) * 2 * half;
+  const grow = (i: number) => {
+    const edge = Math.min(i, rings - i) / 5;
+    return edge >= 1 ? 1 : 0.45 + 0.55 * Math.sin((edge * Math.PI) / 2);
+  };
+  const centre = (s: number): Vec3 => {
+    const f = frame(s);
+    return [f.origin[0] + f.rootward[0] * 7.3, f.origin[1] + f.rootward[1] * 7.3, f.origin[2] + f.rootward[2] * 7.3];
+  };
+  b.tube(rings, segs, (i, j) => ({ p: point(sAt(i), (j / segs) * Math.PI * 2, grow(i)) }), 0, centre(-half - 1.2), centre(half + 1.2));
+  return b.build();
+}

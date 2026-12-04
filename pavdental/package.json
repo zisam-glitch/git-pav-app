@@ -19,6 +19,7 @@
     "expo": "~57.0.34",
     "expo-constants": "~57.0.24",
     "expo-font": "^57.0.4",
+    "expo-gl": "~57.0.5",
     "expo-haptics": "^57.0.3",
     "expo-image": "^57.0.5",
     "expo-image-picker": "~57.0.22",

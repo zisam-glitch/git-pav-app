@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { Modal, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { Modal, Pressable, RefreshControl, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppIcon, Button, FlowHeader, Skeleton, ThemedText } from "@/components";
 import { usePullToRefresh } from "@/lib/pull-to-refresh";
 import { safeHaptics } from "@/lib/haptics";
-import { colors, spacing } from "@/theme";
+import { colors, spacing, toothModelColors } from "@/theme";
 import { useOdontogram } from "@/features/hooks/use-dental-api";
 import { useCurrentUser } from "@/features/auth/auth-store";
 import { LOWER_CHART_ROW, UPPER_CHART_ROW, fdiText, toothLabel } from "@/features/records/tooth-number";
@@ -14,12 +14,15 @@ import {
   type ChartCondition, type ChartTooth,
 } from "@/features/records/tooth-chart";
 import { ukDateLabel } from "@/features/booking/uk-time";
+import { ToothModel3D } from "@/features/records/tooth-3d/tooth-model-3d";
+import { toothLooks } from "@/features/records/tooth-3d/tooth-looks";
 
 // Patient tooth chart. Header, title and rows follow the accepted Pav/Wise
-// detail pattern (Mobbin f990eb35, dbd8e658); the frameless diagram follows Hevy's
-// body map (571096e6). The chart itself is dental:
-// both arches read facing the patient (18…11 21…28 over 48…41 31…38), so the
-// patient's right is on the left of the screen.
+// detail pattern (Mobbin f990eb35, dbd8e658). A 3D model of the mouth leads the
+// screen: it shows every tooth first, and choosing one flies in to it. The
+// model cannot be read by a screen reader, so the row of tooth buttons under
+// it does everything the model does. Both read facing the patient
+// (18…11 21…28 over 48…41 31…38), so the patient's right is on the left.
 
 const READING_ORDER = [...UPPER_CHART_ROW, ...LOWER_CHART_ROW];
 const LEGEND: ChartCondition[] = ["healthy", "decay", "filling", "missing", "unrecorded"];
@@ -86,15 +89,21 @@ export default function OdontogramScreen() {
   const firstCharted = READING_ORDER.find((n) => chart[n - 1].condition !== "unrecorded") ?? 1;
   const [picked, setPicked] = useState<number | null>(params.tooth ? parseInt(params.tooth, 10) || null : null);
   const [sheetOpen, setSheetOpen] = useState(false);
+  // True while the model is zoomed in on the selected tooth.
+  const [focused, setFocused] = useState(!!params.tooth);
   useEffect(() => {
-    if (params.tooth) setPicked(parseInt(params.tooth, 10) || null);
+    if (params.tooth) { setPicked(parseInt(params.tooth, 10) || null); setFocused(true); }
     if (params.toothModal === "true") setSheetOpen(true);
   }, [params.tooth, params.toothModal]);
+  const looks = useMemo(() => toothLooks(chart), [chart]);
+  const stageHeight = Math.round(Math.min(340, Math.max(230, useWindowDimensions().height * 0.37)));
   const selected = picked && picked >= 1 && picked <= 32 ? picked : firstCharted;
   const tooth = chart[selected - 1];
 
-  const select = (n: number) => { safeHaptics.impactAsync("light").catch(() => {}); setPicked(n); };
-  const open = (n: number) => { setPicked(n); setSheetOpen(true); };
+  const select = (n: number) => { safeHaptics.impactAsync("light").catch(() => {}); setPicked(n); setFocused(true); };
+  const open = (n: number) => { setPicked(n); setFocused(true); setSheetOpen(true); };
+  // A tap on the model: a tooth zooms in to it, empty space zooms back out.
+  const pickOnModel = (n: number | null) => { if (n) select(n); else setFocused(false); };
   const book = () => { setSheetOpen(false); router.push("/(patient)/booking/service-catalog" as never); };
 
   const summary = !loaded
@@ -104,11 +113,31 @@ export default function OdontogramScreen() {
       : null; // the "No chart yet" callout says it
 
   return <View style={[styles.screen, { paddingTop: insets.top }]}>
-    <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }]}
-      refreshControl={<RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.onRefresh} />}>
+    <View style={styles.content}>
       <FlowHeader insetHandled />
       <ThemedText accessibilityRole="header" style={styles.title}>Tooth chart</ThemedText>
       {summary && <ThemedText style={styles.summary}>{summary}</ThemedText>}
+    </View>
+
+    {loaded && charted > 0 && <View style={[styles.stage, { height: stageHeight }]}>
+      <ToothModel3D looks={looks} selected={selected} focused={focused} onPick={pickOnModel} style={StyleSheet.absoluteFill}
+        accessibilityLabel="3D model of your teeth. Use the tooth buttons below to choose a tooth." />
+      {focused
+        ? <>
+          <Pressable accessibilityRole="button" accessibilityLabel="Show all teeth" onPress={() => setFocused(false)}
+            style={({ pressed }) => [styles.stagePill, pressed && styles.pressed]}>
+            <ThemedText style={styles.stagePillText}>All teeth</ThemedText>
+          </Pressable>
+          <View style={styles.stageCaption} pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+            <ThemedText style={styles.stageTooth}>{toothLabel(selected)}</ThemedText>
+            <ThemedText style={styles.stageName}>{toothName(selected)}</ThemedText>
+          </View>
+        </>
+        : <ThemedText style={styles.stageHint} importantForAccessibility="no" accessibilityElementsHidden>Drag to turn · Tap a tooth</ThemedText>}
+    </View>}
+
+    <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }]}
+      refreshControl={<RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.onRefresh} />}>
 
       {query.isError && <View style={styles.notice}>
         <ThemedText accessibilityRole="alert" style={styles.rowSubtitle}>
@@ -211,9 +240,16 @@ const styles = StyleSheet.create({
   notice: { gap: 4, marginTop: 16 },
   linkTarget: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
   link: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "600", textDecorationLine: "underline" },
-  // Hevy "Body distribution" (Mobbin 571096e6): the diagram sits straight on the
-  // canvas with no frame, then the key and the list read under it
-  chartCard: { marginTop: 32, gap: 4 },
+  // The model sits on one soft panel; its controls float on the panel's corners.
+  stage: { marginHorizontal: spacing.gutter, marginTop: 16, borderRadius: 24, borderCurve: "continuous", overflow: "hidden", backgroundColor: toothModelColors.stage },
+  stagePill: { position: "absolute", top: 12, left: 12, height: 36, paddingHorizontal: 16, borderRadius: 18, backgroundColor: colors.background, justifyContent: "center" },
+  stagePillText: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: colors.ink },
+  stageCaption: { position: "absolute", left: 16, right: 16, bottom: 12 },
+  stageTooth: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.label },
+  stageName: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
+  stageHint: { position: "absolute", left: 0, right: 0, bottom: 12, textAlign: "center", fontSize: 12, lineHeight: 16, color: colors.secondaryLabel },
+  // The tooth buttons read as a small map under the model, with no frame.
+  chartCard: { marginTop: 20, gap: 4 },
   archLabel: { fontSize: 12, lineHeight: 16, fontWeight: "600", color: colors.secondaryLabel, marginVertical: 4 },
   arch: { flexDirection: "row", gap: 2 },
   midline: { marginLeft: 6 },

@@ -31,7 +31,7 @@ export default function VanCompleteScreen() {
         <ScrollView contentContainerStyle={styles.content}>
           <View style={styles.centerHeader}>
             {/* Wise success: a large illustration in the top half, then a big centred headline. */}
-            <Illustration name="bookingConfirmed" size={220} style={styles.art} />
+            <Illustration name="vanComplete" size={220} style={styles.art} />
             <ThemedText variant="largeTitle" accessibilityRole="header" style={styles.title}>
               Van visit complete!
             </ThemedText>

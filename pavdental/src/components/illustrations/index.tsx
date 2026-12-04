@@ -1,5 +1,5 @@
-import { memo, useMemo } from "react";
-import { View, type StyleProp, type ViewStyle } from "react-native";
+import { memo, useMemo, useState } from "react";
+import { Image, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from "react-native";
 import { SvgXml } from "react-native-svg";
 import { illustrationColors } from "@/theme";
 
@@ -26,8 +26,25 @@ const ART = {
   notFound: () => require("./art/asking").default,
   error: () => require("./art/bugs").default,
   offline: () => require("./art/designer-desk").default,
+  // Success-screen pieces. Each has painted PNG art below; the SVG is the fallback.
+  cancelled: () => require("./art/business-trip").default,
+  vanComplete: () => require("./art/being-creative").default,
+  accessDenied: () => require("./art/asking").default,
+  referFriend: () => require("./art/conversation").default,
 } satisfies Record<string, () => string>;
 /* eslint-enable @typescript-eslint/no-var-requires */
+
+// ─── Painted art ──────────────────────────────────────────────────────────────
+// Transparent PNGs drawn from the SVG pieces above as style references, used
+// for the large (220pt) art on success screens. A name listed here draws the
+// PNG; every other name, and any PNG that fails to load, draws its SVG.
+const PNG_ART: Partial<Record<keyof typeof ART, ImageSourcePropType>> = {
+  bookingConfirmed: require("../../../assets/illustrations/booking-confirmed.png"),
+  cancelled: require("../../../assets/illustrations/appointment-cancelled.png"),
+  vanComplete: require("../../../assets/illustrations/van-complete.png"),
+  accessDenied: require("../../../assets/illustrations/access-denied.png"),
+  referFriend: require("../../../assets/illustrations/refer-friend.png"),
+};
 
 export type IllustrationName = keyof typeof ART;
 
@@ -49,6 +66,9 @@ export function illustrationXml(name: IllustrationName): string {
 
 export const ILLUSTRATION_NAMES = Object.keys(ART) as IllustrationName[];
 
+/** Names drawn from painted PNG art rather than SVG. Exported for tests. */
+export const PNG_ILLUSTRATION_NAMES = Object.keys(PNG_ART) as IllustrationName[];
+
 interface IllustrationProps {
   name: IllustrationName;
   /** Width and height in points. Default 180. */
@@ -58,7 +78,10 @@ interface IllustrationProps {
 
 /** Decorative: hidden from screen readers, so the heading beside it carries the meaning. */
 export const Illustration = memo(function Illustration({ name, size = 180, style }: IllustrationProps) {
-  const xml = useMemo(() => illustrationXml(name), [name]);
+  const png = PNG_ART[name];
+  const [pngFailed, setPngFailed] = useState(false);
+  const usePng = png !== undefined && !pngFailed;
+  const xml = useMemo(() => (usePng ? null : illustrationXml(name)), [name, usePng]);
   return (
     <View
       style={[{ width: size, height: size }, style]}
@@ -66,7 +89,18 @@ export const Illustration = memo(function Illustration({ name, size = 180, style
       importantForAccessibility="no-hide-descendants"
       pointerEvents="none"
     >
-      <SvgXml xml={xml} width={size} height={size} />
+      {usePng ? (
+        <Image
+          source={png}
+          style={{ width: size, height: size }}
+          resizeMode="contain"
+          accessible={false}
+          accessibilityIgnoresInvertColors
+          onError={() => setPngFailed(true)}
+        />
+      ) : (
+        <SvgXml xml={xml ?? illustrationXml(name)} width={size} height={size} />
+      )}
     </View>
   );
 });

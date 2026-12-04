@@ -44,6 +44,21 @@ assert(
   "illustrations are hidden from screen readers",
 );
 
+// Painted PNG art: each entry names a registered piece (so the SVG fallback
+// exists) and points at a real transparent PNG in assets/illustrations.
+const pngEntries = [...registry.matchAll(/^\s+(\w+): require\("((?:\.\.\/)+assets\/illustrations\/[\w-]+\.png)"\),$/gm)].map(
+  ([, name, path]) => ({ name, path }),
+);
+assert(pngEntries.length >= 5, `painted PNG art is registered (${pngEntries.length})`);
+for (const { name, path } of pngEntries) {
+  assert(entries.some((e) => e.name === name), `${name}: PNG art has an SVG fallback`);
+  const png = readFileSync(join(dir, path));
+  assert(png.subarray(1, 4).toString() === "PNG", `${name}: ${path} is a PNG`);
+  // IHDR colour type 6 = RGBA, so the background can be transparent.
+  assert(png[25] === 6, `${name}: ${path} has an alpha channel`);
+}
+assert(/onError=\{\(\) => setPngFailed\(true\)\}/.test(registry), "a PNG that fails to load falls back to its SVG");
+
 // Every name a screen asks for is in the registry.
 const names = new Set(entries.map((e) => e.name));
 function walk(d: string): string[] {

@@ -81,7 +81,7 @@ export default function ReferScreen() {
             </View>
 
             <View style={styles.offer}>
-              <Illustration name="messages" size={160} />
+              <Illustration name="referFriend" size={160} />
               <ThemedText variant="subhead" style={[styles.muted, styles.offerText]}>
                 When a friend signs up with this code and has a visit over {formatPounds(data.minVisitPence)}, you get{" "}
                 {formatPounds(data.voucherPence)} off your next bill at the practice.

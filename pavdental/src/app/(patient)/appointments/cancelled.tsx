@@ -30,7 +30,7 @@ export default function CancelledAppointmentScreen() {
       <ScrollView contentContainerStyle={styles.content}>
         {/* Wise success-white: large art near the top half, big bold headline, lede */}
         <View style={styles.hero}>
-          <Illustration name="appointments" size={220} />
+          <Illustration name="cancelled" size={220} />
           <ThemedText accessibilityRole="header" style={styles.title}>
             Appointment cancelled
           </ThemedText>

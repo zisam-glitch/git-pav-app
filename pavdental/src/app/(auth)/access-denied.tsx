@@ -22,7 +22,7 @@ export default function AccessDeniedScreen() {
     <View style={[styles.container, { paddingTop: insets.top + spacing.xs, paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
       <IconButton icon="close" label="Close and sign out" variant="soft" onPress={handleSignOut} />
       <View style={styles.body}>
-        <Illustration name="notFound" size={220} style={styles.art} />
+        <Illustration name="accessDenied" size={220} style={styles.art} />
         <ThemedText variant="largeTitle" accessibilityRole="header" style={styles.title}>
           This account uses the staff portal
         </ThemedText>

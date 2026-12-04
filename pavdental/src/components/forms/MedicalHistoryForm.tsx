@@ -129,7 +129,7 @@ export function MedicalHistoryForm({
             setHasAllergies(val);
             setValue("hasAllergies", val, { shouldDirty: true });
           }}
-          icon={<AppIcon name="alert" size={18} color={colors.warning} />}
+          icon={<AppIcon name="alert" size={24} color={colors.warning} />}
         />
 
         {hasAllergies ? (
@@ -145,7 +145,7 @@ export function MedicalHistoryForm({
                     key={tag}
                     onPress={() => toggleAllergyTag(tag)}
                     style={[styles.tag, active && styles.tagActive]}
-                    hitSlop={{ top: 4, bottom: 4 }}
+                    hitSlop={{ top: 2, bottom: 2 }}
                     accessibilityRole="button"
                     accessibilityLabel={`${tag}, ${active ? "Selected" : "Not selected"}`}
                     accessibilityState={{ selected: active }}
@@ -181,7 +181,7 @@ export function MedicalHistoryForm({
             setIsTakingMeds(val);
             setValue("isTakingMedications", val, { shouldDirty: true });
           }}
-          icon={<AppIcon name="pill" size={18} color={colors.label} />}
+          icon={<AppIcon name="pill" size={24} color={colors.label} />}
         />
 
         {isTakingMeds ? (
@@ -201,7 +201,7 @@ export function MedicalHistoryForm({
       {/* Medical Conditions */}
       <FormSection title="Medical conditions & clinical risk">
 
-        <View style={styles.conditionsList}>
+        <View>
           {COMMON_CONDITIONS.map((cond) => {
             const active = selectedConditions.includes(cond);
             return (
@@ -270,12 +270,15 @@ export function MedicalHistoryForm({
 }
 
 const styles = StyleSheet.create({
+  // Flat rows on the canvas like Wise's card controls: no grey panel.
   conditionRow: {
     alignItems: "center",
+    borderBottomColor: colors.separator,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     flexDirection: "row",
+    gap: spacing.md,
     justifyContent: "space-between",
-    minHeight: 52,
-    paddingHorizontal: spacing.gutter,
+    minHeight: 56,
   },
   conditionText: {
     color: colors.label,
@@ -285,22 +288,14 @@ const styles = StyleSheet.create({
     color: colors.ink,
     fontWeight: "600",
   },
-  conditionsList: {
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.lg,
-    overflow: "hidden",
-  },
   subContainer: {
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.lg,
     gap: spacing.sm,
-    padding: spacing.md,
   },
   subLabel: {
     color: colors.secondaryLabel,
     fontWeight: "600",
   },
-  // Outlined pill like Wise's filter chips; white so it shows on the grey card.
+  // Wise choice chip: outlined pill on white; the chosen one fills with ink.
   tag: {
     alignItems: "center",
     backgroundColor: colors.background,
@@ -308,19 +303,21 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     borderWidth: 1,
     justifyContent: "center",
-    minHeight: 36,
-    paddingHorizontal: spacing.sm,
+    minHeight: 40,
+    paddingHorizontal: spacing.md,
   },
   tagActive: {
-    backgroundColor: colors.dangerSubtle,
-    borderColor: colors.danger,
+    backgroundColor: colors.ink,
+    borderColor: colors.ink,
   },
   tagText: {
     color: colors.label,
+    fontSize: 14,
+    fontWeight: "600",
+    lineHeight: 20,
   },
   tagTextActive: {
-    color: colors.danger,
-    fontWeight: "700",
+    color: colors.onInk,
   },
   tagsRow: {
     flexDirection: "row",

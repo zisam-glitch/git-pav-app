@@ -263,8 +263,9 @@ export default function MessagesScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { paddingTop: 8, paddingHorizontal: spacing.gutter, paddingBottom: 32 },
+  // Top bar row: 40pt tall like Wise's back/close circle row, action pinned top-right.
   toolbar: { height: 40, marginBottom: 16, flexDirection: "row", justifyContent: "flex-end", alignItems: "center" },
-  newButton: { minHeight: 32, borderRadius: 16, backgroundColor: colors.accent, flexDirection: "row", gap: 8, paddingHorizontal: 12, alignItems: "center", justifyContent: "center" },
+  newButton: { height: 40, borderRadius: 20, backgroundColor: colors.accent, flexDirection: "row", gap: 8, paddingLeft: 12, paddingRight: 16, alignItems: "center", justifyContent: "center" },
   newLabel: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: colors.ink },
   title: { fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "600", color: colors.label, marginBottom: 16 },
   flex: { flex: 1, gap: 2 },

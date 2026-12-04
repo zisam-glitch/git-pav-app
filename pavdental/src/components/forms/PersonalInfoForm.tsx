@@ -6,7 +6,7 @@ import { Input } from "../input";
 import { Button } from "../button";
 import { Badge } from "../badge";
 import { FormFrame, FormSection } from "./form-frame";
-import { colors, spacing, radius } from "@/theme";
+import { colors, radius } from "@/theme";
 
 import {
   personalInfoSchema,
@@ -85,7 +85,8 @@ export function PersonalInfoForm({
       {/* Account identity (read-only) */}
       {email ? (
         <FormSection title="Account login email">
-          <View style={styles.readOnlyCard}>
+          {/* Flat read-only row with inline helper text (Wise about-yourself), no grey box. */}
+          <View style={styles.readOnly}>
             <View style={styles.emailRow}>
               <ThemedText style={styles.email} numberOfLines={1}>{email}</ThemedText>
               <Badge
@@ -207,11 +208,8 @@ export function PersonalInfoForm({
 }
 
 const styles = StyleSheet.create({
-  readOnlyCard: {
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.lg,
+  readOnly: {
     gap: 4,
-    padding: spacing.md,
   },
   emailRow: {
     alignItems: "center",
@@ -225,16 +223,20 @@ const styles = StyleSheet.create({
   fieldLabel: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: colors.label },
   choiceGroup: { gap: 8 },
   pills: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  // Wise choice chip: outlined white pill; the chosen one fills.
   genderPill: {
-    backgroundColor: colors.systemBackground,
+    backgroundColor: colors.background,
+    borderColor: colors.inputUnderline,
     borderRadius: radius.full,
+    borderWidth: 1,
     justifyContent: "center",
-    minHeight: 44,
+    minHeight: 40,
     paddingHorizontal: 16,
   },
   genderPillActive: {
     backgroundColor: colors.accent,
+    borderColor: colors.accent,
   },
-  pillText: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel, fontWeight: "500" },
+  pillText: { fontSize: 14, lineHeight: 20, color: colors.label, fontWeight: "600" },
   pillTextActive: { color: colors.onAccent, fontWeight: "700" },
 });

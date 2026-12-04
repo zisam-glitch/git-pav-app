@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { View, StyleSheet, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter, useLocalSearchParams } from "expo-router";
-import { ThemedText, Card, Button, AppIcon, DetailRow, Illustration } from "@/components";
+import { ThemedText, Button, AppIcon, DetailRow, Illustration } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import { useShallow } from "zustand/react/shallow";
 import { useBookingStore } from "@/features/booking/booking-store";
@@ -53,7 +53,7 @@ export default function BookingConfirmedScreen() {
       <View style={styles.container}>
         <View style={styles.centerBox}>
           {isConfirmed ? (
-            <Illustration name={isVideo ? "video" : "bookingConfirmed"} size={180} />
+            <Illustration name={isVideo ? "video" : "bookingConfirmed"} size={220} />
           ) : (
             <View style={[styles.checkCircle, styles.pendingCircle]}>
               <AppIcon
@@ -82,7 +82,8 @@ export default function BookingConfirmedScreen() {
             <ActivityIndicator size="large" color={colors.ink} style={styles.spinner} />
           )}
 
-          <Card elevation="flat" style={styles.summaryCard}>
+          {/* Booking details as flat label/value rows on the canvas (Wise review rows) */}
+          <View style={styles.summary}>
             <View style={styles.cardHeader}>
               <ThemedText variant="headline" style={styles.treatmentName}>
                 {service?.name ?? "Your appointment"}
@@ -94,11 +95,9 @@ export default function BookingConfirmedScreen() {
               </View>
             </View>
 
-            <View style={styles.divider} />
-
             <DetailRow label="Date and time" value={slot ? `${slot.dateFormatted} at ${slot.displayTime}` : "See your appointments"} />
             <DetailRow label="Location" value={isVideo ? "Video consultation" : clinic?.name ?? "—"} />
-          </Card>
+          </View>
         </View>
 
         <View style={styles.actions}>
@@ -125,7 +124,7 @@ const styles = StyleSheet.create({
   centerBox: {
     alignItems: "center",
     flex: 1,
-    gap: spacing.md,
+    gap: spacing.sm,
     justifyContent: "center",
   },
   checkCircle: {
@@ -143,9 +142,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
     flex: 1,
     justifyContent: "space-between",
-    paddingBottom: spacing.xxl,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xxl,
+    paddingBottom: spacing.md,
+    paddingHorizontal: spacing.gutter,
+    paddingTop: spacing.lg,
   },
   safe: {
     backgroundColor: colors.background,
@@ -158,26 +157,23 @@ const styles = StyleSheet.create({
     color: colors.secondaryLabel,
     fontSize: 16,
     lineHeight: 24,
-    paddingHorizontal: spacing.gutter,
     textAlign: "center",
   },
-  summaryCard: {
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.lg,
-    gap: spacing.sm,
-    marginTop: spacing.md,
-    padding: spacing.md,
+  summary: {
+    marginTop: spacing.lg,
     width: "100%",
   },
   cardHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+    marginBottom: spacing.xxs,
   },
   treatmentName: {
     color: colors.label,
-    fontWeight: "700",
-    fontSize: 17,
+    fontWeight: "600",
+    fontSize: 22,
+    lineHeight: 28,
     flex: 1,
   },
   statusPill: {
@@ -191,10 +187,5 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     fontSize: 11,
   },
-  divider: {
-    backgroundColor: colors.separator,
-    height: StyleSheet.hairlineWidth,
-    marginVertical: 4,
-  },
-  title: { color: colors.label, fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "600", textAlign: "center" },
+  title: { color: colors.label, fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "700", marginTop: spacing.md, textAlign: "center" },
 });

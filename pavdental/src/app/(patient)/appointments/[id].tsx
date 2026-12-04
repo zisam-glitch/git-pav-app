@@ -15,6 +15,8 @@ import {
   EmptyState,
   FlowHeader,
   FormLoading,
+  ListRow,
+  IconTile,
 } from "@/components";
 import { PRACTICE_CONFIG } from "@/config/practice";
 import { appointmentClinician, appointmentLocation } from "@/features/booking/appointment-labels";
@@ -171,24 +173,36 @@ export default function AppointmentDetailScreen() {
           ) : null}
         </View>
 
+        {/* Visit actions: Wise flat rows (outlined circle, title, chevron) */}
         {!isCancelled && !isPast ? (
-          <View style={styles.contactActions}>
+          <View style={styles.actionRows}>
             {directionsUrl(booking.clinic) ? (
-              <Button
+              <ListRow
+                inset="flush"
                 title="Get directions"
-                variant="secondary"
-                size="md"
-                style={styles.footerBtn}
+                left={<IconTile icon="navigation" />}
+                chevron
                 onPress={() => Linking.openURL(directionsUrl(booking.clinic) as string).catch(() => {})}
               />
             ) : null}
-            <Button
+            <ListRow
+              inset="flush"
               title="Call the practice"
-              variant="secondary"
-              size="md"
-              style={styles.footerBtn}
+              left={<IconTile icon="phone" />}
+              chevron
               onPress={() => Linking.openURL(PRACTICE_CONFIG.telUrl).catch(() => {})}
             />
+            {rescheduleOffer === "allowed" ? (
+              <ListRow
+                inset="flush"
+                title="Reschedule"
+                left={<IconTile icon="calendar" />}
+                chevron
+                onPress={() =>
+                  router.push({ pathname: "/(patient)/appointments/reschedule" as never, params: { appointmentId: booking.id } })
+                }
+              />
+            ) : null}
           </View>
         ) : null}
 
@@ -288,28 +302,15 @@ export default function AppointmentDetailScreen() {
             onPress={() => router.push("/(patient)/booking/service-catalog" as never)}
           />
         ) : (
-          <>
-            {rescheduleOffer === "allowed" ? (
-              <Button
-                title="Reschedule"
-                variant="secondary"
-                size="lg"
-                style={styles.footerBtn}
-                onPress={() =>
-                  router.push({ pathname: "/(patient)/appointments/reschedule" as never, params: { appointmentId: booking.id } })
-                }
-              />
-            ) : null}
-            <Button
-              testID="appointment-cancel"
-              title="Cancel"
-              variant="destructive"
-              size="lg"
-              style={styles.footerBtn}
-              loading={cancelMutation.isPending}
-              onPress={() => setConfirmCancel(true)}
-            />
-          </>
+          <Button
+            testID="appointment-cancel"
+            title="Cancel"
+            variant="destructive"
+            size="lg"
+            style={styles.footerBtn}
+            loading={cancelMutation.isPending}
+            onPress={() => setConfirmCancel(true)}
+          />
         )}
       </View>
 
@@ -329,10 +330,8 @@ export default function AppointmentDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  contactActions: {
-    flexDirection: "row",
-    gap: spacing.sm,
-  },
+  // Wise review rows: flush to the gutter, no card, 72pt each
+  actionRows: { marginTop: spacing.xs },
   videoActions: {
     gap: spacing.xs,
     marginTop: spacing.sm,

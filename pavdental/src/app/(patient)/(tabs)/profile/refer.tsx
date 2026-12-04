@@ -1,7 +1,8 @@
 import { ukDateLabel } from "@/features/booking/uk-time";
-import { View, StyleSheet, Share } from "react-native";
-import { ThemedText, Card, Button, Badge, QueryState, FormFrame, FormSection } from "@/components";
-import { colors, spacing } from "@/theme";
+import { useEffect, useState } from "react";
+import { Clipboard, Pressable, View, StyleSheet, Share } from "react-native";
+import { ThemedText, Card, Button, Badge, Illustration, QueryState, FormFrame, FormSection } from "@/components";
+import { colors, radius, spacing } from "@/theme";
 import {
   useReferrals,
   formatPounds,
@@ -18,9 +19,36 @@ const dateLabel = (iso: string | null) =>
 
 export default function ReferScreen() {
   const query = useReferrals();
+  const [copied, setCopied] = useState(false);
+  const shareCode = query.data?.code;
+
+  const copyCode = (code: string) => {
+    // Core Clipboard is deprecated in favour of a native module the app
+    // doesn't ship yet; it still works and needs no new dependency.
+    Clipboard.setString(code);
+    setCopied(true);
+  };
+
+  // "Copied" reverts after two seconds; cleared if the screen closes first.
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
 
   return (
-    <FormFrame title="Refer a friend">
+    <FormFrame
+      title="Refer a friend"
+      footer={
+        shareCode ? (
+          <Button
+            title="Share your code"
+            size="lg"
+            onPress={() => Share.share({ message: referralShareMessage(shareCode) }).catch(() => {})}
+          />
+        ) : undefined
+      }
+    >
       <QueryState
         isLoading={query.isLoading}
         isError={query.isError}
@@ -32,20 +60,33 @@ export default function ReferScreen() {
       >
         {(data: ReferralSummary) => (
           <View style={styles.stack}>
-            <Card style={styles.card}>
-              <ThemedText style={styles.label}>Your code</ThemedText>
-              <ThemedText variant="largeTitle" style={styles.code} selectable accessibilityLabel={`Your code is ${data.code.split("").join(" ")}`}>
-                {data.code}
-              </ThemedText>
-              <ThemedText variant="subhead" style={styles.muted}>
+            {/* Wise invite: a forest panel holding the code in an outlined
+                field with a Copy pill, then the art and the offer on white. */}
+            <View style={styles.panel}>
+              <ThemedText style={styles.panelLabel}>Your code</ThemedText>
+              <View style={styles.codeField}>
+                <ThemedText style={styles.panelCode} selectable numberOfLines={1} accessibilityLabel={`Your code is ${data.code.split("").join(" ")}`}>
+                  {data.code}
+                </ThemedText>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Copy your code"
+                  hitSlop={6}
+                  onPress={() => copyCode(data.code)}
+                  style={({ pressed }) => [styles.copyPill, pressed && styles.pressed]}
+                >
+                  <ThemedText style={styles.copyText}>{copied ? "Copied" : "Copy"}</ThemedText>
+                </Pressable>
+              </View>
+            </View>
+
+            <View style={styles.offer}>
+              <Illustration name="messages" size={160} />
+              <ThemedText variant="subhead" style={[styles.muted, styles.offerText]}>
                 When a friend signs up with this code and has a visit over {formatPounds(data.minVisitPence)}, you get{" "}
                 {formatPounds(data.voucherPence)} off your next bill at the practice.
               </ThemedText>
-              <Button
-                title="Share your code"
-                onPress={() => Share.share({ message: referralShareMessage(data.code) }).catch(() => {})}
-              />
-            </Card>
+            </View>
 
             <Card style={styles.card}>
               <ThemedText accessibilityRole="header" style={styles.sectionTitle}>How it works</ThemedText>
@@ -126,5 +167,40 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     marginTop: 24,
   },
-  label: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: colors.secondaryLabel },
+  panel: {
+    backgroundColor: colors.ink,
+    borderRadius: radius.xl,
+    gap: spacing.xs,
+    padding: spacing.lg,
+  },
+  panelLabel: { color: colors.onInk, fontSize: 14, fontWeight: "600", lineHeight: 20 },
+  codeField: {
+    alignItems: "center",
+    borderColor: colors.accentSubtle,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    flexDirection: "row",
+    gap: spacing.sm,
+    minHeight: 48,
+    paddingLeft: spacing.sm,
+    paddingRight: spacing.xxs + 2,
+    paddingVertical: spacing.xxs + 2,
+  },
+  panelCode: { color: colors.accent, flex: 1, fontSize: 20, fontWeight: "600", letterSpacing: 2, lineHeight: 28 },
+  copyPill: {
+    alignItems: "center",
+    backgroundColor: colors.accent,
+    borderRadius: radius.full,
+    justifyContent: "center",
+    minHeight: 36,
+    paddingHorizontal: spacing.md,
+  },
+  copyText: { color: colors.onAccent, fontSize: 14, fontWeight: "600", lineHeight: 20 },
+  pressed: { opacity: 0.7 },
+  offer: {
+    alignItems: "center",
+    gap: spacing.md,
+    paddingVertical: spacing.xs,
+  },
+  offerText: { textAlign: "center" },
 });

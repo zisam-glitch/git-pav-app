@@ -8,7 +8,7 @@ import { PasswordChangeForm, PasswordChangeFormData } from "@/components/forms/P
 import { useBiometrics } from "@/features/security/biometric-hooks";
 import { useCurrentUser } from "@/features/auth/auth-store";
 import { useChangePasswordMutation, useResendVerificationMutation } from "@/features/account/account-hooks";
-import { colors, spacing, radius } from "@/theme";
+import { colors, spacing } from "@/theme";
 import { TwoStepCard } from "@/features/security/two-step-card";
 
 export default function SecurityScreen() {
@@ -91,7 +91,7 @@ export default function SecurityScreen() {
           value={isBiometricLockEnabled}
           onValueChange={handleToggleBiometric}
           disabled={!isSupported || !isEnrolled}
-          icon={<AppIcon name="lock" size={18} color={colors.label} />}
+          icon={<AppIcon name="lock" size={24} color={colors.label} />}
         />
       </FormSection>
 
@@ -103,7 +103,7 @@ export default function SecurityScreen() {
             title="Change account password"
             subtitle="Update your master security password"
             left={<IconTile icon="key" />}
-            right={<AppIcon name="chevronRight" size={16} color={colors.tertiaryLabel} />}
+            right={<AppIcon name="chevronRight" size={20} color={colors.secondaryLabel} />}
             onPress={() => setPasswordModalVisible(true)}
           />
           <ListRow
@@ -111,21 +111,20 @@ export default function SecurityScreen() {
             title="Active logged-in sessions"
             subtitle="View devices and sign out other sessions"
             left={<IconTile icon="smartphone" />}
-            right={<AppIcon name="chevronRight" size={16} color={colors.tertiaryLabel} />}
+            right={<AppIcon name="chevronRight" size={20} color={colors.secondaryLabel} />}
             onPress={() => router.push("/(patient)/(tabs)/profile/sessions" as never)}
           />
+          {/* Two-step sign-in: a flat row with a switch, like the rows above */}
+          <TwoStepCard />
         </View>
       </FormSection>
 
-      {/* Two-step sign-in */}
-      <View style={styles.twoStep}>
-        <TwoStepCard />
-      </View>
-
       {/* Email Verification Status */}
       <FormSection title="Verified identity">
-        <View style={styles.verifyCard}>
+        {/* Flat row like the others: outlined circle, email, status, badge */}
+        <View style={styles.verify}>
           <View style={styles.verifyRow}>
+            <IconTile icon="mail" />
             <View style={styles.verifyInfo}>
               <ThemedText style={styles.verifyEmail} numberOfLines={1}>{user?.email}</ThemedText>
               <ThemedText style={styles.verifySub}>
@@ -138,13 +137,15 @@ export default function SecurityScreen() {
             />
           </View>
           {!user?.emailVerified && (
-            <Button
-              title={resendVerification.isPending ? "Sending..." : "Resend verification email"}
-              variant="secondary"
-              size="sm"
-              onPress={handleResendEmail}
-              disabled={resendVerification.isPending}
-            />
+            <View style={styles.verifyAction}>
+              <Button
+                title={resendVerification.isPending ? "Sending..." : "Resend verification email"}
+                variant="secondary"
+                size="sm"
+                onPress={handleResendEmail}
+                disabled={resendVerification.isPending}
+              />
+            </View>
           )}
         </View>
       </FormSection>
@@ -157,7 +158,7 @@ export default function SecurityScreen() {
             title="Consent & data usage"
             subtitle="Signed GDPR records & retention disclosures"
             left={<IconTile icon="fileText" />}
-            right={<AppIcon name="chevronRight" size={16} color={colors.tertiaryLabel} />}
+            right={<AppIcon name="chevronRight" size={20} color={colors.secondaryLabel} />}
             onPress={() => router.push("/(patient)/(tabs)/profile/consent" as never)}
           />
         </View>
@@ -181,14 +182,11 @@ export default function SecurityScreen() {
 }
 
 const styles = StyleSheet.create({
-  twoStep: { marginTop: 32 },
-  verifyCard: {
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.lg,
-    gap: spacing.sm,
-    padding: spacing.md,
+  verify: {
+    gap: spacing.xs,
   },
-  verifyEmail: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.label },
+  verifyAction: { alignItems: "flex-start", paddingLeft: 64 },
+  verifyEmail: { fontSize: 16, lineHeight: 24, fontWeight: "600", color: colors.label },
   verifyInfo: {
     flex: 1,
     gap: 2,
@@ -196,8 +194,8 @@ const styles = StyleSheet.create({
   verifyRow: {
     alignItems: "center",
     flexDirection: "row",
-    gap: 12,
-    justifyContent: "space-between",
+    gap: spacing.md,
+    minHeight: 72,
   },
   verifySub: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
 });

@@ -325,35 +325,41 @@ const styles = StyleSheet.create({
   content: {
     gap: spacing.md,
     paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.md,
+    paddingVertical: spacing.sm,
     paddingBottom: spacing.xxxl,
   },
+  // Day strip on the white canvas: Wise outlined 40pt pills, ink when selected
   dateBar: {
-    backgroundColor: colors.systemBackground,
-    borderBottomColor: colors.separator,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    backgroundColor: colors.background,
   },
   datePill: {
-    backgroundColor: colors.systemBackground,
+    alignItems: "center",
+    backgroundColor: colors.background,
+    borderColor: colors.separator,
     borderRadius: radius.full,
-    paddingHorizontal: spacing.gutter,
-    paddingVertical: 10,
+    borderWidth: 1,
+    justifyContent: "center",
+    minHeight: 40,
+    paddingHorizontal: spacing.md,
   },
   datePillActive: {
-    backgroundColor: colors.accent,
+    backgroundColor: colors.ink,
+    borderColor: colors.ink,
   },
   dateScroll: {
     alignItems: "center",
     gap: spacing.xs,
     paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing.xs,
   },
   dateText: {
     color: colors.label,
+    fontSize: 14,
+    lineHeight: 20,
     fontWeight: "600",
   },
   dateTextActive: {
-    color: colors.onAccent,
+    color: colors.onInk,
   },
   footerBar: {
     backgroundColor: colors.background,
@@ -371,27 +377,31 @@ const styles = StyleSheet.create({
   slotGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: spacing.sm,
+    gap: spacing.xs,
   },
+  // Time options: Wise outlined pills (1px separator, white), ink when selected
   slotItem: {
     alignItems: "center",
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.lg,
+    backgroundColor: colors.background,
+    borderColor: colors.separator,
+    borderRadius: radius.full,
+    borderWidth: 1,
     justifyContent: "center",
-    paddingVertical: spacing.md,
-    width: "31%",
+    minHeight: 44,
+    width: "31.5%",
   },
   slotItemSelected: {
-    backgroundColor: colors.accent,
-    borderColor: colors.accent,
+    backgroundColor: colors.ink,
+    borderColor: colors.ink,
   },
   slotTime: {
     color: colors.label,
+    fontSize: 16,
+    lineHeight: 24,
     fontWeight: "600",
   },
   slotTimeSelected: {
-    color: colors.onAccent,
-    fontWeight: "700",
+    color: colors.onInk,
   },
   topNav: {
     paddingHorizontal: spacing.gutter,

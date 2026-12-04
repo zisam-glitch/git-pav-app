@@ -4,7 +4,7 @@ import { useRouter } from "expo-router";
 import * as Haptics from "expo-haptics";
 import { ThemedText, Card, Button, Input, AppIcon, FormFrame, FormSection } from "@/components";
 import { useDeleteAccountMutation } from "@/features/account/account-hooks";
-import { colors, spacing, radius } from "@/theme";
+import { colors, spacing } from "@/theme";
 
 export default function DeleteAccountScreen() {
   const router = useRouter();
@@ -92,15 +92,16 @@ export default function DeleteAccountScreen() {
         </View>
       }
     >
-      {/* Warning Banner */}
-      <View style={styles.warningCard}>
-        <AppIcon name="alert" size={24} color={colors.danger} />
-        <View style={styles.warningTextWrap}>
+      {/* Flat like Wise's review screens: one notice line in the danger
+          colour, then the details as a lede. No red panel. */}
+      <View style={styles.notice}>
+        <View style={styles.noticeLine}>
+          <AppIcon name="alert" size={20} color={colors.danger} />
           <ThemedText style={styles.warningTitle}>Irreversible account closure</ThemedText>
-          <ThemedText style={styles.warningSub}>
-            You'll be signed out on every device straight away. Please cancel any upcoming appointments first. We then erase your personal details within one month.
-          </ThemedText>
         </View>
+        <ThemedText style={styles.warningSub}>
+          You'll be signed out on every device straight away. Please cancel any upcoming appointments first. We then erase your personal details within one month.
+        </ThemedText>
       </View>
 
       {/* Statutory Retention Notice */}
@@ -157,21 +158,17 @@ const styles = StyleSheet.create({
     padding: 0,
   },
   retentionText: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
-  warningCard: {
-    marginTop: 24,
-    backgroundColor: colors.dangerSubtle,
-    borderColor: colors.danger,
-    borderRadius: radius.lg,
-    borderWidth: 1,
+  notice: {
+    gap: spacing.xs,
+    marginTop: spacing.xs,
+  },
+  noticeLine: {
+    alignItems: "center",
     flexDirection: "row",
-    gap: spacing.sm,
-    padding: spacing.md,
+    gap: spacing.xs,
   },
-  warningSub: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
-  warningTextWrap: {
-    flex: 1,
-    gap: 2,
-  },
-  warningTitle: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.danger },
+  // Wise lede 16/24.
+  warningSub: { fontSize: 16, lineHeight: 24, color: colors.secondaryLabel },
+  warningTitle: { fontSize: 16, lineHeight: 24, fontWeight: "600", color: colors.danger },
 });
 

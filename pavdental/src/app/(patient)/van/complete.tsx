@@ -2,8 +2,8 @@ import { View, StyleSheet, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
-import { ThemedText, Card, Button, AppIcon } from "@/components";
-import { colors, spacing, radius } from "@/theme";
+import { ThemedText, Card, Button, AppIcon, Illustration } from "@/components";
+import { colors, spacing } from "@/theme";
 import { fetchVanRequest, fetchActiveVanRequest } from "@/features/van/van-api";
 import { formatGbp } from "@/lib/money";
 
@@ -30,13 +30,12 @@ export default function VanCompleteScreen() {
       <View style={styles.container}>
         <ScrollView contentContainerStyle={styles.content}>
           <View style={styles.centerHeader}>
-            <View style={styles.checkCircle}>
-              <AppIcon name="checkCircle" size={36} color={colors.success} />
-            </View>
-            <ThemedText variant="largeTitle" style={styles.title}>
+            {/* Wise success: a large illustration in the top half, then a big centred headline. */}
+            <Illustration name="bookingConfirmed" size={220} style={styles.art} />
+            <ThemedText variant="largeTitle" accessibilityRole="header" style={styles.title}>
               Van visit complete!
             </ThemedText>
-            <ThemedText variant="subhead" style={styles.subtitle}>
+            <ThemedText style={styles.subtitle}>
               Thank you for choosing Pav Dental. Your van visit has finished.
             </ThemedText>
           </View>
@@ -63,7 +62,7 @@ export default function VanCompleteScreen() {
             <ThemedText accessibilityRole="header" style={styles.cardTitle}>
               Post-care & records
             </ThemedText>
-            <ThemedText variant="caption" style={styles.sub}>
+            <ThemedText variant="footnote" style={styles.sub}>
               Your clinician's notes from today will appear in your Records tab once they've been written up.
             </ThemedText>
           </Card>
@@ -103,19 +102,13 @@ const styles = StyleSheet.create({
     letterSpacing: -0.3,
     fontWeight: "600",
   },
+  art: {
+    marginBottom: spacing.lg,
+  },
   centerHeader: {
     alignItems: "center",
     gap: spacing.xs,
-    marginTop: spacing.md,
-  },
-  checkCircle: {
-    alignItems: "center",
-    backgroundColor: colors.inkSubtle,
-    borderRadius: radius.full,
-    height: 80,
-    justifyContent: "center",
-    marginBottom: spacing.xs,
-    width: 80,
+    marginTop: spacing.xl,
   },
   container: {
     flex: 1,
@@ -143,16 +136,20 @@ const styles = StyleSheet.create({
   },
   sub: {
     color: colors.secondaryLabel,
-    lineHeight: 18,
   },
   subtitle: {
     color: colors.secondaryLabel,
-    lineHeight: 20,
+    fontSize: 16,
+    lineHeight: 24,
     paddingHorizontal: spacing.gutter,
     textAlign: "center",
   },
+  // Wise success headline: 32/38 and up, centred.
   title: {
     color: colors.label,
+    fontSize: 32,
+    letterSpacing: -0.8,
+    lineHeight: 38,
     textAlign: "center",
   },
   treatmentRow: {

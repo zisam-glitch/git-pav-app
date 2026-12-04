@@ -1,6 +1,7 @@
 import { ukDateLabel } from "@/features/booking/uk-time";
 import { View, StyleSheet, Alert } from "react-native";
-import { ThemedText, Card, Badge, Button, AppIcon, FormFrame, FormLoadError, FormLoading, FormSection } from "@/components";
+import type { ReactNode } from "react";
+import { ThemedText, Badge, Button, AppIcon, IconTile, FormFrame, FormLoadError, FormLoading, FormSection, type AppIconName } from "@/components";
 import {
   useCurrentConsents,
   useConsentHistory,
@@ -9,6 +10,16 @@ import {
 } from "@/features/account/account-hooks";
 import { consentLabel } from "@/features/account/consents";
 import { colors, spacing, radius } from "@/theme";
+
+// A Wise chevron-rows style row: 48pt outlined circle icon, then the content.
+function ConsentRow({ icon, children }: { icon: AppIconName; children: ReactNode }) {
+  return (
+    <View style={styles.row}>
+      <IconTile icon={icon} />
+      <View style={styles.rowBody}>{children}</View>
+    </View>
+  );
+}
 
 export default function ConsentScreen() {
   const currentConsentsQuery = useCurrentConsents();
@@ -106,7 +117,7 @@ export default function ConsentScreen() {
       {/* Consents List */}
       <FormSection title="Active consent records">
 
-        <Card style={styles.card}>
+        <ConsentRow icon="shieldCheck">
           <View style={styles.cardHeader}>
             <ThemedText variant="headline" style={styles.cardTitle}>
               Special category health data
@@ -124,9 +135,9 @@ export default function ConsentScreen() {
               Signed: {formatDate(healthDataConsent?.grantedAt)}
             </ThemedText>
           </View>
-        </Card>
+        </ConsentRow>
 
-        <Card style={styles.card}>
+        <ConsentRow icon="stethoscope">
           <View style={styles.cardHeader}>
             <ThemedText variant="headline" style={styles.cardTitle}>
               Clinical treatment & examination
@@ -144,9 +155,9 @@ export default function ConsentScreen() {
               Signed: {formatDate(treatmentConsent?.grantedAt)}
             </ThemedText>
           </View>
-        </Card>
+        </ConsentRow>
 
-        <Card style={styles.card}>
+        <ConsentRow icon="bell">
           <View style={styles.cardHeader}>
             <ThemedText variant="headline" style={styles.cardTitle}>
               Recall & preventive reminders
@@ -171,13 +182,14 @@ export default function ConsentScreen() {
             size="sm"
             loading={isUpdatingMarketing}
             onPress={handleToggleMarketingConsent}
+            style={styles.rowAction}
           />
-        </Card>
+        </ConsentRow>
       </FormSection>
 
       {/* Consent history */}
       <FormSection title="Consent history">
-        <Card style={styles.card}>
+        <ConsentRow icon="history">
           {history === null ? (
             <ThemedText variant="caption" style={styles.cardDesc}>
               Your consent history couldn't be loaded.
@@ -199,22 +211,22 @@ export default function ConsentScreen() {
               </View>
             ))
           )}
-        </Card>
+        </ConsentRow>
       </FormSection>
 
       {/* Retention Policy */}
       <FormSection title="How long we keep records">
-        <Card style={styles.card}>
+        <ConsentRow icon="clock">
           <ThemedText variant="headline">How long records are stored</ThemedText>
           <ThemedText variant="caption" style={styles.cardDesc}>
             We must keep dental records for a period after your last treatment. Our privacy notice sets out how long; the draft periods are being reviewed by our legal adviser.
           </ThemedText>
-        </Card>
+        </ConsentRow>
       </FormSection>
 
       {/* Export Archive */}
       <FormSection title="Right of access (SAR)">
-        <Card style={styles.card}>
+        <ConsentRow icon="download">
           <ThemedText variant="headline">Export your dental records</ThemedText>
           <ThemedText variant="caption" style={styles.cardDesc}>
             Receive an authenticated data export bundle containing your treatment plans, tooth chart history, and signed consents, securely saved in Documents.
@@ -222,10 +234,12 @@ export default function ConsentScreen() {
           <Button
             title={isExporting ? "Preparing your data..." : "Download my data"}
             variant="secondary"
+            size="sm"
             onPress={handleExportData}
+            style={styles.rowAction}
             disabled={isExporting}
           />
-        </Card>
+        </ConsentRow>
       </FormSection>
     </FormFrame>
   );
@@ -253,16 +267,25 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 2,
   },
-  card: {
-    gap: spacing.sm,
-    backgroundColor: "transparent",
-    borderRadius: 0,
-    padding: 0,
+  row: {
+    alignItems: "flex-start",
+    flexDirection: "row",
+    gap: spacing.md,
     paddingVertical: spacing.sm,
+  },
+  rowBody: {
+    flex: 1,
+    gap: spacing.xs,
+    // Centre a one-line title on the 48pt circle.
+    paddingTop: spacing.sm,
+  },
+  rowAction: {
+    alignSelf: "flex-start",
   },
   cardDesc: {
     color: colors.secondaryLabel,
-    lineHeight: 18,
+    fontSize: 14,
+    lineHeight: 20,
   },
   cardHeader: {
     alignItems: "center",

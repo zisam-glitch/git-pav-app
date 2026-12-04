@@ -97,9 +97,11 @@ export default function IntraoralPhotosScreen() {
         </View>
 
         {/* Tip Banner */}
+        {/* Plain helper line with an icon, as Wise sets its upload hint: no panel. */}
         <View style={styles.tipBox}>
-          <ThemedText variant="caption" style={styles.tipText}>
-            <ThemedText variant="caption" style={styles.tipBold}>
+          <AppIcon name="sun" size={20} color={colors.secondaryLabel} />
+          <ThemedText variant="footnote" style={styles.tipText}>
+            <ThemedText variant="footnote" style={styles.tipBold}>
               Tip:
             </ThemedText>{' '}
             Use your smartphone's camera flash or stand near natural window light.
@@ -115,26 +117,26 @@ export default function IntraoralPhotosScreen() {
               accessibilityState={{ checked: slot.isCaptured }}
               key={slot.id}
               onPress={() => toggleCapture(slot.id)}
-              style={[styles.slotCard, slot.isCaptured && styles.slotCardCaptured]}
+              style={styles.slotCard}
             >
               <View style={styles.thumbnailBox}>
                 {slot.uri ? (
                   <Image source={{ uri: slot.uri }} style={styles.thumbnailImage} contentFit="cover" accessible={false} />
                 ) : (
-                  <AppIcon name="plus" size={22} color={colors.ink} />
+                  <AppIcon name="plus" size={24} color={colors.label} />
                 )}
               </View>
               <View style={styles.slotInfo}>
                 <ThemedText variant="headline" style={styles.slotLabel}>
                   {slot.label}
                 </ThemedText>
-                <ThemedText variant="caption" style={styles.slotDesc}>
+                <ThemedText variant="footnote" style={styles.slotDesc}>
                   {slot.description}
                 </ThemedText>
               </View>
               <View style={styles.statusBox}>
                 <ThemedText
-                  variant="caption"
+                  variant="footnote"
                   style={slot.isCaptured ? styles.statusDone : styles.statusPending}
                 >
                   {slot.isCaptured ? 'Change' : 'Tap to add'}
@@ -196,14 +198,11 @@ const styles = StyleSheet.create({
     padding: 0,
     paddingHorizontal: 0,
     paddingVertical: 12,
-  },
-  slotCardCaptured: {
-    backgroundColor: colors.inkSubtle,
-    borderColor: colors.ink,
+    // Wise flat row: 72pt minimum, no fill.
+    minHeight: 72,
   },
   slotDesc: {
     color: colors.secondaryLabel,
-    lineHeight: 16,
   },
   slotInfo: {
     flex: 1,
@@ -211,9 +210,10 @@ const styles = StyleSheet.create({
   },
   slotLabel: {
     color: colors.label,
+    lineHeight: 24,
   },
   slotList: {
-    gap: spacing.sm,
+    gap: 0,
   },
   statusBox: {
     alignItems: 'flex-end',
@@ -230,10 +230,13 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 24,
   },
+  // Wise 48pt outlined circle (1px separator) holding a 24pt icon.
   thumbnailBox: {
     alignItems: 'center',
-    backgroundColor: colors.inkSubtle,
-    borderRadius: radius.md,
+    backgroundColor: colors.background,
+    borderColor: colors.separator,
+    borderWidth: 1,
+    borderRadius: radius.full,
     height: 48,
     justifyContent: 'center',
     overflow: 'hidden',
@@ -244,16 +247,17 @@ const styles = StyleSheet.create({
     width: 48,
   },
   tipBold: {
-    color: colors.info,
-    fontWeight: '700',
+    color: colors.label,
+    fontWeight: '600',
   },
   tipBox: {
-    backgroundColor: colors.infoSubtle,
-    borderRadius: radius.sm,
-    padding: spacing.sm,
+    alignItems: 'flex-start',
+    flexDirection: 'row',
+    gap: spacing.sm,
   },
   tipText: {
-    color: colors.info,
+    color: colors.secondaryLabel,
+    flex: 1,
   },
   title: {
     color: colors.label,

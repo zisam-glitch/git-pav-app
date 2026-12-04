@@ -2,7 +2,7 @@ import { formatGbp } from "@/lib/money";
 import { View, StyleSheet, ScrollView } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ThemedText, Card, Button, AppIcon } from "@/components";
+import { ThemedText, Card, Button, AppIcon, Illustration } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import { useAppointment } from "@/features/hooks/use-dental-api";
 import { REFUND_TIMING } from "@/features/booking/cancellation-policy";
@@ -28,10 +28,9 @@ export default function CancelledAppointmentScreen() {
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
       <ScrollView contentContainerStyle={styles.content}>
+        {/* Wise success-white: large art near the top half, big bold headline, lede */}
         <View style={styles.hero}>
-          <View style={styles.markTile}>
-            <AppIcon name="close" size={28} color={colors.danger} />
-          </View>
+          <Illustration name="appointments" size={220} />
           <ThemedText accessibilityRole="header" style={styles.title}>
             Appointment cancelled
           </ThemedText>
@@ -59,22 +58,22 @@ export default function CancelledAppointmentScreen() {
             </ThemedText>
           </Card>
         ) : null}
-
-        <View style={styles.nextSection}>
-          <ThemedText accessibilityRole="header" style={styles.nextTitle}>What next?</ThemedText>
-          <Button
-            title="Book this again"
-            size="lg"
-            onPress={() => router.push("/(patient)/booking/service-catalog" as never)}
-          />
-          <Button
-            title="Back to my bookings"
-            variant="ghost"
-            size="sm"
-            onPress={() => router.replace("/(patient)/(tabs)/appointments" as never)}
-          />
-        </View>
       </ScrollView>
+
+      {/* One full-width pill at the bottom, link below (Wise "Got it") */}
+      <View style={[styles.footer, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
+        <Button
+          title="Book this again"
+          size="lg"
+          onPress={() => router.push("/(patient)/booking/service-catalog" as never)}
+        />
+        <Button
+          title="Back to my bookings"
+          variant="ghost"
+          size="sm"
+          onPress={() => router.replace("/(patient)/(tabs)/appointments" as never)}
+        />
+      </View>
     </View>
   );
 }
@@ -85,32 +84,25 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
+    flexGrow: 1,
     gap: spacing.lg,
+    justifyContent: "center",
     paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.md,
-    paddingBottom: spacing.xxl,
+    paddingVertical: spacing.lg,
+  },
+  footer: {
+    gap: spacing.xs,
+    paddingHorizontal: spacing.gutter,
+    paddingTop: spacing.sm,
   },
   hero: {
     alignItems: "center",
-    gap: spacing.xs,
-    paddingVertical: spacing.lg,
-  },
-  markTile: {
-    alignItems: "center",
-    backgroundColor: colors.dangerSubtle,
-    borderRadius: radius.full,
-    height: 64,
-    justifyContent: "center",
-    marginBottom: spacing.xxs,
-    width: 64,
+    gap: spacing.sm,
   },
   muted: { color: colors.secondaryLabel, fontSize: 14, lineHeight: 20 },
-  nextTitle: { fontSize: 22, lineHeight: 28, letterSpacing: -0.3, fontWeight: "600", color: colors.label },
-  nextSection: {
-    gap: spacing.xs,
-  },
   refundCard: {
     backgroundColor: colors.systemBackground,
+    borderRadius: radius.lg,
     gap: spacing.xxs,
     padding: spacing.md,
   },
@@ -121,5 +113,5 @@ const styles = StyleSheet.create({
   },
   refundTitle: { color: colors.label, fontSize: 16, lineHeight: 22, fontWeight: "600" },
   subtitle: { color: colors.secondaryLabel, fontSize: 16, lineHeight: 24, textAlign: "center" },
-  title: { color: colors.label, fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "600", textAlign: "center" },
+  title: { color: colors.label, fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "700", marginTop: spacing.md, textAlign: "center" },
 });

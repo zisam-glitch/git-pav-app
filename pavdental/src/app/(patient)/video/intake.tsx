@@ -7,7 +7,7 @@ import {
   Switch,
 } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
-import { ThemedText, Input, Button, Card } from "@/components";
+import { AppIcon, ThemedText, Input, Button } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import { useVideoTriageDraft, useSaveVideoTriageDraftMutation } from "@/features/video/use-video-queries";
 import { DURATIONS, answersFromDraft, draftBody, hasAnswers } from "@/features/video/triage-draft";
@@ -204,12 +204,16 @@ export default function VideoIntakeScreen() {
         </View>
 
         {/* What the visit is. There is no recording, so there is nothing to agree to (decision 4). */}
-        <Card style={styles.consentCard}>
-          <ThemedText variant="headline">Your video visit is not recorded</ThemedText>
-          <ThemedText variant="caption" style={styles.sub}>
-            It is a live call between you and your dentist. Your dentist will see the answers and photos you send here.
-          </ThemedText>
-        </Card>
+        {/* One inline notice, as Wise "Email us" sets its topic line: icon, then text, no panel. */}
+        <View style={styles.notice}>
+          <AppIcon name="video" size={24} color={colors.label} />
+          <View style={styles.noticeText}>
+            <ThemedText variant="headline">Your video visit is not recorded</ThemedText>
+            <ThemedText variant="footnote" style={styles.sub}>
+              It is a live call between you and your dentist. Your dentist will see the answers and photos you send here.
+            </ThemedText>
+          </View>
+        </View>
       </ScrollView>
 
       {/* Footer */}
@@ -233,9 +237,15 @@ const styles = StyleSheet.create({
     letterSpacing: -0.3,
     fontWeight: "600",
   },
-  consentCard: {
-    backgroundColor: colors.systemBackground,
-    padding: spacing.md,
+  notice: {
+    alignItems: "flex-start",
+    flexDirection: "row",
+    gap: spacing.md,
+    paddingHorizontal: spacing.md,
+  },
+  noticeText: {
+    flex: 1,
+    gap: 2,
   },
   container: {
     backgroundColor: colors.background,
@@ -247,29 +257,35 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     paddingBottom: spacing.xxl,
   },
+  // Wise selectable options: outlined 40pt pills, white fill; selected is ink with white text.
   durationItem: {
     alignItems: "center",
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.md,
-    flex: 1,
+    backgroundColor: colors.background,
+    borderColor: colors.inputUnderline,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    height: 40,
     justifyContent: "center",
-    paddingHorizontal: spacing.xs,
-    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
   },
   durationItemActive: {
-    backgroundColor: colors.accent,
+    backgroundColor: colors.ink,
+    borderColor: colors.ink,
   },
   durationList: {
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: spacing.xs,
+    marginTop: spacing.xs,
   },
   durationText: {
-    color: colors.secondaryLabel,
-    textAlign: "center",
+    color: colors.label,
+    fontSize: 14,
+    fontWeight: "600",
+    lineHeight: 20,
   },
   durationTextActive: {
-    color: colors.onAccent,
-    fontWeight: "700",
+    color: colors.onInk,
   },
   errorBox: {
     backgroundColor: colors.dangerSubtle,
@@ -289,17 +305,22 @@ const styles = StyleSheet.create({
   },
   painPill: {
     alignItems: "center",
-    backgroundColor: colors.inkSubtle,
-    borderRadius: radius.sm,
-    height: 36,
+    backgroundColor: colors.background,
+    borderColor: colors.inputUnderline,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    flex: 1,
+    height: 32,
     justifyContent: "center",
-    width: 30,
+    maxWidth: 32,
   },
   painPillSelected: {
-    backgroundColor: colors.accent,
+    backgroundColor: colors.ink,
+    borderColor: colors.ink,
   },
   painRow: {
     flexDirection: "row",
+    gap: spacing.xxs,
     justifyContent: "space-between",
     marginTop: spacing.xs,
   },
@@ -308,8 +329,7 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   painTextSelected: {
-    color: colors.onAccent,
-    fontWeight: "700",
+    color: colors.onInk,
   },
   section: {
     gap: spacing.xs,
@@ -338,8 +358,12 @@ const styles = StyleSheet.create({
   textAreaContainer: {
     minHeight: 100,
   },
+  // Wise large title 32/38.
   title: {
     color: colors.label,
+    fontSize: 32,
+    letterSpacing: -0.8,
+    lineHeight: 38,
   },
 });
 

@@ -1,11 +1,10 @@
 import { useState } from "react";
-import { View, StyleSheet, ScrollView, Linking } from "react-native";
+import { View, StyleSheet, ScrollView, Linking, Pressable } from "react-native";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
   IconTile,
   ThemedText,
-  Card,
   ListRow,
   Avatar,
   AppIcon,
@@ -14,7 +13,7 @@ import {
   ConfirmSheet,
   type AppIconName,
 } from "@/components";
-import { colors, spacing, radius } from "@/theme";
+import { colors, spacing } from "@/theme";
 import { authApi } from "@/features/auth/auth-api";
 import { useAuthStore } from "@/features/auth/auth-store";
 import { LEGAL_URLS } from "@/config/legal";
@@ -174,9 +173,9 @@ export default function ProfileScreen() {
             left={<IconTile icon={row.icon} />}
             right={
               row.url ? (
-                <AppIcon name="externalLink" size={16} color={colors.tertiaryLabel} />
+                <AppIcon name="externalLink" size={20} color={colors.secondaryLabel} />
               ) : (
-                <AppIcon name="chevronRight" size={16} color={colors.tertiaryLabel} />
+                <AppIcon name="chevronRight" size={20} color={colors.secondaryLabel} />
               )
             }
             onPress={() => {
@@ -195,34 +194,34 @@ export default function ProfileScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <ScrollView contentContainerStyle={styles.content}>
-        {/* Neo Financial Top Header with Circular Close Button */}
-        <View style={styles.headerRow}>
-          <View style={styles.headerTextWrap}>
-            <ThemedText variant="largeTitle">Profile</ThemedText>
-            <ThemedText variant="subhead" style={styles.headerSub}>
-              Manage your details and preferences
-            </ThemedText>
-          </View>
+        {/* Wise settings header: round back circle on its own row, then a flat
+            avatar header (large avatar, name as the large title, detail line).
+            The whole block opens Personal information. */}
+        <View style={styles.backRow}>
           <IconButton
-            icon="close"
+            icon="arrowLeft"
             label="Close profile"
             variant="soft"
-            size={18}
             onPress={() => router.back()}
           />
         </View>
 
-        {/* Identity card — edit target is Personal Information */}
-        <Card padding="none" style={styles.identityCard}>
-          <ListRow
-            title={displayName}
-            subtitle={user?.email}
-            left={<Avatar name={displayName} size="lg" />}
-            right={<AppIcon name="chevronRight" size={16} color={colors.tertiaryLabel} />}
-            onPress={() => router.push("/(patient)/(tabs)/profile/personal-info" as never)}
-            style={styles.identityRow}
-          />
-        </Card>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Profile, ${displayName}`}
+          accessibilityHint="Opens your personal information"
+          onPress={() => router.push("/(patient)/(tabs)/profile/personal-info" as never)}
+          style={({ pressed }) => [styles.identity, pressed && styles.pressed]}
+        >
+          <Avatar name={displayName} size="lg" />
+          <ThemedText accessibilityRole="header" style={styles.name} numberOfLines={2}>
+            {displayName}
+          </ThemedText>
+          {user?.email ? (
+            <ThemedText style={styles.detail} numberOfLines={1}>{user.email}</ThemedText>
+          ) : null}
+          <ThemedText style={styles.detail}>Manage your details and preferences</ThemedText>
+        </Pressable>
 
         {groups
           // Referral codes are for patients only.
@@ -330,26 +329,34 @@ const styles = StyleSheet.create({
     gap: spacing.lg,
     paddingBottom: spacing.xxl,
     paddingHorizontal: spacing.gutter,
-    paddingTop: spacing.md,
+    paddingTop: spacing.xs,
   },
-  headerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+  // Back circle row, as FlowHeader draws it on the other profile screens.
+  backRow: {
+    alignItems: "flex-start",
+    marginBottom: -spacing.xs,
   },
-  headerTextWrap: {
+  identity: {
+    alignItems: "flex-start",
     gap: spacing.xxs,
   },
-  headerSub: {
+  pressed: {
+    opacity: 0.7,
+  },
+  // Wise large title 32/38 bold.
+  name: {
+    color: colors.label,
+    fontSize: 32,
+    fontWeight: "600",
+    letterSpacing: -0.8,
+    lineHeight: 38,
+    marginTop: spacing.sm,
+  },
+  // Wise lede 16/24 secondaryLabel.
+  detail: {
     color: colors.secondaryLabel,
-  },
-  identityCard: {
-    borderRadius: radius.lg,
-    backgroundColor: colors.systemBackground,
-    borderColor: colors.separator,
-  },
-  identityRow: {
-    paddingVertical: spacing.sm,
+    fontSize: 16,
+    lineHeight: 24,
   },
   group: {
     gap: spacing.xxs,

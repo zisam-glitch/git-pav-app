@@ -60,7 +60,7 @@ export function CameraCheck() {
 
   return (
     <View style={styles.box}>
-      <ThemedText variant="body">Camera and microphone</ThemedText>
+      <ThemedText variant="title" accessibilityRole="header">Camera and microphone</ThemedText>
       {phase === "idle" ? (
         <>
           <ThemedText variant="caption" style={styles.muted}>

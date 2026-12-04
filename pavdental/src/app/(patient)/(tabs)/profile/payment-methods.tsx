@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View, StyleSheet, Alert, Modal, ActivityIndicator, TouchableOpacity } from "react-native";
+import { View, StyleSheet, Alert, Modal, ActivityIndicator } from "react-native";
 import * as Haptics from "expo-haptics";
 import { CardField, useStripe, CardFieldInput } from "@stripe/stripe-react-native";
 import { ThemedText, Badge, Button, AppIcon, EmptyState, FormFrame, FormLoadError, FormLoading } from "@/components";
@@ -9,6 +9,7 @@ import {
   useSetDefaultPaymentMethodMutation,
 } from "@/features/account/account-hooks";
 import { accountApi } from "@/features/account/account-api";
+import { RowPill } from "@/components/settings/RowPill";
 import { colors, spacing } from "@/theme";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -168,15 +169,12 @@ export default function PaymentMethodsScreen() {
                 </View>
                 {pm.isDefault ? <Badge variant="success" label="Default" /> : null}
               </View>
+              {/* Small grey pills under the details, like Wise's row "Edit" pills */}
               <View style={styles.cardActions}>
                 {pm.isDefault ? null : (
-                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Make this card the default" onPress={() => handleSetDefault(pm.id)} style={styles.linkTarget}>
-                    <ThemedText style={styles.setDefaultText}>Make Default</ThemedText>
-                  </TouchableOpacity>
+                  <RowPill title="Make Default" accessibilityLabel="Make this card the default" onPress={() => handleSetDefault(pm.id)} />
                 )}
-                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove card" onPress={() => handleRemove(pm.id, pm.isDefault)} style={styles.linkTarget}>
-                  <ThemedText style={styles.deleteText}>Remove Card</ThemedText>
-                </TouchableOpacity>
+                <RowPill title="Remove Card" accessibilityLabel="Remove card" destructive onPress={() => handleRemove(pm.id, pm.isDefault)} />
               </View>
             </View>
           ))
@@ -250,7 +248,7 @@ export default function PaymentMethodsScreen() {
 const styles = StyleSheet.create({
   brandIconWrap: {
     alignItems: "center",
-    borderColor: "#D6D6D3",
+    borderColor: colors.separator,
     borderRadius: 24,
     borderWidth: 1,
     height: 48,
@@ -259,7 +257,8 @@ const styles = StyleSheet.create({
   },
   cardActions: {
     flexDirection: "row",
-    gap: spacing.md,
+    gap: spacing.xs,
+    paddingBottom: spacing.xs,
     paddingLeft: 64,
   },
   cardExp: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
@@ -269,18 +268,16 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   cardInfo: { flex: 1, gap: 2 },
-  cardName: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.label },
+  cardName: { fontSize: 16, lineHeight: 24, fontWeight: "600", color: colors.label },
   cardRow: { gap: 0, paddingVertical: spacing.xs },
   cardTop: {
     alignItems: "center",
     flexDirection: "row",
     gap: 16,
-    minHeight: 64,
+    minHeight: 72,
   },
   cardsList: { marginTop: 24 },
   addButton: { marginTop: spacing.md },
-  deleteText: { color: colors.danger, fontSize: 14, lineHeight: 20, fontWeight: "600" },
-  linkTarget: { minHeight: 44, justifyContent: "center" },
   loadingOverlay: {
     ...StyleSheet.absoluteFill,
     alignItems: "center",
@@ -289,6 +286,5 @@ const styles = StyleSheet.create({
   },
   modalRoot: { flex: 1 },
   modalContent: { gap: spacing.lg, marginTop: 24 },
-  setDefaultText: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "600" },
   stripeNote: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
 });

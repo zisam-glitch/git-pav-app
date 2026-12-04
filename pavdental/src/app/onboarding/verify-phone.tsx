@@ -52,8 +52,10 @@ export default function VerifyPhoneScreen() {
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
         <IconButton icon="close" label="Close phone verification" variant="soft" style={authFormStyles.control} disabled={busy} onPress={() => { Keyboard.dismiss(); router.replace('/(patient)/(tabs)/home'); }} />
-        <ThemedText variant="largeTitle" style={[authFormStyles.formTitle, styles.title]}>{sentTo ? 'We just sent you an SMS' : 'Verify your phone number'}</ThemedText>
-        <ThemedText style={styles.description}>{sentTo ? `Enter the security code we sent to ••••••${sentTo.slice(-4)}.` : 'We’ll send you a code to confirm your number.'}</ThemedText>
+        <View style={styles.heading}>
+          <ThemedText variant="largeTitle" style={[authFormStyles.formTitle, styles.title]}>{sentTo ? 'We just sent you an SMS' : 'Verify your phone number'}</ThemedText>
+          <ThemedText style={styles.description}>{sentTo ? `Enter the security code we sent to ••••••${sentTo.slice(-4)}.` : 'We’ll send you a code to confirm your number.'}</ThemedText>
+        </View>
         {sentTo ? <OtpInput variant="login" label="Phone verification code" value={code} onChange={setCode} disabled={busy} /> : <View style={styles.field}>
           <ThemedText style={styles.label}>Your phone number</ThemedText>
           <View style={styles.phoneRow}><View style={styles.country}><ThemedText>+44</ThemedText></View>
@@ -61,24 +63,28 @@ export default function VerifyPhoneScreen() {
           </View>
         </View>}
         {error && <ThemedText accessibilityRole="alert" style={styles.error}>{error}</ThemedText>}
-        <View style={styles.actions}>
-          <Button title={sentTo ? 'Verify phone number' : 'Send code'} style={authFormStyles.button} loading={busy} onPress={sentTo ? verify : send} />
-          {sentTo && <>
-            <Button title="Resend code" variant="ghost" disabled={busy} onPress={() => { if (Date.now() < resendAt) { setError('Wait a minute before requesting another code.'); return; } void send(); }} />
-            <Button title="Change phone number" variant="ghost" disabled={busy} onPress={() => { setSentTo(null); setCode(''); setError(null); }} />
-          </>}
-        </View>
+        {sentTo && <View style={styles.actions}>
+          <Button title="Resend code" variant="ghost" disabled={busy} onPress={() => { if (Date.now() < resendAt) { setError('Wait a minute before requesting another code.'); return; } void send(); }} />
+          <Button title="Change phone number" variant="ghost" disabled={busy} onPress={() => { setSentTo(null); setCode(''); setError(null); }} />
+        </View>}
       </ScrollView>
-      {keyboard.visible && <View style={styles.keyboardGap} />}
+      {/* Sticky footer, as Wise: the action sits at the bottom and rides on top of the keyboard. */}
+      <View style={[styles.footer, { paddingBottom: keyboard.bottom }, keyboard.visible && styles.footerOnKeyboard]}>
+        <Button title={sentTo ? 'Verify phone number' : 'Send code'} size="lg" style={[authFormStyles.button, keyboard.visible && authFormStyles.keyboardButton]} loading={busy} onPress={sentTo ? verify : send} />
+      </View>
     </KeyboardAvoidingView>
   </SafeAreaView>;
 }
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: authVisuals.canvas }, flex: { flex: 1 },
   content: { flexGrow: 1, padding: spacing.gutter, gap: 24 },
-  title: { marginTop: 8 }, description: { fontSize: 16, lineHeight: 22, color: colors.secondaryLabel },
+  // Wise large title 32/38, 16pt below the close circle, lede 16/24 8pt under it.
+  heading: { gap: 8, marginTop: -8 },
+  title: { fontSize: 32, lineHeight: 38, letterSpacing: -0.8 }, description: { fontSize: 16, lineHeight: 24, color: colors.secondaryLabel },
   field: { gap: 8 }, label: { fontSize: 14, lineHeight: 20, fontWeight: '600' },
   phoneRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  country: { width: 68, height: 48, borderRadius: 10, borderWidth: 3, borderColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
-  actions: { gap: 8 }, error: { color: colors.danger, fontSize: 14, lineHeight: 20 }, keyboardGap: { height: 16 },
+  country: { width: 68, height: 48, borderRadius: 10, borderWidth: 1, borderColor: colors.inputUnderline, alignItems: 'center', justifyContent: 'center' },
+  actions: { gap: 8, marginTop: -8 }, error: { color: colors.danger, fontSize: 14, lineHeight: 20 },
+  footer: { paddingHorizontal: spacing.gutter, paddingTop: spacing.sm, backgroundColor: authVisuals.canvas },
+  footerOnKeyboard: { paddingHorizontal: 0, paddingTop: 0 },
 });

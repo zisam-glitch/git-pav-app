@@ -4,7 +4,7 @@ import { reportCaughtError } from "@/lib/caught-errors";
 import { View, StyleSheet, ScrollView, Pressable, Switch, Alert, ActivityIndicator } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ThemedText, Input, Button, Card } from "@/components";
+import { AppIcon, ThemedText, Input, Button } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import { useShallow } from "zustand/react/shallow";
 import { useVanStore } from "@/features/van/van-store";
@@ -16,6 +16,35 @@ import { PRACTICE_CONFIG } from "@/config/practice";
 // Full UK postcode, with or without the space (the server checks it matches
 // the patient's location).
 const UK_POSTCODE = /^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/i;
+
+type ParkingType = "private_driveway" | "permit_bay" | "visitor" | "other";
+
+const PARKING_OPTIONS: { key: ParkingType; a11y: string; title: string; subtitle: string }[] = [
+  { key: "private_driveway", a11y: "Private driveway", title: "Private driveway (recommended)", subtitle: "Enough space for the van, off the main road." },
+  { key: "permit_bay", a11y: "Permit bay", title: "On-street kerbside permit bay", subtitle: "If you have a permit or visitor voucher for the van, say so in the notes." },
+  { key: "visitor", a11y: "Visitor parking bay", title: "Corporate / office visitor parking bay", subtitle: "Pre-authorized commercial or industrial parking area." },
+  { key: "other", a11y: "Other safe kerb or loading bay", title: "Other safe kerb / loading bay", subtitle: "Legal stopping area with safe pedestrian and clinical access." },
+];
+
+// Wise flat radio row: 24pt circle on the left (ink fill and white check when
+// selected), 16/24 semibold title, 14/20 grey subtitle, optional trailing value.
+function RadioRow({ title, subtitle, trailing, selected, onPress, accessibilityLabel }: {
+  title: string; subtitle?: string; trailing?: string; selected: boolean; onPress: () => void; accessibilityLabel: string;
+}) {
+  return (
+    <Pressable accessibilityLabel={accessibilityLabel} accessibilityRole="radio" accessibilityState={{ selected }} onPress={onPress}
+      style={({ pressed }) => [styles.radioRow, pressed && styles.pressed]}>
+      <View style={[styles.radio, selected && styles.radioOn]}>
+        {selected ? <AppIcon name="check" size={16} color={colors.onInk} /> : null}
+      </View>
+      <View style={styles.radioText}>
+        <ThemedText variant="headline" style={styles.radioTitle}>{title}</ThemedText>
+        {subtitle ? <ThemedText variant="footnote" style={styles.sub}>{subtitle}</ThemedText> : null}
+      </View>
+      {trailing ? <ThemedText variant="mono" style={styles.priceText}>{trailing}</ThemedText> : null}
+    </Pressable>
+  );
+}
 
 export default function VanAccessDetailsScreen() {
   const router = useRouter();
@@ -41,9 +70,7 @@ export default function VanAccessDetailsScreen() {
   const [addressLine2, setAddressLine2] = useState(store.addressLine2 || "");
   const [city, setCity] = useState(store.city || "");
   const [postcode, setPostcode] = useState(store.postcode || "");
-  const [parkingType, setParkingType] = useState<
-    "private_driveway" | "permit_bay" | "visitor" | "other"
-  >(store.parkingType || "private_driveway");
+  const [parkingType, setParkingType] = useState<ParkingType>(store.parkingType || "private_driveway");
   const [hasGatedAccess, setHasGatedAccess] = useState(!!store.gateCode);
   const [gateCode, setGateCode] = useState(store.gateCode || "");
   const [accessNotes, setAccessNotes] = useState(store.accessNotes || "");
@@ -180,42 +207,23 @@ export default function VanAccessDetailsScreen() {
               </ThemedText>
             </View>
           ) : services.length === 0 ? (
-            <Card style={styles.errorCard}>
-              <ThemedText variant="caption" style={styles.errorText}>
-                No services available for van visits at this time.
-              </ThemedText>
-            </Card>
+            <ThemedText variant="footnote" style={styles.errorText}>
+              No services available for van visits at this time.
+            </ThemedText>
           ) : (
             <View style={styles.optionGroup}>
               {services.map((srv) => {
                 const isSelected = selectedServiceId === srv.id;
                 return (
-                  <Pressable accessibilityLabel={srv.name}
+                  <RadioRow
                     key={srv.id}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected: isSelected }}
+                    accessibilityLabel={srv.name}
+                    selected={isSelected}
                     onPress={() => setSelectedServiceId(srv.id)}
-                  >
-                    <Card
-                      padding="sm"
-                      style={[styles.serviceCard, isSelected && styles.serviceCardActive]}
-                    >
-                      <View style={styles.serviceRow}>
-                        <ThemedText
-                          variant="headline"
-                          style={[styles.serviceTitle, isSelected && styles.serviceTitleActive]}
-                        >
-                          {srv.name}
-                        </ThemedText>
-                        <ThemedText variant="mono" style={styles.priceText}>
-                          {formatGbp(srv.pricePence)}
-                        </ThemedText>
-                      </View>
-                      <ThemedText variant="caption" style={styles.serviceDesc}>
-                        {srv.description} · {srv.durationMinutes} min visit
-                      </ThemedText>
-                    </Card>
-                  </Pressable>
+                    title={srv.name}
+                    subtitle={`${srv.description} · ${srv.durationMinutes} min visit`}
+                    trailing={formatGbp(srv.pricePence)}
+                  />
                 );
               })}
             </View>
@@ -226,89 +234,16 @@ export default function VanAccessDetailsScreen() {
         <View style={styles.section}>
           <ThemedText accessibilityRole="header" style={styles.sectionTitle}>Where will the dental van park?</ThemedText>
           <View style={styles.optionGroup}>
-            <Pressable accessibilityLabel="Private driveway"
-              accessibilityRole="radio"
-              accessibilityState={{ selected: parkingType === "private_driveway" }}
-              onPress={() => setParkingType("private_driveway")}
-            >
-              <Card
-                padding="sm"
-                style={[styles.optionCard, parkingType === "private_driveway" && styles.optionCardActive]}
-              >
-                <ThemedText
-                  variant="body"
-                  style={[styles.optionTitle, parkingType === "private_driveway" && styles.optionTitleActive]}
-                >
-                  Private driveway (recommended)
-                </ThemedText>
-                <ThemedText variant="caption" style={styles.optionSub}>
-                  Enough space for the van, off the main road.
-                </ThemedText>
-              </Card>
-            </Pressable>
-
-            <Pressable accessibilityLabel="Permit bay"
-              accessibilityRole="radio"
-              accessibilityState={{ selected: parkingType === "permit_bay" }}
-              onPress={() => setParkingType("permit_bay")}
-            >
-              <Card
-                padding="sm"
-                style={[styles.optionCard, parkingType === "permit_bay" && styles.optionCardActive]}
-              >
-                <ThemedText
-                  variant="body"
-                  style={[styles.optionTitle, parkingType === "permit_bay" && styles.optionTitleActive]}
-                >
-                  On-street kerbside permit bay
-                </ThemedText>
-                <ThemedText variant="caption" style={styles.optionSub}>
-                  If you have a permit or visitor voucher for the van, say so in the notes.
-                </ThemedText>
-              </Card>
-            </Pressable>
-
-            <Pressable accessibilityLabel="Visitor parking bay"
-              accessibilityRole="radio"
-              accessibilityState={{ selected: parkingType === "visitor" }}
-              onPress={() => setParkingType("visitor")}
-            >
-              <Card
-                padding="sm"
-                style={[styles.optionCard, parkingType === "visitor" && styles.optionCardActive]}
-              >
-                <ThemedText
-                  variant="body"
-                  style={[styles.optionTitle, parkingType === "visitor" && styles.optionTitleActive]}
-                >
-                  Corporate / office visitor parking bay
-                </ThemedText>
-                <ThemedText variant="caption" style={styles.optionSub}>
-                  Pre-authorized commercial or industrial parking area.
-                </ThemedText>
-              </Card>
-            </Pressable>
-
-            <Pressable accessibilityLabel="Other safe kerb or loading bay"
-              accessibilityRole="radio"
-              accessibilityState={{ selected: parkingType === "other" }}
-              onPress={() => setParkingType("other")}
-            >
-              <Card
-                padding="sm"
-                style={[styles.optionCard, parkingType === "other" && styles.optionCardActive]}
-              >
-                <ThemedText
-                  variant="body"
-                  style={[styles.optionTitle, parkingType === "other" && styles.optionTitleActive]}
-                >
-                  Other safe kerb / loading bay
-                </ThemedText>
-                <ThemedText variant="caption" style={styles.optionSub}>
-                  Legal stopping area with safe pedestrian and clinical access.
-                </ThemedText>
-              </Card>
-            </Pressable>
+            {PARKING_OPTIONS.map((opt) => (
+              <RadioRow
+                key={opt.key}
+                accessibilityLabel={opt.a11y}
+                selected={parkingType === opt.key}
+                onPress={() => setParkingType(opt.key)}
+                title={opt.title}
+                subtitle={opt.subtitle}
+              />
+            ))}
           </View>
         </View>
 
@@ -380,13 +315,8 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     paddingBottom: spacing.xxl,
   },
-  errorCard: {
-    backgroundColor: colors.systemBackground,
-    padding: spacing.md,
-  },
   errorText: {
     color: colors.secondaryLabel,
-    textAlign: "center",
   },
   flex1: {
     flex: 1,
@@ -407,36 +337,41 @@ const styles = StyleSheet.create({
   loadingText: {
     color: colors.secondaryLabel,
   },
-  optionCard: {
-    // Transparent until selected, so the selected card gets a visible ink outline.
-    gap: 2,
-    backgroundColor: colors.background,
-    borderRadius: radius.lg,
-    borderColor: colors.separator,
-    borderWidth: 2,
+  optionGroup: {
+    marginTop: spacing.xxs,
   },
-  optionCardActive: {
-    backgroundColor: colors.background,
+  pressed: { opacity: 0.7 },
+  radio: {
+    alignItems: "center",
+    borderColor: colors.inputUnderline,
+    borderRadius: radius.full,
+    borderWidth: 2,
+    height: 24,
+    justifyContent: "center",
+    width: 24,
+  },
+  radioOn: {
+    backgroundColor: colors.ink,
     borderColor: colors.ink,
   },
-  optionGroup: {
-    gap: spacing.xs,
-    marginTop: spacing.xs,
+  radioRow: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.md,
+    minHeight: 72,
+    paddingVertical: spacing.sm,
   },
-  optionSub: {
-    color: colors.secondaryLabel,
+  radioText: {
+    flex: 1,
+    gap: 2,
   },
-  optionTitle: {
+  radioTitle: {
     color: colors.label,
-    fontWeight: "600",
-  },
-  optionTitleActive: {
-    color: colors.ink,
-    fontWeight: "700",
+    lineHeight: 24,
   },
   priceText: {
-    color: colors.ink,
-    fontWeight: "700",
+    color: colors.label,
+    fontWeight: "600",
   },
   row: {
     flexDirection: "row",
@@ -447,33 +382,6 @@ const styles = StyleSheet.create({
   },
   sectionCard: {
     gap: spacing.sm,
-  },
-  serviceCard: {
-    gap: 4,
-    backgroundColor: colors.background,
-    borderRadius: radius.lg,
-    borderColor: colors.separator,
-    borderWidth: 2,
-  },
-  serviceCardActive: {
-    backgroundColor: colors.background,
-    borderColor: colors.ink,
-  },
-  serviceDesc: {
-    color: colors.secondaryLabel,
-  },
-  serviceRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  serviceTitle: {
-    color: colors.label,
-    flex: 1,
-  },
-  serviceTitleActive: {
-    color: colors.ink,
-    fontWeight: "700",
   },
   sub: {
     color: colors.secondaryLabel,
@@ -496,7 +404,11 @@ const styles = StyleSheet.create({
     borderRadius: 0,
     padding: 0,
   },
+  // Wise large title 32/38.
   title: {
     color: colors.label,
+    fontSize: 32,
+    letterSpacing: -0.8,
+    lineHeight: 38,
   },
 });

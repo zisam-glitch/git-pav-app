@@ -65,7 +65,7 @@ function ToothRow({ tooth, detail, onPress }: { tooth: ChartTooth; detail: strin
       <ThemedText style={styles.rowTitle}>{toothName(tooth.toothNumber)}</ThemedText>
       <ThemedText style={styles.rowSubtitle}>{detail}</ThemedText>
     </View>
-    <AppIcon name="chevronRight" size={16} color={colors.ink} />
+    <AppIcon name="chevronRight" size={20} color={colors.label} />
   </Pressable>;
 }
 
@@ -210,7 +210,8 @@ const styles = StyleSheet.create({
   notice: { gap: 4, marginTop: 16 },
   linkTarget: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
   link: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "600", textDecorationLine: "underline" },
-  chartCard: { marginTop: 24, padding: 12, borderRadius: 16, backgroundColor: colors.systemBackground, gap: 4 },
+  // The chart sits on the white canvas in a 1px outlined frame, not a grey widget panel
+  chartCard: { marginTop: 24, padding: 12, borderRadius: 16, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.separator, gap: 4 },
   archLabel: { fontSize: 12, lineHeight: 16, fontWeight: "600", color: colors.secondaryLabel, marginVertical: 4 },
   arch: { flexDirection: "row", gap: 2 },
   midline: { marginLeft: 6 },
@@ -226,16 +227,16 @@ const styles = StyleSheet.create({
   toothSelected: { borderColor: colors.ink, borderWidth: 3 },
   sides: { flexDirection: "row", justifyContent: "space-between", borderTopWidth: 1, borderTopColor: colors.separator, paddingTop: 8, marginTop: 4 },
   sideLabel: { fontSize: 12, lineHeight: 16, color: colors.secondaryLabel },
-  legend: { flexDirection: "row", flexWrap: "wrap", columnGap: 16, rowGap: 8, marginTop: 16 },
+  legend: { flexDirection: "row", flexWrap: "wrap", columnGap: 16, rowGap: 8, marginTop: 12 },
   legendItem: { flexDirection: "row", alignItems: "center", gap: 6 },
   legendSwatch: { width: 12, height: 16, borderRadius: 4, borderWidth: 1 },
   legendLabel: { fontSize: 12, lineHeight: 16, color: colors.secondaryLabel },
-  sectionTitle: { fontSize: 22, lineHeight: 28, letterSpacing: -0.3, fontWeight: "600", marginTop: 32, marginBottom: 8 },
+  sectionTitle: { fontSize: 22, lineHeight: 28, letterSpacing: -0.3, fontWeight: "600", marginTop: 24, marginBottom: 4 },
   row: { flexDirection: "row", alignItems: "center", gap: 16, minHeight: 72, paddingVertical: 12 },
-  rowCircle: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, borderColor: SOUND_BORDER, alignItems: "center", justifyContent: "center" },
+  rowCircle: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, borderColor: colors.separator, alignItems: "center", justifyContent: "center" },
   rowCircleText: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.ink },
   rowText: { flex: 1, gap: 2 },
-  rowTitle: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.label },
+  rowTitle: { fontSize: 16, lineHeight: 24, fontWeight: "600", color: colors.label },
   rowSubtitle: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
   pressed: { opacity: 0.7 },
   callout: { marginTop: 24, padding: 16, borderRadius: 16, backgroundColor: colors.inkSubtle, flexDirection: "row", flexWrap: "wrap", gap: 16 },

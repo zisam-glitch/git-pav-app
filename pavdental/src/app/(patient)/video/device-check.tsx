@@ -58,23 +58,25 @@ export default function DeviceCheckScreen() {
         <Card style={styles.card}>
           <View style={styles.checkItem}>
             <View style={styles.checkLeft}>
-              <AppIcon name={connection === "offline" ? "wifiOff" : "wifi"} size={18} color={colors.ink} />
-              <ThemedText variant="body">Internet connection</ThemedText>
+              <View style={styles.iconCircle}>
+                <AppIcon name={connection === "offline" ? "wifiOff" : "wifi"} size={24} color={colors.label} />
+              </View>
+              <ThemedText variant="headline" style={styles.rowTitle}>Internet connection</ThemedText>
             </View>
             <ThemedText
-              variant="caption"
+              variant="footnote"
               style={connection === "offline" ? styles.badText : connection === "checking" ? styles.subtitle : styles.okText}
             >
               {CONNECTION_LABEL[connection]}
             </ThemedText>
           </View>
           {connection === "cellular" ? (
-            <ThemedText variant="caption" style={styles.subtitle}>
+            <ThemedText variant="footnote" style={[styles.subtitle, styles.rowNote]}>
               Video uses a lot of data. Wi-Fi is better if you have it.
             </ThemedText>
           ) : null}
           {connection === "offline" ? (
-            <ThemedText variant="caption" style={styles.subtitle}>
+            <ThemedText variant="footnote" style={[styles.subtitle, styles.rowNote]}>
               Connect to Wi-Fi or mobile data to join the call.
             </ThemedText>
           ) : null}
@@ -84,14 +86,23 @@ export default function DeviceCheckScreen() {
           <CameraCheck />
         </Card>
 
+        {/* Tips as flat Wise rows with icons, not a grey panel. */}
         <View style={styles.fallbackBox}>
-          <ThemedText variant="caption" style={styles.fallbackTitle}>
+          <ThemedText accessibilityRole="header" style={styles.fallbackTitle}>
             To get the most from your call
           </ThemedText>
-          <ThemedText variant="caption" style={styles.fallbackText}>
-            Find a quiet, well-lit spot and keep your phone charged. If the video doesn't work, you can message
-            your dentist from the waiting room.
-          </ThemedText>
+          <View style={styles.tipRow}>
+            <View style={styles.iconCircle}><AppIcon name="sun" size={24} color={colors.label} /></View>
+            <ThemedText variant="footnote" style={styles.fallbackText}>
+              Find a quiet, well-lit spot and keep your phone charged.
+            </ThemedText>
+          </View>
+          <View style={styles.tipRow}>
+            <View style={styles.iconCircle}><AppIcon name="message" size={24} color={colors.label} /></View>
+            <ThemedText variant="footnote" style={styles.fallbackText}>
+              If the video doesn't work, you can message your dentist from the waiting room.
+            </ThemedText>
+          </View>
         </View>
       </ScrollView>
 
@@ -117,12 +128,33 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
     justifyContent: "space-between",
-    paddingVertical: spacing.xs,
+    minHeight: 72,
+    paddingVertical: spacing.sm,
   },
   checkLeft: {
     alignItems: "center",
+    flex: 1,
     flexDirection: "row",
-    gap: spacing.sm,
+    gap: spacing.md,
+  },
+  // Wise flat row: 48pt outlined circle (1px separator) with a 24pt icon, 16pt gap.
+  iconCircle: {
+    alignItems: "center",
+    borderColor: colors.separator,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    height: 48,
+    justifyContent: "center",
+    width: 48,
+  },
+  rowTitle: { lineHeight: 24 },
+  rowNote: { marginLeft: 48 + spacing.md },
+  tipRow: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.md,
+    minHeight: 72,
+    paddingVertical: spacing.sm,
   },
   container: {
     backgroundColor: colors.background,
@@ -135,18 +167,20 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xxl,
   },
   fallbackBox: {
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.lg,
-    gap: 4,
-    padding: spacing.md,
+    marginTop: spacing.xs,
   },
   fallbackText: {
     color: colors.secondaryLabel,
-    lineHeight: 16,
+    flex: 1,
   },
+  // Wise section heading 22/28 semibold.
   fallbackTitle: {
     color: colors.label,
-    fontWeight: "700",
+    fontSize: 22,
+    fontWeight: "600",
+    letterSpacing: -0.3,
+    lineHeight: 28,
+    marginBottom: spacing.xs,
   },
   footer: {
     backgroundColor: colors.background,
@@ -159,11 +193,11 @@ const styles = StyleSheet.create({
   },
   okText: {
     color: colors.success,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   badText: {
     color: colors.danger,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   subtitle: {
     color: colors.secondaryLabel,

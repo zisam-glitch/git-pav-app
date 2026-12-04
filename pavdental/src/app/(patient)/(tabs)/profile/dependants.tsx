@@ -10,6 +10,7 @@ import {
 } from "@/features/account/account-hooks";
 import type { DependantItem, DependantRelationship } from "@/features/account/account-api";
 import { changedDependantFields } from "@/features/account/dependant-edits";
+import { RowPill } from "@/components/settings/RowPill";
 import { colors, spacing } from "@/theme";
 import { calendarDateLabel } from "@/features/booking/uk-time";
 
@@ -193,18 +194,10 @@ export default function DependantsScreen() {
                     </ThemedText>
                   </View>
                 </View>
+                {/* Small grey pills, like Wise's row "Edit" pills */}
                 <View style={styles.depActions}>
-                  <TouchableOpacity
-                    accessibilityRole="button"
-                    accessibilityLabel={`Edit ${dep.firstName}'s details`}
-                    onPress={() => openEdit(dep)}
-                    style={styles.linkTarget}
-                  >
-                    <ThemedText style={styles.editText}>Edit</ThemedText>
-                  </TouchableOpacity>
-                  <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Unlink ${dep.firstName}`} onPress={() => handleRemove(dep.id, dep.firstName)} style={styles.linkTarget}>
-                    <ThemedText style={styles.unlinkText}>Unlink</ThemedText>
-                  </TouchableOpacity>
+                  <RowPill title="Edit" accessibilityLabel={`Edit ${dep.firstName}'s details`} onPress={() => openEdit(dep)} />
+                  <RowPill title="Unlink" accessibilityLabel={`Unlink ${dep.firstName}`} destructive onPress={() => handleRemove(dep.id, dep.firstName)} />
                 </View>
               </View>
             );
@@ -313,7 +306,7 @@ const styles = StyleSheet.create({
   addButton: { marginTop: spacing.md },
   avatarCircle: {
     alignItems: "center",
-    borderColor: "#D6D6D3",
+    borderColor: colors.separator,
     borderRadius: 24,
     borderWidth: 1,
     height: 48,
@@ -322,32 +315,33 @@ const styles = StyleSheet.create({
   },
   avatarInitial: { fontSize: 18, lineHeight: 24, fontWeight: "600", color: colors.ink },
   consentText: { fontSize: 14, lineHeight: 20, fontWeight: "600" },
-  depActions: { flexDirection: "row", gap: spacing.md, paddingLeft: 64 },
+  depActions: { flexDirection: "row", gap: spacing.xs, paddingLeft: 64, paddingTop: spacing.sm },
   depInfo: { flex: 1, gap: 2 },
-  depName: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.label },
-  depRow: { paddingVertical: spacing.xs },
+  depName: { fontSize: 16, lineHeight: 24, fontWeight: "600", color: colors.label },
+  depRow: { paddingVertical: spacing.sm },
   depTop: { flexDirection: "row", gap: 16 },
-  editText: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "600" },
   guardianRow: { alignItems: "flex-start", flexDirection: "row", gap: spacing.sm },
   guardianText: { color: colors.secondaryLabel, flex: 1, fontSize: 14, lineHeight: 20 },
-  linkTarget: { minHeight: 44, justifyContent: "center" },
   list: { marginTop: 24 },
   modalContent: { gap: spacing.lg, marginTop: 24 },
   muted: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
   relLabel: { color: colors.label, fontSize: 14, lineHeight: 20, fontWeight: "600" },
+  // Wise choice chip: outlined white pill; the chosen one fills.
   relPill: {
-    backgroundColor: colors.systemBackground,
-    borderRadius: 22,
+    backgroundColor: colors.background,
+    borderColor: colors.inputUnderline,
+    borderRadius: 20,
+    borderWidth: 1,
     justifyContent: "center",
-    minHeight: 44,
+    minHeight: 40,
     paddingHorizontal: 16,
   },
   relPillActive: {
     backgroundColor: colors.accent,
+    borderColor: colors.accent,
   },
-  relPillText: { color: colors.secondaryLabel, fontSize: 14, lineHeight: 20 },
+  relPillText: { color: colors.label, fontSize: 14, fontWeight: "600", lineHeight: 20 },
   relPillTextActive: { color: colors.onAccent, fontWeight: "700" },
   relPills: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
   relSection: { gap: spacing.xs },
-  unlinkText: { color: colors.danger, fontSize: 14, lineHeight: 20, fontWeight: "600" },
 });

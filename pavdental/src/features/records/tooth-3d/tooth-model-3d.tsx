@@ -12,6 +12,9 @@ import { MODEL_COLORS } from "./tooth-looks";
 // The model is not reachable by a screen reader, so the screen keeps a button
 // for every tooth beside it.
 
+/** A frame slower than this cannot keep up with a camera move. */
+const SLOW_FRAME_MS = 80;
+
 interface Props {
   looks: ToothLook[];
   /** Stored Universal number of the selected tooth. */
@@ -28,6 +31,8 @@ export function ToothModel3D({ looks, selected, focused, onPick, accessibilityLa
   const renderer = useRef<JawRenderer | null>(null);
   const context = useRef<ExpoWebGLRenderingContext | null>(null);
   const frame = useRef<number | null>(null);
+  /** Frames in a row that took too long to draw. */
+  const slowFrames = useRef(0);
   const size = useRef({ width: 1, height: 1 });
   const latest = useRef({ looks, selected, focused });
   latest.current = { looks, selected, focused };
@@ -42,7 +47,18 @@ export function ToothModel3D({ looks, selected, focused, onPick, accessibilityLa
       const gl = context.current;
       if (!r || !gl) return;
       const { drew, moving } = r.frame(now);
-      if (drew) gl.endFrameEXP();
+      if (drew) {
+        // Wait for the frame to be drawn before asking for another. Without
+        // this, a renderer that takes longer than a screen refresh (the iOS
+        // Simulator draws in software, about a second a frame) falls ever
+        // further behind and the model seems frozen.
+        const started = Date.now();
+        gl.endFrameEXP();
+        gl.flushEXP();
+        slowFrames.current = Date.now() - started > SLOW_FRAME_MS ? slowFrames.current + 1 : 0;
+        // Too slow to animate: go straight to where the camera was heading.
+        if (moving && slowFrames.current >= 2) r.finishMove();
+      }
       if (moving) frame.current = requestAnimationFrame(tick);
     };
     frame.current = requestAnimationFrame(tick);
@@ -79,8 +95,9 @@ export function ToothModel3D({ looks, selected, focused, onPick, accessibilityLa
     const r = renderer.current;
     if (!r) return;
     r.setSelected(selected);
-    if (focused) r.focusOn(selected, !reducedMotion);
-    else if (r.isFocused) r.focusOn(null, !reducedMotion);
+    const animate = !reducedMotion && slowFrames.current < 2;
+    if (focused) r.focusOn(selected, animate);
+    else if (r.isFocused) r.focusOn(null, animate);
     draw();
   }, [selected, focused, reducedMotion, draw]);
 

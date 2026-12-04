@@ -340,6 +340,14 @@ export class JawRenderer {
     this.dirty = true;
   }
 
+  /** Jump to the end of a running camera move. */
+  finishMove() {
+    if (this.tweenLength === 0) return;
+    this.pose = { ...this.to };
+    this.settle();
+    this.dirty = true;
+  }
+
   /** A gesture takes over from a running camera move. */
   private settle() {
     if (this.tweenLength === 0) return;

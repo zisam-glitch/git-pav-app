@@ -3,7 +3,7 @@ import { View, StyleSheet, ScrollView, Alert, Platform } from "react-native";
 import { useRouter } from "expo-router";
 import * as Location from "expo-location";
 import { ThemedText, Input, Button, Card, Badge, AppIcon } from "@/components";
-import { colors, spacing, radius } from "@/theme";
+import { colors, spacing, radius, controlMetrics } from "@/theme";
 import { checkVanCoverage } from "@/features/booking/booking-api";
 import { fetchVanAvailability } from "@/features/van/van-api";
 import { VanAvailability } from "@/features/van/van-types";
@@ -184,7 +184,7 @@ export default function VanServiceAreaScreen() {
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
-          <ThemedText variant="largeTitle" style={styles.title}>
+          <ThemedText variant="largeTitle" accessibilityRole="header" style={styles.title}>
             Check if the van comes to you
           </ThemedText>
           <ThemedText style={styles.subtitle}>
@@ -192,32 +192,15 @@ export default function VanServiceAreaScreen() {
           </ThemedText>
         </View>
 
-        {/* GPS Option */}
-        {Platform.OS !== "web" && (
-          <View style={styles.gpsSection}>
-            <Button
-              title={currentLocation ? "Refresh GPS location" : "Use my current location"}
-              variant="secondary"
-              onPress={handleUseGPS}
-              disabled={loading}
-            />
-            {currentLocation && (
-              <ThemedText variant="caption" style={styles.locationText}>
-                Location found
-              </ThemedText>
-            )}
-          </View>
-        )}
-
-        {/* Manual Postcode Option */}
+        {/* Wise "Enter your address": the labelled field first, its action under it,
+            then the other way in as a quieter control */}
         <View style={styles.searchBox}>
-          <ThemedText variant="subhead" style={styles.orText}>
-            {Platform.OS !== "web" ? "Or enter UK postcode manually:" : "Enter UK postcode:"}
-          </ThemedText>
           <Input
             label="Postcode"
             placeholder={`e.g. ${PRACTICE_CONFIG.examplePostcode}`}
             autoCapitalize="characters"
+            fieldStyle={styles.searchField}
+            leftSlot={<AppIcon name="mapPin" size={20} color={colors.label} />}
             value={postcode}
             onChangeText={(val) => {
               setPostcode(val);
@@ -234,6 +217,23 @@ export default function VanServiceAreaScreen() {
             onPress={handleCheckCoverage}
           />
         </View>
+
+        {/* GPS: the alternative, like Wise's "Enter address manually" */}
+        {Platform.OS !== "web" && (
+          <View style={styles.gpsSection}>
+            <Button
+              title={currentLocation ? "Refresh GPS location" : "Use my current location"}
+              variant="ghost"
+              onPress={handleUseGPS}
+              disabled={loading}
+            />
+            {currentLocation && (
+              <ThemedText variant="caption" style={styles.locationText}>
+                Location found
+              </ThemedText>
+            )}
+          </View>
+        )}
 
         {/* Results */}
         {checked && (
@@ -446,10 +446,6 @@ const styles = StyleSheet.create({
   offlineTitle: {
     color: colors.label,
   },
-  orText: {
-    color: colors.secondaryLabel,
-    marginTop: spacing.xs,
-  },
   outBody: {
     color: colors.secondaryLabel,
     lineHeight: 18,
@@ -463,7 +459,10 @@ const styles = StyleSheet.create({
     color: colors.label,
   },
   searchBox: {
-    gap: spacing.xs,
+    gap: spacing.sm,
+  },
+  searchField: {
+    borderRadius: controlMetrics.field.searchRadius,
   },
   subtitle: {
     color: colors.secondaryLabel,
@@ -472,6 +471,9 @@ const styles = StyleSheet.create({
   },
   title: {
     color: colors.label,
+    fontSize: 32,
+    letterSpacing: -0.8,
+    lineHeight: 38,
   },
   vanUnit: {
     color: colors.ink,

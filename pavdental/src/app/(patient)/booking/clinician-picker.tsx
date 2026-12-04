@@ -7,9 +7,9 @@ import { useBookingStore } from "@/features/booking/booking-store";
 import { Clinician } from "@/features/booking/booking-types";
 import { useClinicians } from "@/features/hooks/use-dental-api";
 
-// Wise list rows (Mobbin d0cc9388): a 48pt outlined circle, the name, the role,
-// and a separate small outlined "View profile" pill, so choosing and reading about a
-// practitioner are two clear targets.
+// Wise "Who are you sending to?" (Mobbin 6c240875): a 48pt outlined circle, the
+// name, the role, and a trailing light-green "Profile" pill (Wise "Change"), so
+// choosing and reading about a practitioner are two clear targets.
 export default function ClinicianPickerScreen() {
   const router = useRouter();
   const setClinician = useBookingStore((s) => s.setClinician);
@@ -70,20 +70,24 @@ export default function ClinicianPickerScreen() {
       >
         {(list) => (
           <View>
+            {/* Wise "Who are you sending to?": grey label over a hairline, then the people */}
+            <View style={styles.sectionHead}>
+              <ThemedText variant="overline">Practitioners</ThemedText>
+            </View>
             {list.map((doc) => (
               <View key={doc.id} style={styles.docBlock}>
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={doc.fullName}
                   onPress={() => handleSelectClinician(doc)}
-                  style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}
+                  style={({ pressed }) => [styles.row, styles.docRow, { opacity: pressed ? 0.7 : 1 }]}
                 >
                   {doc.photoUrl ? (
                     <Image source={{ uri: doc.photoUrl }} style={styles.circle} accessibilityIgnoresInvertColors />
                   ) : (
                     <View style={styles.circle}>
                       <ThemedText style={styles.avatarText}>
-                        {doc.fullName.replace(/^Dr\.?\s+/i, "").charAt(0) || "D"}
+                        {twoInitials(doc.fullName)}
                       </ThemedText>
                     </View>
                   )}
@@ -92,23 +96,21 @@ export default function ClinicianPickerScreen() {
                     <ThemedText style={styles.muted}>
                       {doc.roleTitle} · GDC {doc.gdcNumber}
                     </ThemedText>
-                    {doc.bio ? (
-                      <ThemedText style={styles.muted} numberOfLines={2}>
+                    {/* One line of interests, as Wise keeps choice rows to two or three lines */}
+                    {(doc.specialisms || []).length > 0 ? (
+                      <ThemedText style={styles.muted} numberOfLines={1}>{(doc.specialisms || []).join(" · ")}</ThemedText>
+                    ) : doc.bio ? (
+                      <ThemedText style={styles.muted} numberOfLines={1}>
                         {doc.bio}
                       </ThemedText>
                     ) : null}
-                    {/* Specialisms as subtitle text, not grey tag chips (Wise choice rows) */}
-                    {(doc.specialisms || []).length > 0 ? (
-                      <ThemedText style={styles.muted}>{(doc.specialisms || []).join(" · ")}</ThemedText>
-                    ) : null}
                   </View>
-                  <AppIcon name="chevronRight" size={20} color={colors.label} />
                 </Pressable>
-                {/* A small outlined pill, not an underlined link: its own 44pt target */}
+                {/* Wise trailing light-green pill ("Change"): its own 44pt target beside the row */}
                 <Pressable
                   accessibilityRole="link"
                   accessibilityLabel={`View full profile for ${doc.fullName}`}
-                  hitSlop={{ top: 6, bottom: 6 }}
+                  hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
                   onPress={() =>
                     router.push({
                       pathname: "/(patient)/booking/provider-profile" as never,
@@ -117,7 +119,7 @@ export default function ClinicianPickerScreen() {
                   }
                   style={({ pressed }) => [styles.profileLink, { opacity: pressed ? 0.7 : 1 }]}
                 >
-                  <ThemedText style={styles.profileLinkText}>View profile</ThemedText>
+                  <ThemedText style={styles.profileLinkText}>Profile</ThemedText>
                 </Pressable>
               </View>
             ))}
@@ -149,7 +151,8 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     paddingBottom: spacing.xxl,
   },
-  docBlock: { gap: spacing.xxs, paddingBottom: spacing.sm },
+  docBlock: { alignItems: "center", flexDirection: "row", gap: spacing.sm },
+  docRow: { flex: 1 },
   header: {
     gap: spacing.xs,
     marginBottom: spacing.xs,
@@ -157,19 +160,23 @@ const styles = StyleSheet.create({
   info: { flex: 1, gap: 2 },
   muted: { color: colors.secondaryLabel, fontSize: 14, lineHeight: 20 },
   name: { color: colors.label, fontSize: 16, lineHeight: 24, fontWeight: "600" },
-  // Small outlined pill lined up with the text column (48pt circle + 16pt gap)
+  // Wise "Change" pill: light green fill, forest-green semibold label
   profileLink: {
     alignItems: "center",
-    alignSelf: "flex-start",
-    borderColor: colors.separator,
+    backgroundColor: colors.accentSubtle,
     borderRadius: radius.full,
-    borderWidth: 1,
     justifyContent: "center",
-    marginLeft: sizes.iconTile + spacing.md,
-    minHeight: 32,
+    minHeight: sizes.buttonSmall,
     paddingHorizontal: spacing.sm,
   },
-  profileLinkText: { color: colors.label, fontSize: 14, lineHeight: 20, fontWeight: "600" },
+  profileLinkText: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "600" },
+  sectionHead: {
+    borderBottomColor: colors.separator,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    marginBottom: spacing.xxs,
+    paddingBottom: spacing.xs,
+    paddingTop: spacing.md,
+  },
   // Wise choice row: 72pt minimum, circle and chevron centred on the text
   row: { alignItems: "center", flexDirection: "row", gap: spacing.md, minHeight: sizes.row, paddingVertical: spacing.sm },
   sub: { color: colors.secondaryLabel, fontSize: 16, lineHeight: 24 },
@@ -178,3 +185,9 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs,
   },
 });
+
+/** Wise shows two letters in the circle: the first letters of the first two words ("Dr Example" -> "DE"). */
+function twoInitials(fullName: string): string {
+  const letters = fullName.replace(/\./g, "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w.charAt(0).toUpperCase());
+  return letters.join("") || "D";
+}

@@ -148,6 +148,8 @@ export default function RescheduleScreen() {
         </ThemedText>
       </View>
 
+      {/* Wise "Schedule payment" (Mobbin 670e94ee): 14pt bold field labels over each control */}
+      <ThemedText style={[styles.fieldLabel, styles.fieldLabelInset]}>Day</ThemedText>
       <View style={styles.dateBar}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.hScroll} contentContainerStyle={styles.dateScroll}>
           {days.map((d) => {
@@ -259,13 +261,16 @@ const styles = StyleSheet.create({
   dateScroll: { alignItems: "center", gap: spacing.xs, paddingHorizontal: spacing.gutter, paddingVertical: spacing.xs },
   dateText: { color: colors.label, fontSize: 14, lineHeight: 20, fontWeight: "600" },
   dateTextActive: { color: colors.onInk },
-  footerBar: { backgroundColor: colors.background, paddingHorizontal: spacing.gutter, paddingVertical: spacing.sm },
+  // Wise keeps the one pill on a footer with a hairline above it
+  footerBar: { backgroundColor: colors.background, paddingHorizontal: spacing.gutter, paddingVertical: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.separator },
+  fieldLabel: { color: colors.label, fontSize: 14, lineHeight: 20, fontWeight: "600" },
+  fieldLabelInset: { paddingHorizontal: spacing.gutter, marginTop: spacing.xs },
   hScroll: { flexGrow: 0 },
   headerWrap: { paddingHorizontal: spacing.gutter },
   intro: { gap: spacing.xxs, paddingHorizontal: spacing.gutter, paddingTop: spacing.xs, paddingBottom: spacing.sm },
-  introText: { color: colors.label, fontSize: 16, lineHeight: 24 },
+  introText: { color: colors.secondaryLabel, fontSize: 16, lineHeight: 24 },
   muted: { color: colors.secondaryLabel, fontSize: 14, lineHeight: 20 },
-  sectionHeader: { color: colors.label, fontSize: 22, lineHeight: 28, letterSpacing: -0.3, fontWeight: "600" },
+  sectionHeader: { color: colors.label, fontSize: 14, lineHeight: 20, fontWeight: "600", marginTop: spacing.xs, marginBottom: -spacing.xs },
   stateWrap: { paddingHorizontal: spacing.gutter },
   title: { fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "600", color: colors.label, marginTop: 16 },
   slotGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
@@ -277,7 +282,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     borderWidth: 1,
     justifyContent: "center",
-    minHeight: 44,
+    minHeight: 48,
     width: "31.5%",
   },
   slotItemSelected: { backgroundColor: colors.ink, borderColor: colors.ink },

@@ -117,30 +117,28 @@ export default function IntraoralPhotosScreen() {
               accessibilityState={{ checked: slot.isCaptured }}
               key={slot.id}
               onPress={() => toggleCapture(slot.id)}
-              style={styles.slotCard}
+              style={({ pressed }) => [styles.slotCard, pressed && styles.slotPressed]}
             >
-              <View style={styles.thumbnailBox}>
-                {slot.uri ? (
-                  <Image source={{ uri: slot.uri }} style={styles.thumbnailImage} contentFit="cover" accessible={false} />
-                ) : (
-                  <AppIcon name="plus" size={24} color={colors.label} />
-                )}
-              </View>
+              {/* Wise upload box: outlined, upload arrow, underlined action, grey hint. */}
+              {slot.uri ? (
+                <Image source={{ uri: slot.uri }} style={styles.thumbnailImage} contentFit="cover" accessible={false} />
+              ) : (
+                <View style={styles.thumbnailBox}>
+                  <AppIcon name={slot.isCaptured ? 'checkCircle' : 'upload'} size={24} color={colors.ink} />
+                </View>
+              )}
               <View style={styles.slotInfo}>
-                <ThemedText variant="headline" style={styles.slotLabel}>
+                <ThemedText variant="headline" style={[styles.slotLabel, !slot.isCaptured && styles.slotLabelAction]}>
                   {slot.label}
                 </ThemedText>
                 <ThemedText variant="footnote" style={styles.slotDesc}>
                   {slot.description}
                 </ThemedText>
-              </View>
-              <View style={styles.statusBox}>
-                <ThemedText
-                  variant="footnote"
-                  style={slot.isCaptured ? styles.statusDone : styles.statusPending}
-                >
-                  {slot.isCaptured ? 'Change' : 'Tap to add'}
-                </ThemedText>
+                {slot.isCaptured ? (
+                  <ThemedText variant="footnote" style={styles.statusDone}>
+                    Added · Change
+                  </ThemedText>
+                ) : null}
               </View>
             </Pressable>
           ))}
@@ -149,7 +147,7 @@ export default function IntraoralPhotosScreen() {
 
       {/* Footer */}
       <View style={[styles.footer, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
-        <Button title="Review photos" arrow size="lg" onPress={handleContinue} />
+        <Button title="Review photos" size="lg" onPress={handleContinue} />
         <Button
           title="Continue without photos"
           variant="ghost"
@@ -190,16 +188,18 @@ const styles = StyleSheet.create({
     gap: spacing.xxs,
   },
   slotCard: {
-    alignItems: 'center',
+    alignItems: 'flex-start',
+    backgroundColor: colors.background,
+    borderColor: colors.inputUnderline,
+    borderCurve: 'continuous',
+    borderRadius: radius.sm,
+    borderWidth: 1,
     flexDirection: 'row',
     gap: spacing.md,
-    backgroundColor: "transparent",
-    borderRadius: 0,
-    padding: 0,
-    paddingHorizontal: 0,
-    paddingVertical: 12,
-    // Wise flat row: 72pt minimum, no fill.
-    minHeight: 72,
+    padding: spacing.md,
+  },
+  slotPressed: {
+    backgroundColor: colors.systemBackground,
   },
   slotDesc: {
     color: colors.secondaryLabel,
@@ -210,39 +210,32 @@ const styles = StyleSheet.create({
   },
   slotLabel: {
     color: colors.label,
-    lineHeight: 24,
+  },
+  slotLabelAction: {
+    color: colors.ink,
+    textDecorationLine: 'underline',
   },
   slotList: {
-    gap: 0,
-  },
-  statusBox: {
-    alignItems: 'flex-end',
+    gap: spacing.sm,
   },
   statusDone: {
     color: colors.ink,
-    fontWeight: '700',
-  },
-  statusPending: {
-    color: colors.secondaryLabel,
+    fontWeight: '600',
+    marginTop: spacing.xxs,
   },
   subtitle: {
     color: colors.secondaryLabel,
     fontSize: 16,
     lineHeight: 24,
   },
-  // Wise 48pt outlined circle (1px separator) holding a 24pt icon.
   thumbnailBox: {
     alignItems: 'center',
-    backgroundColor: colors.background,
-    borderColor: colors.separator,
-    borderWidth: 1,
-    borderRadius: radius.full,
-    height: 48,
+    height: 24,
     justifyContent: 'center',
-    overflow: 'hidden',
-    width: 48,
+    width: 24,
   },
   thumbnailImage: {
+    borderRadius: radius.sm,
     height: 48,
     width: 48,
   },

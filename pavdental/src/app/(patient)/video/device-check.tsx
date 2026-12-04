@@ -93,13 +93,13 @@ export default function DeviceCheckScreen() {
           </ThemedText>
           <View style={styles.tipRow}>
             <View style={styles.iconCircle}><AppIcon name="sun" size={24} color={colors.label} /></View>
-            <ThemedText variant="footnote" style={styles.fallbackText}>
+            <ThemedText variant="body" style={styles.fallbackText}>
               Find a quiet, well-lit spot and keep your phone charged.
             </ThemedText>
           </View>
           <View style={styles.tipRow}>
             <View style={styles.iconCircle}><AppIcon name="message" size={24} color={colors.label} /></View>
-            <ThemedText variant="footnote" style={styles.fallbackText}>
+            <ThemedText variant="body" style={styles.fallbackText}>
               If the video doesn't work, you can message your dentist from the waiting room.
             </ThemedText>
           </View>
@@ -167,10 +167,10 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xxl,
   },
   fallbackBox: {
-    marginTop: spacing.xs,
+    marginTop: spacing.md,
   },
   fallbackText: {
-    color: colors.secondaryLabel,
+    color: colors.label,
     flex: 1,
   },
   // Wise section heading 22/28 semibold.

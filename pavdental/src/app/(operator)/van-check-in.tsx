@@ -72,8 +72,8 @@ export default function OperatorCheckInScreen() {
     }
   };
 
-  // Wise check row: outlined icon circle (a filled tick once confirmed), title,
-  // grey subtitle, small pill on the right.
+  // Wise "Steps to complete" row: a bare 24pt icon (a small green tick badge once
+  // confirmed), bold title, grey body, small pill on the right.
   const renderCheck = (
     icon: AppIconName,
     title: string,
@@ -83,16 +83,13 @@ export default function OperatorCheckInScreen() {
     onConfirm: () => void,
   ) => (
     <View style={styles.checkItem}>
-      <View
-        style={[styles.stepCircle, done && styles.stepCircleDone]}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      >
-        <AppIcon
-          name={done ? "check" : icon}
-          size={sizes.iconTile / 2}
-          color={done ? colors.onInk : colors.label}
-        />
+      <View style={styles.stepIcon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <AppIcon name={icon} size={24} color={colors.label} />
+        {done ? (
+          <View style={styles.stepTick}>
+            <AppIcon name="check" size={10} color={colors.onInk} />
+          </View>
+        ) : null}
       </View>
       <View style={styles.checkInfo}>
         <ThemedText variant="headline" style={styles.checkTitle}>
@@ -125,7 +122,7 @@ export default function OperatorCheckInScreen() {
 
         {/* Access Checklist */}
         <View style={styles.section}>
-          <ThemedText variant="title" accessibilityRole="header" style={styles.sectionTitle}>
+          <ThemedText variant="overline" accessibilityRole="header" style={styles.sectionTitle}>
             On-site operational checklist
           </ThemedText>
           <View>
@@ -176,7 +173,7 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   checkItem: {
-    alignItems: "center",
+    alignItems: "flex-start",
     flexDirection: "row",
     gap: spacing.md,
     minHeight: sizes.row,
@@ -192,7 +189,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    gap: spacing.lg,
+    gap: spacing.xl,
     paddingHorizontal: spacing.gutter,
     paddingTop: spacing.md,
     paddingBottom: spacing.xxl,
@@ -208,24 +205,29 @@ const styles = StyleSheet.create({
   section: {
     gap: spacing.xxs,
   },
+  // Wise caption: grey 14pt over a hairline.
   sectionTitle: {
-    fontSize: 22,
-    fontWeight: "600",
-    lineHeight: 28,
+    borderBottomColor: colors.separator,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    color: colors.secondaryLabel,
+    paddingBottom: spacing.sm,
   },
-  stepCircle: {
+  stepIcon: {
+    paddingTop: 2,
+    width: 28,
+  },
+  stepTick: {
     alignItems: "center",
-    backgroundColor: colors.background,
-    borderColor: colors.separator,
+    backgroundColor: colors.successFill,
+    borderColor: colors.background,
     borderRadius: radius.full,
-    borderWidth: 1,
-    height: sizes.iconTile,
+    borderWidth: 1.5,
+    bottom: -4,
+    height: 16,
     justifyContent: "center",
-    width: sizes.iconTile,
-  },
-  stepCircleDone: {
-    backgroundColor: colors.ink,
-    borderColor: colors.ink,
+    position: "absolute",
+    right: -2,
+    width: 16,
   },
   sub: {
     color: colors.secondaryLabel,

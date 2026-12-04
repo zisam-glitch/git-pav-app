@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { View, StyleSheet, Alert, Pressable } from "react-native";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -5,8 +6,8 @@ import { ThemedText } from "../themed-text";
 import { Input } from "../input";
 import { Button } from "../button";
 import { Badge } from "../badge";
-import { FormFrame, FormSection } from "./form-frame";
-import { colors, radius } from "@/theme";
+import { FormFrame } from "./form-frame";
+import { colors, radius, spacing } from "@/theme";
 
 import {
   personalInfoSchema,
@@ -31,8 +32,9 @@ const GENDER_OPTIONS: { label: string; value: PersonalInfoFormData["gender"] }[]
   { label: "Prefer not to say", value: "prefer_not_to_say" },
 ];
 
-// Wise edit-details layout (Mobbin f16db631): sections with headings, the
-// fields, and Save pinned at the bottom. The back circle cancels.
+// Wise edit-details layout (Mobbin 2905fe85, "Tell us about yourself"):
+// large title, fields grouped under grey captions with a hairline, and Save
+// pinned at the bottom. The back circle cancels.
 export function PersonalInfoForm({
   initialData,
   email,
@@ -84,7 +86,7 @@ export function PersonalInfoForm({
     >
       {/* Account identity (read-only) */}
       {email ? (
-        <FormSection title="Account login email">
+        <FieldGroup title="Account login email">
           {/* Flat read-only row with inline helper text (Wise about-yourself), no grey box. */}
           <View style={styles.readOnly}>
             <View style={styles.emailRow}>
@@ -98,10 +100,10 @@ export function PersonalInfoForm({
               Account login email is managed via security settings to protect your dental identity.
             </ThemedText>
           </View>
-        </FormSection>
+        </FieldGroup>
       ) : null}
 
-      <FormSection title="Patient identity">
+      <FieldGroup title="Patient identity">
         <Input
           label="First name *"
           placeholder="Enter your first name"
@@ -151,9 +153,9 @@ export function PersonalInfoForm({
           </View>
           {errors.gender?.message ? <ThemedText style={styles.fieldError}>{errors.gender.message}</ThemedText> : null}
         </View>
-      </FormSection>
+      </FieldGroup>
 
-      <FormSection title="Residential address (UK)">
+      <FieldGroup title="Residential address (UK)">
         <Input
           label="Address line 1 *"
           placeholder="Street name & house number"
@@ -190,9 +192,9 @@ export function PersonalInfoForm({
           onChangeText={(text) => setValue("postcode", text.toUpperCase(), { shouldDirty: true, shouldValidate: true })}
           editable={!isLoading}
         />
-      </FormSection>
+      </FieldGroup>
 
-      <FormSection title="Direct contact">
+      <FieldGroup title="Direct contact">
         <Input
           label="Mobile phone *"
           placeholder="+44 7XXX XXXXXX"
@@ -202,10 +204,35 @@ export function PersonalInfoForm({
           onChangeText={(text) => setValue("phone", text, { shouldDirty: true, shouldValidate: true })}
           editable={!isLoading}
         />
-      </FormSection>
+      </FieldGroup>
     </FormFrame>
   );
 }
+
+/**
+ * Wise form group ("Tell us about yourself", Mobbin 2905fe85): a grey 14pt
+ * caption over a full-width hairline, then the fields 16pt apart. Wise uses
+ * this instead of large section headings inside a form.
+ */
+function FieldGroup({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <View style={groupStyles.group}>
+      <View style={groupStyles.caption}>
+        <ThemedText variant="overline" accessibilityRole="header">{title}</ThemedText>
+      </View>
+      {children}
+    </View>
+  );
+}
+
+const groupStyles = StyleSheet.create({
+  group: { gap: spacing.md, marginTop: spacing.lg },
+  caption: {
+    borderBottomColor: colors.separator,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingBottom: spacing.xs,
+  },
+});
 
 const styles = StyleSheet.create({
   readOnly: {

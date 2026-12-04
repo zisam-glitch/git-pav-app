@@ -1,7 +1,7 @@
 import { View, StyleSheet, ScrollView, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { ThemedText, AppIcon, IconButton, Illustration } from '@/components';
+import { ThemedText, AppIcon, IconButton } from '@/components';
 import { colors, spacing } from '@/theme';
 import { authFormStyles } from '@/features/auth/auth-form';
 import { authVisuals } from '@/features/auth/auth-visuals';
@@ -30,7 +30,6 @@ export default function OnboardingCompleteScreen() {
         />
       </View>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Illustration name="accountCreated" size={180} style={styles.art} />
         <ThemedText accessibilityRole="header" style={styles.title}>
           {'What would you like to\ndo first?'}
         </ThemedText>
@@ -40,36 +39,30 @@ export default function OnboardingCompleteScreen() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Book online"
-          style={styles.choice}
+          style={({ pressed }) => [styles.choice, pressed && styles.pressed]}
           onPress={() => enter('video')}
         >
           <View style={styles.icon}>
-            <AppIcon name="video" size={24} color={colors.label} />
+            <AppIcon name="video" size={24} color={colors.ink} />
           </View>
-          <View style={styles.choiceText}>
-            <ThemedText style={styles.choiceTitle}>Book online</ThemedText>
-            <ThemedText style={styles.description}>
-              Choose a video consultation with a dentist.
-            </ThemedText>
-          </View>
-          <AppIcon name="chevronRight" size={20} color={colors.secondaryLabel} />
+          <ThemedText style={styles.choiceTitle}>Book online</ThemedText>
+          <ThemedText style={styles.description}>
+            Choose a video consultation with a dentist.
+          </ThemedText>
         </Pressable>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Visit a dental van"
-          style={styles.choice}
+          style={({ pressed }) => [styles.choice, pressed && styles.pressed]}
           onPress={() => enter('van')}
         >
           <View style={styles.icon}>
-            <AppIcon name="truck" size={24} color={colors.label} />
+            <AppIcon name="truck" size={24} color={colors.ink} />
           </View>
-          <View style={styles.choiceText}>
-            <ThemedText style={styles.choiceTitle}>Visit a dental van</ThemedText>
-            <ThemedText style={styles.description}>
-              Find a mobile dental van and book your visit.
-            </ThemedText>
-          </View>
-          <AppIcon name="chevronRight" size={20} color={colors.secondaryLabel} />
+          <ThemedText style={styles.choiceTitle}>Visit a dental van</ThemedText>
+          <ThemedText style={styles.description}>
+            Find a mobile dental van and book your visit.
+          </ThemedText>
         </Pressable>
         <Pressable
           accessibilityRole="button"
@@ -84,41 +77,42 @@ export default function OnboardingCompleteScreen() {
   );
 }
 const styles = StyleSheet.create({
-  art: {
-    alignSelf: 'center',
-    marginBottom: spacing.md,
-  },
   safe: { flex: 1, backgroundColor: authVisuals.canvas },
   nav: { paddingHorizontal: spacing.gutter, paddingTop: 8, paddingBottom: 12 },
   content: { paddingHorizontal: spacing.gutter, paddingTop: 14, paddingBottom: 32, gap: 8 },
   title: {
     fontSize: 32,
     lineHeight: 38,
-    fontWeight: '700',
-    letterSpacing: -0.5,
+    fontWeight: '600',
+    letterSpacing: -0.8,
     color: colors.label,
   },
-  subtitle: { fontSize: 17, lineHeight: 24, color: colors.secondaryLabel, marginBottom: 4 },
+  subtitle: { fontSize: 16, lineHeight: 24, color: colors.secondaryLabel, marginBottom: spacing.xs },
+  // Wise "What would you like to do first?": grey 16pt-radius cards with a
+  // white icon circle, a centred 20pt title and a centred grey line.
   choice: {
-    flexDirection: 'row',
     alignItems: 'center',
-    gap: 16,
-    minHeight: 72,
-    paddingVertical: 12,
+    backgroundColor: colors.systemBackground,
+    borderCurve: 'continuous',
+    borderRadius: 16,
+    gap: spacing.xs,
+    marginTop: spacing.xs,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.lg,
   },
+  pressed: { opacity: 0.7 },
   icon: {
     width: 48,
     height: 48,
     borderRadius: 24,
-    borderWidth: 1,
-    borderColor: colors.separator,
+    backgroundColor: colors.background,
     justifyContent: 'center',
     alignItems: 'center',
+    marginBottom: spacing.xxs,
   },
-  choiceText: { flex: 1, gap: 2 },
-  choiceTitle: { fontSize: 17, lineHeight: 24, fontWeight: '600', color: colors.label },
-  description: { fontSize: 15, lineHeight: 22, color: colors.secondaryLabel },
-  explore: { paddingVertical: 16, alignItems: 'center', minHeight: 48 },
+  choiceTitle: { fontSize: 20, lineHeight: 26, fontWeight: '600', color: colors.label, textAlign: 'center' },
+  description: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel, textAlign: 'center' },
+  explore: { paddingVertical: 16, alignItems: 'center', minHeight: 48, marginTop: spacing.xs },
   link: {
     fontSize: 16,
     lineHeight: 24,

@@ -317,6 +317,8 @@ export default function OperatorRouteScreen() {
       <View key={s.id} style={styles.currentPanel}>
         <View style={styles.stopTop}>
           <View style={styles.stopBadgeRow}>
+            {/* Driver-app stop header: a coloured dot, then the stop number. */}
+            <View style={styles.stopDot} />
             <ThemedText variant="headline" style={styles.stopNum}>
               Stop 1
             </ThemedText>
@@ -380,47 +382,54 @@ export default function OperatorRouteScreen() {
               </>
             );
           })()}
-          <Button
-            title="Mark no-show"
-            size="sm"
-            variant="ghost"
-            onPress={() => {
-              Alert.alert(
-                "Mark No-Show",
-                `Mark ${patientName} as no-show? This will remove them from the queue.`,
-                [
-                  { text: "Cancel", style: "cancel" },
-                  {
-                    text: "Confirm No-Show",
-                    style: "destructive",
-                    onPress: () =>
-                      phaseMutation.mutate({ id: s.id, phase: "no_show" }),
-                  },
-                ]
-              );
-            }}
-          />
-          {s.phase !== "in_treatment" && (
-            <Button
-              title="Can't make this visit"
-              size="sm"
-              variant="ghost"
-              loading={cantMakeMutation.isPending}
-              onPress={() => {
-                Alert.alert(
-                  "Can't make this visit",
-                  `Cancel ${patientName}'s visit? They will be notified and refunded in full.`,
-                  [
-                    ...VAN_CANCEL_REASONS.map((r) => ({
-                      text: r.label,
-                      onPress: () => cantMakeMutation.mutate({ id: s.id, reason: r.value }),
-                    })),
-                    { text: "Keep visit", style: "cancel" as const },
-                  ]
-                );
-              }}
-            />
-          )}
+          {/* Driver-app action strip: the stop's exits side by side, a hairline between them. */}
+          <View style={styles.splitRow}>
+            <View style={styles.splitCell}>
+              <Button
+                title="Mark no-show"
+                size="sm"
+                variant="ghost"
+                onPress={() => {
+                  Alert.alert(
+                    "Mark No-Show",
+                    `Mark ${patientName} as no-show? This will remove them from the queue.`,
+                    [
+                      { text: "Cancel", style: "cancel" },
+                      {
+                        text: "Confirm No-Show",
+                        style: "destructive",
+                        onPress: () =>
+                          phaseMutation.mutate({ id: s.id, phase: "no_show" }),
+                      },
+                    ]
+                  );
+                }}
+              />
+            </View>
+            {s.phase !== "in_treatment" && (
+              <View style={[styles.splitCell, styles.splitCellDivider]}>
+                <Button
+                  title="Can't make this visit"
+                  size="sm"
+                  variant="ghost"
+                  loading={cantMakeMutation.isPending}
+                  onPress={() => {
+                    Alert.alert(
+                      "Can't make this visit",
+                      `Cancel ${patientName}'s visit? They will be notified and refunded in full.`,
+                      [
+                        ...VAN_CANCEL_REASONS.map((r) => ({
+                          text: r.label,
+                          onPress: () => cantMakeMutation.mutate({ id: s.id, reason: r.value }),
+                        })),
+                        { text: "Keep visit", style: "cancel" as const },
+                      ]
+                    );
+                  }}
+                />
+              </View>
+            )}
+          </View>
         </View>
       </View>
     );
@@ -599,11 +608,29 @@ export default function OperatorRouteScreen() {
 
 const styles = StyleSheet.create({
   actionRow: {
-    alignItems: "flex-start",
+    alignItems: "stretch",
     borderTopColor: colors.separator,
     borderTopWidth: StyleSheet.hairlineWidth,
     gap: spacing.xxs,
     paddingTop: spacing.xs,
+  },
+  splitRow: {
+    flexDirection: "row",
+  },
+  splitCell: {
+    alignItems: "center",
+    flex: 1,
+    justifyContent: "center",
+  },
+  splitCellDivider: {
+    borderLeftColor: colors.separator,
+    borderLeftWidth: StyleSheet.hairlineWidth,
+  },
+  stopDot: {
+    backgroundColor: colors.success,
+    borderRadius: radius.full,
+    height: 10,
+    width: 10,
   },
   container: {
     backgroundColor: colors.background,
@@ -719,7 +746,7 @@ const styles = StyleSheet.create({
   stopBadgeRow: {
     alignItems: "center",
     flexDirection: "row",
-    gap: spacing.sm,
+    gap: spacing.xs,
   },
   stopNum: {
     color: colors.label,

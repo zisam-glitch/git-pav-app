@@ -5,7 +5,7 @@ import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useMutation } from "@tanstack/react-query";
 import { useStripe } from "@stripe/stripe-react-native";
-import { ThemedText, Card, Button, Badge, DetailRow } from "@/components";
+import { ThemedText, Card, Button, DetailRow } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import {
   createVanRequest,
@@ -190,26 +190,18 @@ export default function VanConfirmScreen() {
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
         <ThemedText accessibilityRole="header" style={styles.pageTitle}>Review your van visit</ThemedText>
-        {/* Banner */}
-        <View style={styles.holdBanner}>
-          <ThemedText variant="caption" style={styles.holdText}>
-            Live dispatch · an operator will confirm your visit
-          </ThemedText>
-        </View>
 
         {/* Visit Breakdown */}
         <Card style={styles.card}>
-          <View style={styles.cardHeaderRow}>
-            <ThemedText accessibilityRole="header" style={styles.title}>
-              Mobile van visit summary
-            </ThemedText>
-            <Badge label="Live dispatch" variant="info" />
-          </View>
+          {/* Wise "Confirm and send": small semibold group label over a hairline */}
+          <ThemedText accessibilityRole="header" style={styles.title}>
+            Mobile van visit summary
+          </ThemedText>
 
-          <DetailRow label="Address" value={fullAddress || "—"} emphasis />
+          <DetailRow label="Address" value={fullAddress || "—"} />
           <DetailRow label="Parking" value={parkingLabelMap[accessPayload.parkingType] || "Private driveway"} />
           {accessPayload.gateCode ? <DetailRow label="Gate or buzzer" value={accessPayload.gateCode} /> : null}
-          <DetailRow label="Arrives" value={etaLabel ? `${etaLabel} from operator accept` : "Confirmed when the operator accepts"} emphasis />
+          <DetailRow label="Arrives" value={etaLabel ? `${etaLabel} from operator accept` : "Confirmed when the operator accepts"} />
           <DetailRow
             label="Treatment"
             value={
@@ -233,7 +225,7 @@ export default function VanConfirmScreen() {
 
           <View style={styles.rowBetween}>
             <ThemedText variant="headline">Deposit due on accept</ThemedText>
-            <ThemedText variant="title" style={styles.depositPrice}>
+            <ThemedText variant="headline" style={styles.depositPrice}>
               {depositPence > 0 ? formatGbp(depositPence) : "None"}
             </ThemedText>
           </View>
@@ -253,6 +245,12 @@ export default function VanConfirmScreen() {
 
       {/* Action Footer */}
       <View style={[styles.footer, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
+        {/* Docked on the action, like Wise's "Max speed. Min fees" strip */}
+        <View style={styles.holdBanner}>
+          <ThemedText variant="caption" style={styles.holdText}>
+            Live dispatch · an operator will confirm your visit
+          </ThemedText>
+        </View>
         <Button
           title={isSubmitting ? "Dispatching…" : "Confirm & request van visit"}
           arrow={!isSubmitting}
@@ -269,22 +267,17 @@ export default function VanConfirmScreen() {
 const styles = StyleSheet.create({
   pageTitle: { color: colors.label, fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "600" },
   card: {
-    gap: spacing.sm,
+    gap: 0,
     backgroundColor: "transparent",
     borderRadius: 0,
     padding: 0,
-  },
-  cardHeaderRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between",
   },
   container: {
     backgroundColor: colors.background,
     flex: 1,
   },
   content: {
-    gap: spacing.md,
+    gap: spacing.lg,
     paddingHorizontal: spacing.gutter,
     paddingVertical: spacing.md,
     paddingBottom: spacing.xxl,
@@ -295,14 +288,16 @@ const styles = StyleSheet.create({
   },
   footer: {
     backgroundColor: colors.background,
+    gap: spacing.xs,
     paddingHorizontal: spacing.gutter,
     paddingVertical: spacing.sm,
   },
   holdBanner: {
     alignItems: "center",
-    backgroundColor: colors.inkSubtle,
-    borderRadius: radius.sm,
-    padding: spacing.sm,
+    backgroundColor: colors.accentSubtle,
+    borderRadius: radius.lg,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
   },
   holdText: {
     color: colors.ink,
@@ -310,10 +305,10 @@ const styles = StyleSheet.create({
   },
   policyBox: {
     backgroundColor: colors.systemBackground,
-    borderRadius: radius.sm,
+    borderRadius: radius.lg,
     gap: 4,
-    marginTop: spacing.xs,
-    padding: spacing.sm,
+    marginTop: spacing.sm,
+    padding: spacing.md,
   },
   policyNote: {
     color: colors.secondaryLabel,
@@ -323,12 +318,17 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
     justifyContent: "space-between",
+    paddingVertical: spacing.xs,
   },
   title: {
-    color: colors.label,
-    fontSize: 22,
-    lineHeight: 28,
-    letterSpacing: -0.3,
-    fontWeight: "600",
+    borderBottomColor: colors.separator,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    // Wise review captions ("Transfer details"): 14pt grey over a hairline.
+    color: colors.secondaryLabel,
+    fontSize: 14,
+    fontWeight: "500",
+    lineHeight: 20,
+    marginBottom: spacing.xs,
+    paddingBottom: spacing.xs,
   },
 });

@@ -2,8 +2,8 @@ import { useState, useEffect, useCallback } from "react";
 import { View, StyleSheet, ScrollView, Alert } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ThemedText, Input, Button, Badge, AppIcon } from "@/components";
-import { colors, spacing, radius, sizes } from "@/theme";
+import { ThemedText, Input, Button, AppIcon } from "@/components";
+import { colors, spacing, radius } from "@/theme";
 import { useCurrentUser } from "@/features/auth/auth-store";
 import { flushOfflineNotes, queueOfflineNote, sendVisitNote } from "@/features/van/offline-notes";
 import { reportCaughtError } from "@/lib/caught-errors";
@@ -105,28 +105,20 @@ export default function OfflineCaptureScreen() {
           </ThemedText>
         </View>
 
-        {/* Offline sync status: a flat Wise row, not a banner */}
+        {/* Offline sync status as Wise's form notice: grey panel, icon in a dark circle. */}
         <View style={styles.syncRow}>
           <View
             style={styles.syncCircle}
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
           >
-            <AppIcon
-              name={queuedCount > 0 ? "clock" : "checkCircle"}
-              size={sizes.iconTile / 2}
-              color={colors.label}
-            />
+            <AppIcon name={queuedCount > 0 ? "clock" : "check"} size={18} color={colors.onInk} />
           </View>
           <ThemedText variant="footnote" style={styles.syncText}>
             {queuedCount > 0
               ? `${queuedCount} ${queuedCount === 1 ? "note" : "notes"} waiting to send · sends when you're online`
               : "Notes are sent as soon as you save them"}
           </ThemedText>
-          <Badge
-            label={queuedCount > 0 ? `${queuedCount} waiting` : "All sent"}
-            variant={queuedCount > 0 ? "warning" : "success"}
-          />
         </View>
 
         {/* Clinical Note Capture */}
@@ -205,23 +197,25 @@ const styles = StyleSheet.create({
   },
   syncCircle: {
     alignItems: "center",
-    backgroundColor: colors.background,
-    borderColor: colors.separator,
+    backgroundColor: colors.label,
     borderRadius: radius.full,
-    borderWidth: 1,
-    height: sizes.iconTile,
+    height: 40,
     justifyContent: "center",
-    width: sizes.iconTile,
+    width: 40,
   },
   syncRow: {
     alignItems: "center",
+    backgroundColor: colors.systemBackground,
+    borderCurve: "continuous",
+    borderRadius: radius.lg,
     flexDirection: "row",
     gap: spacing.md,
-    minHeight: sizes.row,
+    padding: spacing.md,
   },
   syncText: {
     color: colors.secondaryLabel,
     flex: 1,
+    lineHeight: 20,
   },
   title: {
     color: colors.label,

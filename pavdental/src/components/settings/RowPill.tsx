@@ -9,6 +9,8 @@ interface RowPillProps {
   onPress: () => void;
   /** Red label for a destructive action such as Remove */
   destructive?: boolean;
+  /** With destructive: a solid red pill with white text, like Wise's "Delete". */
+  solid?: boolean;
   disabled?: boolean;
 }
 
@@ -16,7 +18,8 @@ interface RowPillProps {
  * RowPill — the small grey pill Wise puts at the end of a detail row
  * ("Edit", "Show"): 32pt tall, 14pt semibold, with a 44pt touch target.
  */
-export function RowPill({ title, accessibilityLabel, onPress, destructive = false, disabled = false }: RowPillProps) {
+export function RowPill({ title, accessibilityLabel, onPress, destructive = false, solid = false, disabled = false }: RowPillProps) {
+  const solidDanger = destructive && solid;
   return (
     <Pressable
       accessibilityRole="button"
@@ -28,9 +31,9 @@ export function RowPill({ title, accessibilityLabel, onPress, destructive = fals
         safeHaptics.impactAsync("light").catch(() => {});
         onPress();
       }}
-      style={({ pressed }) => [styles.pill, pressed && styles.pressed, disabled && styles.disabled]}
+      style={({ pressed }) => [styles.pill, solidDanger && styles.solidPill, pressed && styles.pressed, disabled && styles.disabled]}
     >
-      <ThemedText style={[styles.label, destructive && styles.destructive]}>{title}</ThemedText>
+      <ThemedText style={[styles.label, destructive && styles.destructive, solidDanger && styles.solidLabel]}>{title}</ThemedText>
     </Pressable>
   );
 }
@@ -48,4 +51,6 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.5 },
   label: { color: colors.label, fontSize: 14, fontWeight: "600", lineHeight: 20 },
   destructive: { color: colors.danger },
+  solidPill: { backgroundColor: colors.danger },
+  solidLabel: { color: colors.background },
 });

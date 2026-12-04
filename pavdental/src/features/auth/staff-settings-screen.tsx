@@ -2,7 +2,7 @@ import { useState } from "react";
 import { View, StyleSheet, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ThemedText, Button, ConfirmSheet, ListRow, IconTile, type AppIconName } from "@/components";
-import { colors, spacing } from "@/theme";
+import { colors, radius, spacing } from "@/theme";
 import { authApi } from "@/features/auth/auth-api";
 import { useCurrentUser } from "@/features/auth/auth-store";
 import { toLabel } from "@/lib/text";
@@ -46,12 +46,26 @@ export function StaffSettingsScreen() {
           Settings
         </ThemedText>
 
+        {/* Wise profile head: outlined initials circle, centred name, account type under it. */}
+        {name ? (
+          <View style={styles.profile} accessible accessibilityLabel={`Name: ${name}`}>
+            <InitialsCircle name={name} />
+            <ThemedText variant="title" style={styles.profileName}>
+              {name}
+            </ThemedText>
+            {user?.role ? (
+              <ThemedText variant="footnote" style={styles.profileRole}>
+                {toLabel(user.role)}
+              </ThemedText>
+            ) : null}
+          </View>
+        ) : null}
+
         <View style={styles.section}>
           <ThemedText variant="title" accessibilityRole="header" style={styles.sectionTitle}>
             Signed in as
           </ThemedText>
           <View>
-            {name ? detail("profile", "Name", name) : null}
             {user?.email ? detail("mail", "Email", user.email) : null}
             {user?.role ? detail("badge", "Role", toLabel(user.role)) : null}
           </View>
@@ -77,7 +91,51 @@ export function StaffSettingsScreen() {
   );
 }
 
+
+/** Wise profile circle: 64pt white disc, hairline outline, dark initials. */
+function InitialsCircle({ name }: { name: string }) {
+  const initials = name
+    .replace(/\(.*?\)/g, "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? "")
+    .join("");
+  return (
+    <View style={styles.initialsCircle} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <ThemedText variant="title" style={styles.initialsText}>
+        {initials || "?"}
+      </ThemedText>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  initialsCircle: {
+    alignItems: "center",
+    backgroundColor: colors.background,
+    borderColor: colors.separator,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    height: 64,
+    justifyContent: "center",
+    width: 64,
+  },
+  initialsText: {
+    color: colors.label,
+  },
+  profile: {
+    alignItems: "center",
+    gap: spacing.xs,
+    paddingVertical: spacing.sm,
+  },
+  profileName: {
+    color: colors.label,
+    textAlign: "center",
+  },
+  profileRole: {
+    color: colors.secondaryLabel,
+  },
   container: {
     backgroundColor: colors.background,
     flex: 1,

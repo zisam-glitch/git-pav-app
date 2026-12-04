@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ThemedText } from "../themed-text";
 import { Input } from "../input";
 import { Button } from "../button";
-import { FormFrame, FormSection } from "./form-frame";
+import { FormFrame } from "./form-frame";
 import { colors, spacing, radius } from "@/theme";
 
 import {
@@ -29,7 +29,7 @@ const RELATIONSHIP_OPTIONS: EmergencyContactFormData["relationship"][] = [
   "Other",
 ];
 
-// Wise edit-details layout (Mobbin fe024deb): title, the note as a lede,
+// Wise edit-details layout (Mobbin 1a606505): title, the note as a lede,
 // fields, and Save pinned at the bottom. Nothing is pre-chosen for
 // the relationship: a contact that was never given one must not show as a partner.
 export function EmergencyContactForm({
@@ -79,7 +79,9 @@ export function EmergencyContactForm({
         Your designated emergency contact will only be contacted in urgent situations during clinical or mobile dental appointments.
       </ThemedText>
 
-      <FormSection title="Contact details">
+      {/* Wise "Tell us about yourself" (Mobbin 1a606505): no section heading,
+          just labelled fields 16pt apart under the lede. */}
+      <View style={styles.fields}>
         <Input
           label="Full name *"
           placeholder="e.g. Eleanor Jenkins"
@@ -131,7 +133,7 @@ export function EmergencyContactForm({
           onChangeText={(txt) => setValue("alternativePhone", txt, { shouldDirty: true })}
           editable={!isLoading}
         />
-      </FormSection>
+      </View>
     </FormFrame>
   );
 }
@@ -139,6 +141,7 @@ export function EmergencyContactForm({
 const styles = StyleSheet.create({
   // Wise lede 16/24, 8pt under the title.
   lede: { color: colors.secondaryLabel, fontSize: 16, lineHeight: 24, marginTop: spacing.xs },
+  fields: { gap: spacing.md, marginTop: spacing.lg },
   choiceGroup: { gap: 8 },
   fieldLabel: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: colors.label },
   fieldError: { fontSize: 14, lineHeight: 20, color: colors.danger },

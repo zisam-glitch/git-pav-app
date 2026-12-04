@@ -1,8 +1,8 @@
-import { View, StyleSheet, ScrollView, Pressable } from "react-native";
+import { View, StyleSheet, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ThemedText, Card, Button, AppIcon, Illustration } from "@/components";
-import { colors, spacing, radius } from "@/theme";
+import { ThemedText, Card, Button, AppIcon, Illustration, ListRow, IconTile } from "@/components";
+import { colors, spacing } from "@/theme";
 
 // ─── Van coverage not available ────────────────────────────────────────────────
 // Clear, non-apologetic explanation with the three alternative channels as
@@ -31,41 +31,33 @@ export default function VanNotCoveredScreen() {
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.hero}>
-          <Illustration name="vanComplete" size={200} />
-          <ThemedText variant="largeTitle" style={styles.title}>
+          <Illustration name="vanComplete" size={140} />
+          <ThemedText variant="largeTitle" accessibilityRole="header" style={styles.title}>
             The van doesn't reach you — yet
           </ThemedText>
-          <ThemedText variant="subhead" style={styles.subtitle}>
+          <ThemedText style={styles.subtitle}>
             Our dental vans only visit the areas they currently serve, and this
             address isn't in one of them.
           </ThemedText>
         </View>
 
-        <ThemedText variant="overline">In the meantime</ThemedText>
+        {/* Wise "Choose a verification method": grey label over a hairline, then
+            72pt rows with a 48pt outlined circle and a chevron */}
+        <View style={styles.sectionHead}>
+          <ThemedText variant="overline">In the meantime</ThemedText>
+        </View>
         <View style={styles.optionList}>
           {alternatives.map((opt) => (
-            <Pressable
+            <ListRow
               key={opt.title}
-              accessibilityRole="button"
+              inset="flush"
+              title={opt.title}
+              subtitle={opt.desc}
+              left={<IconTile icon={opt.icon} />}
+              chevron
               accessibilityLabel={opt.title}
               onPress={() => router.push(opt.route as never)}
-              style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
-            >
-              <Card style={styles.optionCard}>
-                <View style={styles.optionIcon}>
-                  <AppIcon name={opt.icon} size={20} color={colors.ink} />
-                </View>
-                <View style={styles.optionInfo}>
-                  <ThemedText variant="headline" style={styles.optionTitle}>
-                    {opt.title}
-                  </ThemedText>
-                  <ThemedText variant="caption" style={styles.optionDesc}>
-                    {opt.desc}
-                  </ThemedText>
-                </View>
-                <AppIcon name="chevronRight" size={16} color={colors.tertiaryLabel} />
-              </Card>
-            </Pressable>
+            />
           ))}
         </View>
 
@@ -105,57 +97,38 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     paddingVertical: spacing.md,
   },
-  optionCard: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.sm,
-    backgroundColor: "transparent",
-    borderRadius: 0,
-    padding: 0,
-    paddingHorizontal: 0,
-    paddingVertical: 12,
-  },
-  optionDesc: {
-    color: colors.secondaryLabel,
-  },
-  optionIcon: {
-    alignItems: "center",
-    backgroundColor: colors.inkSubtle,
-    borderRadius: radius.full,
-    height: 44,
-    justifyContent: "center",
-    width: 44,
-  },
-  optionInfo: {
-    flex: 1,
-    gap: 2,
-  },
   optionList: {
-    gap: spacing.sm,
+    gap: 0,
   },
-  optionTitle: {
-    color: colors.label,
+  sectionHead: {
+    borderBottomColor: colors.separator,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingBottom: spacing.xs,
   },
   routeNote: {
     alignItems: "center",
     backgroundColor: colors.systemBackground,
     flexDirection: "row",
     gap: spacing.xs,
-    marginTop: spacing.xs,
-    padding: spacing.sm,
+    marginTop: spacing.sm,
+    padding: spacing.md,
   },
   routeNoteText: {
     color: colors.secondaryLabel,
     flex: 1,
-    lineHeight: 16,
+    lineHeight: 18,
   },
   subtitle: {
     color: colors.secondaryLabel,
-    lineHeight: 22,
+    fontSize: 16,
+    lineHeight: 24,
     textAlign: "center",
   },
   title: {
     color: colors.label,
+    fontSize: 32,
+    letterSpacing: -0.8,
+    lineHeight: 38,
     textAlign: "center",
   },
 });

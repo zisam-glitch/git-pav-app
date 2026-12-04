@@ -35,6 +35,7 @@ const groups: { heading: string; rows: MenuRow[] }[] = [
     rows: [
       {
         title: "Personal information",
+        subtitle: "Name, date of birth, phone and address",
         icon: "profile",
         route: "/(patient)/(tabs)/profile/personal-info",
       },
@@ -65,11 +66,13 @@ const groups: { heading: string; rows: MenuRow[] }[] = [
       },
       {
         title: "Notification preferences",
+        subtitle: "Choose how you get updates",
         icon: "bell",
         route: "/(patient)/(tabs)/profile/notifications",
       },
       {
         title: "Payment methods",
+        subtitle: "Manage the cards saved to your account",
         icon: "creditCard",
         route: "/(patient)/(tabs)/profile/payment-methods",
       },
@@ -90,6 +93,7 @@ const groups: { heading: string; rows: MenuRow[] }[] = [
     rows: [
       {
         title: "Security & privacy",
+        subtitle: "Change your security and privacy settings",
         icon: "lock",
         route: "/(patient)/(tabs)/profile/security",
       },
@@ -173,9 +177,9 @@ export default function ProfileScreen() {
             left={<IconTile icon={row.icon} />}
             right={
               row.url ? (
-                <AppIcon name="externalLink" size={20} color={colors.secondaryLabel} />
+                <AppIcon name="externalLink" size={20} color={colors.label} />
               ) : (
-                <AppIcon name="chevronRight" size={20} color={colors.secondaryLabel} />
+                <AppIcon name="chevronRight" size={20} color={colors.label} />
               )
             }
             onPress={() => {
@@ -194,9 +198,10 @@ export default function ProfileScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <ScrollView contentContainerStyle={styles.content}>
-        {/* Wise settings header: round back circle on its own row, then a flat
-            avatar header (large avatar, name as the large title, detail line).
-            The whole block opens Personal information. */}
+        {/* Wise profile header (Mobbin 049379d3): round back circle on its own
+            row, then a centred identity block: large avatar, name, a grey
+            detail line and the login email in a soft pill, as Wise shows the
+            @handle. The whole block opens Personal information. */}
         <View style={styles.backRow}>
           <IconButton
             icon="arrowLeft"
@@ -213,14 +218,16 @@ export default function ProfileScreen() {
           onPress={() => router.push("/(patient)/(tabs)/profile/personal-info" as never)}
           style={({ pressed }) => [styles.identity, pressed && styles.pressed]}
         >
-          <Avatar name={displayName} size="lg" />
+          <Avatar name={displayName} size="xl" variant="outline" />
           <ThemedText accessibilityRole="header" style={styles.name} numberOfLines={2}>
             {displayName}
           </ThemedText>
-          {user?.email ? (
-            <ThemedText style={styles.detail} numberOfLines={1}>{user.email}</ThemedText>
-          ) : null}
           <ThemedText style={styles.detail}>Manage your details and preferences</ThemedText>
+          {user?.email ? (
+            <View style={styles.handle}>
+              <ThemedText style={styles.handleText} numberOfLines={1}>{user.email}</ThemedText>
+            </View>
+          ) : null}
         </Pressable>
 
         {groups
@@ -337,8 +344,9 @@ const styles = StyleSheet.create({
     marginBottom: -spacing.xs,
   },
   identity: {
-    alignItems: "flex-start",
+    alignItems: "center",
     gap: spacing.xxs,
+    paddingBottom: spacing.md,
   },
   pressed: {
     opacity: 0.7,
@@ -351,15 +359,33 @@ const styles = StyleSheet.create({
     letterSpacing: -0.8,
     lineHeight: 38,
     marginTop: spacing.sm,
+    textAlign: "center",
   },
   // Wise lede 16/24 secondaryLabel.
   detail: {
     color: colors.secondaryLabel,
     fontSize: 16,
     lineHeight: 24,
+    textAlign: "center",
+  },
+  // Wise @handle pill under the name: neutral fill, 14pt, fully rounded.
+  handle: {
+    backgroundColor: colors.inkSubtle,
+    borderRadius: 999,
+    marginTop: spacing.xs,
+    maxWidth: "90%",
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 6,
+  },
+  handleText: {
+    color: colors.label,
+    fontSize: 14,
+    fontWeight: "500",
+    lineHeight: 20,
   },
   group: {
     gap: spacing.xxs,
+    marginTop: spacing.xs,
   },
   groupHeading: {
     marginBottom: spacing.xxs,

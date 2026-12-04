@@ -24,7 +24,7 @@ import {
   Button,
   Toast,
 } from "@/components";
-import { colors, spacing, radius, sizes } from "@/theme";
+import { colors, controlMetrics, spacing, radius, sizes } from "@/theme";
 import {
   useMessageThreads,
   useMessageThread,
@@ -291,7 +291,10 @@ export default function ClinicianInboxScreen() {
 
       {/* Emergency Guidance & SLA Notice: the one grey panel on the page */}
       <View style={styles.slaBanner}>
-        <AppIcon name="alert" size={20} color={colors.danger} />
+        {/* Wise notice panel: the icon sits in a filled circle at the start. */}
+        <View style={styles.slaIcon}>
+          <AppIcon name="alert" size={18} color={colors.label} />
+        </View>
         <ThemedText variant="footnote" style={styles.slaText}>
           Non-emergency inbox. Clinic hours: {hoursText}. Emergency cases call 999 or attend A&E. Out-of-hours advice call 111.
         </ThemedText>
@@ -310,12 +313,16 @@ export default function ClinicianInboxScreen() {
 
       {/* Search Input */}
       <View style={styles.searchContainer}>
+        {/* Wise activity search: a filled grey pill with the magnifier leading. */}
         <Input
           label=""
           placeholder="Search by patient name or subject…"
           value={search}
           onChangeText={setSearch}
           accessibilityLabel="Search clinician messages"
+          returnKeyType="search"
+          fieldStyle={styles.searchField}
+          leftSlot={<AppIcon name="search" size={20} color={colors.label} />}
         />
       </View>
 
@@ -329,7 +336,14 @@ export default function ClinicianInboxScreen() {
           if (hasNextPage && !isFetchingNextPage) fetchNextPage();
         }}
         onEndReachedThreshold={0.5}
-        renderItem={({ item: t, index }) => {
+        ListHeaderComponent={
+          filteredThreads.length > 0 ? (
+            <ThemedText variant="overline" style={styles.listCaption} accessibilityRole="header">
+              Conversations
+            </ThemedText>
+          ) : null
+        }
+        renderItem={({ item: t }) => {
           const unread = !t.isRead;
           return (
             <Pressable
@@ -339,11 +353,10 @@ export default function ClinicianInboxScreen() {
               onPress={() => openThread(t)}
               style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
             >
-              <View style={[styles.threadRow, index < filteredThreads.length - 1 && styles.threadRowDivider]}>
-                <View style={styles.avatarTile}>
-                  <ThemedText variant="headline" style={styles.avatarInitial}>
-                    {(t.from.trim()[0] || "P").toUpperCase()}
-                  </ThemedText>
+              {/* Wise inbox row: a small dot before the title marks unread; no avatar, no divider. */}
+              <View style={styles.threadRow}>
+                <View style={styles.dotSlot}>
+                  <View style={[styles.unreadDot, !unread && styles.readDot]} />
                 </View>
                 <View style={styles.threadInfo}>
                   <View style={styles.threadTop}>
@@ -370,7 +383,6 @@ export default function ClinicianInboxScreen() {
                     {t.preview}
                   </ThemedText>
                 </View>
-                {unread ? <View style={styles.unreadDot} /> : null}
               </View>
             </Pressable>
           );
@@ -422,6 +434,14 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
     padding: spacing.md,
   },
+  slaIcon: {
+    alignItems: "center",
+    backgroundColor: colors.warningFill,
+    borderRadius: radius.full,
+    height: 32,
+    justifyContent: "center",
+    width: 32,
+  },
   slaText: {
     color: colors.secondaryLabel,
     flex: 1,
@@ -429,6 +449,19 @@ const styles = StyleSheet.create({
   searchContainer: {
     marginHorizontal: spacing.gutter,
     marginTop: spacing.sm,
+  },
+  searchField: {
+    backgroundColor: colors.systemBackground,
+    borderColor: colors.systemBackground,
+    borderRadius: controlMetrics.field.searchRadius,
+  },
+  listCaption: {
+    borderBottomColor: colors.separator,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    color: colors.secondaryLabel,
+    marginBottom: spacing.xs,
+    paddingBottom: spacing.sm,
+    paddingTop: spacing.md,
   },
   scrollContent: {
     paddingHorizontal: spacing.gutter,
@@ -440,28 +473,18 @@ const styles = StyleSheet.create({
   },
   // Flat Wise row: outlined initial circle, semibold name, grey subject and preview.
   threadRow: {
-    alignItems: "center",
+    alignItems: "flex-start",
     flexDirection: "row",
-    gap: spacing.md,
+    gap: spacing.sm,
     minHeight: sizes.row,
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing.md,
   },
-  threadRowDivider: {
-    borderBottomColor: colors.separator,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  avatarTile: {
+  // Holds the unread dot level with the first line of text.
+  dotSlot: {
     alignItems: "center",
-    backgroundColor: colors.background,
-    borderColor: colors.separator,
-    borderRadius: radius.full,
-    borderWidth: 1,
-    height: sizes.iconTile,
+    height: 24,
     justifyContent: "center",
-    width: sizes.iconTile,
-  },
-  avatarInitial: {
-    color: colors.label,
+    width: 12,
   },
   threadInfo: {
     flex: 1,
@@ -493,8 +516,11 @@ const styles = StyleSheet.create({
   unreadDot: {
     backgroundColor: colors.ink,
     borderRadius: radius.full,
-    height: 10,
-    width: 10,
+    height: 8,
+    width: 8,
+  },
+  readDot: {
+    backgroundColor: colors.separator,
   },
   conversationHeader: {
     alignItems: "center",

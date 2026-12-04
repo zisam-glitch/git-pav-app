@@ -16,7 +16,8 @@ import {
 import { ukDateLabel } from "@/features/booking/uk-time";
 
 // Patient tooth chart. Header, title and rows follow the accepted Pav/Wise
-// detail pattern (Mobbin f990eb35, dbd8e658). The chart itself is dental:
+// detail pattern (Mobbin f990eb35, dbd8e658); the frameless diagram follows Hevy's
+// body map (571096e6). The chart itself is dental:
 // both arches read facing the patient (18…11 21…28 over 48…41 31…38), so the
 // patient's right is on the left of the screen.
 
@@ -210,8 +211,9 @@ const styles = StyleSheet.create({
   notice: { gap: 4, marginTop: 16 },
   linkTarget: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
   link: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "600", textDecorationLine: "underline" },
-  // The chart sits on the white canvas in a 1px outlined frame, not a grey widget panel
-  chartCard: { marginTop: 24, padding: 12, borderRadius: 16, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.separator, gap: 4 },
+  // Hevy "Body distribution" (Mobbin 571096e6): the diagram sits straight on the
+  // canvas with no frame, then the key and the list read under it
+  chartCard: { marginTop: 32, gap: 4 },
   archLabel: { fontSize: 12, lineHeight: 16, fontWeight: "600", color: colors.secondaryLabel, marginVertical: 4 },
   arch: { flexDirection: "row", gap: 2 },
   midline: { marginLeft: 6 },
@@ -227,11 +229,11 @@ const styles = StyleSheet.create({
   toothSelected: { borderColor: colors.ink, borderWidth: 3 },
   sides: { flexDirection: "row", justifyContent: "space-between", borderTopWidth: 1, borderTopColor: colors.separator, paddingTop: 8, marginTop: 4 },
   sideLabel: { fontSize: 12, lineHeight: 16, color: colors.secondaryLabel },
-  legend: { flexDirection: "row", flexWrap: "wrap", columnGap: 16, rowGap: 8, marginTop: 12 },
+  legend: { flexDirection: "row", flexWrap: "wrap", columnGap: 16, rowGap: 8, marginTop: 16, paddingBottom: 8 },
   legendItem: { flexDirection: "row", alignItems: "center", gap: 6 },
   legendSwatch: { width: 12, height: 16, borderRadius: 4, borderWidth: 1 },
   legendLabel: { fontSize: 12, lineHeight: 16, color: colors.secondaryLabel },
-  sectionTitle: { fontSize: 22, lineHeight: 28, letterSpacing: -0.3, fontWeight: "600", marginTop: 24, marginBottom: 4 },
+  sectionTitle: { fontSize: 22, lineHeight: 28, letterSpacing: -0.3, fontWeight: "600", marginTop: 32, marginBottom: 4 },
   row: { flexDirection: "row", alignItems: "center", gap: 16, minHeight: 72, paddingVertical: 12 },
   rowCircle: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, borderColor: colors.separator, alignItems: "center", justifyContent: "center" },
   rowCircleText: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.ink },
@@ -248,7 +250,7 @@ const styles = StyleSheet.create({
   sheet: { maxHeight: "85%", backgroundColor: colors.sheet, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 16, paddingHorizontal: spacing.gutter, gap: 16 },
   sheetHeader: { flexDirection: "row", alignItems: "flex-start", gap: 16 },
   sheetTitle: { fontSize: 22, lineHeight: 28, fontWeight: "600", color: colors.label },
-  closeButton: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.inkSubtle, alignItems: "center", justifyContent: "center" },
+  closeButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.inkSubtle, alignItems: "center", justifyContent: "center" },
   sheetBody: { gap: 20, paddingBottom: 8 },
   detail: { gap: 4 },
   detailLabel: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },

@@ -234,27 +234,34 @@ export default function TreatmentPlanBuilderScreen() {
                 />
               ) : (
                 <>
+                  {/* Invoice line items: name and code on the left, the price on the right, hairlines between. */}
                   <View>
                     {items.map((item, idx) => (
-                      <ListRow
-                        key={idx}
-                        inset="flush"
-                        title={item.description}
-                        subtitle={`Code: ${item.code} · ${formatGbp(item.costPence)}`}
-                        left={<IconTile icon="tooth" />}
-                        right={
+                      <View key={idx} style={[styles.lineItem, idx > 0 && styles.lineDivider]}>
+                        <View style={styles.lineText}>
+                          <ThemedText variant="headline" style={styles.rowValue}>
+                            {item.description}
+                          </ThemedText>
+                          <ThemedText variant="footnote" style={styles.note}>
+                            {`Code: ${item.code}`}
+                          </ThemedText>
+                        </View>
+                        <View style={styles.lineTrail}>
+                          <ThemedText variant="headline" style={styles.rowValue}>
+                            {formatGbp(item.costPence)}
+                          </ThemedText>
                           <Button title="Remove" size="sm" variant="ghost" onPress={() => removeItem(idx)} />
-                        }
-                      />
+                        </View>
+                      </View>
                     ))}
                   </View>
 
-                  {/* The one highlighted summary on the screen: the plan total */}
+                  {/* Invoice total: a flat bold row under a hairline, not a panel. */}
                   <View style={styles.totalPanel}>
-                    <ThemedText variant="footnote" style={styles.totalLabel}>
+                    <ThemedText variant="headline" style={styles.totalLabel}>
                       Total estimated cost:
                     </ThemedText>
-                    <ThemedText variant="title" style={styles.totalVal}>
+                    <ThemedText variant="headline" style={styles.totalVal}>
                       {formatGbp(totalPence)}
                     </ThemedText>
                   </View>
@@ -352,16 +359,34 @@ const styles = StyleSheet.create({
   toothField: {
     maxWidth: 200,
   },
+  lineDivider: {
+    borderTopColor: colors.separator,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  lineItem: {
+    alignItems: "flex-start",
+    flexDirection: "row",
+    gap: spacing.md,
+    paddingVertical: spacing.sm,
+  },
+  lineText: {
+    flex: 1,
+    gap: 2,
+  },
+  lineTrail: {
+    alignItems: "flex-end",
+  },
   totalLabel: {
-    color: colors.secondaryLabel,
+    color: colors.label,
+    flex: 1,
   },
   totalPanel: {
-    backgroundColor: colors.systemBackground,
-    borderCurve: "continuous",
-    borderRadius: radius.xl,
-    gap: spacing.xxs,
-    marginTop: spacing.xs,
-    padding: spacing.lg,
+    alignItems: "center",
+    borderTopColor: colors.label,
+    borderTopWidth: 1,
+    flexDirection: "row",
+    gap: spacing.md,
+    paddingVertical: spacing.md,
   },
   totalVal: {
     color: colors.label,

@@ -140,8 +140,21 @@ export default function PaymentMethodsScreen() {
   }
 
   return (
+    // Wise "Saved bank cards" (Mobbin 5b49e321): large title, one flat row per
+    // card (outlined circle, name, expiry) with the remove pill at the row's
+    // end, and the add action as one full-width pill pinned at the bottom.
     <FormFrame
       title="Payment methods"
+      footer={
+        paymentMethods.length > 0 ? (
+          <Button
+            title="Add payment method"
+            icon={<AppIcon name="plus" size={18} color={colors.ink} />}
+            variant="secondary"
+            onPress={() => setModalVisible(true)}
+          />
+        ) : undefined
+      }
       summary={'Your saved cards appear when you pay a deposit, so you can pick one instead of typing it in. You can also tick "save card" while paying. Payments are handled by Stripe.'}
     >
       <View style={styles.cardsList}>
@@ -156,41 +169,31 @@ export default function PaymentMethodsScreen() {
           />
         ) : (
           paymentMethods.map((pm) => (
-            <View key={pm.id} style={styles.cardRow}>
-              <View style={styles.cardTop}>
-                <View style={styles.brandIconWrap}>
-                  <AppIcon name="creditCard" size={24} color={colors.ink} />
-                </View>
-                <View style={styles.cardInfo}>
-                  <ThemedText style={styles.cardName}>{pm.brand.toUpperCase()} •••• {pm.last4}</ThemedText>
-                  <ThemedText style={styles.cardExp}>
-                    Expires {String(pm.expMonth).padStart(2, "0")}/{pm.expYear}
-                  </ThemedText>
-                </View>
-                {pm.isDefault ? <Badge variant="success" label="Default" /> : null}
+            <View key={pm.id} style={styles.cardTop}>
+              <View style={styles.brandIconWrap}>
+                <AppIcon name="creditCard" size={24} color={colors.ink} />
               </View>
-              {/* Small grey pills under the details, like Wise's row "Edit" pills */}
-              <View style={styles.cardActions}>
-                {pm.isDefault ? null : (
-                  <RowPill title="Make Default" accessibilityLabel="Make this card the default" onPress={() => handleSetDefault(pm.id)} />
+              <View style={styles.cardInfo}>
+                <ThemedText style={styles.cardName}>{pm.brand.toUpperCase()} •••• {pm.last4}</ThemedText>
+                <ThemedText style={styles.cardExp}>
+                  Expires {String(pm.expMonth).padStart(2, "0")}/{pm.expYear}
+                </ThemedText>
+                {pm.isDefault ? (
+                  <View style={styles.defaultTag}>
+                    <Badge variant="success" label="Default" />
+                  </View>
+                ) : (
+                  <View style={styles.defaultTag}>
+                    <RowPill title="Make Default" accessibilityLabel="Make this card the default" onPress={() => handleSetDefault(pm.id)} />
+                  </View>
                 )}
-                <RowPill title="Remove Card" accessibilityLabel="Remove card" destructive onPress={() => handleRemove(pm.id, pm.isDefault)} />
               </View>
+              {/* Wise saved cards: the remove action sits at the end of the row. */}
+              <RowPill title="Remove" accessibilityLabel="Remove card" destructive solid onPress={() => handleRemove(pm.id, pm.isDefault)} />
             </View>
           ))
         )}
       </View>
-
-      {paymentMethods.length > 0 ? (
-        <View style={styles.addButton}>
-          <Button
-            title="Add payment method"
-            icon={<AppIcon name="plus" size={18} color={colors.ink} />}
-            variant="secondary"
-            onPress={() => setModalVisible(true)}
-          />
-        </View>
-      ) : null}
 
       {/* Add Card Modal: full screen so the keyboard never covers Save */}
       <Modal
@@ -255,12 +258,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 48,
   },
-  cardActions: {
-    flexDirection: "row",
-    gap: spacing.xs,
-    paddingBottom: spacing.xs,
-    paddingLeft: 64,
-  },
   cardExp: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
   cardField: {
     height: 50,
@@ -269,15 +266,15 @@ const styles = StyleSheet.create({
   },
   cardInfo: { flex: 1, gap: 2 },
   cardName: { fontSize: 16, lineHeight: 24, fontWeight: "600", color: colors.label },
-  cardRow: { gap: 0, paddingVertical: spacing.xs },
   cardTop: {
     alignItems: "center",
     flexDirection: "row",
     gap: 16,
     minHeight: 72,
+    paddingVertical: spacing.sm,
   },
+  defaultTag: { alignItems: "flex-start", marginTop: spacing.xs },
   cardsList: { marginTop: 24 },
-  addButton: { marginTop: spacing.md },
   loadingOverlay: {
     ...StyleSheet.absoluteFill,
     alignItems: "center",

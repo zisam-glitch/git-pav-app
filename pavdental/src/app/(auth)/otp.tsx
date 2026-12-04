@@ -355,7 +355,7 @@ const styles = StyleSheet.create({
   },
   header: {
     gap: spacing.xs,
-    marginBottom: spacing.xl,
+    marginBottom: spacing.lg,
   },
   safe: {
     backgroundColor: authVisuals.canvas,

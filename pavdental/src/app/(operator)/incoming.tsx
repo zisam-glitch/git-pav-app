@@ -1,7 +1,7 @@
 import { View, StyleSheet, ScrollView, Alert } from "react-native";
 import { useRouter } from "expo-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { ThemedText, Badge, Button, ErrorState, Skeleton } from "@/components";
+import { ThemedText, AppIcon, Badge, Button, ErrorState, Skeleton, type AppIconName } from "@/components";
 import { requestAreaLabel } from "@/features/van/request-area";
 import { colors, spacing, radius, sizes } from "@/theme";
 import { fetchCurrentShift, acceptRequest, declineRequest } from "@/features/van/van-api";
@@ -141,27 +141,18 @@ export default function OperatorIncomingScreen() {
                   <Badge label={`Expires in ~${timeRemaining}m`} variant="warning" />
                 </View>
 
+                {/* Courier offer: each fact on its own line with a small leading icon, under a hairline. */}
                 <View style={styles.details}>
-                  <ThemedText variant="footnote" style={styles.detail}>
-                    {requestAreaLabel(req.accessDetails)}
-                  </ThemedText>
-                  <ThemedText variant="footnote" style={styles.detail}>
-                    Parking: {req.accessDetails?.parkingType?.replace("_", " ")}
-                  </ThemedText>
-                  {req.accessDetails?.gateCode && (
-                    <ThemedText variant="footnote" style={styles.detail}>
-                      Gate: {req.accessDetails.gateCode}
-                    </ThemedText>
-                  )}
+                  <DetailLine icon="mapPin">{requestAreaLabel(req.accessDetails)}</DetailLine>
+                  <DetailLine icon="truck">Parking: {req.accessDetails?.parkingType?.replace("_", " ")}</DetailLine>
+                  {req.accessDetails?.gateCode && <DetailLine icon="key">Gate: {req.accessDetails.gateCode}</DetailLine>}
                   {req.accessDetails?.accessNotes && (
-                    <ThemedText variant="footnote" style={styles.detail}>
-                      Note: {req.accessDetails.accessNotes}
-                    </ThemedText>
+                    <DetailLine icon="notes">Note: {req.accessDetails.accessNotes}</DetailLine>
                   )}
                   {req.etaSecondsSnapshot && (
-                    <ThemedText variant="footnote" style={styles.eta}>
+                    <DetailLine icon="clock" strong>
                       Initial ETA: ~{Math.round(req.etaSecondsSnapshot / 60)} min
-                    </ThemedText>
+                    </DetailLine>
                   )}
                 </View>
 
@@ -177,8 +168,9 @@ export default function OperatorIncomingScreen() {
                   />
                   <Button
                     title="Decline"
-                    variant="secondary"
+                    variant="ghost"
                     size="lg"
+                    style={styles.outlineButton}
                     loading={declineMutation.isPending}
                     onPress={() => handleDecline(req.id, patientName)}
                   />
@@ -192,7 +184,34 @@ export default function OperatorIncomingScreen() {
   );
 }
 
+/** One offer fact: 18pt ink icon, then the text. */
+function DetailLine({ icon, strong = false, children }: { icon: AppIconName; strong?: boolean; children: React.ReactNode }) {
+  return (
+    <View style={styles.detailLine}>
+      <AppIcon name={icon} size={18} color={colors.ink} />
+      <ThemedText variant="footnote" style={[styles.detailText, strong && styles.eta]}>
+        {children}
+      </ThemedText>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  detailLine: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.sm,
+    minHeight: 28,
+  },
+  detailText: {
+    color: colors.label,
+    flex: 1,
+  },
+  // Wise secondary: white pill with a 1pt ink outline.
+  outlineButton: {
+    borderColor: colors.ink,
+    borderWidth: 1,
+  },
   actions: {
     gap: spacing.sm,
     marginTop: spacing.xs,
@@ -211,8 +230,10 @@ const styles = StyleSheet.create({
     color: colors.secondaryLabel,
   },
   details: {
-    gap: 2,
-    paddingLeft: sizes.iconTile + spacing.md,
+    borderTopColor: colors.separator,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    gap: spacing.xxs,
+    paddingTop: spacing.sm,
   },
   emptyBlock: {
     gap: spacing.xxs,

@@ -8,16 +8,19 @@ interface AvatarProps {
   name: string;
   /** Photo URI — if provided, shows image; otherwise shows initials */
   uri?: string;
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "xl";
+  /** "outline": white disc, hairline ring and ink initials, as on Wise profiles. */
+  variant?: "filled" | "outline";
 }
 
 const sizeMap = {
   sm: 32,
   md: 44,
   lg: 64,
+  xl: 76,
 } as const;
 
-const initialsFontSize = { sm: 13, md: 17, lg: 24 } as const;
+const initialsFontSize = { sm: 13, md: 17, lg: 24, xl: 28 } as const;
 
 function getInitials(name: string): string {
   return name
@@ -32,7 +35,8 @@ function getInitials(name: string): string {
  * Avatar — shows a photo (via expo-image) or initials fallback.
  * Uses expo-image for blurhash + caching.
  */
-export function Avatar({ name, uri, size = "md" }: AvatarProps) {
+export function Avatar({ name, uri, size = "md", variant = "filled" }: AvatarProps) {
+  const outline = variant === "outline";
   const dim = sizeMap[size];
   const initials = getInitials(name);
 
@@ -62,15 +66,16 @@ export function Avatar({ name, uri, size = "md" }: AvatarProps) {
           width: dim,
           height: dim,
           borderRadius: dim / 2,
-          backgroundColor: colors.ink,
+          backgroundColor: outline ? colors.background : colors.ink,
         },
+        outline && styles.outline,
       ]}
       accessibilityLabel={name}
       accessibilityRole="image"
     >
       <ThemedText
         variant="body"
-        style={{ fontSize: initialsFontSize[size], color: colors.onInk, fontWeight: "600" }}
+        style={{ fontSize: initialsFontSize[size], lineHeight: Math.round(initialsFontSize[size] * 1.3), color: outline ? colors.label : colors.onInk, fontWeight: "600" }}
         accessibilityElementsHidden
       >
         {initials}
@@ -84,6 +89,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
+  },
+  outline: {
+    borderColor: colors.separator,
+    borderWidth: 1,
   },
 });
 

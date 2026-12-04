@@ -2,7 +2,7 @@ import { useState } from "react";
 import { View, StyleSheet, ScrollView, Alert, ActivityIndicator, Linking } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { ThemedText, Input, Button, ErrorState, ToggleSwitch, IconTile, type AppIconName } from "@/components";
-import { colors, spacing, sizes } from "@/theme";
+import { colors, radius, spacing, sizes } from "@/theme";
 import { useCurrentUser } from "@/features/auth/auth-store";
 import {
   useClinicalContext,
@@ -123,7 +123,7 @@ export default function ClinicianRxDispenseScreen() {
 
         {/* Who it is for, and what they reported: flat rows on the canvas (Wise). */}
         <View style={styles.section}>
-          <ThemedText accessibilityRole="header" style={styles.sectionTitle}>
+          <ThemedText variant="overline" accessibilityRole="header" style={styles.sectionTitle}>
             Patient
           </ThemedText>
           <InfoRow icon="profile" title={`${patient.firstName} ${patient.lastName}`}>
@@ -163,6 +163,10 @@ export default function ClinicianRxDispenseScreen() {
         </View>
 
         <View style={styles.form}>
+          {/* Wise form: a grey caption over a hairline splits who from what. */}
+          <ThemedText variant="overline" accessibilityRole="header" style={styles.sectionTitle}>
+            Prescription details
+          </ThemedText>
           <Input label="Medicine, strength and form" value={medication} onChangeText={setMedication} />
           <Input label="Dose and frequency" value={dosageInstructions} onChangeText={setDosageInstructions} />
           <Input label="Dispensing pharmacy" value={pharmacyName} onChangeText={setPharmacyName} />
@@ -201,7 +205,8 @@ function InfoRow({
   children?: React.ReactNode;
 }) {
   return (
-    <View style={styles.infoRow}>
+    // A warning reads as Wise's notice panel: grey panel, icon in a filled circle.
+    <View style={[styles.infoRow, warning && styles.warningPanel]}>
       <IconTile icon={icon} iconColor={warning ? colors.danger : undefined} style={warning ? styles.warningTile : undefined} />
       <View style={styles.infoText}>
         <ThemedText variant="headline" style={styles.rowTitle}>
@@ -276,19 +281,27 @@ const styles = StyleSheet.create({
   section: {
     gap: spacing.xxs,
   },
+  // Wise form caption: grey 14pt over a hairline.
   sectionTitle: {
-    color: colors.label,
-    fontSize: 22,
-    fontWeight: "600",
-    letterSpacing: -0.3,
-    lineHeight: 28,
+    borderBottomColor: colors.separator,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    color: colors.secondaryLabel,
     marginBottom: spacing.xxs,
+    paddingBottom: spacing.xs,
   },
   title: {
     color: colors.label,
     fontSize: 32,
     letterSpacing: -0.8,
     lineHeight: 38,
+  },
+  warningPanel: {
+    backgroundColor: colors.systemBackground,
+    borderCurve: "continuous",
+    borderRadius: radius.lg,
+    marginVertical: spacing.xxs,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.md,
   },
   warningTile: {
     backgroundColor: colors.dangerSubtle,

@@ -5,6 +5,7 @@ import { useRouter, useLocalSearchParams } from "expo-router";
 import { ThemedText, Input, Button, IconButton, AppIcon } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import { authApi } from "@/features/auth/auth-api";
+import { authVisuals } from "@/features/auth/auth-visuals";
 import { passwordLengthProblem, PASSWORD_HINT } from "@/features/auth/password-rules";
 
 export default function ResetPasswordScreen() {
@@ -61,7 +62,8 @@ export default function ResetPasswordScreen() {
             icon="arrowLeft"
             label="Go back"
             variant="soft"
-            size={22}
+            size={24}
+            style={styles.backButton}
             onPress={() => router.back()}
           />
         </View>
@@ -136,7 +138,7 @@ export default function ResetPasswordScreen() {
               <Button
                 title="Update password"
                 size="lg"
-                arrow={true}
+                arrow={false}
                 loading={loading}
                 onPress={handleReset}
               />
@@ -181,13 +183,17 @@ const styles = StyleSheet.create({
   form: {
     gap: spacing.md,
   },
+  backButton: {
+    backgroundColor: authVisuals.control,
+    width: 40,
+    height: 40,
+  },
   header: {
     gap: spacing.xs,
-    marginBottom: spacing.xl,
-    marginTop: spacing.xs,
+    marginBottom: spacing.lg,
   },
   safe: {
-    backgroundColor: colors.background,
+    backgroundColor: authVisuals.canvas,
     flex: 1,
   },
   scrollContent: {
@@ -199,8 +205,6 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     color: colors.secondaryLabel,
-    fontSize: 15,
-    lineHeight: 22,
   },
   successBody: {
     color: colors.secondaryLabel,
@@ -233,13 +237,12 @@ const styles = StyleSheet.create({
   },
   title: {
     color: colors.label,
-    fontSize: 30,
-    fontWeight: "700",
-    letterSpacing: -0.5,
+    fontWeight: "600",
+    letterSpacing: -0.7,
   },
   topNav: {
     paddingHorizontal: spacing.gutter,
     paddingTop: spacing.xs,
-    paddingBottom: spacing.xs,
+    paddingBottom: spacing.md,
   },
 });

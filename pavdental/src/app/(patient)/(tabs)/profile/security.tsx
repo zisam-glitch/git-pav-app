@@ -77,45 +77,43 @@ export default function SecurityScreen() {
 
   return (
     <FormFrame title="Security & privacy">
-      {/* Biometric App Lock */}
-      <FormSection title="Biometric protection">
-        <ToggleSwitch
-          label={`${biometricType} app lock`}
-          description={
-            isSupported
-              ? isEnrolled
-                ? `Require ${biometricType} every time you open Pav Dental`
-                : "No biometrics registered on this device"
-              : "Biometric hardware not available on this device"
-          }
-          value={isBiometricLockEnabled}
-          onValueChange={handleToggleBiometric}
-          disabled={!isSupported || !isEnrolled}
-          icon={<AppIcon name="lock" size={24} color={colors.label} />}
-        />
-      </FormSection>
-
-      {/* Account Security */}
-      <FormSection title="Login & passwords">
+      {/* Wise "Security and privacy" (Mobbin 7ff1c601): one "Security" group
+          in Wise's order (password, two-step, app lock, log out everywhere),
+          each a 72pt flat row with an outlined 48pt circle and a dark chevron. */}
+      <FormSection title="Security">
         <View>
           <ListRow
             inset="flush"
             title="Change account password"
             subtitle="Update your master security password"
             left={<IconTile icon="key" />}
-            right={<AppIcon name="chevronRight" size={20} color={colors.secondaryLabel} />}
+            chevron
             onPress={() => setPasswordModalVisible(true)}
+          />
+          {/* Two-step sign-in: a flat row with a switch, like the rows around it */}
+          <TwoStepCard />
+          <ToggleSwitch
+            label={`${biometricType} app lock`}
+            description={
+              isSupported
+                ? isEnrolled
+                  ? `Require ${biometricType} every time you open Pav Dental`
+                  : "No biometrics registered on this device"
+                : "Biometric hardware not available on this device"
+            }
+            value={isBiometricLockEnabled}
+            onValueChange={handleToggleBiometric}
+            disabled={!isSupported || !isEnrolled}
+            icon={<AppIcon name="lock" size={24} color={colors.label} />}
           />
           <ListRow
             inset="flush"
             title="Active logged-in sessions"
             subtitle="View devices and sign out other sessions"
             left={<IconTile icon="smartphone" />}
-            right={<AppIcon name="chevronRight" size={20} color={colors.secondaryLabel} />}
+            chevron
             onPress={() => router.push("/(patient)/(tabs)/profile/sessions" as never)}
           />
-          {/* Two-step sign-in: a flat row with a switch, like the rows above */}
-          <TwoStepCard />
         </View>
       </FormSection>
 
@@ -151,14 +149,14 @@ export default function SecurityScreen() {
       </FormSection>
 
       {/* Privacy */}
-      <FormSection title="Data privacy & legal">
+      <FormSection title="Privacy">
         <View>
           <ListRow
             inset="flush"
             title="Consent & data usage"
             subtitle="Signed GDPR records & retention disclosures"
             left={<IconTile icon="fileText" />}
-            right={<AppIcon name="chevronRight" size={20} color={colors.secondaryLabel} />}
+            chevron
             onPress={() => router.push("/(patient)/(tabs)/profile/consent" as never)}
           />
         </View>

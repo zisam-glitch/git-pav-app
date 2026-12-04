@@ -10,6 +10,7 @@ import {
   ErrorState,
   Skeleton,
   IconButton,
+  IconTile,
   ListRow,
   ToggleSwitch,
 } from "@/components";
@@ -185,21 +186,25 @@ export default function OperatorShiftScreen() {
           />
         </View>
 
-        {/* Shift summary: the one grey panel on the screen (van, plate, on-shift toggle) */}
+        {/* Shift summary as flat rows, like a courier app's current shift:
+            the van with its status, then the on-shift switch, hairlines between. */}
         <View style={styles.summaryPanel}>
-          <View style={styles.summaryText}>
-            <ThemedText variant="title" style={styles.vanTitle}>
-              {van?.name ?? "Van dispatch"}
-            </ThemedText>
-            {van?.registrationPlate && (
-              <ThemedText variant="footnote" style={styles.plate}>
-                {van.registrationPlate}
+          <View style={styles.vanRow}>
+            <IconTile icon="truck" />
+            <View style={styles.summaryText}>
+              <ThemedText variant="headline" style={styles.vanTitle}>
+                {van?.name ?? "Van dispatch"}
               </ThemedText>
-            )}
-          </View>
-          <View style={styles.badgeRow}>
-            {getStatusBadge()}
-            {gpsActive && <Badge label="GPS active" variant="info" />}
+              {van?.registrationPlate && (
+                <ThemedText variant="footnote" style={styles.plate}>
+                  {van.registrationPlate}
+                </ThemedText>
+              )}
+              <View style={styles.badgeRow}>
+                {getStatusBadge()}
+                {gpsActive && <Badge label="GPS active" variant="info" />}
+              </View>
+            </View>
           </View>
           {gpsError ? (
             <ThemedText variant="footnote" style={styles.gpsWarning}>
@@ -208,6 +213,7 @@ export default function OperatorShiftScreen() {
           ) : null}
           <View style={styles.panelDivider} />
           <ToggleSwitch
+            icon={<IconTile icon="clock" />}
             label="On shift"
             value={isOnShift}
             onValueChange={handleToggleShift}
@@ -400,7 +406,6 @@ const styles = StyleSheet.create({
   panelDivider: {
     backgroundColor: colors.separator,
     height: StyleSheet.hairlineWidth,
-    marginTop: spacing.xxs,
   },
   plate: {
     color: colors.secondaryLabel,
@@ -419,16 +424,23 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     lineHeight: 28,
   },
+  // No grey card: flat rows on the canvas, closed by a hairline.
   summaryPanel: {
-    backgroundColor: colors.systemBackground,
-    borderCurve: "continuous",
-    borderRadius: radius.xl,
-    gap: spacing.sm,
-    paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.gutter,
+    borderBottomColor: colors.separator,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    gap: spacing.xs,
+    paddingBottom: spacing.md,
   },
   summaryText: {
-    gap: 2,
+    flex: 1,
+    gap: spacing.xxs,
+  },
+  vanRow: {
+    alignItems: "flex-start",
+    flexDirection: "row",
+    gap: spacing.md,
+    minHeight: sizes.row,
+    paddingVertical: spacing.sm,
   },
   titleRow: { alignItems: "center", flexDirection: "row", justifyContent: "space-between" },
   vanTitle: {

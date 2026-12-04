@@ -1,7 +1,7 @@
 import { View, StyleSheet, ScrollView, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter, useLocalSearchParams } from "expo-router";
-import { ThemedText, Card, Button, AppIcon } from "@/components";
+import { ThemedText, Card, Button, AppIcon, ListRow, IconTile } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import { useVideoSummary } from "@/features/video/use-video-queries";
 import { isCompleted } from "@/lib/domain-enums";
@@ -104,10 +104,13 @@ export default function VideoSummaryScreen() {
                 Anything your clinician records from this consultation, including any prescription, will appear in your records.
               </ThemedText>
             )}
-            <Button
+            {/* Follow-on actions as flat Wise rows, so the one pill on screen is the footer's. */}
+            <ListRow
+              inset="flush"
               title="View prescriptions"
-              variant="secondary"
-              size="md"
+              subtitle="Anything your clinician prescribed"
+              left={<IconTile icon="pill" />}
+              chevron
               onPress={() => router.push("/(patient)/records/prescriptions" as never)}
             />
           </Card>
@@ -116,19 +119,24 @@ export default function VideoSummaryScreen() {
             <ThemedText accessibilityRole="header" style={styles.actionTitle}>
               Need a follow-up visit?
             </ThemedText>
-            <ThemedText variant="subhead" style={styles.actionBody}>
+            <ThemedText variant="body" style={styles.actionBody}>
               If your clinician advised an in-person visit, you can book one here.
             </ThemedText>
             <View style={styles.ctaRow}>
-              <Button
+              <ListRow
+                inset="flush"
                 title="Book van to my home"
-                size="md"
+                subtitle="A mobile dental van comes to you"
+                left={<IconTile icon="truck" />}
+                chevron
                 onPress={() => router.replace("/(patient)/booking/service-catalog?channel=van" as never)}
               />
-              <Button
+              <ListRow
+                inset="flush"
                 title="Book clinic visit"
-                variant="secondary"
-                size="md"
+                subtitle="See a dentist at the practice"
+                left={<IconTile icon="mapPin" />}
+                chevron
                 onPress={() => router.replace("/(patient)/booking/service-catalog" as never)}
               />
             </View>
@@ -139,7 +147,6 @@ export default function VideoSummaryScreen() {
         <View style={styles.footer}>
           <Button
             title="Return to home dashboard"
-            variant="ghost"
             size="lg"
             onPress={() => router.replace("/(patient)/(tabs)/home")}
           />
@@ -151,8 +158,8 @@ export default function VideoSummaryScreen() {
 
 const styles = StyleSheet.create({
   actionBody: {
-    color: colors.label,
-    lineHeight: 20,
+    color: colors.secondaryLabel,
+    lineHeight: 24,
   },
   actionCard: {
     gap: spacing.xs,
@@ -196,19 +203,17 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   content: {
-    gap: spacing.md,
+    gap: spacing.lg,
     paddingHorizontal: spacing.gutter,
     paddingVertical: spacing.md,
     paddingBottom: spacing.xxl,
   },
   ctaRow: {
     flexDirection: "column",
-    gap: spacing.xs,
-    marginTop: spacing.xs,
   },
   findingText: {
     color: colors.secondaryLabel,
-    lineHeight: 22,
+    lineHeight: 24,
   },
   summaryDetails: {
     gap: spacing.sm,

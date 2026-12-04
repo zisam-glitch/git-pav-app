@@ -94,10 +94,10 @@ export default function OralHealthInsightsScreen() {
 
         <View style={styles.sectionHeading}>
           <ThemedText accessibilityRole="header" style={styles.sectionTitleInline}>Brushing this week</ThemedText>
-          {week.length > 0 && <ThemedText style={styles.rowSubtitle}>
-            {adherenceRate !== null ? `${adherenceRate}% goal met` : `${logged} of ${possible} logged`}
-          </ThemedText>}
+          {week.length > 0 && adherenceRate !== null && <ThemedText style={styles.rowSubtitle}>{`${adherenceRate}% goal met`}</ThemedText>}
         </View>
+        {/* Google Health "Exercise days" (Mobbin a5cf6aaf): the week's count as one big figure */}
+        {week.length > 0 && <ThemedText style={styles.heroCount}>{logged}<ThemedText style={styles.heroUnit}>{` of ${possible} logged`}</ThemedText></ThemedText>}
         <ThemedText style={styles.rowSubtitle}>2 sessions daily (AM + PM, 2 mins each). Goal: 4 mins/day.</ThemedText>
         {week.length > 0 && <View style={styles.week}>
           <View style={styles.weekLabels} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
@@ -159,8 +159,10 @@ const styles = StyleSheet.create({
   pill: { minHeight: 32, paddingHorizontal: 12, borderRadius: 16, backgroundColor: colors.accentSubtle, justifyContent: "center" },
   pillLabel: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: colors.ink },
   pressed: { opacity: 0.7 },
-  // The week grid sits on the white canvas in a 1px outlined frame, not a grey widget panel
-  week: { flexDirection: "row", alignItems: "flex-start", gap: 4, marginTop: 16, padding: 12, borderRadius: 16, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.separator },
+  // The week grid sits straight on the canvas, as in the reference: no frame or panel
+  week: { flexDirection: "row", alignItems: "flex-start", gap: 4, marginTop: 16 },
+  heroCount: { fontSize: 40, lineHeight: 46, letterSpacing: -1, fontWeight: "700", color: colors.label, marginTop: 4 },
+  heroUnit: { fontSize: 18, lineHeight: 24, letterSpacing: 0, fontWeight: "600", color: colors.label },
   weekLabels: { width: 28, gap: 8 },
   weekLabel: { height: 32, lineHeight: 32, fontSize: 12, fontWeight: "600", color: colors.secondaryLabel },
   weekDay: { flex: 1, alignItems: "center", gap: 8 },

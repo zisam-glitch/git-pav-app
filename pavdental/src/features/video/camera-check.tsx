@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { View, StyleSheet, Linking, ViewStyle } from "react-native";
 import Daily, { DailyCall, DailyMediaView, DailyParticipant } from "@daily-co/react-native-daily-js";
-import { ThemedText, Button } from "@/components";
+import { ThemedText, Button, IconTile } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import { cameraProblem, cameraProblemMessage, needsSettings, levelBars, type CameraProblem } from "./camera-check-state";
 import { reportCaughtError } from "@/lib/caught-errors";
@@ -60,16 +60,24 @@ export function CameraCheck() {
 
   return (
     <View style={styles.box}>
-      <ThemedText variant="title" accessibilityRole="header">Camera and microphone</ThemedText>
+      {/* Same flat Wise row as "Internet connection" above it: 48pt outlined circle, title, grey line. */}
+      <View style={styles.row}>
+        <IconTile icon="video" />
+        <View style={styles.rowText}>
+          <ThemedText variant="headline" accessibilityRole="header">Camera and microphone</ThemedText>
+          {phase === "idle" ? (
+            <ThemedText variant="footnote" style={styles.muted}>
+              Your dentist needs to see and hear you. Check now, so there is no surprise when your visit starts.
+            </ThemedText>
+          ) : null}
+        </View>
+      </View>
       {phase === "idle" ? (
         <>
-          <ThemedText variant="caption" style={styles.muted}>
-            Your dentist needs to see and hear you. Check now, so there is no surprise when your visit starts.
-          </ThemedText>
           <Button title="Check camera and microphone" variant="secondary" size="md" onPress={start} />
         </>
       ) : null}
-      {phase === "starting" ? <ThemedText variant="caption" style={styles.muted}>Starting…</ThemedText> : null}
+      {phase === "starting" ? <ThemedText variant="footnote" style={styles.muted}>Starting…</ThemedText> : null}
       {phase === "ready" ? (
         <>
           <View style={styles.preview}>
@@ -84,7 +92,7 @@ export function CameraCheck() {
               <View key={i} style={[styles.bar, i < lit && styles.barOn]} />
             ))}
           </View>
-          <ThemedText variant="caption" style={styles.muted}>
+          <ThemedText variant="footnote" style={styles.muted}>
             Say something. If the bars move, your microphone works.
           </ThemedText>
           <Button title="Check again" variant="ghost" size="sm" onPress={start} />
@@ -92,7 +100,7 @@ export function CameraCheck() {
       ) : null}
       {phase === "problem" && problem ? (
         <>
-          <ThemedText variant="caption" style={styles.bad} accessibilityRole="alert">
+          <ThemedText variant="footnote" style={styles.bad} accessibilityRole="alert">
             {cameraProblemMessage(problem)}
           </ThemedText>
           {needsSettings(problem) ? (
@@ -116,9 +124,11 @@ const styles = StyleSheet.create({
   bad: { color: colors.danger },
   bar: { backgroundColor: colors.separator, borderRadius: 3, flex: 1, height: 8 },
   barOn: { backgroundColor: colors.success },
-  box: { gap: spacing.xs, paddingVertical: spacing.xs },
+  box: { gap: spacing.sm, paddingVertical: spacing.sm },
   meter: { flexDirection: "row", gap: 4 },
   muted: { color: colors.secondaryLabel },
+  row: { alignItems: "center", flexDirection: "row", gap: spacing.md, minHeight: 48 },
+  rowText: { flex: 1, gap: 2 },
   preview: {
     alignItems: "center",
     backgroundColor: colors.ink,

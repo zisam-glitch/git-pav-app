@@ -1,10 +1,25 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { View, StyleSheet, Alert } from "react-native";
 import { useRouter } from "expo-router";
 import * as Haptics from "expo-haptics";
-import { ThemedText, Card, Button, Input, AppIcon, FormFrame, FormSection } from "@/components";
+import { ThemedText, Card, Button, Input, AppIcon, FormFrame } from "@/components";
 import { useDeleteAccountMutation } from "@/features/account/account-hooks";
 import { colors, spacing } from "@/theme";
+
+// Wise "Before you close your account" (Mobbin 9a6f68e0): large title, then
+// each part under a grey 14pt caption over a hairline ("Recommended actions")
+// with 16/24 body copy, and one full-width pill at the bottom, red as on
+// Wise's final "Close account" step.
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <View style={styles.group}>
+      <View style={styles.caption}>
+        <ThemedText variant="overline" accessibilityRole="header">{title}</ThemedText>
+      </View>
+      {children}
+    </View>
+  );
+}
 
 export default function DeleteAccountScreen() {
   const router = useRouter();
@@ -85,7 +100,7 @@ export default function DeleteAccountScreen() {
           />
           <Button
             title="Keep my account"
-            variant="secondary"
+            variant="ghost"
             onPress={() => router.back()}
             disabled={deleteAccount.isPending}
           />
@@ -105,7 +120,7 @@ export default function DeleteAccountScreen() {
       </View>
 
       {/* Statutory Retention Notice */}
-      <FormSection title="How long we keep dental records">
+      <Group title="How long we keep dental records">
         <Card style={styles.retentionCard}>
           <ThemedText style={styles.retentionText}>
             We must keep dental records for a period after your last treatment. Our privacy notice sets out how long; the draft periods are being reviewed by our legal adviser.
@@ -114,20 +129,20 @@ export default function DeleteAccountScreen() {
             Your login, contact details, saved cards, notifications and rewards are erased. Your dental records are kept, securely, until the retention period ends.
           </ThemedText>
         </Card>
-      </FormSection>
+      </Group>
 
       {/* Feedback / Reason */}
-      <FormSection title="Reason for leaving (optional)">
+      <Group title="Reason for leaving (optional)">
         <Input
           placeholder="Help us improve our service..."
           value={reason}
           onChangeText={setReason}
           multiline
         />
-      </FormSection>
+      </Group>
 
       {/* Confirmation Input */}
-      <FormSection title='Type "DELETE" to confirm'>
+      <Group title='Type "DELETE" to confirm'>
         <Input
           placeholder="DELETE"
           autoCapitalize="characters"
@@ -142,22 +157,29 @@ export default function DeleteAccountScreen() {
           value={password}
           onChangeText={setPassword}
         />
-      </FormSection>
+      </Group>
     </FormFrame>
   );
 }
 
 const styles = StyleSheet.create({
   actions: {
-    gap: spacing.sm,
+    gap: spacing.xxs,
+  },
+  group: { gap: spacing.sm, marginTop: spacing.lg },
+  caption: {
+    borderBottomColor: colors.separator,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingBottom: spacing.xs,
   },
   retentionCard: {
-    gap: spacing.xs,
+    gap: spacing.sm,
     backgroundColor: "transparent",
     borderRadius: 0,
     padding: 0,
   },
-  retentionText: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
+  // Wise body under a caption: 16/24 in the label colour.
+  retentionText: { fontSize: 16, lineHeight: 24, color: colors.label },
   notice: {
     gap: spacing.xs,
     marginTop: spacing.xs,

@@ -53,12 +53,13 @@ export default function BookingConfirmedScreen() {
       <View style={styles.container}>
         <View style={styles.centerBox}>
           {isConfirmed ? (
-            <Illustration name={isVideo ? "video" : "bookingConfirmed"} size={220} />
+            // Wise "All done": the 3D art carries the screen, ~260pt and centred
+            <Illustration name={isVideo ? "video" : "bookingConfirmed"} size={260} />
           ) : (
             <View style={[styles.checkCircle, styles.pendingCircle]}>
               <AppIcon
                 name={isChecking ? "clock" : "alert"}
-                size={36}
+                size={44}
                 color={isChecking ? colors.warning : colors.danger}
               />
             </View>
@@ -82,7 +83,7 @@ export default function BookingConfirmedScreen() {
             <ActivityIndicator size="large" color={colors.ink} style={styles.spinner} />
           )}
 
-          {/* Booking details as flat label/value rows on the canvas (Wise review rows) */}
+          {/* Booking details: quiet label/value rows under a hairline, below the headline */}
           <View style={styles.summary}>
             <View style={styles.cardHeader}>
               <ThemedText variant="headline" style={styles.treatmentName}>
@@ -130,10 +131,10 @@ const styles = StyleSheet.create({
   checkCircle: {
     alignItems: "center",
     borderRadius: radius.full,
-    height: 72,
+    height: 112,
     justifyContent: "center",
-    marginBottom: spacing.xs,
-    width: 72,
+    marginBottom: spacing.md,
+    width: 112,
   },
   pendingCircle: {
     backgroundColor: colors.warningSubtle,
@@ -160,7 +161,10 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   summary: {
+    borderTopColor: colors.separator,
+    borderTopWidth: StyleSheet.hairlineWidth,
     marginTop: spacing.lg,
+    paddingTop: spacing.md,
     width: "100%",
   },
   cardHeader: {
@@ -172,8 +176,8 @@ const styles = StyleSheet.create({
   treatmentName: {
     color: colors.label,
     fontWeight: "600",
-    fontSize: 22,
-    lineHeight: 28,
+    fontSize: 16,
+    lineHeight: 22,
     flex: 1,
   },
   statusPill: {
@@ -187,5 +191,6 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     fontSize: 11,
   },
-  title: { color: colors.label, fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "700", marginTop: spacing.md, textAlign: "center" },
+  // Wise's heavy success headline: bigger and tighter than a page title
+  title: { color: colors.label, fontSize: 38, lineHeight: 44, letterSpacing: -1.2, fontWeight: "700", marginTop: spacing.sm, textAlign: "center" },
 });

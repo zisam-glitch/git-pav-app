@@ -215,7 +215,7 @@ export default function AppointmentNotesScreen() {
               />
             </View>
 
-            {/* One primary action; closing the visit sits below as quieter pills. */}
+            {/* Wise form foot: one green pill, then an outlined pill, then a plain text action. */}
             <View style={styles.buttonStack}>
               <Button
                 title={saving ? "Saving…" : "Save notes"}
@@ -227,14 +227,15 @@ export default function AppointmentNotesScreen() {
               <Button
                 title="Complete visit"
                 size="lg"
-                variant="secondary"
+                variant="ghost"
+                style={styles.outlineButton}
                 disabled={saving || finished}
                 onPress={() => confirmOutcome("complete")}
               />
               <Button
                 title="Mark no-show"
-                size="lg"
-                variant="destructive"
+                size="md"
+                variant="ghost"
                 disabled={saving || finished}
                 onPress={() => confirmOutcome("no_show")}
               />
@@ -251,12 +252,17 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     marginTop: spacing.sm,
   },
+  // Wise "Do this later": white pill with a 1pt ink outline.
+  outlineButton: {
+    borderColor: colors.ink,
+    borderWidth: 1,
+  },
   container: {
     backgroundColor: colors.background,
     flex: 1,
   },
   content: {
-    gap: spacing.lg,
+    gap: spacing.md + spacing.xxs,
     paddingHorizontal: spacing.gutter,
     paddingVertical: spacing.md,
     paddingBottom: spacing.xxl,

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { View, StyleSheet, Alert, Pressable } from "react-native";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,8 +8,8 @@ import { CheckboxMark } from "../checkbox-mark";
 import { Input } from "../input";
 import { Button } from "../button";
 import { ToggleSwitch } from "../settings/ToggleSwitch";
-import { FormFrame, FormSection } from "./form-frame";
-import { colors, spacing, radius } from "@/theme";
+import { FormFrame } from "./form-frame";
+import { colors, spacing } from "@/theme";
 
 import {
   medicalHistorySchema,
@@ -45,6 +45,10 @@ const COMMON_CONDITIONS = [
   "Currently Pregnant / Nursing",
 ];
 
+// Layout after Zocdoc's "Add allergies" (Mobbin b1721bef) and Wise's form
+// groups: grey captions over a hairline instead of large headings, yes/no
+// switches as rows, and every pick-list as a flat checklist with the box on
+// the right. Save is pinned at the bottom.
 export function MedicalHistoryForm({
   initialData,
   onSubmit,
@@ -119,7 +123,7 @@ export function MedicalHistoryForm({
       }
     >
       {/* Allergies Section */}
-      <FormSection title="Allergies & adverse reactions">
+      <FieldGroup title="Allergies & adverse reactions">
 
         <ToggleSwitch
           label="Do you have any known allergies?"
@@ -134,25 +138,25 @@ export function MedicalHistoryForm({
 
         {hasAllergies ? (
           <View style={styles.subContainer}>
-            <ThemedText variant="caption" style={styles.subLabel}>
-              Common allergens (tap to select)
-            </ThemedText>
-            <View style={styles.tagsRow}>
+            <ThemedText variant="overline">Common allergens (tap to select)</ThemedText>
+            {/* Zocdoc "Add allergies" (Mobbin b1721bef): a flat checklist with
+                hairlines and the box on the right, like the conditions below. */}
+            <View>
               {COMMON_ALLERGIES.map((tag) => {
                 const active = selectedAllergies.includes(tag);
                 return (
                   <Pressable
                     key={tag}
                     onPress={() => toggleAllergyTag(tag)}
-                    style={[styles.tag, active && styles.tagActive]}
-                    hitSlop={{ top: 2, bottom: 2 }}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${tag}, ${active ? "Selected" : "Not selected"}`}
-                    accessibilityState={{ selected: active }}
+                    style={styles.conditionRow}
+                    accessibilityRole="checkbox"
+                    accessibilityLabel={tag}
+                    accessibilityState={{ checked: active }}
                   >
-                    <ThemedText variant="caption" style={[styles.tagText, active && styles.tagTextActive]}>
+                    <ThemedText variant="body" style={styles.conditionText}>
                       {tag}
                     </ThemedText>
+                    <CheckboxMark checked={active} />
                   </Pressable>
                 );
               })}
@@ -168,10 +172,10 @@ export function MedicalHistoryForm({
             />
           </View>
         ) : null}
-      </FormSection>
+      </FieldGroup>
 
       {/* Medications Section */}
-      <FormSection title="Current medications">
+      <FieldGroup title="Current medications">
 
         <ToggleSwitch
           label="Are you taking regular medications?"
@@ -196,10 +200,10 @@ export function MedicalHistoryForm({
             />
           </View>
         ) : null}
-      </FormSection>
+      </FieldGroup>
 
       {/* Medical Conditions */}
-      <FormSection title="Medical conditions & clinical risk">
+      <FieldGroup title="Medical conditions & clinical risk">
 
         <View>
           {COMMON_CONDITIONS.map((cond) => {
@@ -212,7 +216,7 @@ export function MedicalHistoryForm({
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: active }}
               >
-                <ThemedText variant="headline" style={[styles.conditionText, active && styles.conditionTextActive]}>
+                <ThemedText variant="body" style={styles.conditionText}>
                   {cond}
                 </ThemedText>
                 <CheckboxMark checked={active} />
@@ -220,10 +224,10 @@ export function MedicalHistoryForm({
             );
           })}
         </View>
-      </FormSection>
+      </FieldGroup>
 
       {/* GP Details */}
-      <FormSection title="Registered GP surgery (UK)">
+      <FieldGroup title="Registered GP surgery (UK)">
 
         <Input
           label="GP surgery / practice name *"
@@ -250,10 +254,10 @@ export function MedicalHistoryForm({
           onChangeText={(txt) => setValue("gpPhone", txt, { shouldDirty: true })}
           editable={!isLoading}
         />
-      </FormSection>
+      </FieldGroup>
 
       {/* Clinical Notes */}
-      <FormSection title="Additional clinical notes">
+      <FieldGroup title="Additional clinical notes">
 
         <Input
           label="Special requests, dental anxiety, or past surgical history"
@@ -263,13 +267,31 @@ export function MedicalHistoryForm({
           editable={!isLoading}
           multiline
         />
-      </FormSection>
+      </FieldGroup>
 
     </FormFrame>
   );
 }
 
+/** Grey 14pt caption over a full-width hairline, fields 16pt apart (Wise form group). */
+function FieldGroup({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <View style={styles.group}>
+      <View style={styles.groupCaption}>
+        <ThemedText variant="overline" accessibilityRole="header">{title}</ThemedText>
+      </View>
+      {children}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  group: { gap: spacing.md, marginTop: spacing.lg },
+  groupCaption: {
+    borderBottomColor: colors.separator,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingBottom: spacing.xs,
+  },
   // Flat rows on the canvas like Wise's card controls: no grey panel.
   conditionRow: {
     alignItems: "center",
@@ -278,50 +300,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     justifyContent: "space-between",
-    minHeight: 56,
+    minHeight: 52,
   },
   conditionText: {
     color: colors.label,
     flex: 1,
   },
-  conditionTextActive: {
-    color: colors.ink,
-    fontWeight: "600",
-  },
   subContainer: {
     gap: spacing.sm,
-  },
-  subLabel: {
-    color: colors.secondaryLabel,
-    fontWeight: "600",
-  },
-  // Wise choice chip: outlined pill on white; the chosen one fills with ink.
-  tag: {
-    alignItems: "center",
-    backgroundColor: colors.background,
-    borderColor: colors.inputUnderline,
-    borderRadius: radius.full,
-    borderWidth: 1,
-    justifyContent: "center",
-    minHeight: 40,
-    paddingHorizontal: spacing.md,
-  },
-  tagActive: {
-    backgroundColor: colors.ink,
-    borderColor: colors.ink,
-  },
-  tagText: {
-    color: colors.label,
-    fontSize: 14,
-    fontWeight: "600",
-    lineHeight: 20,
-  },
-  tagTextActive: {
-    color: colors.onInk,
-  },
-  tagsRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: spacing.xs,
   },
 });

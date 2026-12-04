@@ -283,8 +283,8 @@ export default function OdontogramEditorScreen() {
           </View>
         ) : (
           <>
-            {/* Tooth Grid */}
-            <View style={styles.section}>
+            {/* Tooth Grid: the chart sits on one tinted panel, as body-map pickers in health apps do. */}
+            <View style={[styles.section, styles.chartPanel]}>
               <ThemedText variant="overline" style={styles.archLabel}>
                 Upper (18–11, 21–28)
               </ThemedText>
@@ -383,11 +383,19 @@ export default function OdontogramEditorScreen() {
 const TOOTH_SIZE = 38;
 
 const styles = StyleSheet.create({
+  chartPanel: {
+    backgroundColor: colors.systemBackground,
+    borderCurve: "continuous",
+    borderRadius: radius.xl,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.md,
+  },
   archGap: {
     marginTop: spacing.sm,
   },
   archLabel: {
     color: colors.secondaryLabel,
+    textAlign: "center",
   },
   // Outlined white pill on the canvas; bright green when chosen (Wise selected control).
   condChip: {
@@ -477,6 +485,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     gap: spacing.xs,
+    justifyContent: "center",
     marginTop: spacing.sm,
   },
   legendText: {

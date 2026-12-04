@@ -17,6 +17,7 @@ import {
   FormLoading,
   ListRow,
   IconTile,
+  type AppIconName,
 } from "@/components";
 import { PRACTICE_CONFIG } from "@/config/practice";
 import { appointmentClinician, appointmentLocation } from "@/features/booking/appointment-labels";
@@ -37,6 +38,8 @@ import { TOO_LATE_MESSAGE, rescheduleState } from "@/features/booking/reschedule
 import { ukDateLabel, ukTime } from "@/features/booking/uk-time";
 import type { AppointmentDetail } from "@/features/booking/booking-types";
 import { WAITING_ROOM_OPENS_MINUTES, waitingRoomOpen } from "@/features/video/waiting-room-window";
+
+const CHANNEL_ICON: Record<string, AppIconName> = { video: "video", van: "truck", clinic: "mapPin" };
 
 // ─── Appointment detail — full context + lifecycle actions ────────────────────
 // Reference pattern: Mobbin Zocdoc appointment detail (map, cancel)
@@ -144,14 +147,20 @@ export default function AppointmentDetailScreen() {
 
       <View style={styles.headerWrap}>
         <FlowHeader insetHandled />
-        <ThemedText accessibilityRole="header" style={styles.title}>Appointment details</ThemedText>
       </View>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        {/* What the visit is, and where it stands */}
-        <View style={styles.heroTop}>
-          <ThemedText style={styles.serviceTitle}>{booking.service?.name || "Dental Treatment"}</ThemedText>
-          <Badge label={badge.label} variant={badge.variant} />
+        {/* Wise transaction detail hero (Mobbin 59943f29): outlined 64pt circle,
+            the status under it, then the visit name large and centred. */}
+        <View style={styles.hero}>
+          <View style={styles.heroIcon}>
+            <AppIcon name={CHANNEL_ICON[booking.channel] ?? "calendar"} size={28} color={colors.ink} />
+          </View>
+          <View style={styles.heroBadge}>
+            <Badge label={badge.label} variant={badge.variant} />
+          </View>
+          <ThemedText accessibilityRole="header" style={styles.serviceTitle}>{booking.service?.name || "Dental Treatment"}</ThemedText>
+          <ThemedText style={styles.heroLine}>{dateLine} · {ukTime(start)}</ThemedText>
         </View>
 
         {/* Visit summary: Wise review-details rows */}
@@ -388,19 +397,18 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   headerWrap: { paddingHorizontal: spacing.gutter },
-  heroTop: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.xs,
-    justifyContent: "space-between",
-  },
+  hero: { alignItems: "center", gap: spacing.xs, paddingTop: spacing.xs, paddingBottom: spacing.sm },
+  heroIcon: { width: 64, height: 64, borderRadius: 32, borderWidth: 1, borderColor: colors.separator, alignItems: "center", justifyContent: "center", marginBottom: spacing.xxs },
+  // Badge pins itself to flex-start, so centre it along a row.
+  heroBadge: { alignSelf: "stretch", flexDirection: "row", justifyContent: "center" },
+  heroLine: { color: colors.secondaryLabel, fontSize: 16, lineHeight: 24, textAlign: "center" },
   rescheduleNote: {
     color: colors.secondaryLabel,
     fontSize: 14,
     lineHeight: 20,
   },
   sectionTitle: { fontSize: 22, lineHeight: 28, letterSpacing: -0.3, fontWeight: "600", color: colors.label, marginBottom: spacing.xxs },
-  serviceTitle: { color: colors.label, flex: 1, fontSize: 18, lineHeight: 24, fontWeight: "600" },
+  serviceTitle: { color: colors.label, fontSize: 28, lineHeight: 34, letterSpacing: -0.6, fontWeight: "600", textAlign: "center" },
   summary: { gap: 0, marginTop: spacing.sm },
   title: { fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "600", color: colors.label, marginTop: 16 },
 });

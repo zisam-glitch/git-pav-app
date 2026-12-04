@@ -121,10 +121,10 @@ export default function VideoIntakeScreen() {
 
         {/* Pain Severity Scale */}
         <View style={styles.section}>
-          <ThemedText accessibilityRole="header" style={styles.sectionTitle}>
+          <ThemedText variant="fieldLabel" accessibilityRole="header">
             {painLevel === null ? "Pain severity (0 to 10)" : `Pain severity: ${painLevel} / 10`}
           </ThemedText>
-          <ThemedText variant="caption" style={styles.sub}>
+          <ThemedText variant="footnote" style={styles.sub}>
             0 = No pain, 10 = Severe, unmanageable pain
           </ThemedText>
           <View style={styles.painRow}>
@@ -141,7 +141,7 @@ export default function VideoIntakeScreen() {
                   style={[styles.painPill, selected && styles.painPillSelected]}
                 >
                   <ThemedText
-                    variant="caption"
+                    variant="headline"
                     style={[styles.painText, selected && styles.painTextSelected]}
                   >
                     {lvl}
@@ -156,7 +156,7 @@ export default function VideoIntakeScreen() {
         <View style={styles.switchCard}>
           <View style={styles.switchInfo}>
             <ThemedText variant="headline">Facial swelling or gum boil</ThemedText>
-            <ThemedText variant="caption" style={styles.sub}>
+            <ThemedText variant="footnote" style={styles.sub}>
               Is there any visible swelling on your cheek, jaw or gums?
             </ThemedText>
           </View>
@@ -175,7 +175,7 @@ export default function VideoIntakeScreen() {
 
         {/* Duration */}
         <View style={styles.section}>
-          <ThemedText accessibilityRole="header" style={styles.sectionTitle}>Duration of problem</ThemedText>
+          <ThemedText variant="fieldLabel" accessibilityRole="header">Duration of problem</ThemedText>
           <View style={styles.durationList}>
             {durations.map((d) => {
               const active = duration === d;
@@ -221,7 +221,6 @@ export default function VideoIntakeScreen() {
       <View style={styles.footer}>
         <Button
           title="Add photos of your teeth"
-              arrow
           size="lg"
           onPress={handleContinue}
         />
@@ -231,18 +230,10 @@ export default function VideoIntakeScreen() {
 }
 
 const styles = StyleSheet.create({
-  sectionTitle: {
-    color: colors.label,
-    fontSize: 22,
-    lineHeight: 28,
-    letterSpacing: -0.3,
-    fontWeight: "600",
-  },
   notice: {
     alignItems: "flex-start",
     flexDirection: "row",
     gap: spacing.md,
-    paddingHorizontal: spacing.md,
   },
   noticeText: {
     flex: 1,
@@ -304,16 +295,18 @@ const styles = StyleSheet.create({
   header: {
     gap: spacing.xxs,
   },
+  // A 0-10 scale as 48pt rounded tiles, six to a row (Visible's symptom grid),
+  // outlined like a Wise field; the chosen score fills with ink.
   painPill: {
     alignItems: "center",
     backgroundColor: colors.background,
     borderColor: colors.inputUnderline,
-    borderRadius: radius.full,
+    borderCurve: "continuous",
+    borderRadius: radius.sm,
     borderWidth: 1,
-    flex: 1,
-    height: 32,
+    height: 48,
     justifyContent: "center",
-    maxWidth: 32,
+    width: 48,
   },
   painPillSelected: {
     backgroundColor: colors.ink,
@@ -321,13 +314,12 @@ const styles = StyleSheet.create({
   },
   painRow: {
     flexDirection: "row",
-    gap: spacing.xxs,
-    justifyContent: "space-between",
+    flexWrap: "wrap",
+    gap: spacing.xs,
     marginTop: spacing.xs,
   },
   painText: {
     color: colors.label,
-    fontWeight: "600",
   },
   painTextSelected: {
     color: colors.onInk,

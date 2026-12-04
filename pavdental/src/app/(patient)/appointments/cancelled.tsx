@@ -7,7 +7,7 @@ import { colors, spacing, radius } from "@/theme";
 import { useAppointment } from "@/features/hooks/use-dental-api";
 import { REFUND_TIMING } from "@/features/booking/cancellation-policy";
 
-// ─── Cancelled confirmation (Mobbin Zocdoc "Cancelled Details") ───────────────
+// ─── Cancelled confirmation (Wise "You've cancelled your order", Mobbin f6794ffb) ─
 // Confirms what happened, when the refund lands, and offers one-tap rebook.
 
 export default function CancelledAppointmentScreen() {
@@ -28,9 +28,9 @@ export default function CancelledAppointmentScreen() {
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
       <ScrollView contentContainerStyle={styles.content}>
-        {/* Wise success-white: large art near the top half, big bold headline, lede */}
+        {/* Wise success-white: big art in the upper third (not centred), heavy headline, lede */}
         <View style={styles.hero}>
-          <Illustration name="cancelled" size={220} />
+          <Illustration name="cancelled" size={260} />
           <ThemedText accessibilityRole="header" style={styles.title}>
             Appointment cancelled
           </ThemedText>
@@ -86,9 +86,9 @@ const styles = StyleSheet.create({
   content: {
     flexGrow: 1,
     gap: spacing.lg,
-    justifyContent: "center",
     paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.lg,
+    paddingTop: 72,
+    paddingBottom: spacing.lg,
   },
   footer: {
     gap: spacing.xs,
@@ -113,5 +113,5 @@ const styles = StyleSheet.create({
   },
   refundTitle: { color: colors.label, fontSize: 16, lineHeight: 22, fontWeight: "600" },
   subtitle: { color: colors.secondaryLabel, fontSize: 16, lineHeight: 24, textAlign: "center" },
-  title: { color: colors.label, fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "700", marginTop: spacing.md, textAlign: "center" },
+  title: { color: colors.label, fontSize: 34, lineHeight: 40, letterSpacing: -1, fontWeight: "700", marginTop: spacing.sm, textAlign: "center" },
 });

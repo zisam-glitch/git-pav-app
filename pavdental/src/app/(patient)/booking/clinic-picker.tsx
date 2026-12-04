@@ -43,7 +43,7 @@ export default function ClinicPickerScreen() {
       </View>
 
       {view === "loading" ? (
-        <View style={styles.clinicList}>
+        <View style={styles.skeletonList}>
           <Skeleton height={96} borderRadius={20} />
           <Skeleton height={96} borderRadius={20} />
         </View>
@@ -65,10 +65,12 @@ export default function ClinicPickerScreen() {
         />
       ) : (
         <View style={styles.clinicList}>
-          {clinics.map((clinic) => (
+          {/* Wise "Add a recipient": roomy multi-line rows split by full-width hairlines */}
+          {clinics.map((clinic, i) => (
             <ListRow
               key={clinic.id}
               inset="flush"
+              style={[styles.clinicRow, i < clinics.length - 1 && styles.clinicRowDivider]}
               title={clinic.name}
               subtitle={`${clinic.address}, ${clinic.postcode}\n${clinic.openingHours ? formatOpeningHours(clinic.openingHours) : clinic.operatingHours}`}
               left={<IconTile icon="mapPin" />}
@@ -84,7 +86,17 @@ export default function ClinicPickerScreen() {
 
 const styles = StyleSheet.create({
   clinicList: {
-    gap: spacing.xxs,
+    gap: 0,
+  },
+  skeletonList: {
+    gap: spacing.xs,
+  },
+  clinicRow: {
+    paddingVertical: spacing.lg,
+  },
+  clinicRowDivider: {
+    borderBottomColor: colors.separator,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   container: {
     backgroundColor: colors.background,
@@ -107,7 +119,9 @@ const styles = StyleSheet.create({
   },
   title: {
     color: colors.label,
-    fontWeight: "700",
+    fontSize: 32,
+    letterSpacing: -0.8,
+    lineHeight: 38,
   },
   topNav: {
     marginBottom: spacing.xs,

@@ -62,7 +62,7 @@ export default function ProviderProfileScreen() {
 
   return frame(
     <ScrollView contentContainerStyle={styles.content}>
-      {/* Identity */}
+      {/* Identity (Alan doctor page): avatar on its own line, then a large left name */}
       <View style={styles.identity}>
         {clinician.photoUrl ? (
           <Image
@@ -72,12 +72,12 @@ export default function ProviderProfileScreen() {
           />
         ) : (
           <View style={styles.avatar}>
-            <ThemedText style={styles.avatarText}>{shortName.charAt(0)}</ThemedText>
+            <ThemedText style={styles.avatarText}>{(clinician?.fullName ?? shortName).replace(/\./g, "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join("")}</ThemedText>
           </View>
         )}
         <View style={styles.identityInfo}>
           <ThemedText accessibilityRole="header" style={styles.title}>{clinician.fullName}</ThemedText>
-          <ThemedText style={styles.muted}>
+          <ThemedText style={styles.role}>
             {clinician.roleTitle} · GDC {clinician.gdcNumber}
           </ThemedText>
         </View>
@@ -149,17 +149,16 @@ const styles = StyleSheet.create({
   },
   headerWrap: { paddingHorizontal: spacing.gutter },
   identity: {
-    alignItems: "center",
-    flexDirection: "row",
+    alignItems: "flex-start",
     gap: spacing.md,
   },
   identityInfo: {
-    flex: 1,
-    gap: 2,
+    gap: spacing.xxs,
   },
+  role: { color: colors.secondaryLabel, fontSize: 16, lineHeight: 24 },
   muted: { color: colors.secondaryLabel, fontSize: 14, lineHeight: 20 },
   section: { gap: spacing.sm },
   sectionTitle: { color: colors.label, fontSize: 22, lineHeight: 28, letterSpacing: -0.3, fontWeight: "600" },
   stateWrap: { paddingHorizontal: spacing.gutter },
-  title: { color: colors.label, fontSize: 24, lineHeight: 30, letterSpacing: -0.4, fontWeight: "600" },
+  title: { color: colors.label, fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "600" },
 });

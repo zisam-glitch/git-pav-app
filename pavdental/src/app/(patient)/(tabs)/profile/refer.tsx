@@ -1,5 +1,6 @@
 import { ukDateLabel } from "@/features/booking/uk-time";
 import { useEffect, useState } from "react";
+import { useFonts } from "expo-font";
 import { Clipboard, Pressable, View, StyleSheet, Share } from "react-native";
 import { ThemedText, Card, Button, Badge, Illustration, QueryState, FormFrame, FormSection } from "@/components";
 import { colors, radius, spacing } from "@/theme";
@@ -19,6 +20,8 @@ const dateLabel = (iso: string | null) =>
 
 export default function ReferScreen() {
   const query = useReferrals();
+  // Wise's invite page sets the offer in its heavy display face, as Home does.
+  const [displayFontLoaded] = useFonts({ WiseHeavy: require("../../../../../assets/wise-sans-heavy.ttf") });
   const [copied, setCopied] = useState(false);
   const shareCode = query.data?.code;
 
@@ -80,8 +83,16 @@ export default function ReferScreen() {
               </View>
             </View>
 
+            {/* Wise "Share Wise" (Mobbin fc9b17c2): art, then the offer as a
+                centred display heading over a centred lede. */}
             <View style={styles.offer}>
               <Illustration name="referFriend" size={160} />
+              <ThemedText
+                accessibilityRole="header"
+                style={[styles.offerHeading, displayFontLoaded && styles.displayFace]}
+              >
+                {`GET ${formatPounds(data.voucherPence)} OFF YOUR NEXT BILL`}
+              </ThemedText>
               <ThemedText variant="subhead" style={[styles.muted, styles.offerText]}>
                 When a friend signs up with this code and has a visit over {formatPounds(data.minVisitPence)}, you get{" "}
                 {formatPounds(data.voucherPence)} off your next bill at the practice.
@@ -203,4 +214,13 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
   },
   offerText: { textAlign: "center" },
+  offerHeading: {
+    color: colors.label,
+    fontSize: 34,
+    fontWeight: "700",
+    letterSpacing: -0.5,
+    lineHeight: 36,
+    textAlign: "center",
+  },
+  displayFace: { fontFamily: "WiseHeavy", fontWeight: "normal" },
 });

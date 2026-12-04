@@ -6,6 +6,9 @@ import { colors, spacing, radius } from "@/theme";
 import { useRewards, useRedeemRewardMutation } from "@/features/hooks/use-dental-api";
 import { formatGbp } from "@/lib/money";
 
+// Layout after Neo Financial's rewards screen (Mobbin 82c6f059): a balance
+// block with a 14pt label over a large figure, then flat rows. Reward rows use
+// the Wise row (48pt outlined circle, title, detail) with a small task pill.
 // Everything here comes from the server (decisions log #14): points are
 // earned only for completed visits and spent as money off a later deposit.
 interface RewardItem {
@@ -118,20 +121,23 @@ export default function OralHealthPerksScreen() {
             const canAfford = pointsBalance >= item.pointsCost;
             return (
               <View key={item.id} style={styles.itemCard}>
-                <View style={styles.itemTopRow}>
-                  <ThemedText style={[styles.rowTitle, styles.grow]}>{item.title}</ThemedText>
-                  <ThemedText style={styles.pointsCostTag}>{item.pointsCost} pts</ThemedText>
+                <IconTile icon="gift" />
+                <View style={styles.rowText}>
+                  <View style={styles.itemTopRow}>
+                    <ThemedText style={[styles.rowTitle, styles.grow]}>{item.title}</ThemedText>
+                    <ThemedText style={styles.pointsCostTag}>{item.pointsCost} pts</ThemedText>
+                  </View>
+                  <ThemedText style={styles.rowDetail}>{item.description}</ThemedText>
+                  {/* Wise task-card pill: small, left-aligned under the text, not a full-width bar. */}
+                  <Button
+                    title={canAfford ? "Redeem voucher" : `Need ${item.pointsCost - pointsBalance} more pts`}
+                    variant={canAfford ? "primary" : "secondary"}
+                    size="sm"
+                    disabled={!canAfford}
+                    onPress={() => setSelectedReward(item)}
+                    style={styles.redeemBtn}
+                  />
                 </View>
-                <ThemedText style={styles.rowDetail}>{item.description}</ThemedText>
-                <Button
-                  title={canAfford ? "Redeem voucher" : `Need ${item.pointsCost - pointsBalance} more pts`}
-                  variant={canAfford ? "primary" : "secondary"}
-                  size="sm"
-                  arrow={canAfford}
-                  disabled={!canAfford}
-                  onPress={() => setSelectedReward(item)}
-                  style={styles.redeemBtn}
-                />
               </View>
             );
           })}
@@ -202,29 +208,32 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
   },
   heroLabel: {
-    color: "rgba(255, 255, 255, 0.6)",
-    fontSize: 11,
-    fontWeight: "700",
+    color: "rgba(255, 255, 255, 0.75)",
+    fontSize: 14,
+    fontWeight: "500",
+    lineHeight: 20,
   },
+  // Neo's key-value strip: a hairline over one plain line, no nested pill.
   heroNoticeRow: {
     alignItems: "center",
-    backgroundColor: "rgba(255, 255, 255, 0.1)",
-    borderRadius: radius.lg,
+    borderTopColor: "rgba(255, 255, 255, 0.18)",
+    borderTopWidth: StyleSheet.hairlineWidth,
     flexDirection: "row",
     gap: spacing.xs,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
+    paddingTop: spacing.sm,
   },
   heroNoticeText: {
     color: "rgba(255, 255, 255, 0.85)",
-    fontSize: 13,
     flex: 1,
+    fontSize: 14,
+    lineHeight: 20,
   },
   heroPoints: {
     color: colors.alwaysWhite,
-    fontSize: 34,
+    fontSize: 40,
     fontWeight: "700",
     letterSpacing: -1,
+    lineHeight: 46,
     marginVertical: 2,
   },
   heroSub: {
@@ -236,10 +245,11 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   itemCard: {
-    borderBottomColor: colors.separator,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    gap: 4,
-    paddingVertical: spacing.md,
+    alignItems: "flex-start",
+    flexDirection: "row",
+    gap: spacing.md,
+    minHeight: 72,
+    paddingVertical: spacing.sm,
   },
   itemTopRow: {
     alignItems: "center",
@@ -307,6 +317,7 @@ const styles = StyleSheet.create({
     lineHeight: 22,
   },
   redeemBtn: {
+    alignSelf: "flex-start",
     marginTop: spacing.xs,
   },
   safe: {

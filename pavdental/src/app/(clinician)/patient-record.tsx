@@ -1,13 +1,13 @@
 import { formatGbp } from "@/lib/money";
 import { useState, useCallback, useRef } from "react";
-import { View, StyleSheet, ScrollView, ActivityIndicator } from "react-native";
+import { View, StyleSheet, ScrollView, ActivityIndicator, Pressable } from "react-native";
 import { Alert } from "react-native";
 import { useLocalSearchParams, useRouter, useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQueryClient } from "@tanstack/react-query";
 import { visitOutcomeCopy, recordVisitOutcome, failedPartsMessage, type VisitOutcome } from "@/features/clinician/visit-outcome";
-import { ThemedText, Badge, Button, EmptyState, AppIcon, ListRow, IconTile } from "@/components";
-import { colors, spacing, radius } from "@/theme";
+import { ThemedText, Badge, Button, EmptyState, AppIcon, ListRow, IconTile, type AppIconName } from "@/components";
+import { colors, spacing, radius, sizes } from "@/theme";
 import {
   fetchPatientProfile,
   fetchOdontogram,
@@ -138,12 +138,14 @@ export default function ClinicianPatientRecordScreen() {
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
         {/* Header: the stack draws the round back button above this title. */}
+        {/* Wise recipient profile: initials circle, centred name, details under it. */}
         <View style={styles.titleBlock}>
+          <InitialsCircle name={patientName} />
           <ThemedText variant="largeTitle" accessibilityRole="header" style={styles.title}>
             {patientName}
           </ThemedText>
           {params.chiefComplaint ? (
-            <ThemedText variant="body" style={styles.lede}>
+            <ThemedText variant="body" style={[styles.lede, styles.centred]}>
               Reason for visit: {params.chiefComplaint}
             </ThemedText>
           ) : null}
@@ -192,46 +194,23 @@ export default function ClinicianPatientRecordScreen() {
               </View>
             ) : null}
 
-            {/* Quick Actions */}
-            <View style={styles.section}>
-              <ThemedText variant="title" accessibilityRole="header" style={styles.sectionHeading}>
-                Consultation actions
-              </ThemedText>
-              <View>
-                <ListRow
-                  inset="flush"
-                  title="Edit odontogram"
-                  left={<IconTile icon="tooth" />}
-                  chevron
-                  onPress={() => openEditor("/(clinician)/odontogram-editor")}
-                />
-                <ListRow
-                  inset="flush"
-                  title="Build treatment plan"
-                  left={<IconTile icon="clipboard" />}
-                  chevron
-                  onPress={() => openEditor("/(clinician)/treatment-plan-builder")}
-                />
-                <ListRow
-                  inset="flush"
-                  title="Examination notes"
-                  left={<IconTile icon="notes" />}
-                  chevron
-                  onPress={() => openEditor("/(clinician)/appointment-notes")}
-                />
-              </View>
+            {/* Consultation actions as Wise's round green buttons under the name ("Send money"). */}
+            <View style={styles.actionRow} accessibilityLabel="Consultation actions">
+              <RoundAction icon="tooth" label="Edit odontogram" onPress={() => openEditor("/(clinician)/odontogram-editor")} />
+              <RoundAction icon="clipboard" label="Build treatment plan" onPress={() => openEditor("/(clinician)/treatment-plan-builder")} />
+              <RoundAction icon="notes" label="Examination notes" onPress={() => openEditor("/(clinician)/appointment-notes")} />
             </View>
 
             {/* Examination Notes Summary */}
             <View style={styles.section}>
               <View style={styles.sectionHeader}>
-                <ThemedText variant="title" accessibilityRole="header" style={styles.sectionHeading}>
+                <ThemedText variant="overline" accessibilityRole="header" style={styles.sectionHeading}>
                   Clinical examination notes
                 </ThemedText>
                 <Button
                   title="Edit notes"
                   size="sm"
-                  variant="ghost"
+                  variant="secondary"
                   onPress={() => openEditor("/(clinician)/appointment-notes")}
                 />
               </View>
@@ -280,13 +259,13 @@ export default function ClinicianPatientRecordScreen() {
             {/* Odontogram Overview */}
             <View style={styles.section}>
               <View style={styles.sectionHeader}>
-                <ThemedText variant="title" accessibilityRole="header" style={styles.sectionHeading}>
+                <ThemedText variant="overline" accessibilityRole="header" style={styles.sectionHeading}>
                   Dental chart (odontogram)
                 </ThemedText>
                 <Button
                   title="Update chart"
                   size="sm"
-                  variant="ghost"
+                  variant="secondary"
                   onPress={() => openEditor("/(clinician)/odontogram-editor")}
                 />
               </View>
@@ -326,13 +305,13 @@ export default function ClinicianPatientRecordScreen() {
             {/* Treatment Plans */}
             <View style={styles.section}>
               <View style={styles.sectionHeader}>
-                <ThemedText variant="title" accessibilityRole="header" style={styles.sectionHeading}>
+                <ThemedText variant="overline" accessibilityRole="header" style={styles.sectionHeading}>
                   Treatment Plans ({plans.length})
                 </ThemedText>
                 <Button
                   title="New plan"
                   size="sm"
-                  variant="ghost"
+                  variant="secondary"
                   onPress={() => openEditor("/(clinician)/treatment-plan-builder")}
                 />
               </View>
@@ -391,7 +370,85 @@ export default function ClinicianPatientRecordScreen() {
   );
 }
 
+/** Wise profile circle: 64pt white disc, hairline outline, dark initials. */
+function InitialsCircle({ name }: { name: string }) {
+  const initials = name
+    .replace(/\(.*?\)/g, "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? "")
+    .join("");
+  return (
+    <View style={styles.initialsCircle} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <ThemedText variant="title" style={styles.initialsText}>
+        {initials || "?"}
+      </ThemedText>
+    </View>
+  );
+}
+
+/** Wise round action: a 56pt bright-green circle with the label under it. */
+function RoundAction({ icon, label, onPress }: { icon: AppIconName; label: string; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => [styles.roundAction, pressed && { opacity: 0.7 }]}
+    >
+      <View style={styles.roundCircle}>
+        <AppIcon name={icon} size={24} color={colors.onAccent} />
+      </View>
+      <ThemedText variant="footnote" style={styles.roundLabel} numberOfLines={2}>
+        {label}
+      </ThemedText>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
+  initialsCircle: {
+    alignItems: "center",
+    backgroundColor: colors.background,
+    borderColor: colors.separator,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    height: 64,
+    justifyContent: "center",
+    width: 64,
+  },
+  initialsText: {
+    color: colors.label,
+  },
+  actionRow: {
+    flexDirection: "row",
+    justifyContent: "center",
+    gap: spacing.sm,
+  },
+  centred: {
+    textAlign: "center",
+  },
+  // Shares the row on small phones instead of overflowing at 320pt.
+  roundAction: {
+    alignItems: "center",
+    flex: 1,
+    gap: spacing.xs,
+    maxWidth: 112,
+  },
+  roundCircle: {
+    alignItems: "center",
+    backgroundColor: colors.accent,
+    borderRadius: radius.full,
+    height: 56,
+    justifyContent: "center",
+    width: 56,
+  },
+  roundLabel: {
+    color: colors.ink,
+    fontWeight: "700",
+    textAlign: "center",
+  },
   container: {
     backgroundColor: colors.background,
     flex: 1,
@@ -469,14 +526,19 @@ const styles = StyleSheet.create({
   section: {
     gap: spacing.xs,
   },
+  // Wise "Account details": grey caption over a hairline, a small grey pill for the edit.
   sectionHeader: {
     alignItems: "center",
+    borderBottomColor: colors.separator,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     flexDirection: "row",
     gap: spacing.xs,
     justifyContent: "space-between",
+    minHeight: sizes.buttonSmall + spacing.sm,
+    paddingBottom: spacing.xs,
   },
   sectionHeading: {
-    color: colors.label,
+    color: colors.secondaryLabel,
     flexShrink: 1,
   },
   statusText: {
@@ -491,10 +553,12 @@ const styles = StyleSheet.create({
   },
   title: {
     color: colors.label,
-    fontSize: 32,
-    lineHeight: 38,
+    fontSize: 28,
+    lineHeight: 34,
+    textAlign: "center",
   },
   titleBlock: {
+    alignItems: "center",
     gap: spacing.xs,
   },
   // Outlined chip, no fill: the badge carries the colour.

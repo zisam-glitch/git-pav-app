@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { View, StyleSheet, Pressable, ScrollView, Alert } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter, useLocalSearchParams } from "expo-router";
-import { ThemedText, Badge, Button, IconButton, IconTile, Input, SegmentedControl, type AppIconName } from "@/components";
+import { ThemedText, AppIcon, Avatar, Badge, Button, IconButton, IconTile, Input, SegmentedControl, type AppIconName } from "@/components";
 import { colors, spacing, radius, sizes } from "@/theme";
 import { useMyAppointments } from "@/features/hooks/use-dental-api";
 import { triageSummary } from "@/features/video/triage-summary";
@@ -311,8 +311,16 @@ export default function ClinicianConsultRoomScreen() {
               )}
             </View>
 
+            {/* Call-app waiting stage: a tall tile with the patient's initials in the middle
+                and the camera state in the corner, where the picture appears once joined. */}
             <View style={styles.streamBox}>
-              <IconTile icon="video" size={64} />
+              <Avatar name={patientName} size="lg" />
+              <ThemedText variant="footnote" style={styles.streamCaption} numberOfLines={1}>
+                {patientName}
+              </ThemedText>
+              <View style={styles.streamCorner}>
+                <AppIcon name="video" size={18} color={colors.label} />
+              </View>
             </View>
 
             <View style={styles.callActions}>
@@ -651,7 +659,7 @@ const styles = StyleSheet.create({
     width: 140,
   },
   preJoin: {
-    gap: spacing.lg,
+    gap: spacing.md,
     paddingHorizontal: spacing.gutter,
     paddingTop: spacing.md,
     paddingBottom: spacing.lg,
@@ -682,14 +690,31 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
   },
   // The one grey panel on the page: where the picture appears once joined.
+  // Tall like a call app's waiting tile, not a short strip.
   streamBox: {
     alignItems: "center",
     backgroundColor: colors.systemBackground,
     borderCurve: "continuous",
     borderRadius: radius.xl,
-    height: 140,
+    gap: spacing.sm,
+    height: 260,
     justifyContent: "center",
     width: "100%",
+  },
+  streamCaption: {
+    color: colors.secondaryLabel,
+    maxWidth: "80%",
+  },
+  streamCorner: {
+    alignItems: "center",
+    backgroundColor: colors.background,
+    borderRadius: radius.full,
+    bottom: spacing.sm,
+    height: 36,
+    justifyContent: "center",
+    left: spacing.sm,
+    position: "absolute",
+    width: 36,
   },
   tabScroll: {
     gap: spacing.lg,

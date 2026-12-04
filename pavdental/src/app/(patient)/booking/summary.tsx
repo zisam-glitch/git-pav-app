@@ -197,14 +197,6 @@ export default function BookingSummaryScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        {/* Soft Hold Countdown Banner */}
-        <View style={styles.timerBanner}>
-          <AppIcon name="clock" size={14} color={colors.warning} />
-          <ThemedText variant="caption" style={styles.timerText}>
-            Slot reserved for {formatTimer(secondsRemaining)}. Complete payment to secure.
-          </ThemedText>
-        </View>
-
         {dependants.length > 0 && (
           <View style={styles.section}>
             <ThemedText accessibilityRole="header" style={styles.sectionTitle}>
@@ -239,7 +231,7 @@ export default function BookingSummaryScreen() {
             Appointment details
           </ThemedText>
 
-          <DetailRow label="Treatment" value={service.name} emphasis />
+          <DetailRow label="Treatment" value={service.name} />
           <DetailRow
             label={channel === "video" ? "Where" : "Practice"}
             value={channel === "video" ? "Video consultation" : clinic?.name ?? "—"}
@@ -249,7 +241,6 @@ export default function BookingSummaryScreen() {
           <DetailRow
             label="Date and time"
             value={slot.dateFormatted ? `${slot.dateFormatted} at ${slot.displayTime}` : slot.displayTime}
-            emphasis
           />
         </View>
 
@@ -314,6 +305,13 @@ export default function BookingSummaryScreen() {
 
       {/* Wallet-first payment CTAs (Apple/Google Pay primary) */}
       <View style={[styles.footerBar, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
+        {/* Soft hold countdown, docked on the action like Wise's "Max speed. Min fees" strip */}
+        <View style={styles.timerBanner}>
+          <AppIcon name="clock" size={14} color={colors.warning} />
+          <ThemedText variant="caption" style={styles.timerText}>
+            Slot reserved for {formatTimer(secondsRemaining)}. Complete payment to secure.
+          </ThemedText>
+        </View>
         {walletReady && (
           <Pressable
             accessibilityRole="button"
@@ -365,7 +363,7 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xs,
   },
   content: {
-    gap: spacing.md,
+    gap: spacing.lg,
     paddingHorizontal: spacing.gutter,
     paddingVertical: spacing.md,
     paddingBottom: spacing.xxl,
@@ -373,20 +371,31 @@ const styles = StyleSheet.create({
   timerBanner: {
     alignItems: "center",
     backgroundColor: colors.warningSubtle,
-    borderRadius: radius.full,
+    borderRadius: radius.lg,
     flexDirection: "row",
     gap: spacing.xs,
-    paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.xs + 2,
+    justifyContent: "center",
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
   },
   timerText: {
     color: colors.warning,
-    flex: 1,
+    flexShrink: 1,
     fontWeight: "600",
     fontSize: 13,
   },
-  section: { gap: spacing.xs, marginTop: spacing.sm },
-  sectionTitle: { color: colors.label, fontSize: 22, lineHeight: 28, letterSpacing: -0.3, fontWeight: "600", marginBottom: spacing.xxs },
+  section: { gap: 0 },
+  // Wise "Confirm and send": small semibold group label over a hairline
+  sectionTitle: {
+    borderBottomColor: colors.separator,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    color: colors.label,
+    fontSize: 16,
+    fontWeight: "600",
+    lineHeight: 22,
+    marginBottom: spacing.xs,
+    paddingBottom: spacing.xs,
+  },
   title: { color: colors.label, fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "600", marginTop: 16 },
   label: {
     color: colors.secondaryLabel,
@@ -454,7 +463,7 @@ const styles = StyleSheet.create({
   },
   footerBar: {
     backgroundColor: colors.background,
-    gap: spacing.sm,
+    gap: spacing.xs,
     paddingHorizontal: spacing.gutter,
     paddingVertical: spacing.sm,
   },

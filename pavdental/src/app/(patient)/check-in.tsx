@@ -3,8 +3,8 @@ import { View, StyleSheet, ScrollView } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQueryClient } from "@tanstack/react-query";
-import { ThemedText, Button, Toast, EmptyState } from "@/components";
-import { colors, spacing } from "@/theme";
+import { ThemedText, Button, Toast, EmptyState, IconTile } from "@/components";
+import { colors, sizes, spacing } from "@/theme";
 import { useAppointment } from "@/features/hooks/use-dental-api";
 import { ukDateLabel, ukTime } from "@/features/booking/uk-time";
 import { CHECK_IN_OPENS_HOURS } from "@/features/booking/appointment-detail";
@@ -72,9 +72,15 @@ export default function CheckInScreen() {
           <ThemedText variant="largeTitle" style={styles.title}>
             Let us know you're coming
           </ThemedText>
-          <ThemedText style={styles.subtitle}>
-            {booking.service?.name || "Appointment"} · {whenLine}
-          </ThemedText>
+        </View>
+
+        {/* The visit as one flat Wise row: outlined 48pt circle, title, grey line. */}
+        <View style={styles.visitRow}>
+          <IconTile icon="calendarCheck" />
+          <View style={styles.visitText}>
+            <ThemedText variant="headline">{booking.service?.name || "Appointment"}</ThemedText>
+            <ThemedText variant="footnote">{whenLine}</ThemedText>
+          </View>
         </View>
 
         <ThemedText variant="body" style={styles.body}>
@@ -92,8 +98,8 @@ export default function CheckInScreen() {
 
 const styles = StyleSheet.create({
   body: {
-    color: colors.label,
-    lineHeight: 22,
+    color: colors.secondaryLabel,
+    lineHeight: 24,
   },
   container: {
     backgroundColor: colors.background,
@@ -102,7 +108,7 @@ const styles = StyleSheet.create({
   content: {
     gap: spacing.md,
     paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.md,
+    paddingTop: spacing.xs,
     paddingBottom: spacing.xxl,
   },
   footerBar: {
@@ -111,14 +117,24 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   header: {
-    gap: 2,
+    gap: spacing.xxs,
+    marginBottom: spacing.xs,
   },
-  subtitle: {
-    color: colors.secondaryLabel,
-    fontSize: 16,
-    lineHeight: 24,
-  },
+  // Wise large title: 32/38, left-aligned.
   title: {
     color: colors.label,
+    fontSize: 32,
+    letterSpacing: -0.8,
+    lineHeight: 38,
+  },
+  visitRow: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.md,
+    minHeight: sizes.row,
+  },
+  visitText: {
+    flex: 1,
+    gap: 2,
   },
 });

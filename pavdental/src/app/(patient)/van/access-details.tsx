@@ -299,12 +299,15 @@ export default function VanAccessDetailsScreen() {
 }
 
 const styles = StyleSheet.create({
+  // Wise "Enter their account details": grey group label over a hairline ("Recipient address")
   sectionTitle: {
-    color: colors.label,
-    fontSize: 22,
-    lineHeight: 28,
-    letterSpacing: -0.3,
-    fontWeight: "600",
+    borderBottomColor: colors.separator,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    color: colors.secondaryLabel,
+    fontSize: 15,
+    lineHeight: 21,
+    paddingBottom: spacing.xs,
+    marginBottom: spacing.xxs,
   },
   container: {
     backgroundColor: colors.background,
@@ -403,7 +406,10 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     backgroundColor: "transparent",
     borderRadius: 0,
+    borderTopColor: colors.separator,
+    borderTopWidth: StyleSheet.hairlineWidth,
     padding: 0,
+    paddingTop: spacing.md,
   },
   // Wise large title 32/38.
   title: {

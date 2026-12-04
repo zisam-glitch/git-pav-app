@@ -36,12 +36,13 @@ function BookingRow({ booking, past, onCancel, cancelling }: {
       <View style={styles.visitIcon}><AppIcon name={CHANNEL_ICON[booking.channel] ?? "calendar"} size={24} color={colors.label} /></View>
       <View style={styles.visitText}>
         <ThemedText style={styles.visitTitle}>{booking.service?.name || "Dental treatment"}</ThemedText>
-        <ThemedText style={styles.visitSubtitle}>{date} · {time} · {toLabel(booking.channel)}</ThemedText>
+        <ThemedText style={styles.visitSubtitle}>{date} · {toLabel(booking.channel)}</ThemedText>
         <ThemedText style={styles.visitSubtitle}>{appointmentLocation(booking)} · {who}</ThemedText>
       </View>
+      {/* Wise activity row trailing block: bold value on top, quiet label under it */}
       <View style={styles.visitTrailing}>
+        <ThemedText style={styles.visitTime}>{time}</ThemedText>
         <ThemedText style={[styles.visitStatus, cancelled && styles.cancelledStatus]}>{status.label}</ThemedText>
-        <AppIcon name="chevronRight" size={16} color={colors.ink} />
       </View>
     </Pressable>
     {!cancelled && !past && <Pressable accessibilityRole="button" accessibilityLabel={`Cancel ${booking.service?.name || "appointment"} on ${date}`}
@@ -151,14 +152,15 @@ const styles = StyleSheet.create({
   tab: { minHeight: 36, flex: 1, borderRadius: 18, alignItems: "center", justifyContent: "center", paddingHorizontal: 8 },
   selectedTab: { backgroundColor: colors.background },
   tabLabel: { fontSize: 14, lineHeight: 20, color: colors.ink }, selectedLabel: { fontWeight: "600" },
-  list: { paddingTop: 48, paddingHorizontal: spacing.gutter, paddingBottom: 32 },
+  list: { paddingTop: 32, paddingHorizontal: spacing.gutter, paddingBottom: 32 },
   listHeading: { flexDirection: "row", justifyContent: "space-between", gap: 12, borderBottomWidth: 1, borderBottomColor: colors.separator, paddingBottom: 10 },
   listLabel: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
-  visit: { paddingTop: 16, paddingBottom: 8 },
-  visitLink: { flexDirection: "row", alignItems: "flex-start", gap: 16, minHeight: 48 },
+  visit: { paddingTop: 12, paddingBottom: 4 },
+  visitLink: { flexDirection: "row", alignItems: "center", gap: 16, minHeight: 72 },
   visitIcon: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, borderColor: "#D6D6D3", alignItems: "center", justifyContent: "center" },
-  visitText: { flex: 1, gap: 4 }, visitTitle: { fontSize: 16, lineHeight: 22, fontWeight: "600" }, visitSubtitle: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
-  visitTrailing: { width: 76, alignItems: "flex-end", gap: 12, paddingTop: 2 }, visitStatus: { fontSize: 12, lineHeight: 18, color: colors.secondaryLabel }, cancelledStatus: { color: colors.danger },
+  visitText: { flex: 1, gap: 2 }, visitTitle: { fontSize: 16, lineHeight: 22, fontWeight: "600" }, visitSubtitle: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
+  visitTrailing: { alignSelf: "flex-start", alignItems: "flex-end", gap: 2, paddingTop: 2, maxWidth: 96 },
+  visitTime: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.label }, visitStatus: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel, textAlign: "right" }, cancelledStatus: { color: colors.danger },
   cancelTarget: { minHeight: 44, marginLeft: 64, alignSelf: "flex-start", justifyContent: "center" },
   link: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "600", textDecorationLine: "underline" }, pressed: { opacity: 0.7 },
   empty: { alignItems: "center", paddingTop: 48, paddingBottom: 24, gap: 16 },

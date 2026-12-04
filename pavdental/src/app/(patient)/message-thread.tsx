@@ -18,6 +18,14 @@ import { useAuthKeyboard } from "@/features/auth/auth-form";
 
 // One conversation: the newest messages, oldest first, with earlier ones a tap
 // away and a compact reply bar underneath (photo, text, send).
+
+// A new run starts when someone else speaks or ten minutes have passed.
+const RUN_GAP_MS = 10 * 60 * 1000;
+function startsRun(prev: { sender: string; mine: boolean; sentAtIso: string } | undefined, m: { sender: string; mine: boolean; sentAtIso: string }) {
+  if (!prev || prev.sender !== m.sender || prev.mine !== m.mine) return true;
+  const gap = Date.parse(m.sentAtIso) - Date.parse(prev.sentAtIso);
+  return !(gap >= 0 && gap < RUN_GAP_MS);
+}
 export default function MessageThreadScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -134,12 +142,14 @@ export default function MessageThreadScreen() {
             onPress={() => fetchNextPage()}
           />
         ) : null}
-        {messages.map((m) => (
+        {messages.map((m, i) => (
           <View key={m.id} style={[styles.group, m.mine ? styles.groupMine : styles.groupTheirs]}>
-            <ThemedText style={styles.meta}>
+            {/* Alan care chat (Mobbin 87f86008): who and when only where the speaker
+                changes or time has passed, not over every bubble */}
+            {startsRun(messages[i - 1], m) ? <ThemedText style={styles.meta}>
               {m.sender} ·{" "}
               {ukDateTimeLabel(new Date(m.sentAtIso), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
-            </ThemedText>
+            </ThemedText> : null}
             <View style={[styles.bubble, m.mine ? styles.mine : styles.theirs]}>
               {m.body ? <ThemedText style={m.mine ? styles.bodyMine : styles.body}>{m.body}</ThemedText> : null}
               {m.photos.map((url) => (
@@ -200,7 +210,7 @@ const styles = StyleSheet.create({
   linkTarget: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
   link: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "600", textDecorationLine: "underline" },
   muted: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
-  messages: { gap: 16, paddingHorizontal: spacing.gutter, paddingVertical: 16 },
+  messages: { gap: 12, paddingHorizontal: spacing.gutter, paddingVertical: 16 },
   group: { gap: 4, maxWidth: "85%" },
   groupMine: { alignSelf: "flex-end", alignItems: "flex-end" },
   groupTheirs: { alignSelf: "flex-start", alignItems: "flex-start" },

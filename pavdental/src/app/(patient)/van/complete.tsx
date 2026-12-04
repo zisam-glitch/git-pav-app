@@ -31,7 +31,7 @@ export default function VanCompleteScreen() {
         <ScrollView contentContainerStyle={styles.content}>
           <View style={styles.centerHeader}>
             {/* Wise success: a large illustration in the top half, then a big centred headline. */}
-            <Illustration name="vanComplete" size={220} style={styles.art} />
+            <Illustration name="vanComplete" size={260} style={styles.art} />
             <ThemedText variant="largeTitle" accessibilityRole="header" style={styles.title}>
               Van visit complete!
             </ThemedText>
@@ -94,21 +94,24 @@ const styles = StyleSheet.create({
     borderRadius: 0,
     padding: 0,
   },
+  // Quiet group label over a hairline, so the art and headline lead (Wise "All done")
   cardTitle: {
+    borderBottomColor: colors.separator,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     marginBottom: spacing.xxs,
+    paddingBottom: spacing.xs,
     color: colors.label,
-    fontSize: 22,
-    lineHeight: 28,
-    letterSpacing: -0.3,
+    fontSize: 16,
+    lineHeight: 22,
     fontWeight: "600",
   },
   art: {
-    marginBottom: spacing.lg,
+    marginBottom: spacing.md,
   },
   centerHeader: {
     alignItems: "center",
     gap: spacing.xs,
-    marginTop: spacing.xl,
+    marginTop: spacing.lg,
   },
   container: {
     flex: 1,
@@ -144,12 +147,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.gutter,
     textAlign: "center",
   },
-  // Wise success headline: 32/38 and up, centred.
+  // Wise's heavy success headline: bigger and tighter than a page title, centred.
   title: {
     color: colors.label,
-    fontSize: 32,
-    letterSpacing: -0.8,
-    lineHeight: 38,
+    fontSize: 38,
+    fontWeight: "700",
+    letterSpacing: -1.2,
+    lineHeight: 44,
     textAlign: "center",
   },
   treatmentRow: {

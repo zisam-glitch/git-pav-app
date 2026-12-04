@@ -9,8 +9,13 @@ import {
   useExportDataAccessMutation,
 } from "@/features/account/account-hooks";
 import { consentLabel } from "@/features/account/consents";
-import { colors, spacing, radius } from "@/theme";
+import { ToggleSwitch } from "@/components/settings/ToggleSwitch";
+import { colors, spacing } from "@/theme";
 
+// Layout after Wise "Security and privacy", Privacy group (Mobbin 6c152e94):
+// no grey panels, flat rows (48pt outlined circle, semibold title, 14pt grey
+// description) under 22pt group headings, and a switch where the patient can
+// change a choice.
 // A Wise chevron-rows style row: 48pt outlined circle icon, then the content.
 function ConsentRow({ icon, children }: { icon: AppIconName; children: ReactNode }) {
   return (
@@ -104,14 +109,14 @@ export default function ConsentScreen() {
 
   return (
     <FormFrame title="Privacy and consent">
-      <View style={styles.banner}>
-        <AppIcon name="clipboard" size={24} color={colors.ink} />
-        <View style={styles.bannerTextWrap}>
+      {/* Flat row in place of the old grey panel, as Wise lists carry no fills. */}
+      <View style={styles.rightsRow}>
+        <ConsentRow icon="clipboard">
           <ThemedText variant="headline">Your data rights (UK GDPR)</ThemedText>
-          <ThemedText variant="caption" style={styles.bannerSub}>
+          <ThemedText variant="caption" style={styles.cardDesc}>
             You have legal control over your clinical consents and data processing choices.
           </ThemedText>
-        </View>
+        </ConsentRow>
       </View>
 
       {/* Consents List */}
@@ -157,34 +162,15 @@ export default function ConsentScreen() {
           </View>
         </ConsentRow>
 
-        <ConsentRow icon="bell">
-          <View style={styles.cardHeader}>
-            <ThemedText variant="headline" style={styles.cardTitle}>
-              Recall & preventive reminders
-            </ThemedText>
-            <Badge
-              variant={marketingOptedIn ? "success" : "default"}
-              label={marketingOptedIn ? "Opted In" : "Opted Out"}
-            />
-          </View>
-          <ThemedText variant="caption" style={styles.cardDesc}>
-            Notifications sent every 6 months to remind you when your routine dental checkup or hygiene session is due.
-          </ThemedText>
-          <Button
-            title={
-              isUpdatingMarketing
-                ? "Updating..."
-                : marketingOptedIn
-                  ? "Withdraw Marketing & Recall Consent"
-                  : "Opt In to Recall Reminders"
-            }
-            variant="secondary"
-            size="sm"
-            loading={isUpdatingMarketing}
-            onPress={handleToggleMarketingConsent}
-            style={styles.rowAction}
-          />
-        </ConsentRow>
+        {/* Wise "Sync your phone contacts": a switch row, on/off is the status. */}
+        <ToggleSwitch
+          label="Recall & preventive reminders"
+          description="Notifications sent every 6 months to remind you when your routine dental checkup or hygiene session is due."
+          value={marketingOptedIn}
+          onValueChange={handleToggleMarketingConsent}
+          disabled={isUpdatingMarketing}
+          icon={<AppIcon name="bell" size={24} color={colors.label} />}
+        />
       </FormSection>
 
       {/* Consent history */}
@@ -250,22 +236,8 @@ const styles = StyleSheet.create({
     gap: spacing.xxs,
     paddingVertical: spacing.xs,
   },
-  banner: {
-    marginTop: 24,
-    alignItems: "center",
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.lg,
-    flexDirection: "row",
-    gap: spacing.md,
-    padding: spacing.md,
-  },
-
-  bannerSub: {
-    color: colors.secondaryLabel,
-  },
-  bannerTextWrap: {
-    flex: 1,
-    gap: 2,
+  rightsRow: {
+    marginTop: spacing.lg,
   },
   row: {
     alignItems: "flex-start",
@@ -297,12 +269,11 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingRight: spacing.sm,
   },
+  // Plain grey caption line under the description, no rule above it.
   metaRow: {
-    borderTopColor: colors.separator,
-    borderTopWidth: 1,
     flexDirection: "row",
-    justifyContent: "space-between",
-    paddingTop: spacing.xs,
+    flexWrap: "wrap",
+    gap: spacing.md,
   },
   metaText: {
     color: colors.secondaryLabel,

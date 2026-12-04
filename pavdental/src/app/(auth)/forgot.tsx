@@ -6,6 +6,7 @@ import { ThemedText, Input, Button, IconButton, AppIcon } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import { authApi } from "@/features/auth/auth-api";
 import { reportCaughtError } from "@/lib/caught-errors";
+import { authVisuals } from "@/features/auth/auth-visuals";
 
 export default function ForgotPasswordScreen() {
   const router = useRouter();
@@ -40,7 +41,8 @@ export default function ForgotPasswordScreen() {
             icon="arrowLeft"
             label="Go back"
             variant="soft"
-            size={22}
+            size={24}
+            style={styles.backButton}
             onPress={() => router.back()}
           />
         </View>
@@ -127,13 +129,17 @@ const styles = StyleSheet.create({
   form: {
     gap: spacing.md,
   },
+  backButton: {
+    backgroundColor: authVisuals.control,
+    width: 40,
+    height: 40,
+  },
   header: {
     gap: spacing.xs,
-    marginBottom: spacing.xl,
-    marginTop: spacing.xs,
+    marginBottom: spacing.lg,
   },
   safe: {
-    backgroundColor: colors.background,
+    backgroundColor: authVisuals.canvas,
     flex: 1,
   },
   scrollContent: {
@@ -145,8 +151,6 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     color: colors.secondaryLabel,
-    fontSize: 15,
-    lineHeight: 22,
   },
   successBody: {
     color: colors.secondaryLabel,
@@ -178,15 +182,13 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   title: {
-    fontSize: 30,
-    lineHeight: 34,
     fontWeight: "600",
     color: colors.label,
-    letterSpacing: -0.5,
+    letterSpacing: -0.7,
   },
   topNav: {
     paddingHorizontal: spacing.gutter,
     paddingTop: spacing.xs,
-    paddingBottom: spacing.xs,
+    paddingBottom: spacing.md,
   },
 });

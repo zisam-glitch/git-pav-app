@@ -2,7 +2,7 @@ import { useState } from "react";
 import { View, StyleSheet, ScrollView, ActivityIndicator, RefreshControl, Pressable } from "react-native";
 import { usePullToRefresh } from "@/lib/pull-to-refresh";
 import { useRouter } from "expo-router";
-import { ThemedText, Card, Badge, Button, AppIcon, EmptyState, IconButton, IconTile, ListRow } from "@/components";
+import { ThemedText, Card, Badge, Button, AppIcon, ChipPill, EmptyState, IconButton, IconTile, ListRow } from "@/components";
 import { colors, spacing, radius, sizes } from "@/theme";
 import { useMyAppointments } from "@/features/hooks/use-dental-api";
 import { useCurrentUser, useAuthStore } from "@/features/auth/auth-store";
@@ -62,7 +62,7 @@ export default function ClinicianScheduleScreen() {
   const channelLabel = (type: string) =>
     type === "video" ? "Video consult" : type === "van" ? "Van visit" : "In clinic";
 
-  const renderSession = (s: ScheduleSession, index: number, list: ScheduleSession[]) => {
+  const renderSession = (s: ScheduleSession) => {
     const isVideo = s.type === "video";
     // A consult already under way (the patient was let in, or the
     // visit started) still needs its room and record.
@@ -90,9 +90,10 @@ export default function ClinicianScheduleScreen() {
             },
           } as never);
 
-    const subtitle = [s.time, s.serviceName, channelLabel(s.type)].filter(Boolean).join(" · ");
+    // Wise activity rhythm: what and who on the left, the time (the "amount") on the right.
+    const subtitle = s.serviceName || channelLabel(s.type);
     const row = (
-      <View style={[styles.sessionRow, index < list.length - 1 && styles.sessionRowDivider]}>
+      <View style={styles.sessionRow}>
         <IconTile icon={isVideo ? "video" : s.type === "van" ? "truck" : "tooth"} />
         <View style={styles.sessionText}>
           <ThemedText variant="headline" style={styles.sessionTitle}>
@@ -115,7 +116,14 @@ export default function ClinicianScheduleScreen() {
             </View>
           ) : null}
         </View>
-        {isReady ? <AppIcon name="chevronRight" size={20} color={colors.label} /> : null}
+        <View style={styles.sessionTrail}>
+          <ThemedText variant="headline" style={styles.sessionTime}>
+            {s.time}
+          </ThemedText>
+          <ThemedText variant="footnote" style={styles.sessionSub}>
+            {channelLabel(s.type)}
+          </ThemedText>
+        </View>
       </View>
     );
 
@@ -181,32 +189,20 @@ export default function ClinicianScheduleScreen() {
 
         {/* Schedule Section */}
         <View style={styles.section}>
+          {/* Wise filter chips: outlined white pills, ink fill when selected. */}
           <View style={styles.viewToggle}>
-            <Button
-              title="Today"
-              size="sm"
-              variant={view === "today" ? "primary" : "secondary"}
-              onPress={() => setView("today")}
-              accessibilityLabel={view === "today" ? "Today, selected" : "Today"}
-            />
-            <Button
-              title="Next 7 days"
-              size="sm"
-              variant={view === "week" ? "primary" : "secondary"}
-              onPress={() => setView("week")}
-              accessibilityLabel={view === "week" ? "Next 7 days, selected" : "Next 7 days"}
-            />
+            <ChipPill label="Today" selected={view === "today"} onPress={() => setView("today")} />
+            <ChipPill label="Next 7 days" selected={view === "week"} onPress={() => setView("week")} />
             {view === "week" ? (
-              <Button
-                title={videoOnly ? "Video only: on" : "Video only"}
-                size="sm"
-                variant={videoOnly ? "primary" : "ghost"}
+              <ChipPill
+                label={videoOnly ? "Video only: on" : "Video only"}
+                selected={videoOnly}
                 onPress={() => setVideoOnly((v) => !v)}
-                accessibilityLabel={videoOnly ? "Video only, on" : "Video only, off"}
               />
             ) : null}
           </View>
-          <ThemedText variant="title" accessibilityRole="header" style={styles.sectionTitle}>
+          {/* Grey date caption over a hairline, as Wise heads each day of activity. */}
+          <ThemedText variant="overline" accessibilityRole="header" style={styles.sectionTitle}>
             {view === "today"
               ? `Today's consultations & visits (${sessions.length} patient${sessions.length !== 1 ? "s" : ""})`
               : `Next 7 days (${weekCount} ${videoOnly ? "video consult" : "visit"}${weekCount !== 1 ? "s" : ""})`}
@@ -233,7 +229,7 @@ export default function ClinicianScheduleScreen() {
             <View style={styles.weekList}>
               {weekGroups.map((g) => (
                 <View key={g.date} style={styles.dayGroup}>
-                  <ThemedText variant="overline" style={styles.dayHeading} accessibilityRole="header">
+                  <ThemedText variant="overline" style={styles.sectionTitle} accessibilityRole="header">
                     {g.label}
                   </ThemedText>
                   {g.items.length === 0 ? (
@@ -307,9 +303,8 @@ const styles = StyleSheet.create({
   titleRow: { alignItems: "center", flexDirection: "row", justifyContent: "space-between" },
   pageTitle: { flex: 1, fontSize: 32, lineHeight: 38 },
   dayEmpty: { color: colors.secondaryLabel, paddingVertical: spacing.xs },
-  dayGroup: { gap: spacing.xxs },
-  dayHeading: { marginTop: spacing.xs },
-  weekList: { gap: spacing.md },
+  dayGroup: { gap: 0 },
+  weekList: { gap: spacing.lg },
   viewToggle: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
   // 48pt outlined circle, as at the start of every Wise list row.
   avatar: {
@@ -387,9 +382,13 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     marginTop: spacing.xs,
   },
+  // Wise date caption: 14pt grey, a hairline under it, rows follow.
   sectionTitle: {
-    color: colors.label,
+    borderBottomColor: colors.separator,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    color: colors.secondaryLabel,
     marginTop: spacing.sm,
+    paddingBottom: spacing.sm,
   },
   // Flat Wise row: outlined icon, semibold name, grey details, chevron.
   sessionRow: {
@@ -399,15 +398,20 @@ const styles = StyleSheet.create({
     minHeight: sizes.row,
     paddingVertical: spacing.sm,
   },
-  sessionRowDivider: {
-    borderBottomColor: colors.separator,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
   sessionText: {
     flex: 1,
     gap: 2,
   },
   sessionTitle: {
+    color: colors.label,
+  },
+  sessionTrail: {
+    alignItems: "flex-end",
+    alignSelf: "flex-start",
+    gap: 2,
+    paddingTop: spacing.xxs,
+  },
+  sessionTime: {
     color: colors.label,
   },
   sessionSub: {

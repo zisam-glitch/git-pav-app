@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { pickTriagePhoto, uploadFileName } from '@/features/video/pick-photo';
 import { ThemedText, Button, AppIcon, Toast } from '@/components';
-import { colors, spacing } from '@/theme';
+import { colors, radius, spacing } from '@/theme';
 import { useUploadTriagePhotoMutation, useSubmitVideoTriageMutation } from '@/features/video/use-video-queries';
 
 interface ReviewSlot {
@@ -171,15 +171,15 @@ export default function PhotoReviewScreen() {
                     accessibilityLabel={`Your photo of ${slot.label}`}
                   />
                 ) : (
-                  <AppIcon name="camera" size={22} color={colors.ink} />
+                  <AppIcon name="camera" size={24} color={colors.ink} />
                 )}
               </View>
               <View style={styles.rowInfo}>
-                <ThemedText variant="subhead" style={styles.rowTitle}>
+                <ThemedText variant="headline" style={styles.rowTitle}>
                   {slot.label}
                 </ThemedText>
                 <ThemedText
-                  variant="caption"
+                  variant="footnote"
                   style={slot.captured ? styles.rowStatusOk : styles.rowStatusPending}
                 >
                   {slot.captured ? 'Added' : 'Not added'}
@@ -191,8 +191,7 @@ export default function PhotoReviewScreen() {
                 onPress={() => retake(slot.id)}
                 style={({ pressed }) => [styles.retakeBtn, pressed && { opacity: 0.7 }]}
               >
-                <AppIcon name={slot.captured ? "refresh" : "plus"} size={15} color={colors.ink} />
-                <ThemedText variant="caption" style={styles.retakeText}>
+                <ThemedText variant="subhead" style={styles.retakeText}>
                   {slot.captured ? 'Replace' : 'Add'}
                 </ThemedText>
               </Pressable>
@@ -201,8 +200,8 @@ export default function PhotoReviewScreen() {
         </View>
 
         <View style={styles.noteRow}>
-          <AppIcon name="shield" size={14} color={colors.secondaryLabel} />
-          <ThemedText variant="caption" style={styles.noteText}>
+          <AppIcon name="shield" size={20} color={colors.secondaryLabel} />
+          <ThemedText variant="footnote" style={styles.noteText}>
             Photos are encrypted and only visible to your treating clinician.
           </ThemedText>
         </View>
@@ -254,22 +253,28 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   noteRow: {
-    alignItems: 'center',
+    alignItems: 'flex-start',
     flexDirection: 'row',
-    gap: spacing.xxs,
+    gap: spacing.sm,
+    marginTop: spacing.xs,
   },
   noteText: {
     color: colors.secondaryLabel,
     flex: 1,
   },
+  // Wise's small trailing pill ("Change"): light green, 36pt, 44pt touch area.
   retakeBtn: {
     alignItems: 'center',
-    flexDirection: 'row',
-    gap: 3,
+    backgroundColor: colors.accentSubtle,
+    borderRadius: radius.full,
+    justifyContent: 'center',
+    minHeight: 36,
+    minWidth: 44,
+    paddingHorizontal: spacing.md,
   },
   retakeText: {
-    color: colors.ink,
-    fontWeight: '700',
+    color: colors.onAccent,
+    fontWeight: '600',
   },
   rowCard: {
     alignItems: 'center',
@@ -284,11 +289,9 @@ const styles = StyleSheet.create({
   },
   rowStatusOk: {
     color: colors.success,
-    fontWeight: '600',
   },
   rowStatusPending: {
-    color: colors.warning,
-    fontWeight: '600',
+    color: colors.secondaryLabel,
   },
   rowTitle: {
     color: colors.label,
@@ -313,7 +316,11 @@ const styles = StyleSheet.create({
   thumbEmpty: {
     backgroundColor: colors.background,
   },
+  // Wise large title 32/38.
   title: {
     color: colors.label,
+    fontSize: 32,
+    letterSpacing: -0.8,
+    lineHeight: 38,
   },
 });

@@ -158,8 +158,10 @@ const styles = StyleSheet.create({
   notice: { gap: 4, marginTop: 16 },
   linkTarget: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
   link: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "600", textDecorationLine: "underline" },
-  sectionTitle: { fontSize: 22, lineHeight: 28, letterSpacing: -0.3, fontWeight: "600", marginTop: 32, marginBottom: 4, color: colors.label },
-  pair: { gap: 2, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.separator },
+  // Wise scheduled-transfer details (Mobbin 5f8e84f9): a quiet 14pt heading over a
+  // rule, then label-over-value pairs with air between them and no rules
+  sectionTitle: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel, marginTop: 32, marginBottom: 8, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: colors.separator },
+  pair: { gap: 4, paddingVertical: 10 },
   pairLabel: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
   value: { fontSize: 16, lineHeight: 22, color: colors.label },
   refill: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 16, padding: 16, borderRadius: 16, backgroundColor: colors.systemBackground },

@@ -10,7 +10,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { AppIcon, Button, FlowHeader, IconButton, Skeleton, ThemedText } from "@/components";
 import { usePullToRefresh } from "@/lib/pull-to-refresh";
 import { safeHaptics } from "@/lib/haptics";
-import { colors, spacing, toothModelColors } from "@/theme";
+import { colors, shadows, spacing, toothModelColors } from "@/theme";
 import { useOdontogram } from "@/features/hooks/use-dental-api";
 import { useCurrentUser } from "@/features/auth/auth-store";
 import { LOWER_CHART_ROW, UPPER_CHART_ROW, fdiText, toothLabel } from "@/features/records/tooth-number";
@@ -221,20 +221,9 @@ export default function OdontogramScreen() {
           <IconButton icon={bone === "off" ? "eyeOff" : "eye"} label={`Jaw bone: ${BONE_LABEL[bone]}`} onPress={nextBone}
             variant={bone === "solid" ? "solid" : "soft"} color={bone === "solid" ? colors.background : colors.ink} style={styles.tool} />
         </Animated.View>
-        {/* Along the bottom, between the columns: what is in focus, or how to use the model. */}
+        {/* Along the bottom, between the columns: how to use the model. */}
         <View pointerEvents="box-none" style={styles.dock}>
-          {focused
-            ? <Animated.View key={selected} entering={FadeInDown.duration(220)} style={styles.focusBar}>
-              <IconButton icon="close" label="Show all teeth" variant="soft" onPress={() => setFocused(false)} style={styles.tool} />
-              <Pressable accessibilityRole="button" accessibilityLabel={`Open details for ${toothLabel(selected)}`} onPress={() => open(selected)}
-                style={({ pressed }) => [styles.focusPill, pressed && styles.pressed]}>
-                <ThemedText numberOfLines={1} style={styles.focusText}>
-                  <ThemedText style={styles.focusTooth}>{`T${fdiText(selected)}`}</ThemedText>{`  ${toothName(selected)}`}
-                </ThemedText>
-                <AppIcon name="chevronRight" size={16} color={colors.ink} />
-              </Pressable>
-            </Animated.View>
-            : <Animated.Text style={[styles.stageHint, controlsStyle]} importantForAccessibility="no" accessibilityElementsHidden>Drag to turn · Tap a tooth</Animated.Text>}
+          {!focused && <Animated.Text style={[styles.stageHint, controlsStyle]} importantForAccessibility="no" accessibilityElementsHidden>Drag to turn · Tap a tooth</Animated.Text>}
         </View>
       </Animated.View>
       : <View style={[styles.content, { paddingTop: insets.top }]}>
@@ -242,11 +231,12 @@ export default function OdontogramScreen() {
       </View>}
 
     <Animated.ScrollView ref={scrollRef} testID="tooth-chart-text" onScroll={hasModel ? onScroll : undefined} scrollEventThrottle={16}
-      contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }, hasModel && { paddingBottom: insets.bottom + 32 + give, minHeight: windowHeight - compactHeight + give }]}
+      contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }, hasModel && { paddingBottom: insets.bottom + 88 + give, minHeight: windowHeight - compactHeight + give }]}
       refreshControl={<RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.onRefresh} />}>
       <Animated.View style={hasModel && textStyle}>
-      <ThemedText accessibilityRole="header" style={styles.title}>Tooth chart</ThemedText>
-      {summary && <ThemedText style={styles.summary}>{summary}</ThemedText>}
+      {/* The model needs no title over it; without one the screen still says what it is. */}
+      {!hasModel && <ThemedText accessibilityRole="header" style={styles.title}>Tooth chart</ThemedText>}
+      {!hasModel && summary && <ThemedText style={styles.summary}>{summary}</ThemedText>}
 
       {query.isError && <View style={styles.notice}>
         <ThemedText accessibilityRole="alert" style={styles.rowSubtitle}>
@@ -278,19 +268,31 @@ export default function OdontogramScreen() {
           </View>)}
         </View>
 
-        {/* The model's licence asks for this credit where the model is shown. */}
-        <ThemedText style={styles.stageCredit}>{TOOTH_MODEL_CREDIT}</ThemedText>
-
-        <ThemedText accessibilityRole="header" style={styles.sectionTitle}>Selected tooth</ThemedText>
-        <ToothRow tooth={tooth} detail={tooth.condition === "unrecorded" ? CONDITION_LABEL.unrecorded : findingDetail(tooth)} onPress={() => open(selected)} />
-
         <ThemedText accessibilityRole="header" style={styles.sectionTitle}>Findings</ThemedText>
         {found.length
           ? found.map((t) => <ToothRow key={t.toothNumber} tooth={t} detail={findingDetail(t)} onPress={() => open(t.toothNumber)} />)
           : <ThemedText style={styles.rowSubtitle}>No findings recorded. Every charted tooth is recorded as sound.</ThemedText>}
+
+        {/* The model's licence asks for this credit where the model is shown. */}
+        <ThemedText style={styles.stageCredit}>{TOOTH_MODEL_CREDIT}</ThemedText>
       </>}
       </Animated.View>
     </Animated.ScrollView>
+
+    {/* The tooth in focus floats over the foot of the screen: leave it, or open what is recorded for it. */}
+    {hasModel && focused && <Animated.View key={selected} entering={FadeInDown.duration(220)} pointerEvents="box-none"
+      style={[styles.focusFloat, { bottom: insets.bottom + 12 }]}>
+      <View style={styles.focusBar}>
+        <IconButton icon="close" label="Show all teeth" variant="soft" onPress={() => setFocused(false)} style={styles.tool} />
+        <Pressable accessibilityRole="button" accessibilityLabel={`Open details for ${toothLabel(selected)}`} onPress={() => open(selected)}
+          style={({ pressed }) => [styles.focusPill, pressed && styles.pressed]}>
+          <ThemedText numberOfLines={1} style={styles.focusText}>
+            <ThemedText style={styles.focusTooth}>{`T${fdiText(selected)}`}</ThemedText>{`  ${toothName(selected)}`}
+          </ThemedText>
+          <AppIcon name="chevronRight" size={16} color={colors.ink} />
+        </Pressable>
+      </View>
+    </Animated.View>}
 
     <Modal visible={sheetOpen} animationType="slide" transparent onRequestClose={() => setSheetOpen(false)}>
       <View style={styles.overlay}>
@@ -361,19 +363,24 @@ const styles = StyleSheet.create({
   toolGroup: { flexDirection: "row", alignItems: "center", borderRadius: 22, backgroundColor: colors.inkSubtle },
   tool: { width: 44, height: 44 },
   toolValue: { minWidth: 28, textAlign: "center", fontSize: 12, lineHeight: 16, fontWeight: "600", color: colors.ink },
-  focusBar: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
-  focusPill: { flexShrink: 1, height: 44, paddingLeft: 14, paddingRight: 8, borderRadius: 22, backgroundColor: colors.inkSubtle, flexDirection: "row", alignItems: "center", gap: 2 },
-  focusText: { flexShrink: 1, fontSize: 13, lineHeight: 20, color: colors.secondaryLabel },
-  focusTooth: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: colors.ink },
+  focusFloat: { position: "absolute", left: spacing.gutter, right: spacing.gutter, alignItems: "center" },
+  focusBar: {
+    maxWidth: "100%", flexDirection: "row", alignItems: "center", gap: 4, padding: 6, borderRadius: 28, backgroundColor: colors.background,
+    borderWidth: StyleSheet.hairlineWidth, borderColor: colors.separator,
+    boxShadow: shadows.raised,
+  },
+  focusPill: { flexShrink: 1, height: 44, paddingLeft: 12, paddingRight: 10, flexDirection: "row", alignItems: "center", gap: 4 },
+  focusText: { flexShrink: 1, fontSize: 15, lineHeight: 20, color: colors.secondaryLabel },
+  focusTooth: { fontSize: 15, lineHeight: 20, fontWeight: "600", color: colors.ink },
   stageHint: { textAlign: "center", fontSize: 12, lineHeight: 16, color: colors.secondaryLabel },
-  stageCredit: { marginTop: 12, fontSize: 11, lineHeight: 14, color: colors.secondaryLabel },
+  stageCredit: { marginTop: 24, fontSize: 11, lineHeight: 14, color: colors.secondaryLabel },
   chartCard: { marginTop: 20, gap: 4 },
   toothSound: { backgroundColor: colors.background, borderColor: SOUND_BORDER },
   toothDecay: { backgroundColor: toothModelColors.decaySubtle, borderColor: toothModelColors.decayEdge, borderWidth: 2 },
   toothTreated: { backgroundColor: toothModelColors.treatedSubtle, borderColor: toothModelColors.treatedEdge, borderWidth: 2 },
   toothMissing: { backgroundColor: "transparent", borderColor: toothModelColors.missing, borderStyle: "dashed", borderWidth: 2 },
   toothUnrecorded: { backgroundColor: toothModelColors.unrecordedSubtle, borderColor: toothModelColors.unrecordedEdge },
-  legend: { flexDirection: "row", flexWrap: "wrap", columnGap: 16, rowGap: 8, marginTop: 16 },
+  legend: { flexDirection: "row", flexWrap: "wrap", columnGap: 16, rowGap: 8, marginTop: 12 },
   legendItem: { flexDirection: "row", alignItems: "center", gap: 6 },
   legendSwatch: { width: 12, height: 16, borderRadius: 4, borderWidth: 1 },
   legendLabel: { fontSize: 12, lineHeight: 16, color: colors.secondaryLabel },

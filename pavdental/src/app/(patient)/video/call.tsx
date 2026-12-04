@@ -78,14 +78,9 @@ export default function VideoCallScreen() {
     <SafeAreaView style={styles.safe}>
       <View style={styles.container}>
         <View style={styles.center}>
-          {/* Could not connect: the 3D error art, as Wise's "try that again" screens. */}
-          {error && !loading ? (
-            <Illustration name="error" size={200} style={styles.art} />
-          ) : (
-            <View style={styles.iconCircle}>
-              {loading ? <ActivityIndicator size="large" color={colors.ink} /> : <AppIcon name="video" size={28} color={colors.ink} />}
-            </View>
-          )}
+          {/* 3D art: the video call while waiting, the error piece when it could not connect. */}
+          <Illustration name={error && !loading ? "error" : "video"} size={200} style={styles.art} />
+          {loading && !error ? <ActivityIndicator size="large" color={colors.ink} /> : null}
 
           <ThemedText variant="largeTitle" style={styles.title}>
             {copy.title}
@@ -156,15 +151,6 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.md,
     paddingHorizontal: spacing.gutter,
     paddingTop: spacing.lg,
-  },
-  iconCircle: {
-    alignItems: "center",
-    backgroundColor: colors.inkSubtle,
-    borderRadius: radius.xl,
-    height: 72,
-    justifyContent: "center",
-    marginBottom: spacing.xxs,
-    width: 72,
   },
   infoCard: {
     borderCurve: "continuous",

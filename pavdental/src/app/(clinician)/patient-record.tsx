@@ -247,7 +247,7 @@ export default function ClinicianPatientRecordScreen() {
                   ) : null}
                 </View>
               ) : (
-                <EmptyState
+                <EmptyState illustration="writing"
                   heading="No notes recorded yet"
                   body="Record examination findings, diagnosis, and treatment steps."
                   icon="notes"

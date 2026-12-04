@@ -88,7 +88,7 @@ export default function PatientRecordsScreen() {
 
       {state === "empty" && (
         <ArtCallout art="documents" style={styles.callout} title="No chart yet"
-          body="Your dentist adds your tooth chart and recall date at your first examination."
+          body="Your dentist charts your teeth at your first examination."
           actionLabel="Book an examination" onPress={() => router.push("/(patient)/booking/service-catalog" as never)} />
       )}
 

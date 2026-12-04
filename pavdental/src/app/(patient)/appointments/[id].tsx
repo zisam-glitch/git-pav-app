@@ -17,7 +17,8 @@ import {
   FormLoading,
   ListRow,
   IconTile,
-  type AppIconName,
+  Illustration,
+  type IllustrationName,
 } from "@/components";
 import { PRACTICE_CONFIG } from "@/config/practice";
 import { appointmentClinician, appointmentLocation } from "@/features/booking/appointment-labels";
@@ -39,7 +40,7 @@ import { ukDateLabel, ukTime } from "@/features/booking/uk-time";
 import type { AppointmentDetail } from "@/features/booking/booking-types";
 import { WAITING_ROOM_OPENS_MINUTES, waitingRoomOpen } from "@/features/video/waiting-room-window";
 
-const CHANNEL_ICON: Record<string, AppIconName> = { video: "video", van: "truck", clinic: "mapPin" };
+const CHANNEL_ART: Record<string, IllustrationName> = { video: "video", van: "vanComplete", clinic: "appointments" };
 
 // ─── Appointment detail — full context + lifecycle actions ────────────────────
 // Reference pattern: Mobbin Zocdoc appointment detail (map, cancel)
@@ -150,12 +151,10 @@ export default function AppointmentDetailScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        {/* Wise transaction detail hero (Mobbin 59943f29): outlined 64pt circle,
+        {/* Wise transaction detail hero (Mobbin 59943f29): 3D art for the visit type,
             the status under it, then the visit name large and centred. */}
         <View style={styles.hero}>
-          <View style={styles.heroIcon}>
-            <AppIcon name={CHANNEL_ICON[booking.channel] ?? "calendar"} size={28} color={colors.ink} />
-          </View>
+          <Illustration name={CHANNEL_ART[booking.channel] ?? "appointments"} size={140} />
           <View style={styles.heroBadge}>
             <Badge label={badge.label} variant={badge.variant} />
           </View>
@@ -398,7 +397,6 @@ const styles = StyleSheet.create({
   },
   headerWrap: { paddingHorizontal: spacing.gutter },
   hero: { alignItems: "center", gap: spacing.xs, paddingTop: spacing.xs, paddingBottom: spacing.sm },
-  heroIcon: { width: 64, height: 64, borderRadius: 32, borderWidth: 1, borderColor: colors.separator, alignItems: "center", justifyContent: "center", marginBottom: spacing.xxs },
   // Badge pins itself to flex-start, so centre it along a row.
   heroBadge: { alignSelf: "stretch", flexDirection: "row", justifyContent: "center" },
   heroLine: { color: colors.secondaryLabel, fontSize: 16, lineHeight: 24, textAlign: "center" },

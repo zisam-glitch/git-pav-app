@@ -252,7 +252,7 @@ export default function OdontogramScreen() {
       </View>}
 
       {loaded && !charted && <ArtCallout art="documents" style={styles.callout} title="No chart yet"
-        body="Your dentist adds your tooth chart at your first examination."
+        body="Your dentist charts your teeth at your first examination."
         actionLabel="Book an examination" onPress={book} />}
 
       {hasModel && <>

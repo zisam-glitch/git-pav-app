@@ -5,7 +5,7 @@ import { useRouter } from "expo-router";
 import * as LocalAuthentication from "expo-local-authentication";
 import { safeHaptics } from "@/lib/haptics";
 import { reportCaughtError } from "@/lib/caught-errors";
-import { ThemedText, Button, AppIcon, Card } from "@/components";
+import { ThemedText, Button, AppIcon, Card, Illustration } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import { authApi } from "@/features/auth/auth-api";
 import { useAuthStore, useCurrentUser } from "@/features/auth/auth-store";
@@ -65,9 +65,7 @@ export default function BiometricUnlockScreen() {
       <View style={styles.container}>
         <View style={styles.centerBox}>
           <Card variant="outline" style={styles.cardWrapper}>
-            <View style={styles.iconCircle}>
-              <AppIcon name="lock" size={32} color={colors.ink} />
-            </View>
+            <Illustration name="accessDenied" size={140} />
             <ThemedText variant="title" style={styles.title}>
               App locked
             </ThemedText>
@@ -145,15 +143,6 @@ const styles = StyleSheet.create({
   errorText: {
     color: colors.danger,
     textAlign: "center",
-  },
-  iconCircle: {
-    alignItems: "center",
-    backgroundColor: colors.inkSubtle,
-    borderRadius: radius.full,
-    height: 72,
-    justifyContent: "center",
-    marginBottom: spacing.md,
-    width: 72,
   },
   safe: {
     backgroundColor: colors.background,

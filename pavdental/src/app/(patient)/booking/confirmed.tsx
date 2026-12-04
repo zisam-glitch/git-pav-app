@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { View, StyleSheet, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter, useLocalSearchParams } from "expo-router";
-import { ThemedText, Button, AppIcon, DetailRow, Illustration } from "@/components";
+import { ThemedText, Button, DetailRow, Illustration } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import { useShallow } from "zustand/react/shallow";
 import { useBookingStore } from "@/features/booking/booking-store";
@@ -52,30 +52,21 @@ export default function BookingConfirmedScreen() {
     <SafeAreaView style={styles.safe}>
       <View style={styles.container}>
         <View style={styles.centerBox}>
-          {isConfirmed ? (
-            // Wise "All done": the 3D art carries the screen, ~260pt and centred
-            <Illustration name={isVideo ? "video" : "bookingConfirmed"} size={260} />
-          ) : (
-            <View style={[styles.checkCircle, styles.pendingCircle]}>
-              <AppIcon
-                name={isChecking ? "clock" : "alert"}
-                size={44}
-                color={isChecking ? colors.warning : colors.danger}
-              />
-            </View>
-          )}
+          {/* Wise "All done": the 3D art carries the screen, ~260pt and centred.
+              Still checking or timed out: the card with an hourglass. */}
+          <Illustration name={isConfirmed ? (isVideo ? "video" : "bookingConfirmed") : "paymentPending"} size={isConfirmed ? 260 : 220} />
 
           <ThemedText accessibilityRole="header" style={styles.title}>
-            {isChecking ? "Verifying payment..." : isConfirmed ? "Booking confirmed!" : "Payment verification timeout"}
+            {isChecking ? "Checking your payment" : isConfirmed ? "Booking confirmed" : "Payment still pending"}
           </ThemedText>
           <ThemedText style={styles.subtitle}>
             {isChecking 
-              ? "Your booking is held while payment is verified. This usually takes a few seconds."
+              ? "Your slot is held while your bank confirms. This takes a few seconds."
               : isConfirmed
               ? isVideo
                 ? "Your video consult is booked. Answer the triage questions now so your clinician can read them first. We'll remind you before it starts."
                 : "Your appointment is confirmed. We'll remind you before your visit."
-              : "Payment verification is taking longer than expected. Your appointment may still be confirmed. Please check your appointments list."
+              : "This is taking longer than usual. Your booking may already be confirmed."
             }
           </ThemedText>
 
@@ -127,17 +118,6 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: spacing.sm,
     justifyContent: "center",
-  },
-  checkCircle: {
-    alignItems: "center",
-    borderRadius: radius.full,
-    height: 112,
-    justifyContent: "center",
-    marginBottom: spacing.md,
-    width: 112,
-  },
-  pendingCircle: {
-    backgroundColor: colors.warningSubtle,
   },
   container: {
     backgroundColor: colors.background,

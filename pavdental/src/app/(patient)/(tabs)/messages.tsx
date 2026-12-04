@@ -120,7 +120,7 @@ export default function MessagesScreen() {
           <ArtCallout
             art="emergency"
             title="Dental emergency?"
-            body="Pain, swelling or a knocked-out tooth? Call 999 or go to A&E for an emergency. For urgent advice call 111."
+            body="Severe pain, swelling or an injury? Call 999 or go to A&E. For urgent advice, call 111."
             actionLabel="Check your symptoms"
             onPress={() => {
               safeHaptics.impactAsync("medium").catch(() => {});

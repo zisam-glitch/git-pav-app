@@ -63,17 +63,19 @@ export function ArtCallout({ art, title, body, actionLabel, onPress, onDismiss, 
   return <View style={[styles.card, style]}>{content}</View>;
 }
 
-const ART = 84;
+const ART = 112;
 
 const styles = StyleSheet.create({
-  art: { marginLeft: -spacing.xs, marginVertical: -spacing.xs },
+  art: { marginLeft: -spacing.sm, marginVertical: -spacing.sm },
   body: { color: colors.secondaryLabel },
   card: {
     alignItems: "center",
     backgroundColor: colors.inkSubtle,
     borderRadius: radius.lg,
     flexDirection: "row",
-    gap: spacing.md,
+    gap: spacing.sm,
+    minHeight: 128,
+    overflow: "hidden",
     padding: spacing.md,
   },
   close: {
@@ -90,7 +92,7 @@ const styles = StyleSheet.create({
   link: { alignSelf: "flex-start", marginTop: spacing.xs, minHeight: 24, justifyContent: "center" },
   linkText: { color: colors.ink, fontSize: 15, fontWeight: "600", lineHeight: 20, textDecorationLine: "underline" },
   pressed: { opacity: 0.7 },
-  text: { flex: 1, gap: 2 },
+  text: { flex: 1, gap: spacing.xxs },
   textBesideClose: { paddingRight: spacing.lg },
   title: { color: colors.label },
 });

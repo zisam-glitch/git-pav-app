@@ -36,14 +36,27 @@ const ART = {
 
 // ─── Painted art ──────────────────────────────────────────────────────────────
 // Transparent PNGs of chunky 3D objects with a painted green texture, in the
-// style of Wise's success art, used for the large (220pt) art on success screens. A name listed here draws the
-// PNG; every other name, and any PNG that fails to load, draws its SVG.
+// style of Wise's success art, used on success screens (220pt) and empty states.
+// A name listed here draws the PNG; every other name, and any PNG that fails
+// to load, draws its SVG.
 const PNG_ART: Partial<Record<keyof typeof ART, ImageSourcePropType>> = {
   bookingConfirmed: require("../../../assets/illustrations/booking-confirmed.png"),
   cancelled: require("../../../assets/illustrations/appointment-cancelled.png"),
   vanComplete: require("../../../assets/illustrations/van-complete.png"),
   accessDenied: require("../../../assets/illustrations/access-denied.png"),
   referFriend: require("../../../assets/illustrations/refer-friend.png"),
+  // Empty and error states.
+  accountCreated: require("../../../assets/illustrations/account-created.png"),
+  messages: require("../../../assets/illustrations/messages.png"),
+  video: require("../../../assets/illustrations/video.png"),
+  documents: require("../../../assets/illustrations/documents.png"),
+  writing: require("../../../assets/illustrations/writing.png"),
+  plans: require("../../../assets/illustrations/plans.png"),
+  payments: require("../../../assets/illustrations/payments.png"),
+  family: require("../../../assets/illustrations/family.png"),
+  schedule: require("../../../assets/illustrations/schedule.png"),
+  error: require("../../../assets/illustrations/error.png"),
+  offline: require("../../../assets/illustrations/offline.png"),
 };
 
 export type IllustrationName = keyof typeof ART;

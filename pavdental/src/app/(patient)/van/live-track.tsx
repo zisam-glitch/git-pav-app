@@ -296,26 +296,6 @@ export default function VanLiveTrackScreen() {
             ) : null}
           </View>
 
-          {/* Progress: request, queued, driving, arrived, treating */}
-          {sheet.tone !== "stopped" && (
-            <View
-              style={styles.progress}
-              accessibilityRole="progressbar"
-              accessibilityLabel={`Step ${Math.min(sheet.step + 1, 5)} of 5: ${STEP_LABELS[sheet.step]}`}
-            >
-              {STEP_LABELS.slice(0, 5).map((label, idx) => (
-                <View
-                  key={label}
-                  style={[
-                    styles.progressSegment,
-                    idx < sheet.step && styles.progressDone,
-                    idx === sheet.step && styles.progressCurrent,
-                  ]}
-                />
-              ))}
-            </View>
-          )}
-
           {isError ? (
             <ThemedText variant="caption" style={styles.staleText} accessibilityLiveRegion="polite">
               Can't reach us. Showing your last update. Retrying…
@@ -427,7 +407,7 @@ export default function VanLiveTrackScreen() {
   );
 }
 
-// One per sheet step; the first five are the progress bar's segments.
+// The short name of each stage of a visit, shown over the sheet's title.
 const STEP_LABELS = ["Request sent", "Queued", "Driving", "Arrived", "Treating", "Completed"];
 
 const styles = StyleSheet.create({
@@ -605,24 +585,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: "700",
     letterSpacing: 1,
-  },
-  progress: {
-    flexDirection: "row",
-    gap: 4,
-    marginVertical: spacing.xs,
-  },
-  progressCurrent: {
-    backgroundColor: colors.ink,
-    opacity: 0.45,
-  },
-  progressDone: {
-    backgroundColor: colors.ink,
-  },
-  progressSegment: {
-    backgroundColor: colors.separator,
-    borderRadius: radius.full,
-    flex: 1,
-    height: 6,
   },
   pulseRing: {
     borderColor: colors.ink,

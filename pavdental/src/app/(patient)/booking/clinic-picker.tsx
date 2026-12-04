@@ -30,7 +30,7 @@ export default function ClinicPickerScreen() {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={styles.topNav}>
-        <FlowHeader step={{ current: 2, total: 5 }} />
+        <FlowHeader />
       </View>
 
       <View style={styles.header}>

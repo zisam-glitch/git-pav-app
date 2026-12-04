@@ -3,11 +3,8 @@ import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { spacing } from "@/theme";
 import { IconButton } from "./icon-button";
-import { ProgressPills } from "./progress-pills";
 
 interface FlowHeaderProps {
-  /** Step progress, 1-indexed; omit for no progress bar */
-  step?: { current: number; total: number };
   onBack?: () => void;
   controlStyle?: StyleProp<ViewStyle>;
   iconSize?: number;
@@ -24,15 +21,14 @@ interface FlowHeaderProps {
 
 /**
  * FlowHeader — the top row of a multi-step flow (booking, onboarding): round
- * back button and the step bar, kept below the status bar. Booking screens
+ * back button, kept below the status bar. It carries no step bar: each
+ * screen's title says where the patient is. Booking screens
  * that drew this themselves sat under the status bar, where the back button
  * couldn't be tapped.
  */
-export function FlowHeader({ step, onBack, variant = "back", right, insetHandled = false, controlStyle, iconSize }: FlowHeaderProps) {
+export function FlowHeader({ onBack, variant = "back", right, insetHandled = false, controlStyle, iconSize }: FlowHeaderProps) {
   const insets = useSafeAreaInsets();
-  // Setup screens without progress use the same compact back control, with no
-  // progress container or trailing spacer participating in their layout.
-  if (!step && !right) {
+  if (!right) {
     return <View collapsable={false} style={[styles.row, { paddingTop: insetHandled ? spacing.xs : insets.top + spacing.xs }]}>
       <IconButton icon={variant === "close" ? "close" : "arrowLeft"}
         label={variant === "close" ? "Close" : "Go back"} variant="soft"
@@ -49,8 +45,8 @@ export function FlowHeader({ step, onBack, variant = "back", right, insetHandled
         size={iconSize}
         onPress={onBack ?? (() => router.back())}
       />
-      <View style={styles.progress}>{step ? <ProgressPills total={step.total} current={step.current} /> : null}</View>
-      {right ?? <View style={styles.spacer} />}
+      <View style={styles.fill} />
+      {right}
     </View>
   );
 }
@@ -62,10 +58,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     paddingBottom: spacing.sm,
   },
-  progress: {
+  fill: {
     flex: 1,
-  },
-  spacer: {
-    width: 44,
   },
 });

@@ -2,7 +2,6 @@ import { reportCaughtError } from "@/lib/caught-errors";
 import { useScreenIsActive } from "@/lib/app-focus";
 import { runBookingPayment } from "@/features/booking/booking-payment";
 import { useStripePay } from "@/features/booking/use-stripe-pay";
-import { bookingStep } from "@/features/booking/booking-steps";
 import { useState, useEffect, useRef } from "react";
 import { View, StyleSheet, ScrollView, Alert, Pressable, Platform } from "react-native";
 import { useRouter } from "expo-router";
@@ -192,7 +191,7 @@ export default function BookingSummaryScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.topNav}>
-        <FlowHeader step={bookingStep(channel, "pay")} />
+        <FlowHeader />
         <ThemedText accessibilityRole="header" style={styles.title}>Review and pay</ThemedText>
       </View>
 

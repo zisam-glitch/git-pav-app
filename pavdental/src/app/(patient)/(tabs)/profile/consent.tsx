@@ -218,12 +218,12 @@ export default function ConsentScreen() {
             Receive an authenticated data export bundle containing your treatment plans, tooth chart history, and signed consents, securely saved in Documents.
           </ThemedText>
           <Button
-            title={isExporting ? "Preparing your data..." : "Download my data"}
+            title={isExporting ? "Preparing your data…" : "Download my data"}
             variant="secondary"
             size="sm"
             onPress={handleExportData}
             style={styles.rowAction}
-            disabled={isExporting}
+            loading={isExporting}
           />
         </ConsentRow>
       </FormSection>

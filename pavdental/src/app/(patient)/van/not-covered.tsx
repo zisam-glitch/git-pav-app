@@ -33,7 +33,7 @@ export default function VanNotCoveredScreen() {
         <View style={styles.hero}>
           <Illustration name="vanComplete" size={140} />
           <ThemedText variant="largeTitle" accessibilityRole="header" style={styles.title}>
-            The van doesn't reach you — yet
+            The van doesn't reach you yet
           </ThemedText>
           <ThemedText style={styles.subtitle}>
             Our dental vans only visit the areas they currently serve, and this

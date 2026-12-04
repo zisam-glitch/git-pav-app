@@ -219,10 +219,11 @@ export default function RescheduleScreen() {
 
       <View style={[styles.footerBar, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
         <Button
-          title={selected ? `Move to ${selected.displayTime}` : "Choose a new time"}
+          title={moveMutation.isPending ? "Moving your booking…" : selected ? `Move to ${selected.displayTime}` : "Choose a new time"}
           size="lg"
           arrow
-          disabled={!selected || moveMutation.isPending}
+          loading={moveMutation.isPending}
+          disabled={!selected}
           onPress={() => setConfirming(true)}
         />
       </View>

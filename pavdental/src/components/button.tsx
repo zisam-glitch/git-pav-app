@@ -149,7 +149,7 @@ export function Button({
           justifyContent: 'center',
           flexDirection: 'row',
           gap: spacing.xs,
-          opacity: loading ? 0.8 : pressed && !isDisabled ? 0.8 : 1,
+          opacity: loading ? 0.72 : pressed && !isDisabled ? 0.8 : 1,
           ...s,
           borderRadius: height / 2,
           borderCurve: 'circular',
@@ -157,22 +157,19 @@ export function Button({
         style,
       ]}
     >
-      {loading ? (
-        <ActivityIndicator color={v.color as string} />
-      ) : (
-        <>
-          {icon && iconPosition === 'left' ? <View>{icon}</View> : null}
-          <ThemedText
-            variant={size === 'sm' ? 'subhead' : 'buttonLabel'}
-            style={{ color: v.color, fontWeight: '600' }}
-            accessibilityElementsHidden
-            importantForAccessibility="no"
-          >
-            {title}
-          </ThemedText>
-          {trailingIcon}
-        </>
-      )}
+      {/* While it works, the button keeps its label beside a spinner, so its width
+          holds and it can say what it is doing ("Checking…"). */}
+      {loading ? <ActivityIndicator size="small" color={v.color as string} /> : null}
+      {!loading && icon && iconPosition === 'left' ? <View>{icon}</View> : null}
+      <ThemedText
+        variant={size === 'sm' ? 'subhead' : 'buttonLabel'}
+        style={{ color: v.color, fontWeight: '600' }}
+        accessibilityElementsHidden
+        importantForAccessibility="no"
+      >
+        {title}
+      </ThemedText>
+      {loading ? null : trailingIcon}
     </Pressable>
   );
 }

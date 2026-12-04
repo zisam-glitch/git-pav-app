@@ -1,4 +1,3 @@
-import { bookingStep } from "@/features/booking/booking-steps";
 import { View, StyleSheet, ScrollView, Pressable, Image } from "react-native";
 import { useRouter } from "expo-router";
 import { ThemedText, AppIcon, FlowHeader, QueryState } from "@/components";
@@ -26,7 +25,7 @@ export default function ClinicianPickerScreen() {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={styles.topNav}>
-        <FlowHeader step={bookingStep(channel, "dentist")} />
+        <FlowHeader />
       </View>
 
       <View style={styles.header}>

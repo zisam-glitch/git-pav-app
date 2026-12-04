@@ -5,8 +5,9 @@ import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useMutation } from "@tanstack/react-query";
 import { useStripe } from "@stripe/stripe-react-native";
-import { ThemedText, Card, Button, DetailRow } from "@/components";
-import { colors, spacing, radius } from "@/theme";
+import Animated, { FadeInDown, ReduceMotion } from "react-native-reanimated";
+import { ThemedText, Card, Button, DetailRow, AppIcon } from "@/components";
+import { colors, spacing, radius, motion } from "@/theme";
 import {
   createVanRequest,
   cancelVanRequest,
@@ -16,12 +17,16 @@ import {
 } from "@/features/van/van-api";
 import { useShallow } from "zustand/react/shallow";
 import { useVanStore } from "@/features/van/van-store";
+import { VanTrackingMap } from "@/features/van/van-tracking-map";
+import { VanMapFallback } from "@/features/van/van-map-fallback";
 
 export default function VanConfirmScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const {
     availability,
+    lat,
+    lng,
     serviceId,
     serviceName,
     servicePricePence,
@@ -33,6 +38,8 @@ export default function VanConfirmScreen() {
   } = useVanStore(
     useShallow((s) => ({
       availability: s.availability,
+      lat: s.lat,
+      lng: s.lng,
       serviceId: s.serviceId,
       serviceName: s.serviceName,
       servicePricePence: s.servicePricePence,
@@ -181,9 +188,9 @@ export default function VanConfirmScreen() {
 
   const parkingLabelMap: Record<string, string> = {
     private_driveway: "Private driveway",
-    permit_bay: "Kerbside permit bay",
-    visitor: "Corporate / visitor parking",
-    other: "Safe loading / kerb area",
+    permit_bay: "Permit bay on the street",
+    visitor: "Visitor bay at an office or site",
+    other: "Another safe place to stop",
   };
 
   return (
@@ -191,14 +198,25 @@ export default function VanConfirmScreen() {
       <ScrollView contentContainerStyle={styles.content}>
         <ThemedText accessibilityRole="header" style={styles.pageTitle}>Review your van visit</ThemedText>
 
+        {/* Where the van is going, as a still picture: the address is changed on the screen before. */}
+        <Animated.View entering={FadeInDown.duration(motion.base).reduceMotion(ReduceMotion.System)} style={styles.mapCard}>
+          <View style={styles.map} pointerEvents="none">
+            <VanTrackingMap view={{ home: { latitude: lat, longitude: lng }, van: null, path: [], isRoadRoute: false }}
+              interactive={false} fallback={<VanMapFallback />} />
+          </View>
+          <View style={styles.mapCaption}>
+            <AppIcon name="mapPin" size={18} color={colors.label} />
+            <ThemedText style={styles.mapAddress} numberOfLines={2}>{fullAddress || "Your address"}</ThemedText>
+          </View>
+        </Animated.View>
+
         {/* Visit Breakdown */}
         <Card style={styles.card}>
           {/* Wise "Confirm and send": small semibold group label over a hairline */}
           <ThemedText accessibilityRole="header" style={styles.title}>
-            Mobile van visit summary
+            Your visit
           </ThemedText>
 
-          <DetailRow label="Address" value={fullAddress || "—"} />
           <DetailRow label="Parking" value={parkingLabelMap[accessPayload.parkingType] || "Private driveway"} />
           {accessPayload.gateCode ? <DetailRow label="Gate or buzzer" value={accessPayload.gateCode} /> : null}
           <DetailRow label="Arrives" value={etaLabel ? `${etaLabel} from operator accept` : "Confirmed when the operator accepts"} />
@@ -215,7 +233,7 @@ export default function VanConfirmScreen() {
         {/* Financials & Transparent Policy */}
         <Card style={styles.card}>
           <ThemedText accessibilityRole="header" style={styles.title}>
-            Pricing & payment terms
+            Price and deposit
           </ThemedText>
 
           <DetailRow
@@ -252,7 +270,7 @@ export default function VanConfirmScreen() {
           </ThemedText>
         </View>
         <Button
-          title={isSubmitting ? "Dispatching…" : "Confirm & request van visit"}
+          title={isSubmitting ? "Requesting your van…" : "Confirm and request the van"}
           arrow={!isSubmitting}
           size="lg"
           loading={isSubmitting}
@@ -276,6 +294,15 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
     flex: 1,
   },
+  map: { backgroundColor: colors.inkSubtle, height: 148 },
+  mapAddress: { color: colors.label, flex: 1, fontSize: 16, fontWeight: "600", lineHeight: 22 },
+  mapCaption: { alignItems: "center", flexDirection: "row", gap: spacing.xs, padding: spacing.md },
+  mapCard: {
+    borderColor: colors.separator,
+    borderRadius: radius.lg,
+    borderWidth: StyleSheet.hairlineWidth,
+    overflow: "hidden",
+  },
   content: {
     gap: spacing.lg,
     paddingHorizontal: spacing.gutter,
@@ -288,6 +315,8 @@ const styles = StyleSheet.create({
   },
   footer: {
     backgroundColor: colors.background,
+    borderTopColor: colors.separator,
+    borderTopWidth: StyleSheet.hairlineWidth,
     gap: spacing.xs,
     paddingHorizontal: spacing.gutter,
     paddingVertical: spacing.sm,

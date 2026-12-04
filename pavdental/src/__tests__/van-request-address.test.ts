@@ -70,7 +70,7 @@ assert(/postcode:\s*result\.postcode/.test(serviceArea), "service area stores th
 assert(!serviceArea.includes('"Pav Dental Van #1"'), "service area doesn't invent a van name");
 assert(!accessDetails.includes('"SW1A 1AA"'), "address screen has no made-up postcode value");
 assert(!/editable=\{false\}/.test(accessDetails), "postcode field can be edited");
-assert(/onChangeText=\{setPostcode\}/.test(accessDetails), "postcode field updates the postcode");
+assert(/onChangeText=\{\(v\) => \{ setPostcode\(v\);/.test(accessDetails), "postcode field updates the postcode");
 assert(/UK_POSTCODE\.test\(postcode\.trim\(\)\)/.test(accessDetails), "address screen checks the postcode before continuing");
 
 console.log("\n🎉 ALL VAN REQUEST ADDRESS TESTS PASSED (0 FAILURES)!\n");

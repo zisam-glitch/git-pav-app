@@ -1,4 +1,3 @@
-import { bookingStep } from "@/features/booking/booking-steps";
 import { useState, useMemo, useEffect } from "react";
 import { View, StyleSheet, ScrollView, Pressable } from "react-native";
 import { useRouter, useNavigation } from "expo-router";
@@ -155,7 +154,7 @@ export default function SlotPickerScreen() {
 
       {/* Top Navigation */}
       <View style={styles.topNav}>
-        <FlowHeader step={bookingStep(channel, "time")} />
+        <FlowHeader />
         <ThemedText accessibilityRole="header" style={styles.title}>Choose a time</ThemedText>
       </View>
 
@@ -320,9 +319,10 @@ export default function SlotPickerScreen() {
       {/* Bottom Sticky Action Bar */}
       <View style={[styles.footerBar, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
         <Button
-          title={selectedSlot ? `Confirm ${selectedSlot.displayTime}` : "Choose a time slot"}
+          title={holdMutation.isPending ? "Holding your time…" : selectedSlot ? `Confirm ${selectedSlot.displayTime}` : "Choose a time slot"}
           size="lg"
           arrow
+          loading={holdMutation.isPending}
           disabled={!selectedSlot}
           onPress={handleContinue}
         />

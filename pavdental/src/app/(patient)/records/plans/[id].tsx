@@ -397,9 +397,10 @@ export default function TreatmentPlanDetailScreen() {
             {/* Authorize CTA */}
             <View style={styles.sheetFooter}>
               <Button
-                title={consentChecked ? "Confirm" : "Tick the box to confirm"}
+                title={signPlanMutation.isPending ? "Signing…" : consentChecked ? "Confirm" : "Tick the box to confirm"}
                 variant="primary"
                 size="lg"
+                loading={signPlanMutation.isPending}
                 disabled={!consentChecked}
                 onPress={handleSignPlan}
               />

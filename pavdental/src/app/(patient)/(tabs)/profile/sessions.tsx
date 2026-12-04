@@ -100,10 +100,10 @@ export default function SessionsScreen() {
       footer={
         hasOtherSessions ? (
           <Button
-            title={revokeAllOthers.isPending ? "Signing out others..." : "Sign out all other devices"}
+            title={revokeAllOthers.isPending ? "Signing out others…" : "Sign out all other devices"}
             variant="destructive"
             onPress={handleRevokeAllOthers}
-            disabled={revokeAllOthers.isPending}
+            loading={revokeAllOthers.isPending}
           />
         ) : undefined
       }

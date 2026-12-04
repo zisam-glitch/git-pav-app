@@ -12,7 +12,16 @@ type Props = {
   bottomInset?: number;
   /** Shown instead of the map where it can't be drawn (Android build without a key). */
   fallback: React.ReactNode;
+  /** Set false to show the area round `view.home` with no pin on it, before an address is known. */
+  pin?: boolean;
+  /** Set false for a still picture of the place: the map can't be dragged or zoomed. */
+  interactive?: boolean;
 };
+
+/** How much of the map shows round an address with no van on it: a few streets. */
+const STREETS = { latitudeDelta: 0.012, longitudeDelta: 0.012 };
+/** And round a place before the address is known: the neighbourhood. */
+const AREA = { latitudeDelta: 0.09, longitudeDelta: 0.09 };
 
 /** Whether this build was given a Google Maps key (set in app.config.js). */
 function hasGoogleKey(): boolean {
@@ -26,7 +35,7 @@ function hasGoogleKey(): boolean {
  * and the road route (or a dashed straight line when there's no route).
  * Google Maps when the build has a key; Apple Maps on iPhone otherwise.
  */
-export function VanTrackingMap({ view, fallback, bottomInset = 0 }: Props) {
+export function VanTrackingMap({ view, fallback, bottomInset = 0, pin = true, interactive = true }: Props) {
   const mapRef = useRef<MapView>(null);
   const google = hasGoogleKey();
   const { home, van, path, isRoadRoute } = view;
@@ -45,6 +54,14 @@ export function VanTrackingMap({ view, fallback, bottomInset = 0 }: Props) {
     // changed or the sheet changed height.
   }, [fitKey]);
 
+  // With no van to frame, the map glides to the address when it changes (a new postcode was checked).
+  const alone = !van && path.length < 2;
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    if (alone) mapRef.current?.animateToRegion({ ...home, ...(pin ? STREETS : AREA) }, 700);
+  }, [home.latitude, home.longitude, pin, alone]);
+
   if (Platform.OS === "android" && !google) return <>{fallback}</>;
 
   return (
@@ -52,12 +69,16 @@ export function VanTrackingMap({ view, fallback, bottomInset = 0 }: Props) {
       ref={mapRef}
       style={StyleSheet.absoluteFill}
       provider={google ? PROVIDER_GOOGLE : undefined}
-      initialRegion={{ ...home, latitudeDelta: 0.03, longitudeDelta: 0.03 }}
+      initialRegion={{ ...home, ...(pin ? { latitudeDelta: 0.03, longitudeDelta: 0.03 } : AREA) }}
+      scrollEnabled={interactive}
+      zoomEnabled={interactive}
+      rotateEnabled={interactive}
+      pitchEnabled={interactive}
       showsUserLocation={false}
       mapPadding={{ top: 0, right: 0, bottom: bottomInset, left: 0 }}
       maxZoomLevel={MAP_MAX_ZOOM}
       toolbarEnabled={false}
-      accessibilityLabel={van ? "Map showing the dental van on its way to your address" : "Map showing your address"}
+      accessibilityLabel={van ? "Map showing the dental van on its way to your address" : pin ? "Map showing your address" : "Map of the area the dental van covers"}
     >
       {path.length >= 2 ? (
         <Polyline
@@ -67,11 +88,11 @@ export function VanTrackingMap({ view, fallback, bottomInset = 0 }: Props) {
           lineDashPattern={isRoadRoute ? undefined : [8, 8]}
         />
       ) : null}
-      <Marker coordinate={home} title="Your address" anchor={{ x: 0.5, y: 0.5 }}>
+      {pin ? <Marker coordinate={home} title="Your address" anchor={{ x: 0.5, y: 0.5 }}>
         <View style={[styles.bubble, styles.homeBubble]}>
           <AppIcon name="mapPin" size={18} color={colors.ink} />
         </View>
-      </Marker>
+      </Marker> : null}
       {van ? (
         <Marker coordinate={van} title="Dental van" anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges={false}>
           <View style={styles.bubble}>

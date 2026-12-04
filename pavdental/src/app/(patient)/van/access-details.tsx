@@ -1,11 +1,12 @@
 import { formatGbp } from "@/lib/money";
 import { useState, useEffect } from "react";
 import { reportCaughtError } from "@/lib/caught-errors";
-import { View, StyleSheet, ScrollView, Pressable, Switch, Alert, ActivityIndicator } from "react-native";
+import { View, StyleSheet, ScrollView, Pressable, Switch } from "react-native";
+import Animated, { FadeInDown, ReduceMotion } from "react-native-reanimated";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { AppIcon, ThemedText, Input, Button } from "@/components";
-import { colors, spacing, radius } from "@/theme";
+import { AppIcon, ThemedText, Input, Button, Skeleton } from "@/components";
+import { colors, spacing, radius, motion } from "@/theme";
 import { useShallow } from "zustand/react/shallow";
 import { useVanStore } from "@/features/van/van-store";
 import { useBookingStore } from "@/features/booking/booking-store";
@@ -20,10 +21,10 @@ const UK_POSTCODE = /^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/i;
 type ParkingType = "private_driveway" | "permit_bay" | "visitor" | "other";
 
 const PARKING_OPTIONS: { key: ParkingType; a11y: string; title: string; subtitle: string }[] = [
-  { key: "private_driveway", a11y: "Private driveway", title: "Private driveway (recommended)", subtitle: "Enough space for the van, off the main road." },
-  { key: "permit_bay", a11y: "Permit bay", title: "On-street kerbside permit bay", subtitle: "If you have a permit or visitor voucher for the van, say so in the notes." },
-  { key: "visitor", a11y: "Visitor parking bay", title: "Corporate / office visitor parking bay", subtitle: "Pre-authorized commercial or industrial parking area." },
-  { key: "other", a11y: "Other safe kerb or loading bay", title: "Other safe kerb / loading bay", subtitle: "Legal stopping area with safe pedestrian and clinical access." },
+  { key: "private_driveway", a11y: "Private driveway", title: "Private driveway", subtitle: "Enough space for the van, off the main road." },
+  { key: "permit_bay", a11y: "Permit bay", title: "Permit bay on the street", subtitle: "If you have a permit or visitor voucher for the van, say so in the notes." },
+  { key: "visitor", a11y: "Visitor parking bay", title: "Visitor bay at an office or site", subtitle: "A parking area where the van is allowed to stop." },
+  { key: "other", a11y: "Other safe kerb or loading bay", title: "Another safe place to stop", subtitle: "A kerb or loading bay where stopping is legal and you can reach the van safely." },
 ];
 
 // Wise flat radio row: 24pt circle on the left (ink fill and white check when
@@ -79,6 +80,9 @@ export default function VanAccessDetailsScreen() {
   const [services, setServices] = useState<Service[]>([]);
   const [loadingServices, setLoadingServices] = useState(true);
   const [selectedServiceId, setSelectedServiceId] = useState<string>(store.serviceId || pickedServiceId || "");
+  const [servicesFailed, setServicesFailed] = useState(false);
+  // Problems show under the field they belong to, once the patient has tried to go on.
+  const [errors, setErrors] = useState<{ address?: string; city?: string; postcode?: string; service?: string }>({});
 
   useEffect(() => {
     loadServices();
@@ -87,6 +91,7 @@ export default function VanAccessDetailsScreen() {
   const loadServices = async () => {
     try {
       setLoadingServices(true);
+      setServicesFailed(false);
       const vanServices = await fetchServices("van");
       setServices(vanServices);
       
@@ -97,7 +102,7 @@ export default function VanAccessDetailsScreen() {
         }
       }
     } catch (error) {
-      Alert.alert("Error", "Failed to load available services. Please try again.");
+      setServicesFailed(true);
       reportCaughtError(error, "failed to load services");
     } finally {
       setLoadingServices(false);
@@ -105,25 +110,15 @@ export default function VanAccessDetailsScreen() {
   };
 
   const handleContinue = () => {
-    if (!addressLine1.trim()) {
-      Alert.alert("Missing Address", "Please enter your street address for the van arrival.");
-      return;
-    }
-
-    if (!city.trim()) {
-      Alert.alert("Missing City", "Please enter the town or city for the van arrival.");
-      return;
-    }
-    if (!UK_POSTCODE.test(postcode.trim())) {
-      Alert.alert("Check Your Postcode", `Please enter a full UK postcode, for example ${PRACTICE_CONFIG.examplePostcode}.`);
-      return;
-    }
-
     const chosenService = services.find((s) => s.id === selectedServiceId) || services[0];
-    if (!chosenService) {
-      Alert.alert("No Service Selected", "We couldn't load the van services. Please try again.");
-      return;
-    }
+    const found = {
+      address: addressLine1.trim() ? undefined : "Enter the street address the van should come to.",
+      city: city.trim() ? undefined : "Enter the town or city.",
+      postcode: UK_POSTCODE.test(postcode.trim()) ? undefined : `Enter a full UK postcode, for example ${PRACTICE_CONFIG.examplePostcode}.`,
+      service: chosenService ? undefined : "Choose a treatment for the visit.",
+    };
+    setErrors(found);
+    if (found.address || found.city || found.postcode || !chosenService) return;
 
     store.setService({
       serviceId: chosenService.id,
@@ -149,28 +144,29 @@ export default function VanAccessDetailsScreen() {
 
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
         {/* Header */}
         <View style={styles.header}>
           <ThemedText variant="largeTitle" style={styles.title}>
-            Van parking & property access
+            Address and parking
           </ThemedText>
           <ThemedText style={styles.subtitle}>
-            The dental van is a large van and needs space to park close to you. Tell us how to reach you and where it can park.
+            The dental van is large and needs to park close to you. Tell us where to come and where it can stop.
           </ThemedText>
         </View>
 
         {/* Destination Address */}
         <View style={styles.sectionCard}>
-          <ThemedText accessibilityRole="header" style={styles.sectionTitle}>Destination address</ThemedText>
+          <ThemedText accessibilityRole="header" style={styles.sectionTitle}>Your address</ThemedText>
           <Input
             label="Street address"
             placeholder={`e.g. ${PRACTICE_CONFIG.exampleStreet}`}
             value={addressLine1}
-            onChangeText={setAddressLine1}
+            error={errors.address}
+            onChangeText={(v) => { setAddressLine1(v); setErrors((e) => ({ ...e, address: undefined })); }}
           />
           <Input
-            label="Apartment, suite, or flat (optional)"
+            label="Flat or building (optional)"
             placeholder="e.g. Flat 3B"
             value={addressLine2}
             onChangeText={setAddressLine2}
@@ -178,9 +174,10 @@ export default function VanAccessDetailsScreen() {
           <View style={styles.row}>
             <View style={styles.flex1}>
               <Input
-                label="City"
+                label="Town or city"
                 value={city}
-                onChangeText={setCity}
+                error={errors.city}
+                onChangeText={(v) => { setCity(v); setErrors((e) => ({ ...e, city: undefined })); }}
               />
             </View>
             <View style={styles.flex1}>
@@ -188,7 +185,8 @@ export default function VanAccessDetailsScreen() {
                 label="Postcode"
                 placeholder={`e.g. ${PRACTICE_CONFIG.examplePostcode}`}
                 value={postcode}
-                onChangeText={setPostcode}
+                error={errors.postcode}
+                onChangeText={(v) => { setPostcode(v); setErrors((e) => ({ ...e, postcode: undefined })); }}
                 autoCapitalize="characters"
                 autoCorrect={false}
               />
@@ -198,20 +196,31 @@ export default function VanAccessDetailsScreen() {
 
         {/* Treatment Selection */}
         <View style={styles.section}>
-          <ThemedText accessibilityRole="header" style={styles.sectionTitle}>Select clinical treatment</ThemedText>
+          <ThemedText accessibilityRole="header" style={styles.sectionTitle}>Treatment</ThemedText>
           {loadingServices ? (
-            <View style={styles.loadingContainer}>
-              <ActivityIndicator size="small" color={colors.ink} />
-              <ThemedText variant="caption" style={styles.loadingText}>
-                Loading available services...
-              </ThemedText>
+            // The rows' own shape while they load, so the page doesn't jump when they arrive.
+            <View style={styles.optionGroup} accessibilityLabel="Loading treatments" accessibilityRole="progressbar">
+              {[0, 1, 2].map((i) => (
+                <View key={i} style={styles.radioRow}>
+                  <Skeleton width={24} height={24} borderRadius={12} />
+                  <View style={styles.radioText}>
+                    <Skeleton width="60%" height={18} />
+                    <Skeleton width="85%" height={14} />
+                  </View>
+                </View>
+              ))}
+            </View>
+          ) : servicesFailed ? (
+            <View style={styles.failed}>
+              <ThemedText variant="footnote" style={styles.problem}>We couldn't load the treatments. Check your connection and try again.</ThemedText>
+              <Button title="Try again" variant="secondary" size="sm" onPress={loadServices} />
             </View>
           ) : services.length === 0 ? (
             <ThemedText variant="footnote" style={styles.errorText}>
               No services available for van visits at this time.
             </ThemedText>
           ) : (
-            <View style={styles.optionGroup}>
+            <Animated.View entering={FadeInDown.duration(motion.base).reduceMotion(ReduceMotion.System)} style={styles.optionGroup}>
               {services.map((srv) => {
                 const isSelected = selectedServiceId === srv.id;
                 return (
@@ -226,13 +235,14 @@ export default function VanAccessDetailsScreen() {
                   />
                 );
               })}
-            </View>
+            </Animated.View>
           )}
+          {errors.service && !loadingServices ? <ThemedText variant="footnote" style={styles.problem}>{errors.service}</ThemedText> : null}
         </View>
 
         {/* Parking Type Selector */}
         <View style={styles.section}>
-          <ThemedText accessibilityRole="header" style={styles.sectionTitle}>Where will the dental van park?</ThemedText>
+          <ThemedText accessibilityRole="header" style={styles.sectionTitle}>Where can the van park?</ThemedText>
           <View style={styles.optionGroup}>
             {PARKING_OPTIONS.map((opt) => (
               <RadioRow
@@ -250,9 +260,9 @@ export default function VanAccessDetailsScreen() {
         {/* Security / Gate Code */}
         <View style={styles.switchRow}>
           <View style={styles.switchInfo}>
-            <ThemedText variant="headline">Gated entrance / intercom code</ThemedText>
+            <ThemedText variant="headline">Gate or door code</ThemedText>
             <ThemedText variant="caption" style={styles.sub}>
-              Does our team require a buzzer, door code or security gate pass?
+              Turn on if the team needs a buzzer, code or pass to reach you.
             </ThemedText>
           </View>
           <Switch
@@ -267,7 +277,7 @@ export default function VanAccessDetailsScreen() {
 
         {hasGatedAccess && (
           <Input
-            label="Gate / buzzer instructions"
+            label="Gate or buzzer instructions"
             placeholder="e.g. #1402 or 'Ring Flat 4 on arrival'"
             value={gateCode}
             onChangeText={setGateCode}
@@ -276,7 +286,7 @@ export default function VanAccessDetailsScreen() {
 
         {/* Driver Instructions */}
         <Input
-          label="Additional driver instructions"
+          label="Notes for the driver (optional)"
           placeholder="e.g. One-way road, low hanging branches, narrow turning circle"
           multiline
           numberOfLines={2}
@@ -288,9 +298,10 @@ export default function VanAccessDetailsScreen() {
       {/* Footer */}
       <View style={[styles.footer, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
         <Button
-          title="Review & dispatch van"
-              arrow
+          title="Review your visit"
+          arrow
           size="lg"
+          disabled={loadingServices}
           onPress={handleContinue}
         />
       </View>
@@ -327,19 +338,21 @@ const styles = StyleSheet.create({
   },
   footer: {
     backgroundColor: colors.background,
+    borderTopColor: colors.separator,
+    borderTopWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: spacing.gutter,
     paddingVertical: spacing.sm,
   },
   header: {
     gap: spacing.xxs,
   },
-  loadingContainer: {
-    alignItems: "center",
+  failed: {
+    alignItems: "flex-start",
     gap: spacing.sm,
-    padding: spacing.lg,
+    paddingVertical: spacing.sm,
   },
-  loadingText: {
-    color: colors.secondaryLabel,
+  problem: {
+    color: colors.danger,
   },
   optionGroup: {
     marginTop: spacing.xxs,

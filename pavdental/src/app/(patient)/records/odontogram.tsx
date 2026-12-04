@@ -42,9 +42,11 @@ const BONE_LABEL: Record<BoneMode, string> = { ghost: "See-through", solid: "Sol
 const OPEN_STEP = 5;
 /** The screen's own colour with no strength, for fades that end in it. */
 const CLEAR = "rgba(255,255,255,0)";
-/** The row of model controls with the gap above it, and the whole dock: the hint or focus pill over the controls. */
+/** Room the row of model controls takes at the top of the stage, and the hint or focus pill at the bottom. */
 const CONTROLS_HEIGHT = 52;
-const DOCK_HEIGHT = 84;
+const DOCK_HEIGHT = 40;
+/** A fade that runs across the screen instead of down it. */
+const ACROSS = { start: { x: 0, y: 0 }, end: { x: 1, y: 0 } };
 const LEGEND: ChartCondition[] = ["healthy", "decay", "filling", "missing", "unrecorded"];
 const LEGEND_LABEL: Partial<Record<ChartCondition, string>> = { decay: "Decay", filling: "Filling or crown" };
 
@@ -153,18 +155,17 @@ export default function OdontogramScreen() {
     setCompact((c) => (c ? y > 0 : y > 24));
   };
   // The model keeps its full-size drawing and is scaled down with its stage, so nothing is redrawn while it moves.
-  const modelTop = Math.max(0, insets.top - 24);
-  // At full size it stops above its controls; once they have gone it can use their room.
+  // At full size it sits under the row of controls; once they have gone it moves up into their room.
+  const modelTop = insets.top + CONTROLS_HEIGHT;
   const modelHeight = stageHeight - modelTop - DOCK_HEIGHT;
-  const scale = Math.min(1, (compactHeight - modelTop - DOCK_HEIGHT + CONTROLS_HEIGHT) / modelHeight);
+  const compactTop = insets.top;
+  const scale = Math.min(1, (compactHeight - compactTop - DOCK_HEIGHT) / modelHeight);
+  const rise = compactTop + (modelHeight * scale) / 2 - (modelTop + modelHeight / 2);
   const stageStyle = useAnimatedStyle(() => ({ height: interpolate(shrink.value, [0, 1], [stageHeight, compactHeight]) }));
-  const modelStyle = useAnimatedStyle(() => {
-    const k = interpolate(shrink.value, [0, 1], [1, scale]);
-    return { transform: [{ translateY: (-(1 - k) * modelHeight) / 2 }, { scale: k }] };
-  });
+  const modelStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: shrink.value * rise }, { scale: interpolate(shrink.value, [0, 1], [1, scale]) }],
+  }));
   const controlsStyle = useAnimatedStyle(() => ({ opacity: 1 - shrink.value }));
-  // With the controls gone, what is left of the dock drops into their place.
-  const dockStyle = useAnimatedStyle(() => ({ transform: [{ translateY: shrink.value * CONTROLS_HEIGHT }] }));
   const selected = picked && picked >= 1 && picked <= 32 ? picked : firstCharted;
   const tooth = chart[selected - 1];
 
@@ -189,19 +190,35 @@ export default function OdontogramScreen() {
           <ToothModel3D looks={looks} selected={selected} focused={focused} view={view} mouthOpen={mouthOpen} bone={bone}
             onPick={pickOnModel} style={StyleSheet.absoluteFill}
             accessibilityLabel="3D model of your teeth. Use the tooth buttons beside it to choose a tooth." />
+          {/* The model melts into the screen on every side instead of being cut off at an edge. */}
+          <LinearGradient pointerEvents="none" colors={[colors.background, CLEAR]} style={styles.fadeTop} />
+          <LinearGradient pointerEvents="none" colors={[CLEAR, colors.background]} style={styles.fadeBottom} />
+          <LinearGradient pointerEvents="none" colors={[colors.background, CLEAR]} start={ACROSS.start} end={ACROSS.end} style={styles.fadeLeft} />
+          <LinearGradient pointerEvents="none" colors={[CLEAR, colors.background]} start={ACROSS.start} end={ACROSS.end} style={styles.fadeRight} />
         </Animated.View>
-        {/* The model melts into the text below instead of being cut off by the stage. */}
-        <LinearGradient pointerEvents="none" colors={[CLEAR, colors.background]} style={styles.fadeBottom} />
 
         <IconButton icon="arrowLeft" label="Go back" variant="soft" onPress={() => router.back()}
           style={[styles.tool, styles.back, { top: insets.top + 4 }]} />
         <ToothColumn label="Upper" order={UPPER_CHART_ROW} chart={chart} selected={selected} onSelect={select}
           style={{ left: spacing.gutter, top: insets.top + 56 }} />
         <ToothColumn label="Lower" order={LOWER_CHART_ROW} chart={chart} selected={selected} onSelect={select}
-          style={{ right: spacing.gutter, top: insets.top + 4 }} />
+          style={{ right: spacing.gutter, top: insets.top + 56 }} />
 
-        {/* Along the bottom, between the columns: what is in focus or how to use the model, then its controls. */}
-        <Animated.View pointerEvents="box-none" style={[styles.dock, dockStyle]}>
+        {/* The mouth, the view and the bone, in the corner opposite the back button. They step aside while the text is being read. */}
+        <Animated.View style={[styles.tools, { top: insets.top + 4 }, controlsStyle]} pointerEvents={compact ? "none" : "auto"}
+          accessibilityElementsHidden={compact} importantForAccessibility={compact ? "no-hide-descendants" : "auto"}>
+          <View style={styles.toolGroup}>
+            <IconButton icon="minus" label="Close the mouth" disabled={mouthOpen <= 0} onPress={() => openMouth(-OPEN_STEP)} style={styles.tool} />
+            <ThemedText style={styles.toolValue} accessibilityLabel={`Mouth open ${mouthOpen} degrees`}>{mouthOpen}°</ThemedText>
+            <IconButton icon="plus" label="Open the mouth wider" disabled={mouthOpen >= MAX_OPEN} onPress={() => openMouth(OPEN_STEP)} style={styles.tool} />
+          </View>
+          {/* One button turns the model to its next standing view. */}
+          <IconButton icon="compass" label={`View: ${VIEW_LABEL[view]}`} variant="soft" onPress={nextView} style={styles.tool} />
+          <IconButton icon={bone === "off" ? "eyeOff" : "eye"} label={`Jaw bone: ${BONE_LABEL[bone]}`} onPress={nextBone}
+            variant={bone === "solid" ? "solid" : "soft"} color={bone === "solid" ? colors.background : colors.ink} style={styles.tool} />
+        </Animated.View>
+        {/* Along the bottom, between the columns: what is in focus, or how to use the model. */}
+        <View pointerEvents="box-none" style={styles.dock}>
           {focused
             ? <Animated.View key={selected} entering={FadeInDown.duration(220)} style={styles.focusBar}>
               <IconButton icon="close" label="Show all teeth" variant="soft" onPress={() => setFocused(false)} style={styles.tool} />
@@ -214,20 +231,7 @@ export default function OdontogramScreen() {
               </Pressable>
             </Animated.View>
             : <Animated.Text style={[styles.stageHint, controlsStyle]} importantForAccessibility="no" accessibilityElementsHidden>Drag to turn · Tap a tooth</Animated.Text>}
-          {/* The mouth, the view and the bone. They step aside while the text is being read. */}
-          <Animated.View style={[styles.tools, controlsStyle]} pointerEvents={compact ? "none" : "auto"}
-            accessibilityElementsHidden={compact} importantForAccessibility={compact ? "no-hide-descendants" : "auto"}>
-            <View style={styles.toolGroup}>
-              <IconButton icon="minus" label="Close the mouth" disabled={mouthOpen <= 0} onPress={() => openMouth(-OPEN_STEP)} style={styles.tool} />
-              <ThemedText style={styles.toolValue} accessibilityLabel={`Mouth open ${mouthOpen} degrees`}>{mouthOpen}°</ThemedText>
-              <IconButton icon="plus" label="Open the mouth wider" disabled={mouthOpen >= MAX_OPEN} onPress={() => openMouth(OPEN_STEP)} style={styles.tool} />
-            </View>
-            {/* One button turns the model to its next standing view. */}
-            <IconButton icon="compass" label={`View: ${VIEW_LABEL[view]}`} variant="soft" onPress={nextView} style={styles.tool} />
-            <IconButton icon={bone === "off" ? "eyeOff" : "eye"} label={`Jaw bone: ${BONE_LABEL[bone]}`} onPress={nextBone}
-              variant={bone === "solid" ? "solid" : "soft"} color={bone === "solid" ? colors.background : colors.ink} style={styles.tool} />
-          </Animated.View>
-        </Animated.View>
+        </View>
       </Animated.View>
       : <View style={[styles.content, { paddingTop: insets.top }]}>
         <FlowHeader insetHandled />
@@ -332,7 +336,10 @@ const styles = StyleSheet.create({
   // The model has no panel or frame: it floats at the top of the screen from edge to edge, with its controls over it.
   stage: { overflow: "hidden" },
   model: { position: "absolute", left: 0, right: 0 },
-  fadeBottom: { position: "absolute", left: 0, right: 0, bottom: 0, height: 28 },
+  fadeTop: { position: "absolute", left: 0, right: 0, top: 0, height: 32 },
+  fadeBottom: { position: "absolute", left: 0, right: 0, bottom: 0, height: 32 },
+  fadeLeft: { position: "absolute", left: 0, top: 0, bottom: 0, width: 72 },
+  fadeRight: { position: "absolute", right: 0, top: 0, bottom: 0, width: 72 },
   back: { position: "absolute", left: spacing.gutter },
   // A column of tooth buttons down each edge, coloured by what is recorded for each tooth.
   column: { position: "absolute", bottom: 8, width: 44 },
@@ -344,7 +351,7 @@ const styles = StyleSheet.create({
   tabSelected: { borderColor: colors.ink, borderWidth: 3 },
   tabText: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: colors.label },
   dock: { position: "absolute", left: spacing.gutter + 52, right: spacing.gutter + 52, bottom: 8, alignItems: "center", gap: 8 },
-  tools: { flexDirection: "row", alignItems: "center", gap: 8 },
+  tools: { position: "absolute", right: spacing.gutter, flexDirection: "row", alignItems: "center", gap: 8 },
   toolGroup: { flexDirection: "row", alignItems: "center", borderRadius: 22, backgroundColor: colors.inkSubtle },
   tool: { width: 44, height: 44 },
   toolValue: { minWidth: 28, textAlign: "center", fontSize: 12, lineHeight: 16, fontWeight: "600", color: colors.ink },

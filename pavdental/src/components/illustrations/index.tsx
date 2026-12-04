@@ -35,8 +35,8 @@ const ART = {
 /* eslint-enable @typescript-eslint/no-var-requires */
 
 // ─── Painted art ──────────────────────────────────────────────────────────────
-// Transparent PNGs drawn from the SVG pieces above as style references, used
-// for the large (220pt) art on success screens. A name listed here draws the
+// Transparent PNGs of chunky 3D objects with a painted green texture, in the
+// style of Wise's success art, used for the large (220pt) art on success screens. A name listed here draws the
 // PNG; every other name, and any PNG that fails to load, draws its SVG.
 const PNG_ART: Partial<Record<keyof typeof ART, ImageSourcePropType>> = {
   bookingConfirmed: require("../../../assets/illustrations/booking-confirmed.png"),

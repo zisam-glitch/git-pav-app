@@ -1,7 +1,7 @@
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { AppIcon, Button, ThemedText, type AppIconName } from "@/components";
+import { AppIcon, ArtCallout, ThemedText, type AppIconName } from "@/components";
 import { usePullToRefresh } from "@/lib/pull-to-refresh";
 import { colors, spacing } from "@/theme";
 import { useCurrentUser } from "@/features/auth/auth-store";
@@ -87,14 +87,9 @@ export default function PatientRecordsScreen() {
       )}
 
       {state === "empty" && (
-        <View style={styles.callout}>
-          <View style={styles.calloutIcon}><AppIcon name="calendar" size={24} color={colors.ink} /></View>
-          <View style={styles.calloutText}>
-            <ThemedText style={styles.rowTitle}>No chart yet</ThemedText>
-            <ThemedText style={styles.rowSubtitle}>Your dentist adds your tooth chart and recall date at your first examination.</ThemedText>
-          </View>
-          <Button title="Book an examination" size="sm" onPress={() => router.push("/(patient)/booking/service-catalog" as never)} style={styles.calloutAction} />
-        </View>
+        <ArtCallout art="documents" style={styles.callout} title="No chart yet"
+          body="Your dentist adds your tooth chart and recall date at your first examination."
+          actionLabel="Book an examination" onPress={() => router.push("/(patient)/booking/service-catalog" as never)} />
       )}
 
       <Section title="Your dental health" rows={[
@@ -128,8 +123,5 @@ const styles = StyleSheet.create({
   notice: { gap: 4, marginTop: 16 },
   linkTarget: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
   link: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "600", textDecorationLine: "underline" },
-  callout: { marginTop: 24, padding: 16, borderRadius: 16, backgroundColor: colors.inkSubtle, flexDirection: "row", flexWrap: "wrap", gap: 16 },
-  calloutIcon: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.background, alignItems: "center", justifyContent: "center" },
-  calloutText: { flex: 1, gap: 4 },
-  calloutAction: { width: "100%" },
+  callout: { marginTop: 24 },
 });

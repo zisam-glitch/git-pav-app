@@ -21,6 +21,7 @@ export { Badge } from "./badge";
 export { Avatar } from "./avatar";
 export { Illustration, type IllustrationName } from "./illustrations";
 export { EmptyState } from "./empty-state";
+export { ArtCallout } from "./art-callout";
 export { ErrorState } from "./error-state";
 export { NetworkOffline } from "./network-offline";
 export { OfflineBanner } from "./offline-banner";

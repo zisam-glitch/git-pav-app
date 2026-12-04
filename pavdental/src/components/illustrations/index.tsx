@@ -31,6 +31,8 @@ const ART = {
   vanComplete: () => require("./art/being-creative").default,
   accessDenied: () => require("./art/asking").default,
   referFriend: () => require("./art/conversation").default,
+  // Callout-card pieces (ArtCallout). emergency: first-aid case with a bandaged tooth, made in Gemini.
+  emergency: () => require("./art/bugs").default,
 } satisfies Record<string, () => string>;
 /* eslint-enable @typescript-eslint/no-var-requires */
 
@@ -56,6 +58,7 @@ const PNG_ART: Partial<Record<keyof typeof ART, ImageSourcePropType>> = {
   family: require("../../../assets/illustrations/family.png"),
   schedule: require("../../../assets/illustrations/schedule.png"),
   error: require("../../../assets/illustrations/error.png"),
+  emergency: require("../../../assets/illustrations/emergency.png"),
   offline: require("../../../assets/illustrations/offline.png"),
   notFound: require("../../../assets/illustrations/not-found.png"),
   appointments: require("../../../assets/illustrations/appointments.png"),

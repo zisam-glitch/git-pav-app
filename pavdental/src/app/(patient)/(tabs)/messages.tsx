@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ukDateLabel } from "@/features/booking/uk-time";
 import { usePullToRefresh } from "@/lib/pull-to-refresh";
 import { safeHaptics } from "@/lib/haptics";
-import { AppIcon, Button, EmergencyTriageModal, EmptyState, Input, Skeleton, ThemedText, Toast } from "@/components";
+import { AppIcon, ArtCallout, Button, EmergencyTriageModal, EmptyState, Input, Skeleton, ThemedText, Toast } from "@/components";
 import { colors, spacing } from "@/theme";
 import { useCreateMessageThreadMutation, useMessageThreads, usePracticeHours } from "@/features/hooks/use-dental-api";
 import { useAuthKeyboard } from "@/features/auth/auth-form";
@@ -116,25 +116,17 @@ export default function MessagesScreen() {
           </View>
           <ThemedText accessibilityRole="header" style={styles.title}>Messages</ThemedText>
 
-          {/* Dental emergency symptom check */}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Check urgent dental symptoms"
+          {/* Dental emergency symptom check: Wise's referral card, painted art in place of the icon. */}
+          <ArtCallout
+            art="emergency"
+            title="Dental emergency?"
+            body="Pain, swelling or a knocked-out tooth? Call 999 or go to A&E for an emergency. For urgent advice call 111."
+            actionLabel="Check your symptoms"
             onPress={() => {
               safeHaptics.impactAsync("medium").catch(() => {});
               setShowTriage(true);
             }}
-            style={({ pressed }) => [styles.emergency, pressed && styles.pressed]}
-          >
-            <View style={styles.emergencyIcon}><AppIcon name="alert" size={20} color={colors.danger} /></View>
-            <View style={styles.flex}>
-              <ThemedText style={styles.rowTitle}>Dental emergency?</ThemedText>
-              <ThemedText style={styles.muted}>
-                Pain, swelling, or trauma? Call 999 or attend A&E for acute emergencies. For urgent advice call 111.
-              </ThemedText>
-            </View>
-            <AppIcon name="chevronRight" size={16} color={colors.ink} />
-          </Pressable>
+          />
 
           <View style={styles.search}>
             {/* Wise activity search (Mobbin 5dc18076): a filled grey pill with a leading magnifier */}
@@ -269,8 +261,6 @@ const styles = StyleSheet.create({
   title: { fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "600", color: colors.label, marginBottom: 16 },
   flex: { flex: 1, gap: 2 },
   pressed: { opacity: 0.7 },
-  emergency: { flexDirection: "row", alignItems: "center", gap: 16, padding: 16, borderRadius: 16, backgroundColor: colors.systemBackground },
-  emergencyIcon: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.dangerSubtle, alignItems: "center", justifyContent: "center" },
   search: { marginTop: 16 },
   searchField: { borderRadius: 24, borderColor: colors.inkSubtle, backgroundColor: colors.inkSubtle },
   hours: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 12 },

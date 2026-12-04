@@ -7,7 +7,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeInDown, useAnimatedRef, useAnimatedStyle, useScrollOffset } from "react-native-reanimated";
 import { LinearGradient } from "expo-linear-gradient";
-import { AppIcon, Button, FlowHeader, IconButton, Skeleton, ThemedText } from "@/components";
+import { AppIcon, ArtCallout, Button, FlowHeader, IconButton, Skeleton, ThemedText } from "@/components";
 import { usePullToRefresh } from "@/lib/pull-to-refresh";
 import { safeHaptics } from "@/lib/haptics";
 import { colors, shadows, spacing, toothModelColors } from "@/theme";
@@ -251,14 +251,9 @@ export default function OdontogramScreen() {
         <Skeleton height={44} borderRadius={8} /><Skeleton height={44} borderRadius={8} />
       </View>}
 
-      {loaded && !charted && <View style={styles.callout}>
-        <View style={styles.calloutIcon}><AppIcon name="calendar" size={24} color={colors.ink} /></View>
-        <View style={styles.calloutText}>
-          <ThemedText style={styles.rowTitle}>No chart yet</ThemedText>
-          <ThemedText style={styles.rowSubtitle}>Your dentist adds your tooth chart at your first examination.</ThemedText>
-        </View>
-        <Button title="Book an examination" size="sm" onPress={book} style={styles.calloutAction} />
-      </View>}
+      {loaded && !charted && <ArtCallout art="documents" style={styles.callout} title="No chart yet"
+        body="Your dentist adds your tooth chart at your first examination."
+        actionLabel="Book an examination" onPress={book} />}
 
       {hasModel && <>
         <View style={styles.legend} accessible accessibilityLabel="Key: sound, decay, filling or crown, missing, not recorded">
@@ -395,10 +390,7 @@ const styles = StyleSheet.create({
   rowTitle: { fontSize: 16, lineHeight: 24, fontWeight: "600", color: colors.label },
   rowSubtitle: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
   pressed: { opacity: 0.7 },
-  callout: { marginTop: 24, padding: 16, borderRadius: 16, backgroundColor: colors.inkSubtle, flexDirection: "row", flexWrap: "wrap", gap: 16 },
-  calloutIcon: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.background, alignItems: "center", justifyContent: "center" },
-  calloutText: { flex: 1, gap: 4 },
-  calloutAction: { width: "100%" },
+  callout: { marginTop: 24 },
   overlay: { flex: 1, justifyContent: "flex-end", backgroundColor: colors.scrim },
   backdrop: { flex: 1 },
   sheet: { maxHeight: "85%", backgroundColor: colors.sheet, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 16, paddingHorizontal: spacing.gutter, gap: 16 },

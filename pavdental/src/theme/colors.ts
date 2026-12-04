@@ -99,11 +99,11 @@ export type IllustrationColor = keyof typeof illustrationColors;
 // model has no panel behind it, so these must read on the screen's own background. Findings keep their own colour
 // so they still read at a glance.
 export const toothModelColors = {
-  enamel: "#EDE8DB",
-  root: "#DBBD85",
-  bone: "#CBBD9C",
-  unrecorded: "#7F8794",
+  enamel: "#E8E1D0",
+  root: "#CFAE74",
+  bone: "#B3A78B",
+  unrecorded: "#8D95A3",
   decay: "#E5391B",
   treated: "#F2B200",
-  selected: "#FFC440", // the glow on the chosen tooth
+  selected: "#FFB21F", // the glow on the chosen tooth
 } as const;

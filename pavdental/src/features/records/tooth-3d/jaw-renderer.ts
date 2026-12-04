@@ -95,7 +95,7 @@ void main() {
   // viewer's shoulder and a cool one from behind.
   float ndv = max(dot(n, v), 0.0);
   float fres = pow(1.0 - ndv, 3.0);
-  vec3 ambient = mix(vec3(0.3, 0.27, 0.25), vec3(0.8, 0.78, 0.74), n.y * 0.5 + 0.5);
+  vec3 ambient = mix(vec3(0.46, 0.43, 0.4), vec3(0.82, 0.8, 0.76), n.y * 0.5 + 0.5);
   float key = max(dot(n, uKey), 0.0);
   float fill = max(dot(n, uFill), 0.0);
   vec3 colour = albedo * (ambient * 0.62 + key * 0.56) + albedo * vec3(0.81, 0.9, 1.0) * fill * 0.2;
@@ -105,11 +105,13 @@ void main() {
   vec3 h = normalize(uKey + v);
   float ndh = max(dot(n, h), 0.0);
   float shine = mix(0.25, 1.0, crown) * uGloss * (1.0 - uJaw);
-  colour += shine * (0.5 * pow(ndh, 90.0) + 0.14 * pow(ndh, 18.0) + 0.1 * fres);
+  colour += shine * (0.5 * pow(ndh, 90.0) + 0.14 * pow(ndh, 18.0));
+  // The model stands on a light screen, so a solid shape darkens towards its outline to hold its edge.
+  colour *= 1.0 - 0.3 * fres * (1.0 - uGhost);
   // The chosen tooth glows.
   colour = mix(colour, uRim.rgb, uRim.a * 0.5) + uRim.rgb * uRim.a * 0.22;
 
-  float faint = 0.16 + 0.55 * fres;
+  float faint = 0.14 + 0.6 * fres;
   float alpha = uAlpha * mix(1.0, faint, uGhost);
   gl_FragColor = vec4(colour, clamp(alpha, 0.0, 1.0));
 }`;
@@ -134,7 +136,7 @@ const VIEW_POSES: Record<ViewName, Pose> = {
   side: { yaw: -1.518, pitch: 0.03, dist: 560, target: [0, 56, -68] },
 };
 /** Camera moves, in milliseconds: between views, to a tooth, and the jaw opening. */
-const VIEW_MS = 650, FOCUS_MS = 700, OPEN_MS = 320;
+const VIEW_MS = 650, FOCUS_MS = 700, OPEN_MS = 320, ENTER_MS = 1100;
 /** A picked tooth's ring pulses for this long. */
 const PULSE_MS = 2400;
 /** Share of its speed a released drag keeps each 60th of a second. */
@@ -263,7 +265,8 @@ export class JawRenderer {
     return {
       yaw,
       pitch: t.arch === "upper" ? -0.2 : 0.26,
-      dist: ((size / 2) * 1.5) / Math.tan(FOV / 2),
+      // Far enough back that the whole tooth, roots included, clears the edges of the stage.
+      dist: ((size / 2) * 2.1) / Math.tan(FOV / 2),
       target: t.centre,
     };
   }
@@ -301,6 +304,19 @@ export class JawRenderer {
   setBone(mode: BoneMode) {
     if (this.bone === mode) return;
     this.bone = mode;
+    this.dirty = true;
+  }
+
+  /** The model's entrance: it starts a little turned and further off, and settles into its view. */
+  enter() {
+    if (this.still || this.focusTo === 1) return;
+    this.to = this.overview();
+    this.from = { ...this.to, yaw: this.to.yaw + 0.6, pitch: this.to.pitch + 0.12, dist: this.to.dist * 1.14 };
+    this.pose = { ...this.from };
+    this.focusFrom = 0;
+    this.focusTo = 0;
+    this.tweenLength = ENTER_MS;
+    this.tweenStart = -1;
     this.dirty = true;
   }
 
@@ -515,7 +531,8 @@ export class JawRenderer {
     gl.uniform3fv(u.uFill, light(-0.55, -0.2, -0.75));
     gl.uniform3fv(u.uRoot, this.colors.root);
 
-    const fade = lerp(1, 0.1, this.focus);
+    // Round a tooth in focus the other teeth thin to outlines.
+    const fade = lerp(1, 0.45, this.focus);
     const hidden: Arch | null = this.view === "upper" ? "lower" : this.view === "lower" ? "upper" : null;
     // A just-picked tooth's ring breathes, then holds.
     const glow = this.pulsing ? 0.6 + 0.4 * Math.sin((this.now - this.pulseFrom) / 130) : 0.8;
@@ -533,6 +550,8 @@ export class JawRenderer {
       // Looking at one arch's biting surfaces, the other arch would be in the way.
       const away = this.focusTo === 0 && this.tweenLength === 0 && hidden === tooth.arch;
       const run = () => {
+        // An outline must not hide what is behind it.
+        gl.depthMask(isFocus || this.focus < 0.5);
         gl.frontFace(tooth.mirrored ? gl.CW : gl.CCW);
         gl.uniformMatrix4fv(u.uModel, false, tooth.model);
         gl.uniform3fv(u.uBase, look.base);
@@ -549,17 +568,18 @@ export class JawRenderer {
     });
 
     const solid = this.bone === "solid";
-    if (this.bone !== "off") this.jaw.bones.forEach((bone, i) => {
+    // The skull fades right out round a tooth in focus: there is no panel to hold it back.
+    const boneAlpha = 1 - this.focus;
+    if (this.bone !== "off" && boneAlpha > 0.01) this.jaw.bones.forEach((bone, i) => {
       const run = () => {
         // Bones are thin shells seen from both sides.
         gl.disable(gl.CULL_FACE);
         gl.uniformMatrix4fv(u.uModel, false, bone.model);
         gl.uniform3fv(u.uBase, this.colors.bone);
         gl.uniform1f(u.uGloss, 0.2);
-        // See-through unless asked for solid, and all but gone round a tooth in focus, which has no panel to stand against.
         // See-through bone leaves the depth buffer alone, so its far side shows through its near side.
         gl.depthMask(solid && this.focus < 0.5);
-        gl.uniform1f(u.uAlpha, lerp(1, 0.12, this.focus));
+        gl.uniform1f(u.uAlpha, boneAlpha);
         gl.uniform1f(u.uGhost, solid ? this.focus : 1);
         gl.uniform1f(u.uJaw, 1);
         gl.uniform4f(u.uRim, 0, 0, 0, 0);

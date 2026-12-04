@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Modal, Pressable, RefreshControl, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { AppIcon, Button, FlowHeader, Skeleton, ThemedText } from "@/components";
+import Animated, { FadeInDown } from "react-native-reanimated";
+import { LinearGradient } from "expo-linear-gradient";
+import { AppIcon, Button, FlowHeader, IconButton, Skeleton, ThemedText } from "@/components";
 import { usePullToRefresh } from "@/lib/pull-to-refresh";
 import { safeHaptics } from "@/lib/haptics";
 import { colors, spacing } from "@/theme";
@@ -39,6 +41,8 @@ const BONES: BoneMode[] = ["ghost", "solid", "off"];
 const BONE_LABEL: Record<BoneMode, string> = { ghost: "See-through", solid: "Solid", off: "Hidden" };
 /** Each press of the mouth buttons opens or closes it by this many degrees. */
 const OPEN_STEP = 5;
+/** The screen's own colour with no strength, for fades that end in it. */
+const CLEAR = "rgba(255,255,255,0)";
 const LEGEND: ChartCondition[] = ["healthy", "decay", "filling", "missing", "unrecorded"];
 const LEGEND_LABEL: Partial<Record<ChartCondition, string>> = { decay: "Decay", filling: "Filling or crown" };
 
@@ -126,7 +130,7 @@ export default function OdontogramScreen() {
   const showView = (v: ViewName) => { tap(); setView(v); setFocused(false); };
   const openMouth = (by: number) => { tap(); setMouthOpen((o) => Math.min(MAX_OPEN, Math.max(0, o + by))); };
   const nextBone = () => { tap(); setBone((b) => BONES[(BONES.indexOf(b) + 1) % BONES.length]); };
-  const stageHeight = Math.round(Math.min(340, Math.max(230, useWindowDimensions().height * 0.37)));
+  const stageHeight = Math.round(Math.min(380, Math.max(250, useWindowDimensions().height * 0.4)));
   const selected = picked && picked >= 1 && picked <= 32 ? picked : firstCharted;
   const tooth = chart[selected - 1];
 
@@ -149,53 +153,52 @@ export default function OdontogramScreen() {
       {summary && <ThemedText style={styles.summary}>{summary}</ThemedText>}
     </View>
 
-    {loaded && charted > 0 && <><View style={[styles.stage, { height: stageHeight }]}>
-      <ToothModel3D looks={looks} selected={selected} focused={focused} view={view} mouthOpen={mouthOpen} bone={bone}
-        onPick={pickOnModel} style={StyleSheet.absoluteFill}
-        accessibilityLabel="3D model of your teeth. Use the tooth buttons below to choose a tooth." />
-      {focused && <>
-          <Pressable accessibilityRole="button" accessibilityLabel="Show all teeth" onPress={() => setFocused(false)}
-            style={({ pressed }) => [styles.stagePill, pressed && styles.pressed]}>
-            <ThemedText style={styles.stagePillText}>All teeth</ThemedText>
-          </Pressable>
-          <View style={styles.stageCaption} pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-            <ThemedText style={styles.stageTooth}>{toothLabel(selected)}</ThemedText>
-            <ThemedText style={styles.stageName}>{toothName(selected)}</ThemedText>
-          </View>
-        </>}
-    </View>
-      {/* The hint's line stays when the hint goes, so the tabs under it never jump. */}
-      <View style={styles.stageHintLine}>
-        {!focused && <ThemedText style={styles.stageHint} importantForAccessibility="no" accessibilityElementsHidden>Drag to turn · Tap a tooth</ThemedText>}
-      </View>
-      <ToothTabs chart={chart} selected={selected} onSelect={select} />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.controls} contentContainerStyle={styles.controlsRow}>
+    {loaded && charted > 0 && <>
+      {/* Which way the model faces: one switch across the top (Mobbin 4f6a44a6, a146f187). */}
+      <View style={styles.views}>
         {VIEWS.map((v) => {
           const on = !focused && view === v;
           return <Pressable key={v} accessibilityRole="button" accessibilityLabel={`${VIEW_LABEL[v]} view`} accessibilityHint={VIEW_HINT[v]}
             accessibilityState={{ selected: on }} onPress={() => showView(v)}
-            style={({ pressed }) => [styles.chip, on && styles.chipOn, pressed && styles.pressed]}>
-            <ThemedText style={[styles.chipText, on && styles.chipTextOn]}>{VIEW_LABEL[v]}</ThemedText>
+            style={({ pressed }) => [styles.view, on && styles.viewOn, pressed && styles.pressed]}>
+            <ThemedText numberOfLines={1} style={[styles.viewText, on && styles.viewTextOn]}>{VIEW_LABEL[v]}</ThemedText>
           </Pressable>;
         })}
-        <View style={styles.stepper}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Close the mouth" disabled={mouthOpen <= 0}
-            accessibilityState={{ disabled: mouthOpen <= 0 }} onPress={() => openMouth(-OPEN_STEP)}
-            style={({ pressed }) => [styles.step, mouthOpen <= 0 && styles.stepOff, pressed && styles.pressed]}>
-            <ThemedText style={styles.stepText}>−</ThemedText>
-          </Pressable>
-          <ThemedText style={styles.stepValue} accessibilityLabel={`Mouth open ${mouthOpen} degrees`}>Mouth {mouthOpen}°</ThemedText>
-          <Pressable accessibilityRole="button" accessibilityLabel="Open the mouth wider" disabled={mouthOpen >= MAX_OPEN}
-            accessibilityState={{ disabled: mouthOpen >= MAX_OPEN }} onPress={() => openMouth(OPEN_STEP)}
-            style={({ pressed }) => [styles.step, mouthOpen >= MAX_OPEN && styles.stepOff, pressed && styles.pressed]}>
-            <ThemedText style={styles.stepText}>+</ThemedText>
-          </Pressable>
+      </View>
+      <View style={[styles.stage, { height: stageHeight }]}>
+        <ToothModel3D looks={looks} selected={selected} focused={focused} view={view} mouthOpen={mouthOpen} bone={bone}
+          onPick={pickOnModel} style={StyleSheet.absoluteFill}
+          accessibilityLabel="3D model of your teeth. Use the tooth buttons below to choose a tooth." />
+        {/* The model melts into the screen at the top and bottom instead of being cut off by the stage. */}
+        <LinearGradient pointerEvents="none" colors={[colors.background, CLEAR]} style={styles.fadeTop} />
+        <LinearGradient pointerEvents="none" colors={[CLEAR, colors.background]} style={styles.fadeBottom} />
+
+        {/* Tools for the model itself sit on its right edge (Mobbin 8e9b8ab4): the mouth, then the bone. */}
+        <View style={styles.tools}>
+          <View style={styles.toolGroup}>
+            <IconButton icon="plus" label="Open the mouth wider" disabled={mouthOpen >= MAX_OPEN} onPress={() => openMouth(OPEN_STEP)} style={styles.tool} />
+            <ThemedText style={styles.toolValue} accessibilityLabel={`Mouth open ${mouthOpen} degrees`}>{mouthOpen}°</ThemedText>
+            <IconButton icon="minus" label="Close the mouth" disabled={mouthOpen <= 0} onPress={() => openMouth(-OPEN_STEP)} style={styles.tool} />
+          </View>
+          <IconButton icon={bone === "off" ? "eyeOff" : "eye"} label={`Jaw bone: ${BONE_LABEL[bone]}`} onPress={nextBone}
+            variant={bone === "solid" ? "solid" : "soft"} color={bone === "solid" ? colors.background : colors.ink} style={styles.tool} />
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel={`Jaw bone: ${BONE_LABEL[bone]}`} accessibilityHint="Changes how the jaw bone is drawn"
-          onPress={nextBone} style={({ pressed }) => [styles.chip, pressed && styles.pressed]}>
-          <ThemedText style={styles.chipText}>Bone: {BONE_LABEL[bone].toLowerCase()}</ThemedText>
-        </Pressable>
-      </ScrollView>
+
+        {/* Under the model: what is in focus, or how to use it (Mobbin 4f6a44a6's "Color" pill). */}
+        {focused
+          ? <Animated.View key={selected} entering={FadeInDown.duration(220)} style={styles.focusBar}>
+            <IconButton icon="close" label="Show all teeth" variant="soft" onPress={() => setFocused(false)} style={styles.tool} />
+            <Pressable accessibilityRole="button" accessibilityLabel={`Open details for ${toothLabel(selected)}`} onPress={() => open(selected)}
+              style={({ pressed }) => [styles.focusPill, pressed && styles.pressed]}>
+              <ThemedText numberOfLines={1} style={styles.focusText}>
+                <ThemedText style={styles.focusTooth}>{toothLabel(selected)}</ThemedText>{`  ${toothName(selected)}`}
+              </ThemedText>
+              <AppIcon name="chevronRight" size={16} color={colors.ink} />
+            </Pressable>
+          </Animated.View>
+          : <ThemedText style={styles.stageHint} importantForAccessibility="no" accessibilityElementsHidden>Drag to turn · Tap a tooth</ThemedText>}
+      </View>
+      <ToothTabs chart={chart} selected={selected} onSelect={select} />
     </>}
 
     <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }]}
@@ -291,28 +294,25 @@ const styles = StyleSheet.create({
   notice: { gap: 4, marginTop: 16 },
   linkTarget: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
   link: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "600", textDecorationLine: "underline" },
-  // The model has no panel or frame: it floats on the screen, with its controls over its corners.
-  stage: { marginHorizontal: spacing.gutter, marginTop: 8 },
-  stagePill: { position: "absolute", top: 4, left: 0, height: 36, paddingHorizontal: 16, borderRadius: 18, backgroundColor: colors.inkSubtle, justifyContent: "center" },
-  stagePillText: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: colors.ink },
-  stageCaption: { position: "absolute", left: 0, right: 0, bottom: 4 },
-  stageTooth: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.label },
-  stageName: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
-  // One row of controls under the model: views, the mouth, the jaw bone. It scrolls sideways on a narrow phone.
-  controls: { flexGrow: 0, flexShrink: 0, height: 44, marginTop: 8 },
-  controlsRow: { paddingHorizontal: spacing.gutter, gap: 8, alignItems: "center" },
-  chip: { height: 44, paddingHorizontal: 16, borderRadius: 22, backgroundColor: colors.inkSubtle, justifyContent: "center" },
-  chipOn: { backgroundColor: colors.onAccent },
-  chipText: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: colors.ink },
-  chipTextOn: { color: colors.background },
-  stepper: { flexDirection: "row", alignItems: "center", height: 44, borderRadius: 22, backgroundColor: colors.inkSubtle },
-  step: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  stepOff: { opacity: 0.35 },
-  stepText: { fontSize: 20, lineHeight: 24, fontWeight: "600", color: colors.ink },
-  stepValue: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: colors.ink, minWidth: 76, textAlign: "center" },
+  // The model has no panel or frame: it floats on the screen from edge to edge, with its controls over it.
+  stage: { marginTop: 4 },
+  fadeTop: { position: "absolute", left: 0, right: 0, top: 0, height: 28 },
+  fadeBottom: { position: "absolute", left: 0, right: 0, bottom: 0, height: 28 },
+  views: { marginHorizontal: spacing.gutter, marginTop: 12, height: 40, flexDirection: "row", padding: 2, borderRadius: 20, backgroundColor: colors.inkSubtle },
+  view: { flex: 1, borderRadius: 18, alignItems: "center", justifyContent: "center" },
+  viewOn: { backgroundColor: colors.onAccent },
+  viewText: { fontSize: 13, lineHeight: 18, fontWeight: "600", color: colors.ink },
+  viewTextOn: { color: colors.background },
+  tools: { position: "absolute", right: spacing.gutter, top: 16, gap: 8, alignItems: "center" },
+  toolGroup: { alignItems: "center", borderRadius: 22, backgroundColor: colors.inkSubtle },
+  tool: { width: 44, height: 44 },
+  toolValue: { fontSize: 12, lineHeight: 16, fontWeight: "600", color: colors.ink },
+  focusBar: { position: "absolute", left: spacing.gutter, right: spacing.gutter, bottom: 4, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  focusPill: { flexShrink: 1, height: 44, paddingLeft: 16, paddingRight: 12, borderRadius: 22, backgroundColor: colors.inkSubtle, flexDirection: "row", alignItems: "center", gap: 6 },
+  focusText: { flexShrink: 1, fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
+  focusTooth: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: colors.ink },
+  stageHint: { position: "absolute", left: 0, right: 0, bottom: 8, textAlign: "center", fontSize: 12, lineHeight: 16, color: colors.secondaryLabel },
   stageCredit: { marginTop: 12, fontSize: 11, lineHeight: 14, color: colors.secondaryLabel },
-  stageHintLine: { height: 16 },
-  stageHint: { textAlign: "center", fontSize: 12, lineHeight: 16, color: colors.secondaryLabel },
   // One row of tooth tabs under the model, coloured by what is recorded for each tooth.
   tabs: { flexGrow: 0, flexShrink: 0, height: 48, marginTop: 8 },
   tabsRow: { paddingHorizontal: spacing.gutter, gap: TAB_GAP, alignItems: "center" },

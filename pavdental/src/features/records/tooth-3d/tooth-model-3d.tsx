@@ -84,6 +84,7 @@ export function ToothModel3D({ looks, selected, focused, view, mouthOpen, bone, 
       r.setBone(now.bone);
       r.setSelected(now.selected);
       if (now.focused) r.focusOn(now.selected, false);
+      else r.enter();
       context.current = gl;
       renderer.current = r;
       draw();

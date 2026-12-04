@@ -112,6 +112,17 @@ describe("3D mouth opening", () => {
 });
 
 describe("3D model motion", () => {
+  it("turns into its view when it first appears, unless motion is off", () => {
+    const renderer = new JawRenderer(fakeGl(), 800, 700, MODEL_COLORS);
+    renderer.frame(0);
+    renderer.enter();
+    expect(renderer.frame(16).moving).toBe(true);
+    expect(renderer.frame(5000).moving).toBe(false);
+    renderer.still = true;
+    renderer.enter();
+    expect(renderer.frame(5016).moving).toBe(false);
+  });
+
   it("eases between views, glides after a drag and holds still when asked to", () => {
     const renderer = new JawRenderer(fakeGl(), 800, 700, MODEL_COLORS);
     expect(renderer.frame(0).moving).toBe(false);
@@ -156,7 +167,7 @@ describe("3D model picking", () => {
     for (const n of [3, 8, 14, 19, 24, 30]) {
       renderer.focusOn(n, false);
       // The view centres on the whole tooth, so the crown is below centre for upper teeth and above it for lower ones.
-      expect(renderer.pick(0.5, n <= 16 ? 0.68 : 0.32)).toBe(n);
+      expect(renderer.pick(0.5, n <= 16 ? 0.62 : 0.38)).toBe(n);
     }
     renderer.focusOn(null, false);
     expect(renderer.isFocused).toBe(false);
@@ -209,12 +220,12 @@ describe("Tooth chart screen with the 3D model", () => {
     expect(screen.queryByRole("button", { name: "Show all teeth" })).toBeNull();
 
     // The mouth opens in steps of 5 degrees, from shut to 30.
-    expect(screen.getByText("Mouth 15°")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Mouth open 15 degrees")).toHaveTextContent("15°");
     for (let i = 0; i < 3; i++) fireEvent.press(screen.getByRole("button", { name: "Open the mouth wider" }));
-    expect(screen.getByText("Mouth 30°")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Mouth open 30 degrees")).toHaveTextContent("30°");
     expect(screen.getByRole("button", { name: "Open the mouth wider" })).toBeDisabled();
     for (let i = 0; i < 6; i++) fireEvent.press(screen.getByRole("button", { name: "Close the mouth" }));
-    expect(screen.getByText("Mouth 0°")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Mouth open 0 degrees")).toHaveTextContent("0°");
     expect(screen.getByRole("button", { name: "Close the mouth" })).toBeDisabled();
 
     fireEvent.press(screen.getByRole("button", { name: "Jaw bone: See-through" }));

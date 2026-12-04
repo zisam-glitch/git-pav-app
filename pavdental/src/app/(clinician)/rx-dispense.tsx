@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { View, StyleSheet, ScrollView, Alert, ActivityIndicator, Linking } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
-import { ThemedText, Input, Button, Card, ErrorState, ToggleSwitch } from "@/components";
-import { colors, spacing } from "@/theme";
+import { ThemedText, Input, Button, ErrorState, ToggleSwitch, IconTile, type AppIconName } from "@/components";
+import { colors, spacing, sizes } from "@/theme";
 import { useCurrentUser } from "@/features/auth/auth-store";
 import {
   useClinicalContext,
@@ -111,53 +111,56 @@ export default function ClinicianRxDispenseScreen() {
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
-          <ThemedText variant="largeTitle" style={styles.title}>
+          <ThemedText variant="largeTitle" accessibilityRole="header" style={styles.title}>
             Prescription
           </ThemedText>
           {clinicianName ? (
-            <ThemedText variant="subhead" style={styles.subtitle}>
+            <ThemedText variant="body" style={styles.lede}>
               Prescriber: {clinicianName}
             </ThemedText>
           ) : null}
         </View>
 
-        <Card style={styles.card}>
-          <ThemedText variant="headline">Patient</ThemedText>
-          <ThemedText variant="body">
-            {patient.firstName} {patient.lastName}
+        {/* Who it is for, and what they reported: flat rows on the canvas (Wise). */}
+        <View style={styles.section}>
+          <ThemedText accessibilityRole="header" style={styles.sectionTitle}>
+            Patient
           </ThemedText>
-          {context.data.guardian ? (
-            <ThemedText variant="caption" style={styles.address}>
-              Child, booked by parent or guardian {context.data.guardian.firstName} {context.data.guardian.lastName}
-            </ThemedText>
-          ) : null}
-          <ThemedText variant="caption" style={styles.address}>
-            {patient.address ?? "Address not recorded"}
-          </ThemedText>
-        </Card>
-
-        <Card style={[styles.card, hasAllergyWarning && styles.warningCard]}>
-          <ThemedText variant="headline">Allergies</ThemedText>
-          <ThemedText
-            variant="body"
-            style={hasAllergyWarning ? styles.allergyWarning : undefined}
-            accessibilityRole={hasAllergyWarning ? "alert" : undefined}
-          >
-            {describeList(summary.allergies, "No known allergies (as reported by the patient)")}
-          </ThemedText>
-          <ThemedText variant="headline" style={styles.sectionGap}>
-            Current medications
-          </ThemedText>
-          <ThemedText variant="body">{describeList(summary.medications, "None reported")}</ThemedText>
-          {summary.conditions.length > 0 ? (
-            <>
-              <ThemedText variant="headline" style={styles.sectionGap}>
-                Conditions
+          <InfoRow icon="profile" title={`${patient.firstName} ${patient.lastName}`}>
+            {context.data.guardian ? (
+              <ThemedText variant="footnote" style={styles.rowDetail}>
+                Child, booked by parent or guardian {context.data.guardian.firstName} {context.data.guardian.lastName}
               </ThemedText>
-              <ThemedText variant="body">{summary.conditions.join(", ")}</ThemedText>
-            </>
+            ) : null}
+            <ThemedText variant="footnote" style={styles.rowDetail}>
+              {patient.address ?? "Address not recorded"}
+            </ThemedText>
+          </InfoRow>
+
+          <InfoRow icon="alert" title="Allergies" warning={hasAllergyWarning}>
+            <ThemedText
+              variant="footnote"
+              style={hasAllergyWarning ? styles.allergyWarning : styles.rowDetail}
+              accessibilityRole={hasAllergyWarning ? "alert" : undefined}
+            >
+              {describeList(summary.allergies, "No known allergies (as reported by the patient)")}
+            </ThemedText>
+          </InfoRow>
+
+          <InfoRow icon="pill" title="Current medications">
+            <ThemedText variant="footnote" style={styles.rowDetail}>
+              {describeList(summary.medications, "None reported")}
+            </ThemedText>
+          </InfoRow>
+
+          {summary.conditions.length > 0 ? (
+            <InfoRow icon="stethoscope" title="Conditions">
+              <ThemedText variant="footnote" style={styles.rowDetail}>
+                {summary.conditions.join(", ")}
+              </ThemedText>
+            </InfoRow>
           ) : null}
-        </Card>
+        </View>
 
         <View style={styles.form}>
           <Input label="Medicine, strength and form" value={medication} onChangeText={setMedication} />
@@ -165,6 +168,7 @@ export default function ClinicianRxDispenseScreen() {
           <Input label="Dispensing pharmacy" value={pharmacyName} onChangeText={setPharmacyName} />
           <ToggleSwitch
             label="I have checked this prescription against the patient's allergies and medications"
+            icon={<IconTile icon="shieldCheck" />}
             value={allergiesChecked}
             onValueChange={setAllergiesChecked}
           />
@@ -184,14 +188,35 @@ export default function ClinicianRxDispenseScreen() {
   );
 }
 
+/** A flat Wise list row: 48pt outlined icon, semibold title, grey detail lines. */
+function InfoRow({
+  icon,
+  title,
+  warning = false,
+  children,
+}: {
+  icon: AppIconName;
+  title: string;
+  warning?: boolean;
+  children?: React.ReactNode;
+}) {
+  return (
+    <View style={styles.infoRow}>
+      <IconTile icon={icon} iconColor={warning ? colors.danger : undefined} style={warning ? styles.warningTile : undefined} />
+      <View style={styles.infoText}>
+        <ThemedText variant="headline" style={styles.rowTitle}>
+          {title}
+        </ThemedText>
+        {children}
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  address: {
-    color: colors.secondaryLabel,
-  },
   allergyWarning: {
     color: colors.danger,
     fontWeight: "600",
-    marginTop: 2,
   },
   centered: {
     alignItems: "center",
@@ -200,19 +225,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     padding: spacing.md,
   },
-  card: {
-    backgroundColor: colors.systemBackground,
-    gap: spacing.xs,
-    padding: spacing.md,
-  },
   container: {
     backgroundColor: colors.background,
     flex: 1,
   },
   content: {
-    gap: spacing.md,
+    gap: spacing.lg,
     paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.md,
+    paddingTop: spacing.xs,
     paddingBottom: spacing.xxl,
   },
   footer: {
@@ -224,20 +244,54 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   header: {
+    gap: spacing.xs,
+  },
+  infoRow: {
+    alignItems: "flex-start",
+    flexDirection: "row",
+    gap: spacing.md,
+    minHeight: sizes.row,
+    paddingVertical: spacing.sm,
+  },
+  infoText: {
+    flex: 1,
+    gap: 2,
+    paddingTop: 2,
+  },
+  lede: {
+    color: colors.secondaryLabel,
+    fontSize: 16,
+    lineHeight: 24,
+  },
+  rowDetail: {
+    color: colors.secondaryLabel,
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  rowTitle: {
+    color: colors.label,
+    fontSize: 16,
+    lineHeight: 24,
+  },
+  section: {
     gap: spacing.xxs,
   },
-  sectionGap: {
-    marginTop: spacing.sm,
-  },
-  subtitle: {
-    color: colors.secondaryLabel,
-  },
-  warningCard: {
-    borderColor: colors.danger,
-    borderWidth: 1,
+  sectionTitle: {
+    color: colors.label,
+    fontSize: 22,
+    fontWeight: "600",
+    letterSpacing: -0.3,
+    lineHeight: 28,
+    marginBottom: spacing.xxs,
   },
   title: {
     color: colors.label,
+    fontSize: 32,
+    letterSpacing: -0.8,
+    lineHeight: 38,
+  },
+  warningTile: {
+    backgroundColor: colors.dangerSubtle,
+    borderColor: colors.dangerSubtle,
   },
 });
-

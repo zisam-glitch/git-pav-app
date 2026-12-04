@@ -1,9 +1,10 @@
 import React from "react";
 import { View, StyleSheet, ScrollView, Alert } from "react-native";
 import { useRouter } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { ThemedText, Card, Badge, Button, ErrorState, Skeleton, IconButton, AppIcon } from "@/components";
-import { colors, spacing, radius } from "@/theme";
+import { ThemedText, Badge, Button, ErrorState, Skeleton, IconButton, AppIcon } from "@/components";
+import { colors, spacing, radius, sizes } from "@/theme";
 import {
   fetchCurrentShift,
   updatePhase,
@@ -27,6 +28,7 @@ import { toLabel } from "@/lib/text";
 
 export default function OperatorRouteScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
   const isScreenActive = useScreenIsActive();
 
@@ -219,27 +221,267 @@ export default function OperatorRouteScreen() {
     );
   }
 
+  const queuedCount = queue.filter((s) => s.phase === "queued").length;
+  const nameOf = (s: VanServiceRequest) => `${s.patient?.firstName ?? "Patient"} ${s.patient?.lastName ?? ""}`.trim();
+  const addressOf = (s: VanServiceRequest) => `${s.accessDetails?.addressLine1}, ${s.accessDetails?.postcode}`;
+  const current = queue[0];
+
+  // Reorder arrows for queued stops; in-progress stops are pinned.
+  const renderReorder = (s: VanServiceRequest, index: number, vertical: boolean) =>
+    s.phase === "queued" ? (
+      <View style={vertical ? styles.reorderColumn : styles.reorderRow}>
+        <IconButton
+          icon="arrowUp"
+          label={`Move stop ${index + 1} up`}
+          variant="soft"
+          size={18}
+          disabled={index === 0 || reorderMutation.isPending}
+          onPress={() => moveStop(index, -1)}
+        />
+        <IconButton
+          icon="arrowDown"
+          label={`Move stop ${index + 1} down`}
+          variant="soft"
+          size={18}
+          disabled={index === queue.length - 1 || reorderMutation.isPending}
+          onPress={() => moveStop(index, 1)}
+        />
+      </View>
+    ) : (
+      <ThemedText variant="footnote" style={styles.pinnedLabel}>
+        Pinned
+      </ThemedText>
+    );
+
+  // The current stop's next phase: the one primary pill, pinned to the bottom.
+  const renderPhaseAction = (s: VanServiceRequest, patientName: string) => {
+    if (s.phase === "queued") {
+      return (
+        <Button
+          title="Start driving (en route)"
+          arrow
+          size="lg"
+          loading={phaseMutation.isPending}
+          onPress={() => phaseMutation.mutate({ id: s.id, phase: "en_route" })}
+        />
+      );
+    }
+    if (s.phase === "en_route") {
+      return (
+        <Button
+          title="Arrived on site"
+          arrow
+          size="lg"
+          loading={phaseMutation.isPending}
+          onPress={() => phaseMutation.mutate({ id: s.id, phase: "on_site" })}
+        />
+      );
+    }
+    if (s.phase === "on_site") {
+      return (
+        <Button
+          title="Start treatment"
+          arrow
+          size="lg"
+          variant="primary"
+          loading={phaseMutation.isPending}
+          onPress={() => phaseMutation.mutate({ id: s.id, phase: "in_treatment" })}
+        />
+      );
+    }
+    if (s.phase === "in_treatment") {
+      return (
+        <Button
+          title="Complete visit & add notes"
+          arrow
+          size="lg"
+          onPress={() =>
+            router.push({
+              pathname: "/(operator)/offline-capture",
+              params: {
+                stopId: s.id,
+                patientName,
+                procedure: s.service?.name,
+              },
+            } as never)
+          }
+        />
+      );
+    }
+    return null;
+  };
+
+  const renderCurrentStop = (s: VanServiceRequest) => {
+    const patientName = nameOf(s);
+    return (
+      <View key={s.id} style={styles.currentPanel}>
+        <View style={styles.stopTop}>
+          <View style={styles.stopBadgeRow}>
+            <ThemedText variant="headline" style={styles.stopNum}>
+              Stop 1
+            </ThemedText>
+            {renderReorder(s, 0, false)}
+          </View>
+          {getPhaseBadge(s.phase)}
+        </View>
+
+        <View style={styles.patientInfo}>
+          <ThemedText variant="title" style={styles.currentName}>
+            {patientName}
+          </ThemedText>
+          <ThemedText variant="footnote" style={styles.secondary}>
+            {addressOf(s)}
+          </ThemedText>
+          <ThemedText variant="footnote" style={styles.secondary}>
+            Parking: {s.accessDetails?.parkingType?.replace("_", " ")}
+            {s.accessDetails?.gateCode ? ` · Gate: ${s.accessDetails.gateCode}` : ""}
+          </ThemedText>
+          <ThemedText variant="footnote" style={styles.procedure}>
+            {s.service?.name} ({s.service?.durationMinutes ?? 45}m block)
+          </ThemedText>
+        </View>
+
+        {/* Turn-by-turn: hands off to the native maps app */}
+        <Button
+          title="Navigate with maps"
+          arrow
+          size="md"
+          variant="secondary"
+          onPress={() => handleNavigate(s, patientName)}
+        />
+
+        <View style={styles.actionRow}>
+          {s.phase === "on_site" && (() => {
+            const wait = onSiteWaitLabel(s.arrivedAt, nowMs);
+            return (
+              <>
+                {wait ? (
+                  <ThemedText
+                    variant="footnote"
+                    style={wait.ready ? styles.procedure : styles.gpsWarningText}
+                  >
+                    {wait.label}
+                  </ThemedText>
+                ) : null}
+                <Button
+                  title="Patient not here: send a message"
+                  size="sm"
+                  variant="ghost"
+                  loading={contactMutation.isPending}
+                  onPress={() => contactMutation.mutate({ id: s.id, kind: "message" })}
+                />
+                <Button
+                  title="I tried calling the patient"
+                  size="sm"
+                  variant="ghost"
+                  loading={contactMutation.isPending}
+                  onPress={() => contactMutation.mutate({ id: s.id, kind: "call" })}
+                />
+              </>
+            );
+          })()}
+          <Button
+            title="Mark no-show"
+            size="sm"
+            variant="ghost"
+            onPress={() => {
+              Alert.alert(
+                "Mark No-Show",
+                `Mark ${patientName} as no-show? This will remove them from the queue.`,
+                [
+                  { text: "Cancel", style: "cancel" },
+                  {
+                    text: "Confirm No-Show",
+                    style: "destructive",
+                    onPress: () =>
+                      phaseMutation.mutate({ id: s.id, phase: "no_show" }),
+                  },
+                ]
+              );
+            }}
+          />
+          {s.phase !== "in_treatment" && (
+            <Button
+              title="Can't make this visit"
+              size="sm"
+              variant="ghost"
+              loading={cantMakeMutation.isPending}
+              onPress={() => {
+                Alert.alert(
+                  "Can't make this visit",
+                  `Cancel ${patientName}'s visit? They will be notified and refunded in full.`,
+                  [
+                    ...VAN_CANCEL_REASONS.map((r) => ({
+                      text: r.label,
+                      onPress: () => cantMakeMutation.mutate({ id: s.id, reason: r.value }),
+                    })),
+                    { text: "Keep visit", style: "cancel" as const },
+                  ]
+                );
+              }}
+            />
+          )}
+        </View>
+      </View>
+    );
+  };
+
+  // Later stops: flat Wise rows (numbered circle, name, address, details).
+  const renderLaterStop = (s: VanServiceRequest, index: number) => {
+    const patientName = nameOf(s);
+    return (
+      <View key={s.id} style={[styles.stopRow, index > 1 && styles.stopRowDivider]}>
+        <View
+          style={styles.numberCircle}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
+          <ThemedText variant="headline" style={styles.numberText}>
+            {index + 1}
+          </ThemedText>
+        </View>
+        <View style={styles.stopText}>
+          <ThemedText variant="footnote" style={styles.secondary}>
+            Stop {index + 1}
+          </ThemedText>
+          <ThemedText variant="headline" style={styles.name}>
+            {patientName}
+          </ThemedText>
+          <ThemedText variant="footnote" style={styles.secondary}>
+            {addressOf(s)}
+          </ThemedText>
+          <ThemedText variant="footnote" style={styles.secondary}>
+            Parking: {s.accessDetails?.parkingType?.replace("_", " ")}
+            {s.accessDetails?.gateCode ? ` · Gate: ${s.accessDetails.gateCode}` : ""}
+          </ThemedText>
+          <ThemedText variant="footnote" style={styles.procedure}>
+            {s.service?.name} ({s.service?.durationMinutes ?? 45}m block)
+          </ThemedText>
+          <View style={styles.rowMeta}>
+            {getPhaseBadge(s.phase)}
+            <Button
+              title="Navigate with maps"
+              arrow
+              size="sm"
+              variant="secondary"
+              onPress={() => handleNavigate(s, patientName)}
+            />
+          </View>
+        </View>
+        {renderReorder(s, index, true)}
+      </View>
+    );
+  };
+
   return (
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
-          <View style={styles.vanBadgeRow}>
-            <Badge label={van?.name ?? "Live dispatch"} variant="info" />
-            <ThemedText variant="caption" style={styles.shiftText}>
-              Status: {shift?.status ? toLabel(shift.status) : "Offline"}
-            </ThemedText>
-            {isOnShift ? (
-              <Badge
-                label={gpsActive ? "GPS live" : "Waiting for GPS"}
-                variant={gpsActive ? "success" : "default"}
-              />
-            ) : null}
-          </View>
           <View style={styles.titleRow}>
-            <ThemedText variant="largeTitle" style={styles.title}>
+            <ThemedText variant="largeTitle" accessibilityRole="header" style={styles.title}>
               Live queue ({queue.length} stop{queue.length !== 1 ? "s" : ""})
             </ThemedText>
-            {queue.filter((s) => s.phase === "queued").length > 1 ? (
+            {queuedCount > 1 ? (
               <Button
                 title="Optimize"
                 size="sm"
@@ -249,244 +491,64 @@ export default function OperatorRouteScreen() {
               />
             ) : null}
           </View>
-          {queue.filter((s) => s.phase === "queued").length > 1 ? (
-            <ThemedText variant="caption" style={styles.hintText}>
+          <View style={styles.vanBadgeRow}>
+            <Badge label={van?.name ?? "Live dispatch"} variant="info" />
+            <ThemedText variant="footnote" style={styles.secondary}>
+              Status: {shift?.status ? toLabel(shift.status) : "Offline"}
+            </ThemedText>
+            {isOnShift ? (
+              <Badge
+                label={gpsActive ? "GPS live" : "Waiting for GPS"}
+                variant={gpsActive ? "success" : "default"}
+              />
+            ) : null}
+          </View>
+          {queuedCount > 1 ? (
+            <ThemedText variant="body" style={styles.lede}>
               Tip: Optimize sequences the remaining stops for minimum driving time. You can also drag stops with the arrows.
             </ThemedText>
           ) : null}
           {gpsError ? (
-            <View style={styles.gpsWarning}>
-              <ThemedText variant="caption" style={styles.gpsWarningText}>
-                {gpsError}
-              </ThemedText>
-            </View>
+            <ThemedText variant="footnote" style={styles.gpsWarningText}>
+              {gpsError}
+            </ThemedText>
           ) : null}
         </View>
 
         {queue.length === 0 ? (
-          <Card style={styles.emptyCard}>
+          <View style={styles.emptyBlock}>
             <ThemedText variant="headline" style={styles.emptyTitle}>
               No stops in queue
             </ThemedText>
-            <ThemedText variant="caption" style={styles.emptyBody}>
+            <ThemedText variant="body" style={styles.lede}>
               Accepted requests will appear here in delivery order.
             </ThemedText>
             <Button
               title="Go to shift console"
               variant="secondary"
+              size="lg"
+              style={styles.emptyButton}
               onPress={() => router.push("/(operator)/shift" as never)}
             />
-          </Card>
-        ) : (
-          <View style={styles.stopList}>
-            {queue.map((s, index) => {
-              const isCurrent = index === 0;
-              const isPinned = s.phase !== "queued"; // in-treatment stops can't move
-              const patientName = `${s.patient?.firstName ?? "Patient"} ${s.patient?.lastName ?? ""}`.trim();
-              const address = `${s.accessDetails?.addressLine1}, ${s.accessDetails?.postcode}`;
-
-              return (
-                <Card
-                  key={s.id}
-                 
-                  style={[styles.card, isCurrent && styles.cardNext]}
-                >
-                  <View style={styles.stopTop}>
-                    <View style={styles.stopBadgeRow}>
-                      <View style={styles.stopBadge}>
-                        <ThemedText variant="caption" style={styles.stopNum}>
-                          Stop {index + 1}
-                        </ThemedText>
-                      </View>
-                      {!isPinned ? (
-                        <View style={styles.reorderRow}>
-                          <IconButton
-                            icon="arrowUp"
-                            label={`Move stop ${index + 1} up`}
-                            variant="soft"
-                            size={18}
-                            disabled={index === 0 || reorderMutation.isPending}
-                            onPress={() => moveStop(index, -1)}
-                          />
-                          <IconButton
-                            icon="arrowDown"
-                            label={`Move stop ${index + 1} down`}
-                            variant="soft"
-                            size={18}
-                            disabled={index === queue.length - 1 || reorderMutation.isPending}
-                            onPress={() => moveStop(index, 1)}
-                          />
-                        </View>
-                      ) : (
-                        <ThemedText variant="caption" style={styles.pinnedLabel}>
-                          Pinned
-                        </ThemedText>
-                      )}
-                    </View>
-                    {getPhaseBadge(s.phase)}
-                  </View>
-
-                  <View style={styles.patientInfo}>
-                    <ThemedText variant="headline" style={styles.name}>
-                      {patientName}
-                    </ThemedText>
-                    <ThemedText variant="caption" style={styles.address}>
-                      {address}
-                    </ThemedText>
-                    <ThemedText variant="caption" style={styles.parking}>
-                      Parking: {s.accessDetails?.parkingType?.replace("_", " ")}
-                      {s.accessDetails?.gateCode ? ` · Gate: ${s.accessDetails.gateCode}` : ""}
-                    </ThemedText>
-                    <ThemedText variant="caption" style={styles.procedure}>
-                      {s.service?.name} ({s.service?.durationMinutes ?? 45}m block)
-                    </ThemedText>
-                  </View>
-
-                  {/* Turn-by-turn: hands off to the native maps app */}
-                  <Button
-                    title="Navigate with maps"
-              arrow
-                    size="sm"
-                    variant="secondary"
-                    onPress={() => handleNavigate(s, patientName)}
-                  />
-
-                  {/* Phase Progression Actions (current stop only) */}
-                  {isCurrent && (
-                    <View style={styles.actionRow}>
-                      {s.phase === "queued" && (
-                        <Button
-                          title="Start driving (en route)"
-              arrow
-                          size="md"
-                          loading={phaseMutation.isPending}
-                          onPress={() =>
-                            phaseMutation.mutate({ id: s.id, phase: "en_route" })
-                          }
-                        />
-                      )}
-                      {s.phase === "en_route" && (
-                        <Button
-                          title="Arrived on site"
-              arrow
-                          size="md"
-                          loading={phaseMutation.isPending}
-                          onPress={() =>
-                            phaseMutation.mutate({ id: s.id, phase: "on_site" })
-                          }
-                        />
-                      )}
-                      {s.phase === "on_site" && (
-                        <Button
-                          title="Start treatment"
-              arrow
-                          size="md"
-                          variant="primary"
-                          loading={phaseMutation.isPending}
-                          onPress={() =>
-                            phaseMutation.mutate({ id: s.id, phase: "in_treatment" })
-                          }
-                        />
-                      )}
-                      {s.phase === "in_treatment" && (
-                        <Button
-                          title="Complete visit & add notes"
-              arrow
-                          size="md"
-                          onPress={() =>
-                            router.push({
-                              pathname: "/(operator)/offline-capture",
-                              params: {
-                                stopId: s.id,
-                                patientName,
-                                procedure: s.service?.name,
-                              },
-                            } as never)
-                          }
-                        />
-                      )}
-                      {s.phase === "on_site" && (() => {
-                        const wait = onSiteWaitLabel(s.arrivedAt, nowMs);
-                        return (
-                          <>
-                            {wait ? (
-                              <ThemedText
-                                variant="caption"
-                                style={wait.ready ? styles.procedure : styles.gpsWarningText}
-                              >
-                                {wait.label}
-                              </ThemedText>
-                            ) : null}
-                            <Button
-                              title="Patient not here: send a message"
-                              size="sm"
-                              variant="ghost"
-                              loading={contactMutation.isPending}
-                              onPress={() => contactMutation.mutate({ id: s.id, kind: "message" })}
-                            />
-                            <Button
-                              title="I tried calling the patient"
-                              size="sm"
-                              variant="ghost"
-                              loading={contactMutation.isPending}
-                              onPress={() => contactMutation.mutate({ id: s.id, kind: "call" })}
-                            />
-                          </>
-                        );
-                      })()}
-                      <Button
-                        title="Mark no-show"
-                        size="sm"
-                        variant="ghost"
-                        onPress={() => {
-                          Alert.alert(
-                            "Mark No-Show",
-                            `Mark ${patientName} as no-show? This will remove them from the queue.`,
-                            [
-                              { text: "Cancel", style: "cancel" },
-                              {
-                                text: "Confirm No-Show",
-                                style: "destructive",
-                                onPress: () =>
-                                  phaseMutation.mutate({ id: s.id, phase: "no_show" }),
-                              },
-                            ]
-                          );
-                        }}
-                      />
-                      {s.phase !== "in_treatment" && (
-                        <Button
-                          title="Can't make this visit"
-                          size="sm"
-                          variant="ghost"
-                          loading={cantMakeMutation.isPending}
-                          onPress={() => {
-                            Alert.alert(
-                              "Can't make this visit",
-                              `Cancel ${patientName}'s visit? They will be notified and refunded in full.`,
-                              [
-                                ...VAN_CANCEL_REASONS.map((r) => ({
-                                  text: r.label,
-                                  onPress: () => cantMakeMutation.mutate({ id: s.id, reason: r.value }),
-                                })),
-                                { text: "Keep visit", style: "cancel" as const },
-                              ]
-                            );
-                          }}
-                        />
-                      )}
-                    </View>
-                  )}
-                </Card>
-              );
-            })}
           </View>
+        ) : (
+          <>
+            {renderCurrentStop(queue[0])}
+            {queue.length > 1 ? (
+              <View style={styles.section}>
+                <ThemedText variant="title" accessibilityRole="header" style={styles.sectionTitle}>
+                  Up next
+                </ThemedText>
+                <View>{queue.slice(1).map((s, i) => renderLaterStop(s, i + 1))}</View>
+              </View>
+            ) : null}
+          </>
         )}
 
         {/* Portal Role Switcher for Simulator Verification (development opt-in only) */}
         {__DEV__ && process.env.EXPO_PUBLIC_ENABLE_ROLE_SWITCHER === "true" ? (
-          <Card style={styles.roleCard}>
-            <ThemedText variant="caption" style={styles.roleHint}>
+          <View style={styles.roleSection}>
+            <ThemedText variant="footnote" style={styles.roleHint}>
               Switch mobile portal (Demo Verification)
             </ThemedText>
             <View style={styles.roleBtnRow}>
@@ -507,7 +569,7 @@ export default function OperatorRouteScreen() {
               />
               <Button
                 title="Clinician portal"
-              arrow
+                arrow
                 variant="secondary"
                 size="sm"
                 onPress={() => {
@@ -521,118 +583,161 @@ export default function OperatorRouteScreen() {
                 }}
               />
             </View>
-          </Card>
+          </View>
         ) : null}
       </ScrollView>
+
+      {/* Phase Progression Action (current stop only) */}
+      {current ? (
+        <View style={[styles.footer, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
+          {renderPhaseAction(current, nameOf(current))}
+        </View>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   actionRow: {
+    alignItems: "flex-start",
     borderTopColor: colors.separator,
     borderTopWidth: StyleSheet.hairlineWidth,
-    gap: spacing.xs,
-    marginTop: spacing.xs,
+    gap: spacing.xxs,
     paddingTop: spacing.xs,
-  },
-  address: {
-    color: colors.secondaryLabel,
-  },
-  card: {
-    backgroundColor: colors.systemBackground,
-    gap: spacing.sm,
-    padding: spacing.md,
-  },
-  // Marks the stop to drive to next; a hairline, not a heavy frame.
-  cardNext: {
-    borderColor: colors.ink,
-    borderWidth: 1,
   },
   container: {
     backgroundColor: colors.background,
     flex: 1,
   },
-  hintText: {
+  content: {
+    gap: spacing.lg,
+    paddingHorizontal: spacing.gutter,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.xl,
+  },
+  // The stop to drive to next: the one grey panel on the screen.
+  currentPanel: {
+    backgroundColor: colors.systemBackground,
+    borderCurve: "continuous",
+    borderRadius: radius.xl,
+    gap: spacing.sm,
+    padding: spacing.gutter,
+  },
+  currentName: {
+    color: colors.label,
+  },
+  emptyBlock: {
+    gap: spacing.xxs,
+  },
+  emptyButton: {
+    marginTop: spacing.md,
+  },
+  emptyTitle: {
+    color: colors.label,
+  },
+  footer: {
+    backgroundColor: colors.background,
+    paddingHorizontal: spacing.gutter,
+    paddingTop: spacing.sm,
+  },
+  gpsWarningText: {
+    color: colors.warning,
+  },
+  header: {
+    gap: spacing.xs,
+  },
+  lede: {
     color: colors.secondaryLabel,
+    fontSize: 16,
+    lineHeight: 24,
+  },
+  name: {
+    color: colors.label,
+    fontSize: 16,
+    lineHeight: 24,
+  },
+  numberCircle: {
+    alignItems: "center",
+    backgroundColor: colors.background,
+    borderColor: colors.separator,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    height: sizes.iconTile,
+    justifyContent: "center",
+    width: sizes.iconTile,
+  },
+  numberText: {
+    color: colors.label,
+  },
+  patientInfo: {
+    gap: 2,
   },
   pinnedLabel: {
     color: colors.secondaryLabel,
   },
+  procedure: {
+    color: colors.label,
+    fontWeight: "600",
+  },
+  reorderColumn: {
+    gap: spacing.xs,
+  },
   reorderRow: {
     flexDirection: "row",
     gap: spacing.sm,
+  },
+  roleBtnRow: {
+    flexDirection: "row",
+    gap: spacing.sm,
+    justifyContent: "space-between",
+  },
+  roleHint: {
+    color: colors.secondaryLabel,
+    fontWeight: "600",
+  },
+  roleSection: {
+    gap: spacing.xs,
+  },
+  rowMeta: {
+    alignItems: "center",
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: spacing.sm,
+    marginTop: spacing.xs,
+  },
+  secondary: {
+    color: colors.secondaryLabel,
+  },
+  section: {
+    gap: spacing.xxs,
+  },
+  sectionTitle: {
+    fontSize: 22,
+    fontWeight: "600",
+    lineHeight: 28,
   },
   stopBadgeRow: {
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.sm,
   },
-  titleRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  content: {
-    gap: spacing.md,
-    paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.md,
-    paddingBottom: spacing.xxl,
-  },
-  emptyBody: {
-    color: colors.secondaryLabel,
-    textAlign: "center",
-  },
-  emptyCard: {
-    alignItems: "center",
-    backgroundColor: colors.systemBackground,
-    gap: spacing.sm,
-    padding: spacing.xl,
-  },
-  emptyTitle: {
-    color: colors.label,
-  },
-  gpsWarning: {
-    backgroundColor: colors.warningSubtle,
-    borderRadius: radius.sm,
-    padding: spacing.sm,
-  },
-  gpsWarningText: {
-    color: colors.warning,
-    lineHeight: 16,
-  },
-  header: {
-    gap: spacing.xs,
-  },
-  name: {
-    color: colors.label,
-  },
-  parking: {
-    color: colors.secondaryLabel,
-  },
-  patientInfo: {
-    gap: 2,
-  },
-  procedure: {
-    color: colors.ink,
-    fontWeight: "600",
-    marginTop: 2,
-  },
-  shiftText: {
-    color: colors.secondaryLabel,
-  },
-  stopBadge: {
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.sm,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
-  },
-  stopList: {
-    gap: spacing.md,
-  },
   stopNum: {
     color: colors.label,
-    fontWeight: "700",
+  },
+  stopRow: {
+    alignItems: "flex-start",
+    flexDirection: "row",
+    gap: spacing.md,
+    minHeight: sizes.row,
+    paddingVertical: spacing.sm,
+  },
+  stopRowDivider: {
+    borderTopColor: colors.separator,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  stopText: {
+    flex: 1,
+    gap: 2,
   },
   stopTop: {
     alignItems: "center",
@@ -641,28 +746,20 @@ const styles = StyleSheet.create({
   },
   title: {
     color: colors.label,
+    flex: 1,
+    fontSize: 32,
+    lineHeight: 38,
+  },
+  titleRow: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.sm,
+    justifyContent: "space-between",
   },
   vanBadgeRow: {
     alignItems: "center",
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: spacing.sm,
-  },
-  roleCard: {
-    backgroundColor: colors.systemBackground,
-    borderCurve: "continuous",
-    borderRadius: radius.lg,
-    gap: spacing.xs,
-    marginTop: spacing.md,
-    padding: spacing.md,
-  },
-  roleHint: {
-    color: colors.secondaryLabel,
-    fontWeight: "600",
-  },
-  roleBtnRow: {
-    flexDirection: "row",
-    gap: spacing.sm,
-    justifyContent: "space-between",
-    marginTop: spacing.xs,
   },
 });

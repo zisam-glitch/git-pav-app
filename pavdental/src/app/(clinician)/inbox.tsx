@@ -16,7 +16,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   ThemedText,
   SegmentedControl,
-  Card,
   EmptyState,
   ErrorState,
   AppIcon,
@@ -25,7 +24,7 @@ import {
   Button,
   Toast,
 } from "@/components";
-import { colors, spacing, radius } from "@/theme";
+import { colors, spacing, radius, sizes } from "@/theme";
 import {
   useMessageThreads,
   useMessageThread,
@@ -180,10 +179,10 @@ export default function ClinicianInboxScreen() {
         <View style={styles.conversationHeader}>
           <Button title="Back" variant="ghost" size="sm" onPress={() => setActiveThread(null)} />
           <View style={styles.drawerHeaderLeft}>
-            <ThemedText variant="subhead" numberOfLines={1}>
+            <ThemedText variant="headline" numberOfLines={1}>
               {activeThread.from}
             </ThemedText>
-            <ThemedText variant="caption" style={styles.drawerSubject} numberOfLines={1}>
+            <ThemedText variant="footnote" style={styles.drawerSubject} numberOfLines={1}>
               {pageMeta?.subject || activeThread.subject}
             </ThemedText>
           </View>
@@ -290,12 +289,10 @@ export default function ClinicianInboxScreen() {
         Messages
       </ThemedText>
 
-      {/* Emergency Guidance & SLA Notice */}
+      {/* Emergency Guidance & SLA Notice: the one grey panel on the page */}
       <View style={styles.slaBanner}>
-        <View style={styles.slaBadge}>
-          <AppIcon name="alert" size={14} color={colors.danger} />
-        </View>
-        <ThemedText variant="caption" style={styles.slaText}>
+        <AppIcon name="alert" size={20} color={colors.danger} />
+        <ThemedText variant="footnote" style={styles.slaText}>
           Non-emergency inbox. Clinic hours: {hoursText}. Emergency cases call 999 or attend A&E. Out-of-hours advice call 111.
         </ThemedText>
       </View>
@@ -332,7 +329,7 @@ export default function ClinicianInboxScreen() {
           if (hasNextPage && !isFetchingNextPage) fetchNextPage();
         }}
         onEndReachedThreshold={0.5}
-        renderItem={({ item: t }) => {
+        renderItem={({ item: t, index }) => {
           const unread = !t.isRead;
           return (
             <Pressable
@@ -340,15 +337,17 @@ export default function ClinicianInboxScreen() {
               accessibilityRole="button"
               accessibilityLabel={`Message from ${t.from}: ${t.subject}`}
               onPress={() => openThread(t)}
-              style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
+              style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
             >
-              <Card style={[styles.threadCard, unread && styles.threadCardUnread]}>
+              <View style={[styles.threadRow, index < filteredThreads.length - 1 && styles.threadRowDivider]}>
                 <View style={styles.avatarTile}>
-                  <AppIcon name="message" size={18} color={unread ? colors.onInk : colors.ink} />
+                  <ThemedText variant="headline" style={styles.avatarInitial}>
+                    {(t.from.trim()[0] || "P").toUpperCase()}
+                  </ThemedText>
                 </View>
                 <View style={styles.threadInfo}>
                   <View style={styles.threadTop}>
-                    <ThemedText variant="subhead" style={styles.threadPatient} numberOfLines={1}>
+                    <ThemedText variant="headline" style={styles.threadPatient} numberOfLines={1}>
                       {t.from}
                     </ThemedText>
                     <ThemedText variant="caption" style={styles.threadTime}>
@@ -361,18 +360,18 @@ export default function ClinicianInboxScreen() {
                     </ThemedText>
                   </View>
                   <ThemedText
-                    variant="body"
+                    variant="footnote"
                     style={unread ? styles.threadSubjectUnread : styles.threadSubject}
                     numberOfLines={1}
                   >
                     {t.subject}
                   </ThemedText>
-                  <ThemedText variant="caption" style={styles.threadPreview} numberOfLines={2}>
+                  <ThemedText variant="footnote" style={styles.threadPreview} numberOfLines={2}>
                     {t.preview}
                   </ThemedText>
                 </View>
                 {unread ? <View style={styles.unreadDot} /> : null}
-              </Card>
+              </View>
             </Pressable>
           );
         }}
@@ -413,62 +412,60 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   slaBanner: {
-    alignItems: "center",
+    alignItems: "flex-start",
     backgroundColor: colors.systemBackground,
-    borderRadius: radius.md,
+    borderCurve: "continuous",
+    borderRadius: radius.lg,
     flexDirection: "row",
     gap: spacing.sm,
-    margin: spacing.md,
-    marginBottom: spacing.xs,
-    padding: spacing.sm,
-  },
-  slaBadge: {
-    alignItems: "center",
-    backgroundColor: colors.dangerSubtle,
-    borderRadius: radius.full,
-    height: 24,
-    justifyContent: "center",
-    width: 24,
+    marginHorizontal: spacing.gutter,
+    marginTop: spacing.xs,
+    padding: spacing.md,
   },
   slaText: {
     color: colors.secondaryLabel,
     flex: 1,
-    fontSize: 11,
-    lineHeight: 15,
   },
   searchContainer: {
     marginHorizontal: spacing.gutter,
     marginTop: spacing.sm,
   },
   scrollContent: {
-    gap: spacing.sm,
     paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.md,
+    paddingTop: spacing.xs,
     paddingBottom: spacing.xxl,
   },
   stack: {
     gap: spacing.sm,
   },
-  threadCard: {
+  // Flat Wise row: outlined initial circle, semibold name, grey subject and preview.
+  threadRow: {
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,
-    padding: spacing.md,
+    minHeight: sizes.row,
+    paddingVertical: spacing.sm,
   },
-  threadCardUnread: {
-    borderColor: colors.ink,
-    borderWidth: 1.5,
+  threadRowDivider: {
+    borderBottomColor: colors.separator,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   avatarTile: {
     alignItems: "center",
-    backgroundColor: colors.inkSubtle,
+    backgroundColor: colors.background,
+    borderColor: colors.separator,
     borderRadius: radius.full,
-    height: 40,
+    borderWidth: 1,
+    height: sizes.iconTile,
     justifyContent: "center",
-    width: 40,
+    width: sizes.iconTile,
+  },
+  avatarInitial: {
+    color: colors.label,
   },
   threadInfo: {
     flex: 1,
+    gap: 2,
   },
   threadTop: {
     alignItems: "center",
@@ -476,35 +473,32 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   threadPatient: {
-    color: colors.ink,
+    color: colors.label,
     flex: 1,
-    fontWeight: "600",
   },
   threadTime: {
     color: colors.secondaryLabel,
-    fontSize: 11,
+    marginLeft: spacing.xs,
   },
   threadSubject: {
     color: colors.secondaryLabel,
-    marginVertical: 2,
   },
   threadSubjectUnread: {
-    color: colors.ink,
-    fontWeight: "700",
-    marginVertical: 2,
+    color: colors.label,
+    fontWeight: "600",
   },
   threadPreview: {
-    color: colors.tertiaryLabel,
+    color: colors.secondaryLabel,
   },
   unreadDot: {
-    backgroundColor: colors.danger,
+    backgroundColor: colors.ink,
     borderRadius: radius.full,
-    height: 8,
-    width: 8,
+    height: 10,
+    width: 10,
   },
   conversationHeader: {
     alignItems: "center",
-    backgroundColor: colors.systemBackground,
+    backgroundColor: colors.background,
     borderBottomColor: colors.separator,
     borderBottomWidth: StyleSheet.hairlineWidth,
     flexDirection: "row",
@@ -527,9 +521,11 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   bubbleContainer: {
-    borderRadius: radius.md,
+    borderCurve: "continuous",
+    borderRadius: radius.lg,
     maxWidth: "85%",
-    padding: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
   },
   bubblePatient: {
     alignSelf: "flex-start",

@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { View, StyleSheet, ScrollView, ActivityIndicator, Alert } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
-import { ThemedText, Card, Button, ErrorState } from "@/components";
-import { colors, spacing } from "@/theme";
+import { ThemedText, Button, ErrorState, AppIcon, type AppIconName } from "@/components";
+import { colors, spacing, radius, sizes } from "@/theme";
 import { queryKeys } from "@/lib/query-keys";
 import { fetchCurrentShift } from "@/features/van/van-api";
 import { useCheckInVanStopMutation } from "@/features/van/van-hooks";
@@ -14,6 +15,7 @@ import { VanServiceRequest } from "@/features/van/van-types";
 // so this screen shows no clinical flags; the clinician sees those.
 export default function OperatorCheckInScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { stopId } = useLocalSearchParams<{ stopId?: string }>();
 
   const shiftQuery = useQuery({
@@ -70,61 +72,85 @@ export default function OperatorCheckInScreen() {
     }
   };
 
+  // Wise check row: outlined icon circle (a filled tick once confirmed), title,
+  // grey subtitle, small pill on the right.
+  const renderCheck = (
+    icon: AppIconName,
+    title: string,
+    subtitle: string,
+    done: boolean,
+    doneLabel: string,
+    onConfirm: () => void,
+  ) => (
+    <View style={styles.checkItem}>
+      <View
+        style={[styles.stepCircle, done && styles.stepCircleDone]}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
+        <AppIcon
+          name={done ? "check" : icon}
+          size={sizes.iconTile / 2}
+          color={done ? colors.onInk : colors.label}
+        />
+      </View>
+      <View style={styles.checkInfo}>
+        <ThemedText variant="headline" style={styles.checkTitle}>
+          {title}
+        </ThemedText>
+        <ThemedText variant="footnote" style={styles.sub}>
+          {subtitle}
+        </ThemedText>
+      </View>
+      <Button
+        title={done ? doneLabel : "Confirm"}
+        size="sm"
+        variant={done ? "secondary" : "primary"}
+        onPress={onConfirm}
+      />
+    </View>
+  );
+
   return (
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
-          <ThemedText variant="largeTitle" style={styles.title}>
+          <ThemedText variant="largeTitle" accessibilityRole="header" style={styles.title}>
             Arrival & patient boarding
           </ThemedText>
-          <ThemedText variant="subhead" style={styles.subtitle}>
+          <ThemedText variant="body" style={styles.subtitle}>
             {address} · {patientName} · {procedure}
           </ThemedText>
         </View>
 
         {/* Access Checklist */}
-        <Card style={styles.card}>
-          <ThemedText variant="headline" style={styles.cardTitle}>
+        <View style={styles.section}>
+          <ThemedText variant="title" accessibilityRole="header" style={styles.sectionTitle}>
             On-site operational checklist
           </ThemedText>
-
-          <View style={styles.checkItem}>
-            <View style={styles.checkInfo}>
-              <ThemedText variant="body">1. Vehicle safely positioned</ThemedText>
-              <ThemedText variant="caption" style={styles.sub}>
-                Handbrake engaged, levelling stabilisers deployed.
-              </ThemedText>
-            </View>
-            <Button
-              title={vanParked ? "Secured" : "Confirm"}
-              size="sm"
-              variant={vanParked ? "secondary" : "primary"}
-              onPress={() => setVanParked(true)}
-            />
+          <View>
+            {renderCheck(
+              "truck",
+              "1. Vehicle safely positioned",
+              "Handbrake engaged, levelling stabilisers deployed.",
+              vanParked,
+              "Secured",
+              () => setVanParked(true),
+            )}
+            {renderCheck(
+              "profile",
+              "2. Patient boarded in surgery",
+              "Patient welcomed inside surgery bay, seated in dental chair.",
+              patientBoarded,
+              "Seated",
+              () => setPatientBoarded(true),
+            )}
           </View>
-
-          <View style={styles.separator} />
-
-          <View style={styles.checkItem}>
-            <View style={styles.checkInfo}>
-              <ThemedText variant="body">2. Patient boarded in surgery</ThemedText>
-              <ThemedText variant="caption" style={styles.sub}>
-                Patient welcomed inside surgery bay, seated in dental chair.
-              </ThemedText>
-            </View>
-            <Button
-              title={patientBoarded ? "Seated" : "Confirm"}
-              size="sm"
-              variant={patientBoarded ? "secondary" : "primary"}
-              onPress={() => setPatientBoarded(true)}
-            />
-          </View>
-        </Card>
-
+        </View>
       </ScrollView>
 
       {/* Footer */}
-      <View style={styles.footer}>
+      <View style={[styles.footer, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
         <Button
           title="Check in and start treatment"
           size="lg"
@@ -138,14 +164,6 @@ export default function OperatorCheckInScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.systemBackground,
-    gap: spacing.sm,
-    padding: spacing.md,
-  },
-  cardTitle: {
-    color: colors.label,
-  },
   centered: {
     alignItems: "center",
     backgroundColor: colors.background,
@@ -156,44 +174,70 @@ const styles = StyleSheet.create({
   checkInfo: {
     flex: 1,
     gap: 2,
-    paddingRight: spacing.sm,
   },
   checkItem: {
     alignItems: "center",
     flexDirection: "row",
-    justifyContent: "space-between",
-    paddingVertical: spacing.xxs,
+    gap: spacing.md,
+    minHeight: sizes.row,
+    paddingVertical: spacing.sm,
+  },
+  checkTitle: {
+    color: colors.label,
+    fontSize: 16,
+    lineHeight: 24,
   },
   container: {
     backgroundColor: colors.background,
     flex: 1,
   },
   content: {
-    gap: spacing.md,
+    gap: spacing.lg,
     paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.md,
+    paddingTop: spacing.md,
     paddingBottom: spacing.xxl,
   },
   footer: {
     backgroundColor: colors.background,
     paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.sm,
+    paddingTop: spacing.sm,
   },
   header: {
+    gap: spacing.xs,
+  },
+  section: {
     gap: spacing.xxs,
   },
-  separator: {
-    backgroundColor: colors.separator,
-    height: StyleSheet.hairlineWidth,
+  sectionTitle: {
+    fontSize: 22,
+    fontWeight: "600",
+    lineHeight: 28,
+  },
+  stepCircle: {
+    alignItems: "center",
+    backgroundColor: colors.background,
+    borderColor: colors.separator,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    height: sizes.iconTile,
+    justifyContent: "center",
+    width: sizes.iconTile,
+  },
+  stepCircleDone: {
+    backgroundColor: colors.ink,
+    borderColor: colors.ink,
   },
   sub: {
     color: colors.secondaryLabel,
   },
   subtitle: {
     color: colors.secondaryLabel,
+    fontSize: 16,
+    lineHeight: 24,
   },
   title: {
     color: colors.label,
+    fontSize: 32,
+    lineHeight: 38,
   },
 });
-

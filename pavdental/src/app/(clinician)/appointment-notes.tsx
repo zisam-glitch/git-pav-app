@@ -3,8 +3,8 @@ import { View, StyleSheet, ScrollView, TextInput, ActivityIndicator, Alert } fro
 import { useQueryClient } from "@tanstack/react-query";
 import { visitOutcomeCopy, recordVisitOutcome, type VisitOutcome } from "@/features/clinician/visit-outcome";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ThemedText, Card, Button, IconButton, AppIcon, ErrorState } from "@/components";
-import { colors, spacing, radius } from "@/theme";
+import { ThemedText, Button, AppIcon, ErrorState } from "@/components";
+import { colors, spacing, radius, sizes } from "@/theme";
 import { reportCaughtError } from "@/lib/caught-errors";
 import {
   fetchAppointmentNotes,
@@ -130,114 +130,116 @@ export default function AppointmentNotesScreen() {
 
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={styles.content}>
-        {/* Navigation */}
-        <View style={styles.navRow}>
-          <IconButton icon="arrowLeft" label="Back to patient file" variant="soft" onPress={() => router.back()} />
-        </View>
-
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        {/* Header: the stack draws the round back button above this title. */}
         <View style={styles.headerBlock}>
-          <ThemedText variant="title" style={styles.title}>
+          <ThemedText variant="largeTitle" accessibilityRole="header" style={styles.title}>
             Clinical examination notes
           </ThemedText>
           {params.patientName ? (
-            <ThemedText variant="caption" style={styles.subtitle}>
+            <ThemedText variant="body" style={styles.lede}>
               Patient: {params.patientName}
             </ThemedText>
           ) : null}
         </View>
 
         {successMessage ? (
-          <Card elevation="flat" style={styles.successBanner}>
-            <AppIcon name="checkCircle" size={18} color={colors.success} />
+          <View style={styles.panelRow}>
+            <AppIcon name="checkCircle" size={20} color={colors.success} />
             <ThemedText variant="body" style={styles.successText}>
               {successMessage}
             </ThemedText>
-          </Card>
+          </View>
         ) : null}
 
         {error ? (
-          <Card elevation="flat" style={styles.errorBanner}>
-            <ThemedText variant="caption" style={styles.errorText}>
+          <View style={[styles.panelRow, styles.errorPanel]}>
+            <AppIcon name="alert" size={20} color={colors.danger} />
+            <ThemedText variant="footnote" style={styles.errorText}>
               {error}
             </ThemedText>
-          </Card>
+          </View>
         ) : null}
 
         {!appointmentId ? (
           <ErrorState illustration="notFound" message="Open examination notes from a patient's appointment. There is no patient selected." />
         ) : loading ? (
-          <Card elevation="flat" style={styles.loadingCard}>
+          <View style={styles.loadingRow}>
             <ActivityIndicator color={colors.ink} size="small" />
             <ThemedText variant="body" style={styles.loadingText}>
               Loading examination notes…
             </ThemedText>
-          </Card>
+          </View>
         ) : loadFailed ? (
           <ErrorState message="We couldn't load the saved notes, so they can't be edited safely. Check the connection and try again." onRetry={() => setReloadKey((k) => k + 1)} />
         ) : (
-          <Card style={styles.card}>
-            <ThemedText variant="caption" style={styles.label}>
-              Clinical examination findings & notes *
-            </ThemedText>
-            <TextInput
-              style={[styles.textInput, { minHeight: 120 }]}
-              multiline
-              placeholder="Record findings: soft tissues, BPE scores, dental condition, oral hygiene..."
-              placeholderTextColor={colors.tertiaryLabel}
-              value={notes}
-              onChangeText={setNotes}
-            />
+          <>
+            <View style={styles.field}>
+              <ThemedText variant="fieldLabel" style={styles.label}>
+                Clinical examination findings & notes *
+              </ThemedText>
+              <TextInput
+                style={[styles.textInput, styles.notesInput]}
+                multiline
+                placeholder="Record findings: soft tissues, BPE scores, dental condition, oral hygiene..."
+                placeholderTextColor={colors.tertiaryLabel}
+                value={notes}
+                onChangeText={setNotes}
+              />
+            </View>
 
-            <ThemedText variant="caption" style={[styles.label, { marginTop: spacing.sm }]}>
-              Diagnosis (optional)
-            </ThemedText>
-            <TextInput
-              style={styles.textInput}
-              placeholder="e.g. Chronic generalized periodontitis stage 2"
-              placeholderTextColor={colors.tertiaryLabel}
-              value={diagnosis}
-              onChangeText={setDiagnosis}
-            />
+            <View style={styles.field}>
+              <ThemedText variant="fieldLabel" style={styles.label}>
+                Diagnosis (optional)
+              </ThemedText>
+              <TextInput
+                style={styles.textInput}
+                placeholder="e.g. Chronic generalized periodontitis stage 2"
+                placeholderTextColor={colors.tertiaryLabel}
+                value={diagnosis}
+                onChangeText={setDiagnosis}
+              />
+            </View>
 
-            <ThemedText variant="caption" style={[styles.label, { marginTop: spacing.sm }]}>
-              Treatment plan & recall (optional)
-            </ThemedText>
-            <TextInput
-              style={[styles.textInput, { minHeight: 80 }]}
-              multiline
-              placeholder="e.g. Scaling & root surface debridement. Review in 3 months."
-              placeholderTextColor={colors.tertiaryLabel}
-              value={treatmentPlan}
-              onChangeText={setTreatmentPlan}
-            />
+            <View style={styles.field}>
+              <ThemedText variant="fieldLabel" style={styles.label}>
+                Treatment plan & recall (optional)
+              </ThemedText>
+              <TextInput
+                style={[styles.textInput, styles.planInput]}
+                multiline
+                placeholder="e.g. Scaling & root surface debridement. Review in 3 months."
+                placeholderTextColor={colors.tertiaryLabel}
+                value={treatmentPlan}
+                onChangeText={setTreatmentPlan}
+              />
+            </View>
 
+            {/* One primary action; closing the visit sits below as quieter pills. */}
             <View style={styles.buttonStack}>
               <Button
                 title={saving ? "Saving…" : "Save notes"}
-                size="md"
+                size="lg"
                 variant="primary"
                 disabled={saving || finished || !notes.trim()}
                 onPress={handleSaveNotes}
               />
-              <View style={styles.actionRow}>
-                <Button
-                  title="Complete visit"
-                  size="md"
-                  variant="secondary"
-                  disabled={saving || finished}
-                  onPress={() => confirmOutcome("complete")}
-                />
-                <Button
-                  title="Mark no-show"
-                  size="md"
-                  variant="destructive"
-                  disabled={saving || finished}
-                  onPress={() => confirmOutcome("no_show")}
-                />
-              </View>
+              <Button
+                title="Complete visit"
+                size="lg"
+                variant="secondary"
+                disabled={saving || finished}
+                onPress={() => confirmOutcome("complete")}
+              />
+              <Button
+                title="Mark no-show"
+                size="lg"
+                variant="destructive"
+                disabled={saving || finished}
+                onPress={() => confirmOutcome("no_show")}
+              />
             </View>
-          </Card>
+          </>
         )}
       </ScrollView>
     </View>
@@ -245,82 +247,80 @@ export default function AppointmentNotesScreen() {
 }
 
 const styles = StyleSheet.create({
-  actionRow: {
-    flexDirection: "row",
-    gap: spacing.sm,
-    justifyContent: "space-between",
-  },
   buttonStack: {
-    gap: spacing.sm,
-    marginTop: spacing.md,
-  },
-  card: {
-    backgroundColor: colors.systemBackground,
     gap: spacing.xs,
-    padding: spacing.md,
+    marginTop: spacing.sm,
   },
   container: {
     backgroundColor: colors.background,
     flex: 1,
   },
   content: {
-    gap: spacing.md,
+    gap: spacing.lg,
     paddingHorizontal: spacing.gutter,
     paddingVertical: spacing.md,
     paddingBottom: spacing.xxl,
   },
-  errorBanner: {
+  errorPanel: {
     backgroundColor: colors.dangerSubtle,
-    padding: spacing.sm,
   },
   errorText: {
     color: colors.danger,
+    flex: 1,
+  },
+  field: {
+    gap: spacing.xs,
   },
   headerBlock: {
-    gap: 2,
+    gap: spacing.xs,
   },
   label: {
-    color: colors.secondaryLabel,
-    fontWeight: "700",
+    color: colors.label,
   },
-  loadingCard: {
+  lede: {
+    color: colors.secondaryLabel,
+    lineHeight: 24,
+  },
+  loadingRow: {
     alignItems: "center",
-    backgroundColor: colors.systemBackground,
     flexDirection: "row",
     gap: spacing.sm,
     justifyContent: "center",
-    padding: spacing.xl,
+    paddingVertical: spacing.xl,
   },
   loadingText: {
     color: colors.secondaryLabel,
   },
-  navRow: {
+  notesInput: { minHeight: 120 },
+  planInput: { minHeight: 80 },
+  // A single grey panel for the one notice on screen.
+  panelRow: {
     alignItems: "center",
+    backgroundColor: colors.systemBackground,
+    borderCurve: "continuous",
+    borderRadius: radius.lg,
     flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  subtitle: {
-    color: colors.secondaryLabel,
-  },
-  successBanner: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.xs,
-    backgroundColor: colors.inkSubtle,
-    padding: spacing.sm,
+    gap: spacing.sm,
+    padding: spacing.md,
   },
   successText: {
-    color: colors.ink,
+    color: colors.label,
+    flex: 1,
     fontWeight: "600",
   },
   textInput: {
     backgroundColor: colors.tertiaryBackground,
-    borderRadius: radius.sm,
-    color: colors.label,
-    padding: spacing.sm,
-    textAlignVertical: "top",
     borderColor: colors.inputUnderline,
+    borderCurve: "continuous",
+    borderRadius: radius.sm,
     borderWidth: 1,
+    color: colors.label,
+    fontSize: 16,
+    lineHeight: 22,
+    minHeight: sizes.input,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.sm,
+    textAlignVertical: "top",
   },
   title: {
     color: colors.label,

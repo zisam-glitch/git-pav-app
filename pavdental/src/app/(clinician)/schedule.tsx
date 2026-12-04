@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { View, StyleSheet, ScrollView, ActivityIndicator, RefreshControl } from "react-native";
+import { View, StyleSheet, ScrollView, ActivityIndicator, RefreshControl, Pressable } from "react-native";
 import { usePullToRefresh } from "@/lib/pull-to-refresh";
 import { useRouter } from "expo-router";
-import { ThemedText, Card, Badge, Button, AppIcon, EmptyState, IconButton } from "@/components";
-import { colors, spacing, radius } from "@/theme";
+import { ThemedText, Card, Badge, Button, AppIcon, EmptyState, IconButton, IconTile, ListRow } from "@/components";
+import { colors, spacing, radius, sizes } from "@/theme";
 import { useMyAppointments } from "@/features/hooks/use-dental-api";
 import { useCurrentUser, useAuthStore } from "@/features/auth/auth-store";
 import { ukTime } from "@/features/booking/uk-time";
@@ -59,91 +59,78 @@ export default function ClinicianScheduleScreen() {
 
   type ScheduleSession = (typeof sessions)[number];
 
-  const renderSession = (s: ScheduleSession) => {
-                const isVideo = s.type === "video";
-                // A consult already under way (the patient was let in, or the
-                // visit started) still needs its room and record.
-                const isReady = s.status === "ready_to_connect" || s.status === "in_progress";
-                return (
-                  <Card
-                    key={s.id}
-                    style={styles.card}
-                  >
-                    <View style={styles.cardTop}>
-                      <Badge
-                        label={isVideo ? "Video consult" : s.type === "van" ? "Van visit" : "In clinic"}
-                        variant={isVideo ? "info" : s.type === "van" ? "success" : "default"}
-                      />
-                      <ThemedText variant="headline" style={styles.timeVal}>
-                        {s.time}
-                      </ThemedText>
-                    </View>
+  const channelLabel = (type: string) =>
+    type === "video" ? "Video consult" : type === "van" ? "Van visit" : "In clinic";
 
-                    <View style={styles.patientBlock}>
-                      <ThemedText variant="headline" style={styles.patientName}>
-                        {s.patientName}
-                      </ThemedText>
-                      <ThemedText variant="caption" style={styles.complaint}>
-                        {s.serviceName}
-                      </ThemedText>
-                      {s.chiefComplaint ? (
-                        <ThemedText variant="caption" style={styles.complaint} numberOfLines={2}>
-                          {`"${s.chiefComplaint}"`}
-                        </ThemedText>
-                      ) : null}
-                      {s.photosAttached > 0 ? (
-                        <View style={styles.photoTagRow}>
-                          <AppIcon name="camera" size={12} color={colors.secondaryLabel} />
-                          <ThemedText variant="caption" style={styles.photoTag}>
-                            {s.photosAttached} intraoral photo{s.photosAttached === 1 ? "" : "s"} submitted
-                          </ThemedText>
-                        </View>
-                      ) : null}
-                    </View>
+  const renderSession = (s: ScheduleSession, index: number, list: ScheduleSession[]) => {
+    const isVideo = s.type === "video";
+    // A consult already under way (the patient was let in, or the
+    // visit started) still needs its room and record.
+    const isReady = s.status === "ready_to_connect" || s.status === "in_progress";
+    // MB-4: Channel-aware action — video opens the consult room, everything else the record.
+    const actionTitle = isVideo ? "Open video consult room" : "Open patient record & notes";
+    const openSession = () =>
+      isVideo
+        ? router.push({
+            pathname: "/(clinician)/consult-room",
+            params: {
+              appointmentId: s.id,
+              patientName: s.patientName,
+              chiefComplaint: s.chiefComplaint,
+            },
+          } as never)
+        : router.push({
+            pathname: "/(clinician)/patient-record",
+            params: {
+              appointmentId: s.id,
+              patientId: s.patientId,
+              patientName: s.patientName,
+              chiefComplaint: s.chiefComplaint,
+              channel: s.type,
+            },
+          } as never);
 
-                    {/* MB-4: Channel-aware action */}
-                    {isReady ? (
-                      <View style={styles.actionRow}>
-                        {isVideo ? (
-                          <Button
-                            title="Open video consult room"
-              arrow
-                            size="md"
-                            onPress={() =>
-                              router.push({
-                                pathname: "/(clinician)/consult-room",
-                                params: {
-                                  appointmentId: s.id,
-                                  patientName: s.patientName,
-                                  chiefComplaint: s.chiefComplaint,
-                                },
-                              } as never)
-                            }
-                          />
-                        ) : (
-                          <Button
-                            title="Open patient record & notes"
-              arrow
-                            size="md"
-                            variant="secondary"
-                            onPress={() =>
-                              router.push({
-                                pathname: "/(clinician)/patient-record",
-                                params: {
-                                  appointmentId: s.id,
-                                  patientId: s.patientId,
-                                  patientName: s.patientName,
-                                  chiefComplaint: s.chiefComplaint,
-                                  channel: s.type,
-                                },
-                              } as never)
-                            }
-                          />
-                        )}
-                      </View>
-                    ) : null}
-                  </Card>
-                );
+    const subtitle = [s.time, s.serviceName, channelLabel(s.type)].filter(Boolean).join(" · ");
+    const row = (
+      <View style={[styles.sessionRow, index < list.length - 1 && styles.sessionRowDivider]}>
+        <IconTile icon={isVideo ? "video" : s.type === "van" ? "truck" : "tooth"} />
+        <View style={styles.sessionText}>
+          <ThemedText variant="headline" style={styles.sessionTitle}>
+            {s.patientName}
+          </ThemedText>
+          <ThemedText variant="footnote" style={styles.sessionSub}>
+            {subtitle}
+          </ThemedText>
+          {s.chiefComplaint ? (
+            <ThemedText variant="footnote" style={styles.sessionSub} numberOfLines={2}>
+              {`"${s.chiefComplaint}"`}
+            </ThemedText>
+          ) : null}
+          {s.photosAttached > 0 ? (
+            <View style={styles.photoTagRow}>
+              <AppIcon name="camera" size={14} color={colors.secondaryLabel} />
+              <ThemedText variant="footnote" style={styles.sessionSub}>
+                {s.photosAttached} intraoral photo{s.photosAttached === 1 ? "" : "s"} submitted
+              </ThemedText>
+            </View>
+          ) : null}
+        </View>
+        {isReady ? <AppIcon name="chevronRight" size={20} color={colors.label} /> : null}
+      </View>
+    );
+
+    if (!isReady) return <View key={s.id}>{row}</View>;
+    return (
+      <Pressable
+        key={s.id}
+        accessibilityRole="button"
+        accessibilityLabel={`${actionTitle}: ${s.patientName}, ${s.time}`}
+        onPress={openSession}
+        style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
+      >
+        {row}
+      </Pressable>
+    );
   };
 
   const weekGroups = groupByUkDay(sessions, { channel: videoOnly ? "video" : undefined });
@@ -166,34 +153,31 @@ export default function ClinicianScheduleScreen() {
             onPress={() => router.push("/(clinician)/clinician-settings" as never)}
           />
         </View>
-        {/* Clinician Header (MB-4: No clipping at 320/375px) */}
-        <View style={styles.header}>
-          <View style={styles.docRow}>
-            <View style={styles.avatar}>
-              <ThemedText variant="title" style={styles.avatarText}>
-                {clinicianName.split(" ").pop()?.[0] || "D"}
-              </ThemedText>
-            </View>
-            <View style={styles.docInfo}>
-              <ThemedText variant="headline" style={styles.docName}>
-                {clinicianName}
-              </ThemedText>
-              <ThemedText variant="caption" style={styles.gdcSubtext}>
-                {gdcText}
-              </ThemedText>
-            </View>
+        {/* Clinician identity (MB-4: No clipping at 320/375px) */}
+        <View style={styles.docRow}>
+          <View style={styles.avatar}>
+            <ThemedText variant="headline" style={styles.avatarText}>
+              {clinicianName.split(" ").pop()?.[0] || "D"}
+            </ThemedText>
           </View>
-          <View style={styles.badgeWrapper}>
+          <View style={styles.docInfo}>
+            <ThemedText variant="headline" style={styles.docName}>
+              {clinicianName}
+            </ThemedText>
+            <ThemedText variant="footnote" style={styles.gdcSubtext}>
+              {gdcText}
+            </ThemedText>
             <Badge label="Clinical duty active" variant="success" />
-            <Button
-              title="Patient inbox"
-              arrow
-              variant="secondary"
-              size="sm"
-              onPress={() => router.push("/(clinician)/inbox" as never)}
-            />
           </View>
         </View>
+
+        <ListRow
+          inset="flush"
+          title="Patient messages"
+          left={<IconTile icon="message" />}
+          chevron
+          onPress={() => router.push("/(clinician)/inbox" as never)}
+        />
 
         {/* Schedule Section */}
         <View style={styles.section}>
@@ -222,21 +206,21 @@ export default function ClinicianScheduleScreen() {
               />
             ) : null}
           </View>
-          <ThemedText variant="headline" style={styles.sectionTitle}>
+          <ThemedText variant="title" accessibilityRole="header" style={styles.sectionTitle}>
             {view === "today"
               ? `Today's consultations & visits (${sessions.length} patient${sessions.length !== 1 ? "s" : ""})`
               : `Next 7 days (${weekCount} ${videoOnly ? "video consult" : "visit"}${weekCount !== 1 ? "s" : ""})`}
           </ThemedText>
 
           {isLoading ? (
-            <Card elevation="flat" style={styles.loadingCard}>
+            <View style={styles.loadingRow}>
               <ActivityIndicator color={colors.ink} size="small" />
               <ThemedText variant="body" style={styles.loadingText}>
                 Loading daily schedule…
               </ThemedText>
-            </Card>
+            </View>
           ) : error ? (
-            <Card elevation="flat" style={styles.errorCard}>
+            <View style={styles.errorPanel}>
               <ThemedText variant="headline" style={styles.errorTitle}>
                 Could not load consultations
               </ThemedText>
@@ -244,12 +228,12 @@ export default function ClinicianScheduleScreen() {
                 {view === "today" ? "An error occurred while fetching your rota for today." : "An error occurred while fetching your next 7 days."}
               </ThemedText>
               <Button title="Try again" size="sm" variant="secondary" onPress={() => refetch()} />
-            </Card>
+            </View>
           ) : view === "week" ? (
-            <View style={styles.sessionList}>
+            <View style={styles.weekList}>
               {weekGroups.map((g) => (
                 <View key={g.date} style={styles.dayGroup}>
-                  <ThemedText variant="headline" style={styles.dayHeading} accessibilityRole="header">
+                  <ThemedText variant="overline" style={styles.dayHeading} accessibilityRole="header">
                     {g.label}
                   </ThemedText>
                   {g.items.length === 0 ? (
@@ -257,7 +241,7 @@ export default function ClinicianScheduleScreen() {
                       {videoOnly ? "No video consults" : "Nothing booked"}
                     </ThemedText>
                   ) : (
-                    g.items.map(renderSession)
+                    <View>{g.items.map(renderSession)}</View>
                   )}
                 </View>
               ))}
@@ -270,9 +254,7 @@ export default function ClinicianScheduleScreen() {
               icon="calendar"
             />
           ) : (
-            <View style={styles.sessionList}>
-              {sessions.map(renderSession)}
-            </View>
+            <View>{sessions.map(renderSession)}</View>
           )}
         </View>
 
@@ -324,78 +306,59 @@ export default function ClinicianScheduleScreen() {
 const styles = StyleSheet.create({
   titleRow: { alignItems: "center", flexDirection: "row", justifyContent: "space-between" },
   pageTitle: { flex: 1, fontSize: 32, lineHeight: 38 },
-  dayEmpty: { color: colors.secondaryLabel },
-  dayGroup: { gap: spacing.xs },
-  dayHeading: { color: colors.label, fontWeight: "700" },
+  dayEmpty: { color: colors.secondaryLabel, paddingVertical: spacing.xs },
+  dayGroup: { gap: spacing.xxs },
+  dayHeading: { marginTop: spacing.xs },
+  weekList: { gap: spacing.md },
   viewToggle: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
-  actionRow: {
-    borderTopColor: colors.separator,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    marginTop: spacing.xs,
-    paddingTop: spacing.xs,
-  },
+  // 48pt outlined circle, as at the start of every Wise list row.
   avatar: {
     alignItems: "center",
-    backgroundColor: colors.inkSubtle,
+    backgroundColor: colors.background,
+    borderColor: colors.separator,
     borderRadius: radius.full,
-    height: 44,
+    borderWidth: 1,
+    height: sizes.iconTile,
     justifyContent: "center",
-    width: 44,
+    width: sizes.iconTile,
   },
   avatarText: {
-    color: colors.ink,
-    fontWeight: "700",
-  },
-  badgeWrapper: {
-    alignItems: "center",
-    alignSelf: "flex-start",
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: spacing.xs,
-  },
-  card: {
-    backgroundColor: colors.systemBackground,
-    gap: spacing.xs,
-    padding: spacing.md,
-  },
-  cardTop: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  complaint: {
-    color: colors.secondaryLabel,
+    color: colors.label,
   },
   container: {
     backgroundColor: colors.background,
     flex: 1,
   },
   content: {
-    gap: spacing.lg,
+    gap: spacing.md,
     paddingHorizontal: spacing.gutter,
     paddingVertical: spacing.md,
     paddingBottom: spacing.xxl,
   },
   docInfo: {
     flex: 1,
-    gap: 2,
+    gap: spacing.xxs,
+    minWidth: 140,
   },
   docName: {
     color: colors.label,
   },
   docRow: {
     alignItems: "center",
-    flex: 1,
     flexDirection: "row",
-    gap: spacing.sm,
-    minWidth: 140,
+    gap: spacing.md,
+    minHeight: sizes.row,
   },
   errorBody: {
     color: colors.secondaryLabel,
+    textAlign: "center",
   },
-  errorCard: {
+  // One grey panel for the single failure notice.
+  errorPanel: {
     alignItems: "center",
     backgroundColor: colors.systemBackground,
+    borderCurve: "continuous",
+    borderRadius: radius.xl,
     gap: spacing.xs,
     padding: spacing.lg,
   },
@@ -404,57 +367,51 @@ const styles = StyleSheet.create({
   },
   gdcSubtext: {
     color: colors.secondaryLabel,
-    fontSize: 13,
   },
-  header: {
+  loadingRow: {
     alignItems: "center",
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.lg,
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: spacing.sm,
-    justifyContent: "space-between",
-    padding: spacing.md,
-  },
-  loadingCard: {
-    alignItems: "center",
-    backgroundColor: colors.systemBackground,
     flexDirection: "row",
     gap: spacing.sm,
     justifyContent: "center",
-    padding: spacing.xl,
+    paddingVertical: spacing.xl,
   },
   loadingText: {
     color: colors.secondaryLabel,
   },
-  patientBlock: {
-    gap: 4,
-    marginTop: spacing.xxs,
-  },
-  patientName: {
-    color: colors.label,
-  },
   photoTagRow: {
     alignItems: "center",
     flexDirection: "row",
-    gap: 4,
-  },
-  photoTag: {
-    color: colors.ink,
-    fontWeight: "600",
-    marginTop: 2,
+    gap: spacing.xxs,
   },
   section: {
     gap: spacing.sm,
+    marginTop: spacing.xs,
   },
   sectionTitle: {
     color: colors.label,
+    marginTop: spacing.sm,
   },
-  sessionList: {
+  // Flat Wise row: outlined icon, semibold name, grey details, chevron.
+  sessionRow: {
+    alignItems: "center",
+    flexDirection: "row",
     gap: spacing.md,
+    minHeight: sizes.row,
+    paddingVertical: spacing.sm,
   },
-  timeVal: {
-    color: colors.ink,
+  sessionRowDivider: {
+    borderBottomColor: colors.separator,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  sessionText: {
+    flex: 1,
+    gap: 2,
+  },
+  sessionTitle: {
+    color: colors.label,
+  },
+  sessionSub: {
+    color: colors.secondaryLabel,
   },
   roleCard: {
     backgroundColor: colors.systemBackground,
@@ -475,4 +432,3 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
   },
 });
-

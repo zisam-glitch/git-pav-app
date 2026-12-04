@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 import { ukDateTimeLabel } from "@/features/booking/uk-time";
-import { View, StyleSheet, ScrollView, TouchableOpacity, TextInput, ActivityIndicator } from "react-native";
-import { useLocalSearchParams, useRouter } from "expo-router";
-import { ThemedText, Card, Badge, Button, IconButton, AppIcon, ErrorState } from "@/components";
+import { View, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from "react-native";
+import { useLocalSearchParams } from "expo-router";
+import { ThemedText, Badge, Button, AppIcon, ErrorState, Input, ListRow, IconTile } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import { fetchOdontogram, updateOdontogram, fetchOdontogramHistory } from "@/features/records/records-api";
 import { toLabel } from "@/lib/text";
@@ -32,7 +32,6 @@ interface OdontogramHistoryEntry {
 }
 
 export default function OdontogramEditorScreen() {
-  const router = useRouter();
   const params = useLocalSearchParams<{
     patientId: string;
     appointmentId?: string;
@@ -169,77 +168,103 @@ export default function OdontogramEditorScreen() {
     }
   }
 
+  const chartReady = !!patientId && !loading && !loadFailed;
+
+  const renderTooth = (num: number) => {
+    const state = teethState[num];
+    const isSelected = selectedTooth === num;
+    return (
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel={`${toothLabel(num)}${state?.condition ? `, ${state.condition}` : ""}`} accessibilityState={{ selected: isSelected }}
+        key={num}
+        style={[
+          styles.toothButton,
+          state?.condition === "decay" && styles.toothDecay,
+          state?.condition === "filled" && styles.toothFilled,
+          state?.condition === "missing" && styles.toothMissing,
+          isSelected && styles.toothSelected,
+        ]}
+        onPress={() => handleSelectTooth(num)}
+      >
+        <ThemedText variant="caption" style={[styles.toothNumText, isSelected && styles.toothNumTextSelected]}>
+          {fdiText(num)}
+        </ThemedText>
+      </TouchableOpacity>
+    );
+  };
+
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={styles.content}>
-        {/* Navigation */}
-        <View style={styles.navRow}>
-          <IconButton icon="arrowLeft" label="Back to patient file" variant="soft" onPress={() => router.back()} />
-          <Button
-            title={showHistory ? "View chart" : "View history"}
-            variant="ghost"
-            size="sm"
-            onPress={() => setShowHistory(!showHistory)}
-          />
-        </View>
-
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        {/* The stack header draws the round back button; the screen owns its large title. */}
         <View style={styles.headerBlock}>
-          <ThemedText variant="title" style={styles.title}>
+          <ThemedText variant="largeTitle" accessibilityRole="header" style={styles.title}>
             Odontogram editor
           </ThemedText>
           {params.patientName ? (
-            <ThemedText variant="caption" style={styles.subtitle}>
+            <ThemedText variant="body" style={styles.lede}>
               Patient: {params.patientName}
             </ThemedText>
           ) : null}
+          <View style={styles.toggleRow}>
+            <Button
+              title={showHistory ? "View chart" : "View history"}
+              variant="secondary"
+              size="sm"
+              onPress={() => setShowHistory(!showHistory)}
+            />
+          </View>
         </View>
 
         {successMessage ? (
-          <Card elevation="flat" style={styles.successBanner}>
+          <View style={styles.successBanner}>
             <AppIcon name="checkCircle" size={18} color={colors.success} />
-            <ThemedText variant="body" style={styles.successText}>
+            <ThemedText variant="footnote" style={styles.successText}>
               {successMessage}
             </ThemedText>
-          </Card>
+          </View>
         ) : null}
 
         {error ? (
-          <Card elevation="flat" style={styles.errorBanner}>
-            <ThemedText variant="caption" style={styles.errorText}>
+          <View style={styles.errorBanner}>
+            <ThemedText variant="footnote" style={styles.errorText}>
               {error}
             </ThemedText>
-          </Card>
+          </View>
         ) : null}
 
         {!patientId ? (
           <ErrorState illustration="notFound" message="Open the dental chart from a patient's appointment. There is no patient selected." />
         ) : loading ? (
-          <Card elevation="flat" style={styles.loadingCard}>
+          <View style={styles.loadingRow}>
             <ActivityIndicator color={colors.ink} size="small" />
             <ThemedText variant="body" style={styles.loadingText}>
               Loading dental chart…
             </ThemedText>
-          </Card>
+          </View>
         ) : loadFailed ? (
           <ErrorState message="We couldn't load this patient's chart, so it can't be edited safely. Check the connection and try again." onRetry={() => setReloadKey((k) => k + 1)} />
         ) : showHistory ? (
-          /* History View (PT-3 audit) */
-          <Card style={styles.card}>
-            <ThemedText variant="headline" style={styles.sectionHeading}>
+          /* History View (PT-3 audit): flat rows, newest as the API returns them */
+          <View style={styles.section}>
+            <ThemedText accessibilityRole="header" style={styles.sectionTitle}>
               Append-Only Tooth History ({history.length} Entries)
             </ThemedText>
             {history.length === 0 ? (
-              <ThemedText variant="caption" style={styles.emptyNote}>
+              <ThemedText variant="footnote" style={styles.emptyNote}>
                 No previous changes logged for this patient.
               </ThemedText>
             ) : (
-              <View style={styles.historyList}>
+              <View>
                 {history.map((h, idx) => (
-                  <View key={h.id || idx} style={styles.historyItem}>
-                    <View style={styles.historyHeader}>
-                      <ThemedText variant="headline" style={styles.historyTooth}>
-                        {toothLabel(h.toothNumber)} ({h.arch} - {h.quadrant})
-                      </ThemedText>
+                  <ListRow
+                    key={h.id || idx}
+                    inset="flush"
+                    left={<IconTile icon="history" />}
+                    title={`${toothLabel(h.toothNumber)} (${h.arch} - ${h.quadrant})`}
+                    subtitle={[h.notes ? `Notes: ${h.notes}` : null, ukDateTimeLabel(new Date(h.createdAt))]
+                      .filter(Boolean)
+                      .join("\n")}
+                    right={
                       <Badge
                         label={toLabel(h.condition)}
                         variant={
@@ -250,83 +275,44 @@ export default function OdontogramEditorScreen() {
                             : "default"
                         }
                       />
-                    </View>
-                    {h.notes ? (
-                      <ThemedText variant="caption" style={styles.historyNotes}>
-                        Notes: {h.notes}
-                      </ThemedText>
-                    ) : null}
-                    <ThemedText variant="caption" style={styles.historyTime}>
-                      {ukDateTimeLabel(new Date(h.createdAt))}
-                    </ThemedText>
-                  </View>
+                    }
+                  />
                 ))}
               </View>
             )}
-          </Card>
+          </View>
         ) : (
           <>
             {/* Tooth Grid */}
-            <Card style={styles.chartCard}>
-              <ThemedText variant="caption" style={styles.archLabel}>
+            <View style={styles.section}>
+              <ThemedText variant="overline" style={styles.archLabel}>
                 Upper (18–11, 21–28)
               </ThemedText>
-              <View style={styles.teethRow}>
-                {UPPER_CHART_ROW.map((num) => {
-                  const state = teethState[num];
-                  const isSelected = selectedTooth === num;
-                  return (
-                    <TouchableOpacity accessibilityRole="button" accessibilityLabel={`${toothLabel(num)}${state?.condition ? `, ${state.condition}` : ""}`} accessibilityState={{ selected: isSelected }}
-                      key={num}
-                      style={[
-                        styles.toothButton,
-                        isSelected && styles.toothSelected,
-                        state?.condition === "decay" && styles.toothDecay,
-                        state?.condition === "filled" && styles.toothFilled,
-                        state?.condition === "missing" && styles.toothMissing,
-                      ]}
-                      onPress={() => handleSelectTooth(num)}
-                    >
-                      <ThemedText variant="caption" style={styles.toothNumText}>
-                        {fdiText(num)}
-                      </ThemedText>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
+              <View style={styles.teethRow}>{UPPER_CHART_ROW.map(renderTooth)}</View>
 
-              <ThemedText variant="caption" style={[styles.archLabel, { marginTop: spacing.md }]}>
+              <ThemedText variant="overline" style={[styles.archLabel, styles.archGap]}>
                 Lower (48–41, 31–38)
               </ThemedText>
-              <View style={styles.teethRow}>
-                {LOWER_CHART_ROW.map((num) => {
-                  const state = teethState[num];
-                  const isSelected = selectedTooth === num;
-                  return (
-                    <TouchableOpacity accessibilityRole="button" accessibilityLabel={`${toothLabel(num)}${state?.condition ? `, ${state.condition}` : ""}`} accessibilityState={{ selected: isSelected }}
-                      key={num}
-                      style={[
-                        styles.toothButton,
-                        isSelected && styles.toothSelected,
-                        state?.condition === "decay" && styles.toothDecay,
-                        state?.condition === "filled" && styles.toothFilled,
-                        state?.condition === "missing" && styles.toothMissing,
-                      ]}
-                      onPress={() => handleSelectTooth(num)}
-                    >
-                      <ThemedText variant="caption" style={styles.toothNumText}>
-                        {fdiText(num)}
-                      </ThemedText>
-                    </TouchableOpacity>
-                  );
-                })}
+              <View style={styles.teethRow}>{LOWER_CHART_ROW.map(renderTooth)}</View>
+
+              {/* Legend: what the tooth colours mean */}
+              <View style={styles.legendRow}>
+                <View style={[styles.legendPill, styles.toothDecay]}>
+                  <ThemedText variant="micro" style={styles.legendText}>{toLabel("decay")}</ThemedText>
+                </View>
+                <View style={[styles.legendPill, styles.toothFilled]}>
+                  <ThemedText variant="micro" style={styles.legendText}>{toLabel("filled")}</ThemedText>
+                </View>
+                <View style={[styles.legendPill, styles.legendMissing]}>
+                  <ThemedText variant="micro" style={styles.legendText}>{toLabel("missing")}</ThemedText>
+                </View>
               </View>
-            </Card>
+            </View>
 
             {/* Tooth Inspector & Editor */}
-            <Card style={styles.card}>
+            <View style={styles.section}>
               <View style={styles.inspectorHeader}>
-                <ThemedText variant="headline" style={styles.sectionHeading}>
+                <ThemedText accessibilityRole="header" style={styles.sectionTitle}>
                   {toothLabel(selectedTooth)} details
                 </ThemedText>
                 <Badge
@@ -341,7 +327,7 @@ export default function OdontogramEditorScreen() {
                 />
               </View>
 
-              <ThemedText variant="caption" style={styles.label}>
+              <ThemedText variant="overline" style={styles.label}>
                 Condition
               </ThemedText>
               <View style={styles.conditionRow}>
@@ -355,7 +341,7 @@ export default function OdontogramEditorScreen() {
                       onPress={() => handleConditionChange(cond)}
                     >
                       <ThemedText
-                        variant="caption"
+                        variant="footnote"
                         style={[styles.condChipText, isActive && styles.condChipTextActive]}
                       >
                         {toLabel(cond)}
@@ -365,61 +351,54 @@ export default function OdontogramEditorScreen() {
                 })}
               </View>
 
-              <ThemedText variant="caption" style={[styles.label, { marginTop: spacing.sm }]}>
-                Clinical notes
-              </ThemedText>
-              <TextInput
-                style={styles.textInput}
+              <Input
+                label="Clinical notes"
                 placeholder="e.g. Incipient caries, mesial cavity, crown margin sound..."
-                placeholderTextColor={colors.tertiaryLabel}
                 value={toothNote}
                 onChangeText={setToothNote}
                 onBlur={handleSaveNote}
                 multiline
+                containerStyle={styles.notesField}
               />
-
-              <View style={styles.saveChartRow}>
-                <Button
-                  title={saving ? "Saving chart…" : "Save dental chart"}
-                  size="md"
-                  variant="primary"
-                  disabled={saving}
-                  onPress={handleSaveChart}
-                />
-              </View>
-            </Card>
+            </View>
           </>
         )}
       </ScrollView>
+
+      {chartReady && !showHistory ? (
+        <View style={styles.footer}>
+          <Button
+            title={saving ? "Saving chart…" : "Save dental chart"}
+            size="lg"
+            variant="primary"
+            disabled={saving}
+            onPress={handleSaveChart}
+          />
+        </View>
+      ) : null}
     </View>
   );
 }
 
+const TOOTH_SIZE = 38;
+
 const styles = StyleSheet.create({
+  archGap: {
+    marginTop: spacing.sm,
+  },
   archLabel: {
     color: colors.secondaryLabel,
-    fontWeight: "700",
   },
-  card: {
-    backgroundColor: colors.systemBackground,
-    gap: spacing.sm,
-    padding: spacing.md,
-  },
-  chartCard: {
-    backgroundColor: colors.systemBackground,
-    gap: spacing.xs,
-    padding: spacing.md,
-  },
-  // Outlined white pill so it shows on the grey card; accent when chosen.
+  // Outlined white pill on the canvas; bright green when chosen (Wise selected control).
   condChip: {
     alignItems: "center",
     backgroundColor: colors.background,
-    borderColor: colors.inputUnderline,
+    borderColor: colors.separator,
     borderRadius: radius.full,
     borderWidth: 1,
     justifyContent: "center",
-    minHeight: 36,
-    paddingHorizontal: spacing.sm,
+    minHeight: 40,
+    paddingHorizontal: spacing.md,
   },
   condChipActive: {
     backgroundColor: colors.accent,
@@ -427,6 +406,7 @@ const styles = StyleSheet.create({
   },
   condChipText: {
     color: colors.label,
+    fontWeight: "600",
   },
   condChipTextActive: {
     color: colors.onAccent,
@@ -442,123 +422,128 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    gap: spacing.md,
+    gap: spacing.lg,
     paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.md,
+    paddingTop: spacing.xs,
     paddingBottom: spacing.xxl,
   },
   emptyNote: {
     color: colors.secondaryLabel,
-    fontStyle: "italic",
   },
   errorBanner: {
     backgroundColor: colors.dangerSubtle,
-    padding: spacing.sm,
+    borderRadius: radius.lg,
+    padding: spacing.md,
   },
   errorText: {
     color: colors.danger,
   },
+  footer: {
+    backgroundColor: colors.background,
+    paddingHorizontal: spacing.gutter,
+    paddingVertical: spacing.sm,
+  },
   headerBlock: {
-    gap: 2,
-  },
-  historyHeader: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  historyItem: {
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.sm,
-    gap: 4,
-    padding: spacing.sm,
-  },
-  historyList: {
     gap: spacing.xs,
-  },
-  historyNotes: {
-    color: colors.label,
-  },
-  historyTime: {
-    color: colors.secondaryLabel,
-    fontSize: 11,
-  },
-  historyTooth: {
-    color: colors.ink,
   },
   inspectorHeader: {
     alignItems: "center",
     flexDirection: "row",
+    gap: spacing.sm,
     justifyContent: "space-between",
   },
   label: {
     color: colors.secondaryLabel,
-    fontWeight: "700",
+    marginTop: spacing.xs,
   },
-  loadingCard: {
+  lede: {
+    color: colors.secondaryLabel,
+    fontSize: 16,
+    lineHeight: 24,
+  },
+  legendMissing: {
+    backgroundColor: colors.background,
+    borderColor: colors.inputUnderline,
+    borderStyle: "dashed",
+    borderWidth: 1,
+  },
+  legendPill: {
+    borderRadius: radius.full,
+    borderWidth: 1,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xxs,
+  },
+  legendRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: spacing.xs,
+    marginTop: spacing.sm,
+  },
+  legendText: {
+    color: colors.label,
+  },
+  loadingRow: {
     alignItems: "center",
-    backgroundColor: colors.systemBackground,
     flexDirection: "row",
     gap: spacing.sm,
     justifyContent: "center",
-    padding: spacing.xl,
+    paddingVertical: spacing.xl,
   },
   loadingText: {
     color: colors.secondaryLabel,
   },
-  navRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  saveChartRow: {
+  notesField: {
     marginTop: spacing.sm,
   },
-  sectionHeading: {
-    color: colors.label,
+  section: {
+    gap: spacing.xs,
   },
-  subtitle: {
-    color: colors.secondaryLabel,
+  sectionTitle: {
+    color: colors.label,
+    flexShrink: 1,
+    fontSize: 22,
+    fontWeight: "600",
+    letterSpacing: -0.3,
+    lineHeight: 28,
   },
   successBanner: {
     alignItems: "center",
+    backgroundColor: colors.successSubtle,
+    borderRadius: radius.lg,
     flexDirection: "row",
     gap: spacing.xs,
-    backgroundColor: colors.inkSubtle,
-    padding: spacing.sm,
+    padding: spacing.md,
   },
   successText: {
-    color: colors.ink,
+    color: colors.success,
+    flex: 1,
     fontWeight: "600",
   },
   teethRow: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 4,
+    gap: spacing.xxs,
     justifyContent: "center",
-    marginTop: 4,
-  },
-  textInput: {
-    backgroundColor: colors.tertiaryBackground,
-    borderRadius: radius.sm,
-    color: colors.label,
-    minHeight: 64,
-    padding: spacing.sm,
-    textAlignVertical: "top",
-    borderColor: colors.inputUnderline,
-    borderWidth: 1,
   },
   title: {
     color: colors.label,
     fontSize: 32,
+    letterSpacing: -0.8,
     lineHeight: 38,
+  },
+  toggleRow: {
+    alignItems: "flex-start",
+    marginTop: spacing.xxs,
   },
   toothButton: {
     alignItems: "center",
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.sm,
-    height: 36,
+    backgroundColor: colors.background,
+    borderColor: colors.separator,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    height: TOOTH_SIZE,
     justifyContent: "center",
-    width: 36,
+    width: TOOTH_SIZE,
   },
   toothDecay: {
     backgroundColor: colors.dangerSubtle,
@@ -569,15 +554,22 @@ const styles = StyleSheet.create({
     borderColor: colors.info,
   },
   toothMissing: {
-    backgroundColor: colors.inkSubtle,
-    opacity: 0.4,
+    borderColor: colors.inputUnderline,
+    borderStyle: "dashed",
+    opacity: 0.5,
   },
   toothNumText: {
-    color: colors.ink,
+    color: colors.label,
     fontWeight: "600",
   },
+  toothNumTextSelected: {
+    color: colors.onInk,
+  },
+  // Chosen tooth: forest ink fill, white number (Wise chip selection).
   toothSelected: {
+    backgroundColor: colors.ink,
     borderColor: colors.ink,
-    borderWidth: 2,
+    borderStyle: "solid",
+    opacity: 1,
   },
 });

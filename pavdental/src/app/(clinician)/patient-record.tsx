@@ -3,9 +3,10 @@ import { useState, useCallback, useRef } from "react";
 import { View, StyleSheet, ScrollView, ActivityIndicator } from "react-native";
 import { Alert } from "react-native";
 import { useLocalSearchParams, useRouter, useFocusEffect } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQueryClient } from "@tanstack/react-query";
 import { visitOutcomeCopy, recordVisitOutcome, failedPartsMessage, type VisitOutcome } from "@/features/clinician/visit-outcome";
-import { ThemedText, Card, Badge, Button, EmptyState, IconButton, AppIcon, ListRow, IconTile } from "@/components";
+import { ThemedText, Badge, Button, EmptyState, AppIcon, ListRow, IconTile } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import {
   fetchPatientProfile,
@@ -28,6 +29,7 @@ interface AppointmentNote {
 
 export default function ClinicianPatientRecordScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{
     appointmentId?: string;
     patientId?: string;
@@ -128,12 +130,23 @@ export default function ClinicianPatientRecordScreen() {
     ]);
   }
 
+  const showOutcomeActions = !loading && !error && Boolean(appointmentId) && !outcome;
+  const openEditor = (pathname: string) =>
+    router.push({ pathname, params: { patientId, appointmentId, patientName } } as never);
+
   return (
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
-        {/* Navigation & Header */}
-        <View style={styles.navRow}>
-          <IconButton icon="arrowLeft" label="Back to daily schedule" variant="soft" onPress={() => router.back()} />
+        {/* Header: the stack draws the round back button above this title. */}
+        <View style={styles.titleBlock}>
+          <ThemedText variant="largeTitle" accessibilityRole="header" style={styles.title}>
+            {patientName}
+          </ThemedText>
+          {params.chiefComplaint ? (
+            <ThemedText variant="body" style={styles.lede}>
+              Reason for visit: {params.chiefComplaint}
+            </ThemedText>
+          ) : null}
           {params.channel ? (
             <Badge
               label={toLabel(params.channel)}
@@ -142,56 +155,46 @@ export default function ClinicianPatientRecordScreen() {
           ) : null}
         </View>
 
-        <View style={styles.titleBlock}>
-          <ThemedText variant="title" style={styles.title}>
-            {patientName}
-          </ThemedText>
-          {params.chiefComplaint ? (
-            <ThemedText variant="caption" style={styles.subtitle}>
-              Reason for visit: {params.chiefComplaint}
-            </ThemedText>
-          ) : null}
-        </View>
-
         {statusMessage ? (
-          <Card elevation="flat" style={styles.statusBanner}>
-            <AppIcon name="checkCircle" size={18} color={colors.success} />
+          <View style={styles.panelRow}>
+            <AppIcon name="checkCircle" size={20} color={colors.success} />
             <ThemedText variant="body" style={styles.statusText}>
               {statusMessage}
             </ThemedText>
-          </Card>
+          </View>
         ) : null}
 
         {loading ? (
-          <Card elevation="flat" style={styles.loadingCard}>
+          <View style={styles.loadingRow}>
             <ActivityIndicator color={colors.ink} size="small" />
             <ThemedText variant="body" style={styles.loadingText}>
               Loading patient clinical file…
             </ThemedText>
-          </Card>
+          </View>
         ) : error ? (
-          <Card elevation="flat" style={styles.errorCard}>
+          <View style={styles.panel}>
             <ThemedText variant="headline" style={styles.errorTitle}>
               Record load error
             </ThemedText>
-            <ThemedText variant="caption" style={styles.errorBody}>
+            <ThemedText variant="footnote" style={styles.errorBody}>
               {error}
             </ThemedText>
             <Button title="Retry" size="sm" variant="secondary" onPress={loadRecord} />
-          </Card>
+          </View>
         ) : (
           <>
             {failedPartsMessage(failed) ? (
-              <Card elevation="flat" style={styles.errorCard}>
-                <ThemedText variant="caption" style={styles.errorBody}>
+              <View style={styles.panel}>
+                <ThemedText variant="footnote" style={styles.errorBody}>
                   {failedPartsMessage(failed)}
                 </ThemedText>
                 <Button title="Try again" size="sm" variant="secondary" onPress={loadRecord} />
-              </Card>
+              </View>
             ) : null}
+
             {/* Quick Actions */}
-            <Card style={styles.actionCard}>
-              <ThemedText variant="headline" style={styles.sectionHeading}>
+            <View style={styles.section}>
+              <ThemedText variant="title" accessibilityRole="header" style={styles.sectionHeading}>
                 Consultation actions
               </ThemedText>
               <View>
@@ -200,98 +203,62 @@ export default function ClinicianPatientRecordScreen() {
                   title="Edit odontogram"
                   left={<IconTile icon="tooth" />}
                   chevron
-                  onPress={() =>
-                    router.push({
-                      pathname: "/(clinician)/odontogram-editor",
-                      params: { patientId, appointmentId, patientName },
-                    } as never)
-                  }
+                  onPress={() => openEditor("/(clinician)/odontogram-editor")}
                 />
                 <ListRow
                   inset="flush"
                   title="Build treatment plan"
                   left={<IconTile icon="clipboard" />}
                   chevron
-                  onPress={() =>
-                    router.push({
-                      pathname: "/(clinician)/treatment-plan-builder",
-                      params: { patientId, appointmentId, patientName },
-                    } as never)
-                  }
+                  onPress={() => openEditor("/(clinician)/treatment-plan-builder")}
                 />
                 <ListRow
                   inset="flush"
                   title="Examination notes"
                   left={<IconTile icon="notes" />}
                   chevron
-                  onPress={() =>
-                    router.push({
-                      pathname: "/(clinician)/appointment-notes",
-                      params: { patientId, appointmentId, patientName },
-                    } as never)
-                  }
+                  onPress={() => openEditor("/(clinician)/appointment-notes")}
                 />
               </View>
-              {appointmentId && !outcome ? (
-                <View style={styles.statusActionRow}>
-                  <Button
-                    title="Mark completed"
-                    size="sm"
-                    variant="primary"
-                    disabled={actionInProgress}
-                    onPress={() => confirmOutcome("complete")}
-                  />
-                  <Button
-                    title="Mark no-show"
-                    size="sm"
-                    variant="destructive"
-                    disabled={actionInProgress}
-                    onPress={() => confirmOutcome("no_show")}
-                  />
-                </View>
-              ) : null}
-            </Card>
+            </View>
 
             {/* Examination Notes Summary */}
-            <Card style={styles.card}>
-              <View style={styles.cardHeader}>
-                <ThemedText variant="headline" style={styles.sectionHeading}>
+            <View style={styles.section}>
+              <View style={styles.sectionHeader}>
+                <ThemedText variant="title" accessibilityRole="header" style={styles.sectionHeading}>
                   Clinical examination notes
                 </ThemedText>
                 <Button
                   title="Edit notes"
                   size="sm"
                   variant="ghost"
-                  onPress={() =>
-                    router.push({
-                      pathname: "/(clinician)/appointment-notes",
-                      params: { patientId, appointmentId, patientName },
-                    } as never)
-                  }
+                  onPress={() => openEditor("/(clinician)/appointment-notes")}
                 />
               </View>
               {failed.includes("examination notes") ? (
-                <ThemedText variant="caption" style={styles.emptyNote}>
+                <ThemedText variant="footnote" style={styles.emptyNote}>
                   Notes could not be loaded.
                 </ThemedText>
               ) : notes ? (
-                <View style={styles.notesBlock}>
+                <View>
                   {notes.diagnosis ? (
-                    <View style={styles.diagRow}>
-                      <ThemedText variant="caption" style={styles.metaLabel}>
+                    <View style={[styles.detailBlock, styles.detailDivider]}>
+                      <ThemedText variant="footnote" style={styles.metaLabel}>
                         Diagnosis
                       </ThemedText>
-                      <ThemedText variant="body" style={styles.diagVal}>
+                      <ThemedText variant="headline" style={styles.notesContent}>
                         {notes.diagnosis}
                       </ThemedText>
                     </View>
                   ) : null}
-                  <ThemedText variant="body" style={styles.notesContent}>
-                    {notes.notes}
-                  </ThemedText>
+                  <View style={[styles.detailBlock, notes.treatmentPlan ? styles.detailDivider : null]}>
+                    <ThemedText variant="body" style={styles.notesContent}>
+                      {notes.notes}
+                    </ThemedText>
+                  </View>
                   {notes.treatmentPlan ? (
-                    <View style={styles.diagRow}>
-                      <ThemedText variant="caption" style={styles.metaLabel}>
+                    <View style={styles.detailBlock}>
+                      <ThemedText variant="footnote" style={styles.metaLabel}>
                         PLAN:
                       </ThemedText>
                       <ThemedText variant="body" style={styles.notesContent}>
@@ -308,39 +275,34 @@ export default function ClinicianPatientRecordScreen() {
                   icon="notes"
                 />
               )}
-            </Card>
+            </View>
 
             {/* Odontogram Overview */}
-            <Card style={styles.card}>
-              <View style={styles.cardHeader}>
-                <ThemedText variant="headline" style={styles.sectionHeading}>
+            <View style={styles.section}>
+              <View style={styles.sectionHeader}>
+                <ThemedText variant="title" accessibilityRole="header" style={styles.sectionHeading}>
                   Dental chart (odontogram)
                 </ThemedText>
                 <Button
                   title="Update chart"
                   size="sm"
                   variant="ghost"
-                  onPress={() =>
-                    router.push({
-                      pathname: "/(clinician)/odontogram-editor",
-                      params: { patientId, appointmentId, patientName },
-                    } as never)
-                  }
+                  onPress={() => openEditor("/(clinician)/odontogram-editor")}
                 />
               </View>
               {failed.includes("dental chart") ? (
-                <ThemedText variant="caption" style={styles.emptyNote}>
+                <ThemedText variant="footnote" style={styles.emptyNote}>
                   The chart could not be loaded.
                 </ThemedText>
               ) : teeth.length === 0 ? (
-                <ThemedText variant="caption" style={styles.emptyNote}>
+                <ThemedText variant="footnote" style={styles.emptyNote}>
                   All 32 teeth currently charted healthy or unrecorded. Tap 'Update Chart' to mark conditions.
                 </ThemedText>
               ) : (
                 <View style={styles.teethSummaryList}>
                   {teeth.map((t) => (
                     <View key={t.id || t.toothNumber} style={styles.toothChip}>
-                      <ThemedText variant="headline" style={styles.toothNum}>
+                      <ThemedText variant="footnote" style={styles.toothNum}>
                         {fdiText(t.toothNumber)}
                       </ThemedText>
                       <Badge
@@ -359,184 +321,168 @@ export default function ClinicianPatientRecordScreen() {
                   ))}
                 </View>
               )}
-            </Card>
+            </View>
 
             {/* Treatment Plans */}
-            <Card style={styles.card}>
-              <View style={styles.cardHeader}>
-                <ThemedText variant="headline" style={styles.sectionHeading}>
+            <View style={styles.section}>
+              <View style={styles.sectionHeader}>
+                <ThemedText variant="title" accessibilityRole="header" style={styles.sectionHeading}>
                   Treatment Plans ({plans.length})
                 </ThemedText>
                 <Button
                   title="New plan"
                   size="sm"
                   variant="ghost"
-                  onPress={() =>
-                    router.push({
-                      pathname: "/(clinician)/treatment-plan-builder",
-                      params: { patientId, appointmentId, patientName },
-                    } as never)
-                  }
+                  onPress={() => openEditor("/(clinician)/treatment-plan-builder")}
                 />
               </View>
               {failed.includes("treatment plans") ? (
-                <ThemedText variant="caption" style={styles.emptyNote}>
+                <ThemedText variant="footnote" style={styles.emptyNote}>
                   Plans could not be loaded.
                 </ThemedText>
               ) : plans.length === 0 ? (
-                <ThemedText variant="caption" style={styles.emptyNote}>
+                <ThemedText variant="footnote" style={styles.emptyNote}>
                   No treatment plans created for this patient yet.
                 </ThemedText>
               ) : (
-                <View style={styles.planList}>
+                <View>
                   {plans.map((p) => (
-                    <View key={p.id} style={styles.planItem}>
-                      <View style={styles.planHeader}>
-                        <ThemedText variant="headline" style={styles.planTitle}>
-                          {p.title}
-                        </ThemedText>
+                    <ListRow
+                      key={p.id}
+                      inset="flush"
+                      title={p.title}
+                      subtitle={`Total: ${formatGbp(p.totalCostPence)} · ${p.items?.length || 0} item(s)`}
+                      left={<IconTile icon="clipboard" />}
+                      right={
                         <Badge
                           label={toLabel(p.status)}
                           variant={p.status === "accepted" ? "success" : "default"}
                         />
-                      </View>
-                      <ThemedText variant="caption" style={styles.planCost}>
-                        Total: {formatGbp(p.totalCostPence)} · {p.items?.length || 0} item(s)
-                      </ThemedText>
-                    </View>
+                      }
+                    />
                   ))}
                 </View>
               )}
-            </Card>
+            </View>
           </>
         )}
       </ScrollView>
+
+      {/* One primary action at the foot of the screen, the no-show as a quieter pill below it. */}
+      {showOutcomeActions ? (
+        <View style={[styles.footer, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
+          <Button
+            title="Mark completed"
+            size="lg"
+            variant="primary"
+            disabled={actionInProgress}
+            onPress={() => confirmOutcome("complete")}
+          />
+          <Button
+            title="Mark no-show"
+            size="lg"
+            variant="destructive"
+            disabled={actionInProgress}
+            onPress={() => confirmOutcome("no_show")}
+          />
+        </View>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  actionCard: {
-    backgroundColor: colors.systemBackground,
-    gap: spacing.sm,
-    padding: spacing.md,
-  },
-  card: {
-    backgroundColor: colors.systemBackground,
-    gap: spacing.sm,
-    padding: spacing.md,
-  },
-  cardHeader: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
   container: {
     backgroundColor: colors.background,
     flex: 1,
   },
   content: {
-    gap: spacing.md,
+    gap: spacing.lg,
     paddingHorizontal: spacing.gutter,
     paddingVertical: spacing.md,
     paddingBottom: spacing.xxl,
   },
-  diagRow: {
-    gap: 2,
+  detailBlock: {
+    gap: spacing.xxs,
+    paddingVertical: spacing.sm,
   },
-  diagVal: {
-    color: colors.ink,
-    fontWeight: "600",
+  detailDivider: {
+    borderBottomColor: colors.separator,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   emptyNote: {
     color: colors.secondaryLabel,
-    fontStyle: "italic",
   },
   errorBody: {
     color: colors.secondaryLabel,
-  },
-  errorCard: {
-    alignItems: "center",
-    backgroundColor: colors.systemBackground,
-    gap: spacing.xs,
-    padding: spacing.lg,
+    textAlign: "center",
   },
   errorTitle: {
     color: colors.danger,
   },
-  loadingCard: {
+  footer: {
+    backgroundColor: colors.background,
+    borderTopColor: colors.separator,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    gap: spacing.xs,
+    paddingHorizontal: spacing.gutter,
+    paddingTop: spacing.sm,
+  },
+  lede: {
+    color: colors.secondaryLabel,
+    lineHeight: 24,
+  },
+  loadingRow: {
     alignItems: "center",
-    backgroundColor: colors.systemBackground,
     flexDirection: "row",
     gap: spacing.sm,
     justifyContent: "center",
-    padding: spacing.xl,
+    paddingVertical: spacing.xl,
   },
   loadingText: {
     color: colors.secondaryLabel,
   },
   metaLabel: {
     color: colors.secondaryLabel,
-    fontWeight: "700",
-  },
-  navRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  notesBlock: {
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.sm,
-    gap: spacing.xs,
-    padding: spacing.sm,
   },
   notesContent: {
     color: colors.label,
   },
-  planCost: {
-    color: colors.secondaryLabel,
-  },
-  planHeader: {
+  // A single grey panel for one notice (load failure).
+  panel: {
     alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  planItem: {
     backgroundColor: colors.systemBackground,
-    borderRadius: radius.sm,
-    gap: 4,
-    padding: spacing.sm,
+    borderCurve: "continuous",
+    borderRadius: radius.xl,
+    gap: spacing.xs,
+    padding: spacing.lg,
   },
-  planList: {
+  panelRow: {
+    alignItems: "center",
+    backgroundColor: colors.systemBackground,
+    borderCurve: "continuous",
+    borderRadius: radius.lg,
+    flexDirection: "row",
+    gap: spacing.sm,
+    padding: spacing.md,
+  },
+  section: {
     gap: spacing.xs,
   },
-  planTitle: {
-    color: colors.label,
+  sectionHeader: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.xs,
+    justifyContent: "space-between",
   },
   sectionHeading: {
     color: colors.label,
-  },
-  statusActionRow: {
-    borderTopColor: colors.separator,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    flexDirection: "row",
-    gap: spacing.sm,
-    marginTop: spacing.xs,
-    paddingTop: spacing.xs,
-  },
-  statusBanner: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.xs,
-    backgroundColor: colors.inkSubtle,
-    padding: spacing.sm,
+    flexShrink: 1,
   },
   statusText: {
-    color: colors.ink,
+    color: colors.label,
+    flex: 1,
     fontWeight: "600",
-  },
-  subtitle: {
-    color: colors.secondaryLabel,
   },
   teethSummaryList: {
     flexDirection: "row",
@@ -549,19 +495,23 @@ const styles = StyleSheet.create({
     lineHeight: 38,
   },
   titleBlock: {
-    gap: 2,
+    gap: spacing.xs,
   },
+  // Outlined chip, no fill: the badge carries the colour.
   toothChip: {
     alignItems: "center",
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.sm,
+    borderColor: colors.separator,
+    borderCurve: "continuous",
+    borderRadius: radius.full,
+    borderWidth: 1,
     flexDirection: "row",
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    gap: spacing.xxs,
+    paddingLeft: spacing.sm,
+    paddingRight: spacing.xxs,
+    paddingVertical: spacing.xxs,
   },
   toothNum: {
-    color: colors.ink,
-    fontSize: 13,
+    color: colors.label,
+    fontWeight: "600",
   },
 });

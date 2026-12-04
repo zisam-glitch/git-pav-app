@@ -1,8 +1,8 @@
 import { formatGbp } from "@/lib/money";
 import { useState } from "react";
-import { View, StyleSheet, ScrollView, TextInput } from "react-native";
+import { View, StyleSheet, ScrollView } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ThemedText, Card, Button, EmptyState, IconButton, AppIcon } from "@/components";
+import { ThemedText, Button, EmptyState, Input, ListRow, IconTile } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import { toothLabel, fdiToUniversal } from "@/features/records/tooth-number";
 import { createTreatmentPlan } from "@/features/records/records-api";
@@ -103,139 +103,125 @@ export default function TreatmentPlanBuilderScreen() {
 
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={styles.content}>
-        {/* Navigation */}
-        <View style={styles.navRow}>
-          <IconButton icon="arrowLeft" label="Back to patient file" variant="soft" onPress={() => router.back()} />
-        </View>
-
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        {/* The stack header draws the round back button; the screen owns its large title. */}
         <View style={styles.headerBlock}>
-          <ThemedText variant="title" style={styles.title}>
+          <ThemedText variant="largeTitle" accessibilityRole="header" style={styles.title}>
             Treatment plan builder
           </ThemedText>
           {params.patientName ? (
-            <ThemedText variant="caption" style={styles.subtitle}>
+            <ThemedText variant="body" style={styles.lede}>
               Patient: {params.patientName}
             </ThemedText>
           ) : null}
         </View>
 
         {success ? (
-          <Card style={styles.successCard}>
-            <ThemedText variant="headline" style={styles.successTitle}>
+          <View style={styles.successBlock}>
+            <IconTile icon="checkCircle" tone="ink" />
+            <ThemedText accessibilityRole="header" style={styles.sectionTitle}>
               Treatment plan created
             </ThemedText>
-            <ThemedText variant="body" style={styles.successBody}>
-              Plan "{title.trim() || "Treatment Plan"}" has been saved with {items.length} items totaling £
+            <ThemedText variant="body" style={styles.lede}>
+              Plan "{title.trim() || "Treatment Plan"}" has been saved with {items.length} items totaling{" "}
               {formatGbp(totalPence)}. The patient can review and sign it via the app.
             </ThemedText>
-            <Button
-              title="Return to patient file"
-              size="md"
-              variant="primary"
-              onPress={() => router.back()}
-            />
-          </Card>
+          </View>
         ) : (
           <>
             {error ? (
-              <Card elevation="flat" style={styles.errorBanner}>
-                <ThemedText variant="caption" style={styles.errorText}>
+              <View style={styles.errorBanner}>
+                <ThemedText variant="footnote" style={styles.errorText} accessibilityRole="alert">
                   {error}
                 </ThemedText>
-              </Card>
+              </View>
             ) : null}
 
             {/* Plan Title */}
-            <Card style={styles.card}>
-              <ThemedText variant="caption" style={styles.label}>
-                Plan title
-              </ThemedText>
-              <TextInput
-                style={styles.textInput}
-                value={title}
-                onChangeText={setTitle}
-                placeholder="e.g. Comprehensive Dental Treatment Plan"
-                placeholderTextColor={colors.tertiaryLabel}
-              />
-            </Card>
+            <Input
+              label="Plan title"
+              value={title}
+              onChangeText={setTitle}
+              placeholder="e.g. Comprehensive Dental Treatment Plan"
+            />
 
-            {/* Quick Add Procedures */}
-            <Card style={styles.card}>
-              <ThemedText variant="headline" style={styles.sectionHeading}>
+            {/* Quick Add Procedures: one flat row per practice service */}
+            <View style={styles.section}>
+              <ThemedText accessibilityRole="header" style={styles.sectionTitle}>
                 Add standard procedures
               </ThemedText>
-              <View style={styles.toothInputRow}>
-                <ThemedText variant="caption" style={styles.toothLabel}>
-                  Tooth, FDI (optional):
-                </ThemedText>
-                <TextInput
-                  style={styles.toothInput}
-                  placeholder="e.g. 36"
-                  placeholderTextColor={colors.tertiaryLabel}
-                  keyboardType="numeric"
-                  value={selectedTooth}
-                  onChangeText={setSelectedTooth}
-                />
-              </View>
+              <Input
+                label="Tooth, FDI (optional)"
+                placeholder="e.g. 36"
+                keyboardType="numeric"
+                value={selectedTooth}
+                onChangeText={setSelectedTooth}
+                containerStyle={styles.toothField}
+              />
 
-              <View style={styles.procGrid}>
-                {servicesLoading ? (
-                  <ThemedText variant="caption">Loading the practice's price list…</ThemedText>
-                ) : servicesError || !services?.length ? (
-                  <ThemedText variant="caption">
-                    The practice's price list couldn't be loaded. Add items below with their price.
-                  </ThemedText>
-                ) : (
-                  services.map((svc) => (
-                    <Button
-                      key={svc.id}
-                      icon={<AppIcon name="plus" size={16} color={colors.ink} />}
-                      title={`${svc.name} (${formatGbp(svc.pricePence).replace(/\.00$/, "")})`}
-                      size="sm"
-                      variant="secondary"
-                      onPress={() => addItem({ code: svc.id, description: svc.name, costPence: svc.pricePence })}
-                    />
-                  ))
-                )}
-              </View>
-            </Card>
+              {servicesLoading ? (
+                <ThemedText variant="footnote" style={styles.note}>
+                  Loading the practice's price list…
+                </ThemedText>
+              ) : servicesError || !services?.length ? (
+                <ThemedText variant="footnote" style={styles.note}>
+                  The practice's price list couldn't be loaded. Add items below with their price.
+                </ThemedText>
+              ) : (
+                <View>
+                  {services.map((svc) => {
+                    const price = formatGbp(svc.pricePence).replace(/\.00$/, "");
+                    return (
+                      <ListRow
+                        key={svc.id}
+                        inset="flush"
+                        title={svc.name}
+                        left={<IconTile icon="plus" />}
+                        right={
+                          <ThemedText variant="headline" style={styles.rowValue}>
+                            {price}
+                          </ThemedText>
+                        }
+                        accessibilityLabel={`${svc.name} (${price})`}
+                        onPress={() => addItem({ code: svc.id, description: svc.name, costPence: svc.pricePence })}
+                      />
+                    );
+                  })}
+                </View>
+              )}
+            </View>
 
             {/* Custom Item Form */}
-            <Card style={styles.card}>
-              <ThemedText variant="headline" style={styles.sectionHeading}>
+            <View style={styles.section}>
+              <ThemedText accessibilityRole="header" style={styles.sectionTitle}>
                 Add custom procedure
               </ThemedText>
-              <TextInput
-                style={styles.textInput}
+              <Input
                 placeholder="Description (e.g. Custom Night Guard)"
-                placeholderTextColor={colors.tertiaryLabel}
                 value={customDesc}
                 onChangeText={setCustomDesc}
               />
               <View style={styles.customRow}>
-                <TextInput
-                  style={[styles.textInput, { flex: 1 }]}
+                <Input
                   placeholder="Code (optional)"
-                  placeholderTextColor={colors.tertiaryLabel}
                   value={customCode}
                   onChangeText={setCustomCode}
+                  containerStyle={styles.customField}
                 />
-                <TextInput
-                  style={[styles.textInput, { flex: 1 }]}
+                <Input
                   placeholder="Cost (£)"
-                  placeholderTextColor={colors.tertiaryLabel}
                   keyboardType="decimal-pad"
                   value={customCostPounds}
                   onChangeText={setCustomCostPounds}
+                  containerStyle={styles.customField}
                 />
-                <Button title="Add" size="md" variant="primary" onPress={addCustomItem} />
               </View>
-            </Card>
+              <Button title="Add" size="lg" variant="secondary" onPress={addCustomItem} />
+            </View>
 
             {/* Plan Items & Total */}
-            <Card style={styles.card}>
-              <ThemedText variant="headline" style={styles.sectionHeading}>
+            <View style={styles.section}>
+              <ThemedText accessibilityRole="header" style={styles.sectionTitle}>
                 Plan Items ({items.length})
               </ThemedText>
 
@@ -247,176 +233,137 @@ export default function TreatmentPlanBuilderScreen() {
                   icon="notes"
                 />
               ) : (
-                <View style={styles.itemList}>
-                  {items.map((item, idx) => (
-                    <View key={idx} style={styles.itemRow}>
-                      <View style={styles.itemDetails}>
-                        <ThemedText variant="headline" style={styles.itemDesc}>
-                          {item.description}
-                        </ThemedText>
-                        <ThemedText variant="caption" style={styles.itemCode}>
-                          Code: {item.code} · {formatGbp(item.costPence)}
-                        </ThemedText>
-                      </View>
-                      <Button
-                        title="Remove"
-                        size="sm"
-                        variant="ghost"
-                        onPress={() => removeItem(idx)}
+                <>
+                  <View>
+                    {items.map((item, idx) => (
+                      <ListRow
+                        key={idx}
+                        inset="flush"
+                        title={item.description}
+                        subtitle={`Code: ${item.code} · ${formatGbp(item.costPence)}`}
+                        left={<IconTile icon="tooth" />}
+                        right={
+                          <Button title="Remove" size="sm" variant="ghost" onPress={() => removeItem(idx)} />
+                        }
                       />
-                    </View>
-                  ))}
+                    ))}
+                  </View>
 
-                  <View style={styles.totalRow}>
-                    <ThemedText variant="headline" style={styles.totalLabel}>
+                  {/* The one highlighted summary on the screen: the plan total */}
+                  <View style={styles.totalPanel}>
+                    <ThemedText variant="footnote" style={styles.totalLabel}>
                       Total estimated cost:
                     </ThemedText>
                     <ThemedText variant="title" style={styles.totalVal}>
                       {formatGbp(totalPence)}
                     </ThemedText>
                   </View>
-
-                  <Button
-                    title={saving ? "Saving plan…" : "Create & send plan"}
-                    size="md"
-                    variant="primary"
-                    disabled={saving}
-                    onPress={handleSavePlan}
-                  />
-                </View>
+                </>
               )}
-            </Card>
+            </View>
           </>
         )}
       </ScrollView>
+
+      {success ? (
+        <View style={styles.footer}>
+          <Button title="Return to patient file" size="lg" variant="primary" onPress={() => router.back()} />
+        </View>
+      ) : items.length > 0 ? (
+        <View style={styles.footer}>
+          <Button
+            title={saving ? "Saving plan…" : "Create & send plan"}
+            size="lg"
+            variant="primary"
+            disabled={saving}
+            onPress={handleSavePlan}
+          />
+        </View>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.systemBackground,
-    gap: spacing.sm,
-    padding: spacing.md,
-  },
   container: {
     backgroundColor: colors.background,
     flex: 1,
   },
   content: {
-    gap: spacing.md,
+    gap: spacing.lg,
     paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.md,
+    paddingTop: spacing.xs,
     paddingBottom: spacing.xxl,
+  },
+  customField: {
+    flex: 1,
   },
   customRow: {
     flexDirection: "row",
-    gap: spacing.xs,
+    gap: spacing.sm,
   },
   errorBanner: {
     backgroundColor: colors.dangerSubtle,
-    padding: spacing.sm,
+    borderRadius: radius.lg,
+    padding: spacing.md,
   },
   errorText: {
     color: colors.danger,
   },
+  footer: {
+    backgroundColor: colors.background,
+    paddingHorizontal: spacing.gutter,
+    paddingVertical: spacing.sm,
+  },
   headerBlock: {
-    gap: 2,
-  },
-  itemCode: {
-    color: colors.secondaryLabel,
-  },
-  itemDesc: {
-    color: colors.label,
-  },
-  itemDetails: {
-    flex: 1,
-    gap: 2,
-  },
-  itemList: {
-    gap: spacing.sm,
-  },
-  itemRow: {
-    alignItems: "center",
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.sm,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    padding: spacing.sm,
-  },
-  label: {
-    color: colors.secondaryLabel,
-    fontWeight: "700",
-  },
-  navRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  procGrid: {
     gap: spacing.xs,
   },
-  sectionHeading: {
-    color: colors.label,
+  lede: {
+    color: colors.secondaryLabel,
+    fontSize: 16,
+    lineHeight: 24,
   },
-  subtitle: {
+  note: {
     color: colors.secondaryLabel,
   },
-  successBody: {
+  rowValue: {
     color: colors.label,
   },
-  successCard: {
-    backgroundColor: colors.systemBackground,
+  section: {
     gap: spacing.sm,
-    padding: spacing.lg,
   },
-  successTitle: {
-    color: colors.ink,
-  },
-  textInput: {
-    backgroundColor: colors.tertiaryBackground,
-    borderRadius: radius.sm,
+  sectionTitle: {
     color: colors.label,
-    padding: spacing.sm,
-    borderColor: colors.inputUnderline,
-    borderWidth: 1,
+    fontSize: 22,
+    fontWeight: "600",
+    letterSpacing: -0.3,
+    lineHeight: 28,
+  },
+  successBlock: {
+    gap: spacing.sm,
+    paddingTop: spacing.md,
   },
   title: {
     color: colors.label,
     fontSize: 32,
+    letterSpacing: -0.8,
     lineHeight: 38,
   },
-  toothInput: {
-    backgroundColor: colors.tertiaryBackground,
-    borderRadius: radius.sm,
-    color: colors.label,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    width: 60,
-    borderColor: colors.inputUnderline,
-    borderWidth: 1,
-  },
-  toothInputRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.sm,
-  },
-  toothLabel: {
-    color: colors.secondaryLabel,
+  toothField: {
+    maxWidth: 200,
   },
   totalLabel: {
-    color: colors.label,
+    color: colors.secondaryLabel,
   },
-  totalRow: {
-    alignItems: "center",
-    borderTopColor: colors.separator,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    flexDirection: "row",
-    justifyContent: "space-between",
+  totalPanel: {
+    backgroundColor: colors.systemBackground,
+    borderCurve: "continuous",
+    borderRadius: radius.xl,
+    gap: spacing.xxs,
     marginTop: spacing.xs,
-    paddingTop: spacing.sm,
+    padding: spacing.lg,
   },
   totalVal: {
-    color: colors.ink,
+    color: colors.label,
   },
 });

@@ -125,6 +125,8 @@ describe("Tooth chart screen with the 3D model", () => {
     expect(screen.getByLabelText(/^3D model of your teeth/)).toBeOnTheScreen();
     expect(screen.getByText(HINT, { includeHiddenElements: true })).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Show all teeth" })).toBeNull();
+    // The model's licence (CC BY 4.0) asks for its makers to be credited where it is shown.
+    expect(screen.getByText(/University of Dundee School of Dentistry, CC BY 4\.0/)).toBeOnTheScreen();
 
     fireEvent.press(screen.getByRole("button", { name: "Tooth 46, Lower right first molar: Crown" }));
     expect(screen.queryByText(HINT, { includeHiddenElements: true })).toBeNull();

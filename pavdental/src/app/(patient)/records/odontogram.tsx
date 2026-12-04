@@ -15,6 +15,7 @@ import {
 } from "@/features/records/tooth-chart";
 import { ukDateLabel } from "@/features/booking/uk-time";
 import { ToothModel3D } from "@/features/records/tooth-3d/tooth-model-3d";
+import { TOOTH_MODEL_CREDIT } from "@/features/records/tooth-3d/tooth-model-data";
 import { toothLooks } from "@/features/records/tooth-3d/tooth-looks";
 
 // Patient tooth chart. Header, title and rows follow the accepted Pav/Wise
@@ -119,7 +120,7 @@ export default function OdontogramScreen() {
       {summary && <ThemedText style={styles.summary}>{summary}</ThemedText>}
     </View>
 
-    {loaded && charted > 0 && <View style={[styles.stage, { height: stageHeight }]}>
+    {loaded && charted > 0 && <><View style={[styles.stage, { height: stageHeight }]}>
       <ToothModel3D looks={looks} selected={selected} focused={focused} onPick={pickOnModel} style={StyleSheet.absoluteFill}
         accessibilityLabel="3D model of your teeth. Use the tooth buttons below to choose a tooth." />
       {focused
@@ -134,7 +135,10 @@ export default function OdontogramScreen() {
           </View>
         </>
         : <ThemedText style={styles.stageHint} importantForAccessibility="no" accessibilityElementsHidden>Drag to turn · Tap a tooth</ThemedText>}
-    </View>}
+    </View>
+      {/* The model's licence asks for this credit where the model is shown. */}
+      <ThemedText style={styles.stageCredit}>{TOOTH_MODEL_CREDIT}</ThemedText>
+    </>}
 
     <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }]}
       refreshControl={<RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.onRefresh} />}>
@@ -247,6 +251,7 @@ const styles = StyleSheet.create({
   stageCaption: { position: "absolute", left: 16, right: 16, bottom: 12 },
   stageTooth: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: toothModelColors.onStage },
   stageName: { fontSize: 14, lineHeight: 20, color: toothModelColors.onStageSecondary },
+  stageCredit: { marginHorizontal: spacing.gutter, marginTop: 6, fontSize: 11, lineHeight: 14, color: colors.secondaryLabel },
   stageHint: { position: "absolute", left: 0, right: 0, bottom: 12, textAlign: "center", fontSize: 12, lineHeight: 16, color: toothModelColors.onStageSecondary },
   // The tooth buttons read as a small map under the model, with no frame.
   chartCard: { marginTop: 20, gap: 4 },

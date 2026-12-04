@@ -80,11 +80,18 @@ export function VanTrackingMap({ view, fallback, bottomInset = 0, pin = true, in
       toolbarEnabled={false}
       accessibilityLabel={van ? "Map showing the dental van on its way to your address" : pin ? "Map showing your address" : "Map of the area the dental van covers"}
     >
+      {path.length >= 2 && isRoadRoute ? (
+        // A pale edge under the road route, so it reads over dark roads and motorways.
+        <Polyline coordinates={path} strokeColor={colors.systemBackground} strokeWidth={8} lineCap="round" lineJoin="round" zIndex={1} />
+      ) : null}
       {path.length >= 2 ? (
         <Polyline
           coordinates={path}
           strokeColor={colors.ink}
           strokeWidth={4}
+          lineCap="round"
+          lineJoin="round"
+          zIndex={2}
           lineDashPattern={isRoadRoute ? undefined : [8, 8]}
         />
       ) : null}

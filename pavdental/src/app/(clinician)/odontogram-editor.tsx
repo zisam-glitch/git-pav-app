@@ -205,13 +205,14 @@ export default function OdontogramEditorScreen() {
               Patient: {params.patientName}
             </ThemedText>
           ) : null}
+          {/* With no patient there is no chart and no history to switch between. */}
           <View style={styles.toggleRow}>
-            <Button
+            {patientId ? <Button
               title={showHistory ? "View chart" : "View history"}
               variant="secondary"
               size="sm"
               onPress={() => setShowHistory(!showHistory)}
-            />
+            /> : null}
           </View>
         </View>
 
@@ -371,7 +372,7 @@ export default function OdontogramEditorScreen() {
             title={saving ? "Saving chart…" : "Save dental chart"}
             size="lg"
             variant="primary"
-            disabled={saving}
+            loading={saving}
             onPress={handleSaveChart}
           />
         </View>

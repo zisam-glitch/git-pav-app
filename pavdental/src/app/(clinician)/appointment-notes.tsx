@@ -221,7 +221,8 @@ export default function AppointmentNotesScreen() {
                 title={saving ? "Saving…" : "Save notes"}
                 size="lg"
                 variant="primary"
-                disabled={saving || finished || !notes.trim()}
+                loading={saving}
+                disabled={finished || !notes.trim()}
                 onPress={handleSaveNotes}
               />
               <Button

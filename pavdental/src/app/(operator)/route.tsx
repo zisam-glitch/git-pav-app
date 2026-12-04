@@ -502,9 +502,7 @@ export default function OperatorRouteScreen() {
           </View>
           <View style={styles.vanBadgeRow}>
             <Badge label={van?.name ?? "Live dispatch"} variant="info" />
-            <ThemedText variant="footnote" style={styles.secondary}>
-              Status: {shift?.status ? toLabel(shift.status) : "Offline"}
-            </ThemedText>
+            <Badge label={shift?.status ? toLabel(shift.status) : "Offline"} variant={isOnShift ? "success" : "default"} />
             {isOnShift ? (
               <Badge
                 label={gpsActive ? "GPS live" : "Waiting for GPS"}

@@ -54,7 +54,8 @@ export default function ClinicianScheduleScreen() {
         chiefComplaint: triageSummary(a.triageData, a.intraoralPhotos).complaint || "",
         photosAttached: triageSummary(a.triageData, a.intraoralPhotos).photoCount,
         status: a.status === "confirmed" ? "ready_to_connect" : a.status,
-      }))
+      // The day reads top to bottom in time order, whatever order the server sent it in.
+      })).sort((a, b) => a.startTimeUtc.localeCompare(b.startTimeUtc))
     : [];
 
   type ScheduleSession = (typeof sessions)[number];

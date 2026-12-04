@@ -256,7 +256,7 @@ export default function OperatorShiftScreen() {
               />
             </View>
             <ThemedText variant="body" style={styles.lede}>
-              {incoming.length} New Request{incoming.length > 1 ? "s" : ""}
+              {incoming.length} new request{incoming.length > 1 ? "s" : ""}
             </ThemedText>
             <View>
               {incoming.map((req) => {
@@ -313,9 +313,9 @@ export default function OperatorShiftScreen() {
                 const address = [stop.accessDetails?.addressLine1, stop.accessDetails?.postcode]
                   .filter(Boolean)
                   .join(", ");
+                // Kept short enough to read in the row: what the visit is for is on the route screen.
                 const subtitle = [
                   `Stop ${idx + 1}`,
-                  stop.service?.name,
                   stop.etaLabel ?? toLabel(stop.phase),
                   address,
                 ]

@@ -282,7 +282,7 @@ export default function TreatmentPlanBuilderScreen() {
             title={saving ? "Saving plan…" : "Create & send plan"}
             size="lg"
             variant="primary"
-            disabled={saving}
+            loading={saving}
             onPress={handleSavePlan}
           />
         </View>

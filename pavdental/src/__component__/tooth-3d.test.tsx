@@ -211,7 +211,7 @@ describe("Tooth chart screen with the 3D model", () => {
     // One button steps through the views in order and comes back round.
     for (const [from, to] of [["Front", "Inside"], ["Inside", "Upper"], ["Upper", "Lower"], ["Lower", "Side"], ["Side", "Front"]]) {
       fireEvent.press(screen.getByRole("button", { name: `View: ${from}` }));
-      expect(screen.getByRole("button", { name: `View: ${to}` })).toHaveTextContent(to);
+      expect(screen.getByRole("button", { name: `View: ${to}` })).toBeOnTheScreen();
     }
 
     // Changing the view leaves a zoomed-in tooth.
@@ -233,6 +233,24 @@ describe("Tooth chart screen with the 3D model", () => {
     fireEvent.press(screen.getByRole("button", { name: "Jaw bone: Solid" }));
     fireEvent.press(screen.getByRole("button", { name: "Jaw bone: Hidden" }));
     expect(screen.getByRole("button", { name: "Jaw bone: See-through" })).toBeOnTheScreen();
+  });
+
+  it("puts the controls away while the text is scrolled and brings them back at the top", () => {
+    mockChart.mockReturnValue({ data: [tooth(2), tooth(30, { occlusal: "crown" })], isLoading: false, isError: false, refetch: jest.fn() });
+    renderScreen(<OdontogramScreen />);
+    const scrollTo = (y: number) => fireEvent.scroll(screen.getByTestId("tooth-chart-text"), { nativeEvent: { contentOffset: { y } } });
+    expect(screen.getByRole("button", { name: "Open the mouth wider" })).toBeOnTheScreen();
+    scrollTo(120);
+    expect(screen.queryByRole("button", { name: "Open the mouth wider" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "View: Front" })).toBeNull();
+    // Going back and choosing a tooth stay within reach.
+    expect(screen.getByRole("button", { name: "Go back" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Tooth 46, Lower right first molar: Crown" })).toBeOnTheScreen();
+    // Part of the way back up is not the top.
+    scrollTo(10);
+    expect(screen.queryByRole("button", { name: "Open the mouth wider" })).toBeNull();
+    scrollTo(0);
+    expect(screen.getByRole("button", { name: "Open the mouth wider" })).toBeOnTheScreen();
   });
 
   it("leaves the model out until there is a chart to show", () => {

@@ -123,82 +123,125 @@ class Builder {
 }
 
 const spow = (v: number, e: number) => Math.sign(v) * Math.pow(Math.abs(v), e);
-const bump = (x: number, y: number, cx: number, cy: number, s: number) => Math.exp(-((x - cx) ** 2 + (y - cy) ** 2) / s);
 
 /** Where the crown's centre sits, as a share of crown height above the gum line. */
 export const CROWN_CENTRE = 0.38;
 
-/** One point on the crown: phi runs from the biting surface (0) to under the gum (pi). */
-function crownPoint(spec: ToothSpec, arch: Arch, type: number, phi: number, theta: number): { p: Vec3; shade: number } {
-  const { kind, w, d, h } = spec;
-  const [e1, e2] = kind === "molar" ? [0.66, 0.74] : kind === "premolar" ? [0.78, 0.86] : kind === "canine" ? [1.05, 0.95] : [0.72, 0.7];
-  const sp = Math.pow(Math.sin(phi), e1);
-  const nx = spow(Math.cos(theta), e2) * sp;
-  const ny = spow(Math.sin(theta), e2) * sp;
-  const sz = spow(Math.cos(phi), e1);
-  const t = CROWN_CENTRE + (1 - CROWN_CENTRE) * sz; // 0 at the gum line, 1 at the tip
-  let x = (w / 2) * nx, y = (d / 2) * ny, z = h * t;
-  let shade = 1;
-  const top = smoothstep(0.15, 0.75, sz);
+/** How square a tooth's outline is, seen from the biting surface: 1 is an ellipse, lower is boxier. */
+const OUTLINE: Record<ToothKind, number> = { molar: 0.62, premolar: 0.82, canine: 0.95, incisor: 0.7 };
+/** How far the rounded shoulder drops from the biting surface to the side walls, as a share of crown height. */
+const SHOULDER: Record<ToothKind, number> = { molar: 0.15, premolar: 0.14, canine: 0.07, incisor: 0.045 };
 
+/** A width profile up the crown: `neck` at the gum line, 1 at the widest point (`peak`), `rim` at the top. */
+const profile = (u: number, neck: number, peak: number, rim: number) =>
+  u < peak ? lerp(neck, 1, Math.sin((Math.PI / 2) * (u / peak))) : lerp(1, rim, ((u - peak) / (1 - peak)) ** 2);
+const hump = (u: number, at: number, wide: number) => Math.exp(-(((u - at) / wide) ** 2));
+
+/**
+ * The crown's outline at a height: u runs 0 at the gum line to 1 at the rim of
+ * the biting surface. Back teeth are barrels that narrow to the neck; front
+ * teeth are wedges, full at the gum and thin at the edge.
+ */
+function section(spec: ToothSpec, arch: Arch, type: number, u: number, theta: number): { x: number; y: number; mid: number } {
+  const { kind, w, d } = spec;
+  const e = OUTLINE[kind];
+  const cx = spow(Math.cos(theta), e), cy = spow(Math.sin(theta), e);
   if (kind === "molar" || kind === "premolar") {
-    // Narrow towards the gum line, as real crowns do.
-    const neck = lerp(0.8, 1, smoothstep(-0.05, 0.42, t));
-    x *= neck; y *= neck;
+    const molar = kind === "molar";
+    let sx = profile(u, molar ? 0.8 : 0.76, 0.55, molar ? 0.94 : 0.9);
+    // The cheek side is fullest low down, the tongue side half way up.
+    let sy = profile(u, molar ? 0.8 : 0.78, cy > 0 ? 0.38 : 0.55, cy > 0 ? 0.86 : 0.9);
+    if (molar) {
+      // A groove runs down the cheek and tongue sides between the cusps.
+      const notch = 1 - 0.045 * Math.exp(-((cx / 0.13) ** 2)) * Math.abs(cy) * smoothstep(0.3, 1, u) * (type === 8 ? 0.4 : 1);
+      sx *= notch; sy *= notch;
+    }
+    let x = (w / 2) * sx * cx;
+    if (molar && arch === "upper") x += 0.07 * w * cy * u; // upper molars are slightly rhomboid
+    return { x, y: (d / 2) * sy * cy, mid: 0 };
   }
+  const canine = kind === "canine";
+  // Lip and tongue faces as curves up the crown; the tongue side carries a
+  // swelling near the gum and a hollow above it.
+  const lip = d * (0.46 + (canine ? 0.09 : 0.06) * Math.sin(Math.PI * u) - (canine ? 0.16 : 0.13) * u);
+  const edge = canine ? 0.24 : 0.11;
+  const hollow = (1 - cx * cx) * (0.05 * hump(u, 0.62, 0.22) - 0.05 * hump(u, 0.2, 0.16));
+  const tongue = lerp(-0.46 * d, lip - edge * d, Math.pow(u, canine ? 1.5 : 1.7)) + d * hollow * (1 - u);
+  const mid = (lip + tongue) / 2;
+  const sx = canine ? profile(u, 0.66, 0.6, 0.62) : profile(u, 0.66, 0.8, 0.97);
+  return { x: (w / 2) * sx * cx, y: mid + ((lip - tongue) / 2) * cy, mid };
+}
 
+/** Height of the biting surface over the outline (a, b each -1..1), as a share of crown height, and how dark its grooves read. */
+function biteSurface(spec: ToothSpec, arch: Arch, type: number, a: number, b: number): { z: number; shade: number } {
+  const { kind } = spec;
+  const cusp = (ca: number, cb: number, wa: number, wb: number) => Math.exp(-((a - ca) ** 2) / wa - ((b - cb) ** 2) / wb);
   if (kind === "molar") {
-    const soft = type === 8 ? 0.6 : 1; // wisdom teeth are rounder
-    const cusps = bump(nx, ny, -0.5, 0.5, 0.1) + bump(nx, ny, 0.5, 0.5, 0.1) + bump(nx, ny, -0.5, -0.5, 0.1) * 0.92 + bump(nx, ny, 0.5, -0.5, 0.1) * 0.85;
-    const inner = Math.exp(-(nx * nx + ny * ny) / 0.55);
-    const grooves = (Math.exp(-((nx / 0.15) ** 2)) + Math.exp(-((ny / 0.15) ** 2))) * inner;
-    const pit = Math.exp(-(nx * nx + ny * ny) / 0.05);
-    // Small ridges run down each cusp towards the middle, and a groove notches each side.
-    const ridges = 0.5 + 0.5 * Math.cos(9 * Math.atan2(ny, nx));
-    const fine = ridges * Math.exp(-(((Math.hypot(nx, ny) - 0.42) / 0.2) ** 2));
-    z += top * h * soft * (0.19 * cusps - 0.1 * grooves - 0.06 * pit - 0.04 + 0.014 * fine);
-    shade = 1 - top * soft * clamp(0.28 * grooves + 0.2 * pit + 0.08 * (1 - ridges) * inner, 0, 0.55);
-    const flank = (1 - top) * smoothstep(0.3, 0.95, t) * soft;
-    const notch = 1 - 0.05 * flank * (Math.exp(-((nx / 0.14) ** 2)) * ny * ny + 0.6 * Math.exp(-((ny / 0.14) ** 2)) * nx * nx);
-    x *= notch; y *= notch;
-    if (arch === "upper") x += 0.07 * w * ny * top; // upper molars are slightly rhomboid
-  } else if (kind === "premolar") {
-    const lingual = arch === "upper" ? 0.17 : type === 4 ? 0.07 : 0.12;
-    const cusps = 0.22 * bump(nx, ny, 0, 0.5, 0.16) + lingual * bump(nx, ny, 0, -0.5, 0.14);
-    const groove = Math.exp(-((ny / 0.17) ** 2)) * Math.exp(-((nx / 0.7) ** 2));
-    z += top * h * (cusps - 0.1 * groove - 0.03);
-    shade = 1 - top * clamp(0.3 * groove, 0, 0.5);
-    // A ridge runs down the cheek side from the cusp tip.
-    if (ny > 0) y += 0.03 * d * Math.exp(-((nx / 0.3) ** 2)) * Math.sin(Math.PI * clamp(t, 0, 1));
-  } else if (kind === "canine") {
-    const taper = smoothstep(0.42, 1, t);
-    x *= 1 - 0.52 * taper;
-    y *= 1 - 0.38 * taper;
-    if (ny < 0) y *= 0.86;
-    y += 0.05 * d * taper;
-    z += 0.05 * h * taper;
-    const mid = Math.sin(Math.PI * clamp(t, 0, 1));
-    // The lip side carries a ridge to the tip; the tongue side swells near the gum.
-    if (ny > 0) y += 0.045 * d * Math.exp(-((nx / 0.28) ** 2)) * mid;
-    else y -= 0.07 * d * Math.exp(-(((t - 0.22) / 0.16) ** 2)) * (1 - nx * nx);
-  } else {
-    // Incisors: a wedge that thins to a straight biting edge.
-    x *= lerp(0.74, 1, smoothstep(0, 0.75, t));
-    y *= lerp(1, 0.2, smoothstep(0.1, 0.98, t));
-    const mid = Math.sin(Math.PI * clamp(t, 0, 1));
-    if (ny < 0) y += 0.09 * d * mid * (1 - nx * nx); // hollow on the tongue side
-    y -= 0.05 * d * nx * nx * mid; // the lip side follows the arch
-    y += 0.1 * d * smoothstep(0.2, 1, t); // the edge sits towards the lip
-    // Three lobes show as faint grooves on the lip side and a gently scalloped edge.
-    const lobes = Math.exp(-(((nx - 0.33) / 0.09) ** 2)) + Math.exp(-(((nx + 0.33) / 0.09) ** 2));
-    if (ny > 0) { y -= 0.018 * d * lobes * mid * smoothstep(0.25, 0.9, t); shade = 1 - 0.12 * lobes * mid; }
-    z -= 0.012 * h * lobes * top;
-    // The tongue side swells near the gum.
-    if (ny < 0) y -= 0.07 * d * Math.exp(-(((t - 0.2) / 0.15) ** 2)) * (1 - nx * nx);
+    const soft = type === 8 ? 0.55 : 1; // wisdom teeth are rounder
+    let cusps: number, across: number;
+    if (arch === "upper") {
+      // Four cusps; the front tongue-side one is the largest.
+      cusps = cusp(-0.5, 0.52, 0.11, 0.11) + 0.9 * cusp(0.5, 0.52, 0.1, 0.1) + 1.06 * cusp(-0.42, -0.48, 0.15, 0.14) + 0.68 * cusp(0.55, -0.55, 0.09, 0.09);
+      across = Math.exp(-(((a - 0.08) / 0.13) ** 2));
+    } else if (type === 6) {
+      // The lower first molar has five: three on the cheek side.
+      cusps = cusp(-0.6, 0.5, 0.08, 0.11) + 0.94 * cusp(0, 0.55, 0.07, 0.1) + 0.66 * cusp(0.62, 0.4, 0.06, 0.09)
+        + 1.05 * cusp(-0.5, -0.5, 0.11, 0.11) + cusp(0.48, -0.5, 0.11, 0.11);
+      across = Math.max(Math.exp(-(((a + 0.3) / 0.11) ** 2)) * smoothstep(-0.5, 0.2, b), Math.exp(-(((a - 0.34) / 0.11) ** 2)) * smoothstep(-0.2, 0.3, b),
+        Math.exp(-((a / 0.12) ** 2)) * smoothstep(0.1, -0.3, b));
+    } else {
+      cusps = cusp(-0.5, 0.5, 0.11, 0.11) + 0.92 * cusp(0.5, 0.5, 0.1, 0.1) + 1.04 * cusp(-0.5, -0.5, 0.11, 0.11) + 0.9 * cusp(0.5, -0.5, 0.1, 0.1);
+      across = Math.exp(-((a / 0.13) ** 2));
+    }
+    const inner = Math.exp(-(a * a + b * b) / 0.5);
+    const grooves = Math.max(Math.exp(-((b / 0.13) ** 2)), across) * inner;
+    const pit = Math.exp(-(a * a + b * b) / 0.04);
+    return {
+      z: lerp(0.97, 0.8 + 0.2 * Math.min(cusps, 1.08) - 0.075 * grooves - 0.045 * pit, soft),
+      shade: 1 - soft * clamp(0.3 * grooves + 0.18 * pit, 0, 0.55),
+    };
   }
-  // Under the gum line the crown tucks inside the root, so no rim shows round the neck.
-  const tuck = 1 - 0.45 * smoothstep(0, 0.16, -t);
-  return { p: [x * tuck, y * tuck, z], shade };
+  if (kind === "premolar") {
+    // A tall cheek-side cusp and a lower tongue-side one, with a groove between.
+    const tongue = arch === "upper" ? 0.82 : type === 4 ? 0.42 : 0.7;
+    const line = arch === "upper" ? 0 : -0.14;
+    const cusps = cusp(0, 0.5, 0.42, 0.13) + tongue * cusp(0, -0.52, 0.3, 0.11);
+    const groove = Math.exp(-(((b - line) / 0.14) ** 2)) * Math.exp(-((a / 0.7) ** 2));
+    return { z: 0.76 + 0.24 * Math.min(cusps, 1.05) - 0.07 * groove, shade: 1 - clamp(0.3 * groove, 0, 0.5) };
+  }
+  if (kind === "canine") return { z: 1 - 0.36 * Math.pow(Math.abs(a), 1.35) * (a > 0 ? 1.15 : 1), shade: 1 }; // one pointed cusp
+  // Incisors: a straight edge whose far corner is rounder than the near one.
+  const round = type === 2 ? 0.14 : 0.08;
+  return { z: 1 - 0.02 * a * a - round * smoothstep(0.45, 1, a) ** 2 - 0.02 * smoothstep(0.6, 1, -a) ** 2, shade: 1 };
+}
+
+/** Where the side walls end and the biting surface begins, and where the gum line is, along phi. */
+const CAP = 0.4 * Math.PI, NECK = 0.92 * Math.PI;
+
+/** One point on the crown: phi runs from the middle of the biting surface (0), down the side walls, to under the gum (pi). */
+function crownPoint(spec: ToothSpec, arch: Arch, type: number, phi: number, theta: number): { p: Vec3; shade: number } {
+  const { kind, h } = spec;
+  const e = OUTLINE[kind];
+  const cx = spow(Math.cos(theta), e), cy = spow(Math.sin(theta), e);
+  const drop = SHOULDER[kind];
+  const rim = section(spec, arch, type, 1, theta);
+  const rimZ = h * (biteSurface(spec, arch, type, cx, cy).z - drop);
+  if (phi <= CAP) {
+    // The biting surface: rings close in from the rim, rounding over the shoulder.
+    const r = phi / CAP;
+    const top = biteSurface(spec, arch, type, cx * r, cy * r);
+    const z = h * (top.z - drop * (1 - Math.sqrt(Math.max(0, 1 - r ** 3))));
+    return { p: [rim.x * r, rim.mid + (rim.y - rim.mid) * r, z], shade: lerp(1, top.shade, smoothstep(1, 0.75, r)) };
+  }
+  if (phi <= NECK) {
+    const u = 1 - (phi - CAP) / (NECK - CAP);
+    const at = section(spec, arch, type, u, theta);
+    return { p: [at.x, at.y, rimZ * u], shade: 1 };
+  }
+  // Under the gum line the crown closes inside the root, so no rim shows round the neck.
+  const q = (phi - NECK) / (Math.PI - NECK);
+  const neck = section(spec, arch, type, 0, theta);
+  return { p: [neck.x * (1 - q), neck.y * (1 - q), -0.5 * q], shade: 1 };
 }
 
 /** A tapering root from `base` to `apex`, wider one way than the other. `capped` closes the top, for roots that branch off a trunk. */
@@ -221,15 +264,7 @@ function addRoot(b: Builder, base: Vec3, apex: Vec3, rx: number, ry: number, ben
 
 /** Crown radius at the gum line, so the root meets it without a step. */
 function neckRadii(spec: ToothSpec, arch: Arch, type: number): [number, number] {
-  let rx = 0, ry = 0, bestX = Infinity, bestY = Infinity;
-  for (let i = 1; i < 60; i++) {
-    const phi = (i / 60) * Math.PI;
-    const px = crownPoint(spec, arch, type, phi, 0).p;
-    const py = crownPoint(spec, arch, type, phi, Math.PI / 2).p;
-    if (Math.abs(px[2]) < bestX) { bestX = Math.abs(px[2]); rx = Math.abs(px[0]); }
-    if (Math.abs(py[2]) < bestY) { bestY = Math.abs(py[2]); ry = Math.abs(py[1]); }
-  }
-  return [rx, ry];
+  return [section(spec, arch, type, 0, 0).x, section(spec, arch, type, 0, Math.PI / 2).y];
 }
 
 /** Share of the tooth's width that the pulp and its canals take up. */
@@ -242,7 +277,7 @@ export function buildToothMesh(arch: Arch, type: number): MeshData {
   const [rx, ry] = neckRadii(spec, arch, type);
   const { w, d, h, root: len } = spec;
   // The root starts on the gum line with the crown's own outline, so the two meet cleanly.
-  const square = spec.kind === "molar" ? 0.74 : spec.kind === "premolar" ? 0.86 : 1;
+  const square = OUTLINE[spec.kind];
 
   // Roots as [base, apex, rx, ry, bend, blunt, square, capped].
   type Root = [Vec3, Vec3, number, number, Vec3, boolean, number, boolean];

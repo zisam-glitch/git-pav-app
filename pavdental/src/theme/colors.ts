@@ -102,8 +102,16 @@ export const toothModelColors = {
   enamel: "#E8E1D0",
   root: "#CFAE74",
   bone: "#B3A78B",
-  unrecorded: "#8D95A3",
+  // Findings follow the dental charting habit: red for decay, blue for work already
+  // done (a filling or crown). Blue also stays clear of the yellow roots and the gold glow.
   decay: "#E5391B",
-  treated: "#F2B200",
+  treated: "#2F7FD6",
+  treatedSubtle: "#E1EDFB", // the tab of a treated tooth
+  treatedEdge: "#1F5FA8", // 5.9:1 on white
+  // Not recorded is a flat pale grey, so it reads as blank beside warm enamel.
+  unrecorded: "#B9C0CA",
+  unrecordedEdge: "#8A93A0",
+  // A missing tooth is a dark outline with nothing inside.
+  missing: "#4F5865",
   selected: "#FFB21F", // the glow on the chosen tooth
 } as const;

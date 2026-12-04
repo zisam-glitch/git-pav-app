@@ -89,7 +89,9 @@ void main() {
   albedo = mix(albedo, uSurface[2].rgb, uSurface[2].a * side * smoothstep(0.35, 0.8, ln.x));
   albedo = mix(albedo, uSurface[3].rgb, uSurface[3].a * side * smoothstep(0.35, 0.8, ln.y));
   albedo = mix(albedo, uSurface[4].rgb, uSurface[4].a * side * smoothstep(0.35, 0.8, -ln.y));
-  albedo = mix(mix(uRoot, albedo, crown), uBase, uJaw);
+  // A matt tooth (not recorded, or missing) is one colour, root and all.
+  vec3 rootColour = mix(uBase, uRoot, step(0.5, uGloss));
+  albedo = mix(mix(rootColour, albedo, crown), uBase, uJaw);
 
   // Warm light from above and a dim bounce from below, a key light over the
   // viewer's shoulder and a cool one from behind.
@@ -556,7 +558,8 @@ export class JawRenderer {
         gl.uniformMatrix4fv(u.uModel, false, tooth.model);
         gl.uniform3fv(u.uBase, look.base);
         gl.uniform1f(u.uGloss, look.gloss);
-        gl.uniform1f(u.uAlpha, look.ghost ? Math.min(alpha, isFocus ? 0.5 : 0.22) : away ? 0.12 : alpha);
+        // A missing tooth is an outline, strong enough to read on a white screen.
+        gl.uniform1f(u.uAlpha, look.ghost ? Math.min(alpha, 0.85) : away ? 0.12 : alpha);
         gl.uniform1f(u.uGhost, away ? 1 : ghost);
         gl.uniform1f(u.uJaw, 0);
         gl.uniform4f(u.uRim, this.colors.highlight[0], this.colors.highlight[1], this.colors.highlight[2], glow * ring);
@@ -564,13 +567,15 @@ export class JawRenderer {
         this.drawMesh(this.toothMeshes.get(`${tooth.arch}${tooth.type}`)!);
       };
       // Every tooth is see-through, so they all go back to front; the one in focus goes last.
-      faint.push({ depth: depthOf(tooth.crownCentre) - (isFocus ? 500 : 0), run });
+      faint.push({ depth: depthOf(tooth.crownCentre) - (isFocus ? 5000 : 0), run });
     });
 
     const solid = this.bone === "solid";
-    // The skull fades right out round a tooth in focus: there is no panel to hold it back.
-    const boneAlpha = 1 - this.focus;
-    if (this.bone !== "off" && boneAlpha > 0.01) this.jaw.bones.forEach((bone, i) => {
+    // Round a tooth in focus the skull stays, thinner, so the tooth keeps its place in the head.
+    const boneAlpha = lerp(1, 0.55, this.focus);
+    if (this.bone !== "off") this.jaw.bones.forEach((bone, i) => {
+      // Looking down on the lower teeth the skull would be in the way, and the lower jaw would be when looking up at the upper ones.
+      if (this.focusTo === 0 && hidden === bone.arch) return;
       const run = () => {
         // Bones are thin shells seen from both sides.
         gl.disable(gl.CULL_FACE);
@@ -578,9 +583,9 @@ export class JawRenderer {
         gl.uniform3fv(u.uBase, this.colors.bone);
         gl.uniform1f(u.uGloss, 0.2);
         // See-through bone leaves the depth buffer alone, so its far side shows through its near side.
-        gl.depthMask(solid && this.focus < 0.5);
+        gl.depthMask(solid && this.focus === 0);
         gl.uniform1f(u.uAlpha, boneAlpha);
-        gl.uniform1f(u.uGhost, solid ? this.focus : 1);
+        gl.uniform1f(u.uGhost, solid ? Math.min(1, this.focus * 2) : 1);
         gl.uniform1f(u.uJaw, 1);
         gl.uniform4f(u.uRim, 0, 0, 0, 0);
         for (let k = 0; k < 5; k++) gl.uniform4f(u[`uSurface${k}`], 0, 0, 0, 0);
@@ -589,7 +594,7 @@ export class JawRenderer {
         gl.enable(gl.CULL_FACE);
       };
       // See-through bone goes on after the teeth it holds, so the roots show through it; solid bone goes first and hides them.
-      faint.push({ depth: solid && this.focus < 0.5 ? 1e6 : -1000 - i, run });
+      faint.push({ depth: solid && this.focus === 0 ? 1e6 : -1000 - i, run });
     });
 
     gl.depthMask(true);

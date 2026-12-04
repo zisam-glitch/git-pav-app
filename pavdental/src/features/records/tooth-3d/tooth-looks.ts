@@ -10,6 +10,7 @@ import { hexToRgb, type Vec3 } from "./mat";
 
 const ENAMEL = hexToRgb(toothModelColors.enamel);
 const UNRECORDED = hexToRgb(toothModelColors.unrecorded);
+const MISSING = hexToRgb(toothModelColors.missing);
 const DECAY = hexToRgb(toothModelColors.decay);
 const TREATED = hexToRgb(toothModelColors.treated);
 
@@ -30,7 +31,7 @@ export function toothLooks(chart: ChartTooth[]): ToothLook[] {
   return chart.map((tooth) => {
     const none = SURFACES.map(() => null);
     if (tooth.condition === "unrecorded") return { base: UNRECORDED, gloss: 0.2, ghost: false, surfaces: none };
-    if (tooth.condition === "missing") return { base: UNRECORDED, gloss: 0.2, ghost: true, surfaces: none };
+    if (tooth.condition === "missing") return { base: MISSING, gloss: 0.2, ghost: true, surfaces: none };
     const recorded = new Map(tooth.surfaces);
     // A whole-tooth record with no surfaces (or a crown) colours every surface.
     const whole = tooth.surfaces.length === 0 || tooth.condition === "crown" ? tint(tooth.condition) : null;

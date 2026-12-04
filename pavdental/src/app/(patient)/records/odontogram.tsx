@@ -7,7 +7,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { AppIcon, Button, FlowHeader, IconButton, Skeleton, ThemedText } from "@/components";
 import { usePullToRefresh } from "@/lib/pull-to-refresh";
 import { safeHaptics } from "@/lib/haptics";
-import { colors, spacing } from "@/theme";
+import { colors, spacing, toothModelColors } from "@/theme";
 import { useOdontogram } from "@/features/hooks/use-dental-api";
 import { useCurrentUser } from "@/features/auth/auth-store";
 import { LOWER_CHART_ROW, UPPER_CHART_ROW, fdiText, toothLabel } from "@/features/records/tooth-number";
@@ -324,9 +324,9 @@ const styles = StyleSheet.create({
   chartCard: { marginTop: 20, gap: 4 },
   toothSound: { backgroundColor: colors.background, borderColor: SOUND_BORDER },
   toothDecay: { backgroundColor: colors.dangerSubtle, borderColor: colors.danger, borderWidth: 2 },
-  toothTreated: { backgroundColor: colors.warningSubtle, borderColor: colors.warning },
-  toothMissing: { backgroundColor: "transparent", borderColor: colors.inputUnderline, borderStyle: "dashed" },
-  toothUnrecorded: { backgroundColor: colors.inkSubtle, borderColor: colors.inkSubtle },
+  toothTreated: { backgroundColor: toothModelColors.treatedSubtle, borderColor: toothModelColors.treatedEdge, borderWidth: 2 },
+  toothMissing: { backgroundColor: "transparent", borderColor: toothModelColors.missing, borderStyle: "dashed", borderWidth: 2 },
+  toothUnrecorded: { backgroundColor: toothModelColors.unrecorded, borderColor: toothModelColors.unrecordedEdge },
   legend: { flexDirection: "row", flexWrap: "wrap", columnGap: 16, rowGap: 8, marginTop: 16 },
   legendItem: { flexDirection: "row", alignItems: "center", gap: 6 },
   legendSwatch: { width: 12, height: 16, borderRadius: 4, borderWidth: 1 },

@@ -3,12 +3,13 @@ import { StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewStyl
 import { GLView, type ExpoWebGLRenderingContext } from "expo-gl";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { useReducedMotion } from "react-native-reanimated";
-import { JawRenderer, type ToothLook } from "./jaw-renderer";
+import { JawRenderer, type BoneMode, type ToothLook, type ViewName } from "./jaw-renderer";
 import { MODEL_COLORS } from "./tooth-looks";
 
-// The 3D mouth on the tooth chart. Drag to turn it, pinch to zoom, tap a tooth
-// to pick it. When `focused`, the camera flies to the selected tooth and the
-// rest of the mouth fades so the tooth shows whole, roots included.
+// The 3D mouth on the tooth chart. Drag to turn it (it glides on when let go),
+// pinch to zoom, tap a tooth to pick it. When `focused`, the camera flies to the
+// selected tooth and the rest of the mouth fades so the tooth shows whole, roots
+// included; the tooth then turns slowly until it is touched.
 // The model is not reachable by a screen reader, so the screen keeps a button
 // for every tooth beside it.
 
@@ -20,13 +21,18 @@ interface Props {
   /** Stored Universal number of the selected tooth. */
   selected: number;
   focused: boolean;
+  /** Which standing view of the whole mouth the camera rests in. */
+  view: ViewName;
+  /** How far the mouth is open, in degrees. */
+  mouthOpen: number;
+  bone: BoneMode;
   /** A tap on a tooth gives its number; a tap on empty space gives null. */
   onPick: (universal: number | null) => void;
   accessibilityLabel: string;
   style?: StyleProp<ViewStyle>;
 }
 
-export function ToothModel3D({ looks, selected, focused, onPick, accessibilityLabel, style }: Props) {
+export function ToothModel3D({ looks, selected, focused, view, mouthOpen, bone, onPick, accessibilityLabel, style }: Props) {
   const reducedMotion = useReducedMotion();
   const renderer = useRef<JawRenderer | null>(null);
   const context = useRef<ExpoWebGLRenderingContext | null>(null);
@@ -34,8 +40,8 @@ export function ToothModel3D({ looks, selected, focused, onPick, accessibilityLa
   /** Frames in a row that took too long to draw. */
   const slowFrames = useRef(0);
   const size = useRef({ width: 1, height: 1 });
-  const latest = useRef({ looks, selected, focused });
-  latest.current = { looks, selected, focused };
+  const latest = useRef({ looks, selected, focused, view, mouthOpen, bone, reducedMotion });
+  latest.current = { looks, selected, focused, view, mouthOpen, bone, reducedMotion };
   const [failed, setFailed] = useState(false);
 
   // Frames are drawn only while something changes, so a still model costs nothing.
@@ -56,8 +62,11 @@ export function ToothModel3D({ looks, selected, focused, onPick, accessibilityLa
         gl.endFrameEXP();
         gl.flushEXP();
         slowFrames.current = Date.now() - started > SLOW_FRAME_MS ? slowFrames.current + 1 : 0;
-        // Too slow to animate: go straight to where the camera was heading.
-        if (moving && slowFrames.current >= 2) r.finishMove();
+        // Too slow to animate: go straight to where everything was heading, and stay still from here on.
+        if (slowFrames.current >= 2) {
+          r.still = true;
+          if (moving) r.finishMove();
+        }
       }
       if (moving) frame.current = requestAnimationFrame(tick);
     };
@@ -68,7 +77,11 @@ export function ToothModel3D({ looks, selected, focused, onPick, accessibilityLa
     try {
       const r = new JawRenderer(gl, gl.drawingBufferWidth, gl.drawingBufferHeight, MODEL_COLORS);
       const now = latest.current;
+      r.still = now.reducedMotion;
       r.setLooks(now.looks);
+      r.setView(now.view, false);
+      r.setOpen(now.mouthOpen, false);
+      r.setBone(now.bone);
       r.setSelected(now.selected);
       if (now.focused) r.focusOn(now.selected, false);
       context.current = gl;
@@ -94,12 +107,32 @@ export function ToothModel3D({ looks, selected, focused, onPick, accessibilityLa
   useEffect(() => {
     const r = renderer.current;
     if (!r) return;
+    r.still = reducedMotion || slowFrames.current >= 2;
     r.setSelected(selected);
-    const animate = !reducedMotion && slowFrames.current < 2;
-    if (focused) r.focusOn(selected, animate);
-    else if (r.isFocused) r.focusOn(null, animate);
+    if (focused) r.focusOn(selected);
+    else if (r.isFocused) r.focusOn(null);
+    // The newly chosen tooth's ring pulses for a moment.
+    r.pulse();
     draw();
   }, [selected, focused, reducedMotion, draw]);
+
+  useEffect(() => {
+    const r = renderer.current;
+    if (!r) return;
+    // Choosing a view leaves a tooth in focus, so the screen clears `focused` with it.
+    if (!focused) r.setView(view);
+    draw();
+  }, [view, focused, draw]);
+
+  useEffect(() => {
+    renderer.current?.setOpen(mouthOpen);
+    draw();
+  }, [mouthOpen, draw]);
+
+  useEffect(() => {
+    renderer.current?.setBone(bone);
+    draw();
+  }, [bone, draw]);
 
   const onLayout = (e: LayoutChangeEvent) => {
     size.current = { width: e.nativeEvent.layout.width || 1, height: e.nativeEvent.layout.height || 1 };
@@ -111,6 +144,9 @@ export function ToothModel3D({ looks, selected, focused, onPick, accessibilityLa
   const gesture = useMemo(() => {
     const pan = Gesture.Pan().runOnJS(true).maxPointers(1).minDistance(4).onChange((e) => {
       renderer.current?.rotateBy(e.changeX, e.changeY);
+      draw();
+    }).onEnd(() => {
+      renderer.current?.release();
       draw();
     });
     const pinch = Gesture.Pinch().runOnJS(true).onChange((e) => {

@@ -2,7 +2,7 @@ import { fireEvent, screen } from "@testing-library/react-native";
 import { renderScreen } from "./test-utils";
 import OdontogramScreen from "@/app/(patient)/records/odontogram";
 import { buildChart } from "@/features/records/tooth-chart";
-import { buildJaw } from "@/features/records/tooth-3d/jaw-layout";
+import { MAX_OPEN, buildJaw, openJaw } from "@/features/records/tooth-3d/jaw-layout";
 import { JawRenderer, SURFACES } from "@/features/records/tooth-3d/jaw-renderer";
 import { MODEL_COLORS, toothLooks } from "@/features/records/tooth-3d/tooth-looks";
 import { TOOTH_SPECS, VERTEX_SIZE, buildToothMesh } from "@/features/records/tooth-3d/tooth-mesh";
@@ -74,7 +74,8 @@ describe("3D mouth layout", () => {
     expect(jaw.teeth[23].crownCentre[0]).toBeGreaterThan(0); // lower left central incisor
     expect(jaw.teeth[31]).toMatchObject({ arch: "lower", type: 8 });
     expect(jaw.teeth[31].crownCentre[0]).toBeLessThan(0);
-    for (const t of jaw.teeth) expect(t.crownCentre[1] > 0).toBe(t.arch === "upper");
+    // Every upper tooth sits above the lower tooth it bites on (1 on 32, 2 on 31, and so on).
+    for (let n = 1; n <= 16; n++) expect(jaw.teeth[n - 1].crownCentre[1]).toBeGreaterThan(jaw.teeth[32 - n].crownCentre[1]);
     // Front teeth sit nearest the viewer.
     expect(jaw.teeth[7].crownCentre[2]).toBeGreaterThan(jaw.teeth[0].crownCentre[2]);
   });
@@ -86,6 +87,65 @@ describe("3D mouth layout", () => {
       const gap = Math.hypot(a.crownCentre[0] - b.crownCentre[0], a.crownCentre[1] - b.crownCentre[1], a.crownCentre[2] - b.crownCentre[2]);
       expect(gap).toBeGreaterThan(Math.min(a.spec.w, b.spec.w) * 0.8);
     }
+  });
+});
+
+describe("3D mouth opening", () => {
+  it("swings the lower jaw and its teeth about the hinge, and leaves the upper jaw alone", () => {
+    const jaw = buildJaw(0);
+    const closed = jaw.teeth.map((t) => [...t.crownCentre]);
+    openJaw(jaw, 30);
+    expect(jaw.open).toBe(30);
+    for (let n = 1; n <= 16; n++) expect(jaw.teeth[n - 1].crownCentre).toEqual(closed[n - 1]);
+    // The front teeth are furthest from the hinge, so they drop the most.
+    const drop = (n: number) => closed[n - 1][1] - jaw.teeth[n - 1].crownCentre[1];
+    expect(drop(24)).toBeGreaterThan(25);
+    expect(drop(24)).toBeGreaterThan(drop(17));
+    expect(drop(17)).toBeGreaterThan(5);
+    // The mouth cannot open past its limit or close past shut.
+    openJaw(jaw, 90);
+    expect(jaw.open).toBe(MAX_OPEN);
+    openJaw(jaw, -5);
+    expect(jaw.open).toBe(0);
+    for (let n = 17; n <= 32; n++) for (let k = 0; k < 3; k++) expect(jaw.teeth[n - 1].crownCentre[k]).toBeCloseTo(closed[n - 1][k], 4);
+  });
+});
+
+describe("3D model motion", () => {
+  it("eases between views, glides after a drag and holds still when asked to", () => {
+    const renderer = new JawRenderer(fakeGl(), 800, 700, MODEL_COLORS);
+    expect(renderer.frame(0).moving).toBe(false);
+    renderer.setView("side");
+    expect(renderer.frame(16).moving).toBe(true);
+    expect(renderer.frame(16 + 400).moving).toBe(true);
+    expect(renderer.frame(16 + 700).moving).toBe(false);
+    // A released drag keeps turning, slowing to a stop.
+    renderer.rotateBy(12, 0);
+    renderer.release();
+    expect(renderer.frame(800).moving).toBe(true);
+    let t = 800;
+    while (renderer.frame(t += 16).moving && t < 5000);
+    expect(t).toBeLessThan(2500);
+    // The jaw opens over a few frames.
+    renderer.setOpen(30);
+    expect(renderer.frame(t += 16).moving).toBe(true);
+    expect(renderer.jaw.open).toBeLessThan(30);
+    renderer.frame(t += 1000);
+    expect(renderer.jaw.open).toBe(30);
+    // A tooth in focus turns by itself until it is touched.
+    renderer.focusOn(30);
+    renderer.frame(t += 16);
+    renderer.frame(t += 1000);
+    expect(renderer.frame(t += 16).moving).toBe(true);
+    renderer.rotateBy(1, 0);
+    expect(renderer.frame(t += 16).moving).toBe(false);
+    // Still: nothing moves by itself, and every change lands at once.
+    renderer.still = true;
+    renderer.setView("upper");
+    renderer.pulse();
+    renderer.setOpen(0);
+    expect(renderer.frame(t += 16)).toEqual({ drew: true, moving: false });
+    expect(renderer.jaw.open).toBe(0);
   });
 });
 
@@ -126,12 +186,41 @@ describe("Tooth chart screen with the 3D model", () => {
     expect(screen.getByText(HINT, { includeHiddenElements: true })).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Show all teeth" })).toBeNull();
     // The model's licence (CC BY 4.0) asks for its makers to be credited where it is shown.
-    expect(screen.getByText(/University of Dundee School of Dentistry, CC BY 4\.0/)).toBeOnTheScreen();
+    expect(screen.getByText(/University of Dundee School of Dentistry.*BodyParts3D.*CC BY 4\.0/)).toBeOnTheScreen();
 
     fireEvent.press(screen.getByRole("button", { name: "Tooth 46, Lower right first molar: Crown" }));
     expect(screen.queryByText(HINT, { includeHiddenElements: true })).toBeNull();
     fireEvent.press(screen.getByRole("button", { name: "Show all teeth" }));
     expect(screen.getByText(HINT, { includeHiddenElements: true })).toBeOnTheScreen();
+  });
+
+  it("offers the views, the mouth and the jaw bone as buttons", () => {
+    mockChart.mockReturnValue({ data: [tooth(2), tooth(30, { occlusal: "crown" })], isLoading: false, isError: false, refetch: jest.fn() });
+    renderScreen(<OdontogramScreen />);
+    expect(screen.getByRole("button", { name: "Front view" })).toBeSelected();
+    fireEvent.press(screen.getByRole("button", { name: "Upper view" }));
+    expect(screen.getByRole("button", { name: "Upper view" })).toBeSelected();
+    expect(screen.getByRole("button", { name: "Front view" })).not.toBeSelected();
+
+    // Choosing a view leaves a zoomed-in tooth.
+    fireEvent.press(screen.getByRole("button", { name: "Tooth 46, Lower right first molar: Crown" }));
+    expect(screen.getByRole("button", { name: "Upper view" })).not.toBeSelected();
+    fireEvent.press(screen.getByRole("button", { name: "Side view" }));
+    expect(screen.queryByRole("button", { name: "Show all teeth" })).toBeNull();
+
+    // The mouth opens in steps of 5 degrees, from shut to 30.
+    expect(screen.getByText("Mouth 15°")).toBeOnTheScreen();
+    for (let i = 0; i < 3; i++) fireEvent.press(screen.getByRole("button", { name: "Open the mouth wider" }));
+    expect(screen.getByText("Mouth 30°")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Open the mouth wider" })).toBeDisabled();
+    for (let i = 0; i < 6; i++) fireEvent.press(screen.getByRole("button", { name: "Close the mouth" }));
+    expect(screen.getByText("Mouth 0°")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Close the mouth" })).toBeDisabled();
+
+    fireEvent.press(screen.getByRole("button", { name: "Jaw bone: See-through" }));
+    fireEvent.press(screen.getByRole("button", { name: "Jaw bone: Solid" }));
+    fireEvent.press(screen.getByRole("button", { name: "Jaw bone: Hidden" }));
+    expect(screen.getByRole("button", { name: "Jaw bone: See-through" })).toBeOnTheScreen();
   });
 
   it("leaves the model out until there is a chart to show", () => {

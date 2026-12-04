@@ -2,8 +2,8 @@ import {
   add, clamp, dot, lerp, lerp3, lookAt, multiply, normalize, perspective, scale, sub, transformDir, transformPoint,
   type Mat4, type Vec3,
 } from "./mat";
-import { buildJaw, type Jaw, type ToothPlacement } from "./jaw-layout";
-import { CROWN_CENTRE, VERTEX_SIZE, buildToothMesh, type MeshData } from "./tooth-mesh";
+import { MAX_OPEN, buildJaw, openJaw, type Jaw, type ToothPlacement } from "./jaw-layout";
+import { CROWN_CENTRE, VERTEX_SIZE, buildToothMesh, type Arch, type MeshData } from "./tooth-mesh";
 
 // Draws the mouth with plain WebGL 1 calls, so it runs on expo-gl's context
 // (and in a browser) without a 3D library. One mesh per tooth type is shared
@@ -29,10 +29,6 @@ export interface RendererColors {
   bone: Vec3;
   root: Vec3;
   highlight: Vec3;
-  /** Lines of the paper grid behind the model. */
-  grid: Vec3;
-  /** Scan lines on the model itself. */
-  ink: Vec3;
 }
 
 interface GlMesh { vbo: WebGLBuffer; ibo: WebGLBuffer; count: number }
@@ -47,7 +43,6 @@ uniform mat4 uModel;
 varying vec3 vWorld;
 varying vec3 vNormal;
 varying vec3 vLocalNormal;
-varying vec3 vLocal;
 varying vec2 vAux;
 void main() {
   vec4 world = uModel * vec4(aPos, 1.0);
@@ -55,54 +50,37 @@ void main() {
   // Placements only rotate and mirror, so the model matrix also turns normals.
   vNormal = mat3(uModel[0].xyz, uModel[1].xyz, uModel[2].xyz) * aNormal;
   vLocalNormal = aNormal;
-  vLocal = aPos;
   vAux = aAux;
   gl_Position = uViewProj * world;
 }`;
 
-// The fragment shader comes in two builds: with screen-space derivatives the
-// scan lines keep one width at any zoom; without them (a device that lacks the
-// extension) they are measured in millimetres instead.
-const FRAG = (derivatives: boolean) => `${derivatives ? "#extension GL_OES_standard_derivatives : enable\n#define DERIVATIVES 1\n" : ""}
+// Lifelike shading: ivory enamel with a glossy coat, yellower roots, and bone
+// that can be seen through. Colours are worked in screen (sRGB) values.
+const FRAG = `
 precision highp float;
 varying vec3 vWorld;
 varying vec3 vNormal;
 varying vec3 vLocalNormal;
-varying vec3 vLocal;
 varying vec2 vAux;
 uniform vec3 uEye;
 uniform vec3 uKey;
+uniform vec3 uFill;
 uniform vec3 uBase;
 uniform vec3 uRoot;
-uniform vec3 uPaper;
-uniform vec3 uInk;
 uniform vec4 uSurface[5];
 uniform float uGloss;
 uniform float uAlpha;
 uniform float uGhost;
 uniform float uJaw;
-uniform float uPixel;
 uniform vec4 uRim;
-
-// 1 on a grid line, 0 between lines. \`coord\` counts cells; \`unit\` is one cell in millimetres.
-float gridLine(float coord, float unit) {
-  float d = abs(fract(coord - 0.5) - 0.5);
-#ifdef DERIVATIVES
-  float w = fwidth(coord);
-#else
-  float w = uPixel / unit;
-#endif
-  float line = 1.0 - smoothstep(w * 0.6, w * 1.6, d);
-  // Lines too close to tell apart fade out instead of filling in.
-  return line * (1.0 - smoothstep(0.1, 0.34, w));
-}
 
 void main() {
   vec3 n = normalize(vNormal);
   vec3 v = normalize(uEye - vWorld);
+  // Bone is a thin shell seen from both sides.
+  if (dot(n, v) < 0.0) n = mix(n, -n, uJaw);
   vec3 ln = normalize(vLocalNormal);
   float crown = 1.0 - step(0.5, vAux.x);
-  float pulp = step(1.5, vAux.x);
 
   vec3 albedo = uBase;
   float top = smoothstep(0.45, 0.85, ln.z);
@@ -112,58 +90,57 @@ void main() {
   albedo = mix(albedo, uSurface[2].rgb, uSurface[2].a * side * smoothstep(0.35, 0.8, ln.x));
   albedo = mix(albedo, uSurface[3].rgb, uSurface[3].a * side * smoothstep(0.35, 0.8, ln.y));
   albedo = mix(albedo, uSurface[4].rgb, uSurface[4].a * side * smoothstep(0.35, 0.8, -ln.y));
-  albedo = mix(uRoot, albedo, crown);
+  albedo = mix(mix(uRoot, albedo, crown), uBase, uJaw);
 
-  // A scan grid follows each surface: rings up the tooth and lines round it,
-  // or a square grid through the jaw.
-  float tooth = max(gridLine(vLocal.z, 1.0), gridLine(atan(vLocal.y, vLocal.x) * 3.8197, 1.2));
-  float jaw = max(gridLine(vLocal.y / 2.0, 2.0), max(gridLine(vLocal.x / 2.0, 2.0), gridLine(vLocal.z / 2.0, 2.0)));
-  float grid = mix(tooth, jaw, uJaw) * (1.0 - pulp);
-
-  // X-ray shading on white paper: a surface is pale where it faces the viewer
-  // and dense where it turns away, so every tooth reads by its outline.
-  float ndv = abs(dot(n, v));
-  float fres = pow(1.0 - ndv, 1.6);
-  float key = dot(n, uKey) * 0.5 + 0.5;
-  vec3 colour = mix(mix(uPaper, albedo, 0.62), albedo * 0.5, fres);
-  colour *= 0.88 + 0.12 * key;
-  // Grooves between the cusps read darker.
-  colour *= mix(0.7, 1.0, vAux.y);
+  // Warm light from above and a dim bounce from below, a key light over the
+  // viewer's shoulder and a cool one from behind.
+  float ndv = max(dot(n, v), 0.0);
+  float fres = pow(1.0 - ndv, 3.0);
+  vec3 ambient = mix(vec3(0.3, 0.27, 0.25), vec3(0.8, 0.78, 0.74), n.y * 0.5 + 0.5);
+  float key = max(dot(n, uKey), 0.0);
+  float fill = max(dot(n, uFill), 0.0);
+  vec3 colour = albedo * (ambient * 0.62 + key * 0.56) + albedo * vec3(0.81, 0.9, 1.0) * fill * 0.2;
+  // Fissures and other hollows read darker.
+  colour *= mix(0.62, 1.0, vAux.y);
+  // Enamel is glossy: a tight glint over a softer sheen, and a brighter edge.
   vec3 h = normalize(uKey + v);
-  colour += uGloss * crown * 0.25 * pow(max(dot(n, h), 0.0), 48.0);
-  colour = mix(colour, uInk, grid * mix(0.5, 0.6, uJaw));
-  colour = mix(colour, mix(albedo * 0.45, uInk, 0.35), pulp);
-  colour = mix(colour, uRim.rgb, uRim.a * (0.3 + 0.7 * fres));
+  float ndh = max(dot(n, h), 0.0);
+  float shine = mix(0.25, 1.0, crown) * uGloss * (1.0 - uJaw);
+  colour += shine * (0.5 * pow(ndh, 90.0) + 0.14 * pow(ndh, 18.0) + 0.1 * fres);
+  // The chosen tooth glows.
+  colour = mix(colour, uRim.rgb, uRim.a * 0.5) + uRim.rgb * uRim.a * 0.22;
 
-  float shell = mix(mix(0.6, 0.97, fres), 0.92, pulp);
-  float faint = mix(0.1 + 0.85 * fres, 0.5, pulp * 0.5) + 0.3 * grid;
-  float alpha = uAlpha * mix(max(shell, 0.9 * grid), faint, uGhost);
+  float faint = 0.16 + 0.55 * fres;
+  float alpha = uAlpha * mix(1.0, faint, uGhost);
   gl_FragColor = vec4(colour, clamp(alpha, 0.0, 1.0));
 }`;
 
-// The paper behind the model: a fine grid with a heavier line every fifth cell.
-const PAPER_VERT = `
-attribute vec2 aCorner;
-void main() { gl_Position = vec4(aCorner, 0.0, 1.0); }`;
-
-const PAPER_FRAG = `
-precision highp float;
-uniform vec3 uPaper;
-uniform vec3 uLine;
-uniform vec2 uCentre;
-uniform float uCell;
-uniform float uStroke;
-float lines(vec2 p, float cell) {
-  vec2 d = abs(fract(p / cell - 0.5) - 0.5) * cell;
-  return 1.0 - smoothstep(uStroke * 0.5, uStroke * 0.5 + 1.0, min(d.x, d.y));
-}
-void main() {
-  vec2 p = gl_FragCoord.xy - uCentre;
-  float ink = max(0.4 * lines(p, uCell), 0.85 * lines(p, uCell * 5.0));
-  gl_FragColor = vec4(mix(uPaper, uLine, ink), 1.0);
-}`;
-
 const FOV = (28 * Math.PI) / 180;
+
+/** The camera's standing views of the mouth. */
+export const VIEWS = ["front", "open", "upper", "lower", "side"] as const;
+export type ViewName = (typeof VIEWS)[number];
+/** How the jaw bones are drawn: see-through, solid, or not at all. */
+export type BoneMode = "ghost" | "solid" | "off";
+
+const VIEW_POSES: Record<ViewName, Pose> = {
+  front: { yaw: 0, pitch: 0.02, dist: 212, target: [0, 2, -12] },
+  // From a little below, into the open mouth.
+  open: { yaw: 0, pitch: -0.23, dist: 207, target: [0, -2, -18] },
+  // The biting surfaces of one arch, seen from the other.
+  upper: { yaw: 0, pitch: -1.34, dist: 204, target: [0, 0, -20] },
+  lower: { yaw: 0, pitch: 1.34, dist: 204, target: [0, 0, -20] },
+  // The patient's right side.
+  side: { yaw: -1.518, pitch: 0.03, dist: 204, target: [0, 2, -16] },
+};
+/** Camera moves, in milliseconds: between views, to a tooth, and the jaw opening. */
+const VIEW_MS = 650, FOCUS_MS = 700, OPEN_MS = 320;
+/** A picked tooth's ring pulses for this long. */
+const PULSE_MS = 2400;
+/** Share of its speed a released drag keeps each 60th of a second. */
+const GLIDE = 0.91;
+/** A tooth in focus turns this many radians a millisecond until it is touched. */
+const SPIN = 0.00035;
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 function angleLerp(a: number, b: number, t: number): number {
@@ -177,11 +154,25 @@ export class JawRenderer {
   readonly jaw: Jaw = buildJaw();
   private gl: WebGLRenderingContext;
   private program: WebGLProgram;
-  private paper: { program: WebGLProgram; corner: number; vbo: WebGLBuffer; uniforms: Record<string, WebGLUniformLocation | null> };
   private attrs: { pos: number; normal: number; aux: number };
   private uniforms: Record<string, WebGLUniformLocation | null> = {};
   private toothMeshes = new Map<string, GlMesh>();
-  private gumMeshes: GlMesh[] = [];
+  private boneMeshes: GlMesh[] = [];
+  private view: ViewName = "front";
+  private bone: BoneMode = "ghost";
+  private openFrom = 0;
+  private openTo = 0;
+  private openStart = -1;
+  private openLength = 0;
+  /** Points a frame the last drag moved, kept turning after the finger lifts. */
+  private glide: [number, number] = [0, 0];
+  private gliding = false;
+  private pulseFrom = -1;
+  private pulsing = false;
+  private spinning = false;
+  private now = 0;
+  /** Set on a device too slow to animate, or when the user asks for less motion: nothing moves by itself. */
+  still = false;
   private looks: ToothLook[] = [];
   private colors: RendererColors;
   private width = 1;
@@ -203,24 +194,13 @@ export class JawRenderer {
   constructor(gl: WebGLRenderingContext, width: number, height: number, colors: RendererColors) {
     this.gl = gl;
     this.colors = colors;
-    // Derivatives are an extension in WebGL 1; fall back to the plain build without them.
-    let program: WebGLProgram | null = null;
-    if (gl.getExtension("OES_standard_derivatives")) {
-      try { program = this.link(VERT, FRAG(true)); } catch { program = null; }
-    }
-    this.program = program ?? this.link(VERT, FRAG(false));
-    const paper = this.link(PAPER_VERT, PAPER_FRAG);
-    const vbo = gl.createBuffer()!;
-    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    this.paper = { program: paper, corner: gl.getAttribLocation(paper, "aCorner"), vbo, uniforms: {} };
-    for (const name of ["uPaper", "uLine", "uCentre", "uCell", "uStroke"]) this.paper.uniforms[name] = gl.getUniformLocation(paper, name);
+    this.program = this.link(VERT, FRAG);
     this.attrs = {
       pos: gl.getAttribLocation(this.program, "aPos"),
       normal: gl.getAttribLocation(this.program, "aNormal"),
       aux: gl.getAttribLocation(this.program, "aAux"),
     };
-    for (const name of ["uViewProj", "uModel", "uEye", "uKey", "uBase", "uRoot", "uGloss", "uAlpha", "uGhost", "uRim", "uPaper", "uInk", "uJaw", "uPixel"]) {
+    for (const name of ["uViewProj", "uModel", "uEye", "uKey", "uFill", "uBase", "uRoot", "uGloss", "uAlpha", "uGhost", "uRim", "uJaw"]) {
       this.uniforms[name] = gl.getUniformLocation(this.program, name);
     }
     for (let i = 0; i < 5; i++) this.uniforms[`uSurface${i}`] = gl.getUniformLocation(this.program, `uSurface[${i}]`);
@@ -228,7 +208,8 @@ export class JawRenderer {
     for (const arch of ["upper", "lower"] as const) {
       for (let type = 1; type <= 8; type++) this.toothMeshes.set(`${arch}${type}`, this.upload(buildToothMesh(arch, type)));
     }
-    this.gumMeshes = this.jaw.gums.map((g) => this.upload(g.mesh));
+    this.boneMeshes = this.jaw.bones.map((b) => this.upload(b.mesh));
+    this.openTo = this.jaw.open;
     this.resize(width, height);
     this.pose = this.overview();
     this.from = this.pose;
@@ -269,14 +250,11 @@ export class JawRenderer {
     this.dirty = true;
   }
 
-  /** The whole mouth, seen from the front and a little above the bite. */
+  /** The whole mouth from the chosen view, drawn back to fit a narrow panel. */
   private overview(): Pose {
-    const { centre, radius } = this.jaw;
-    const aspect = this.width / this.height;
-    // The front teeth are nearer than the centre, so leave room for perspective,
-    // and a little more below for the hint that sits on the panel's bottom edge.
-    const fit = radius / Math.tan(FOV / 2) / Math.min(1, aspect);
-    return { yaw: 0, pitch: 0.06, dist: fit * 1.42, target: [centre[0], centre[1] - radius * 0.07, centre[2]] };
+    const v = VIEW_POSES[this.view];
+    const fit = 1 / clamp(this.width / this.height, 0.55, 1);
+    return { yaw: v.yaw, pitch: v.pitch, dist: v.dist * fit, target: [v.target[0], v.target[1], v.target[2]] };
   }
 
   private toothPose(t: ToothPlacement): Pose {
@@ -302,17 +280,57 @@ export class JawRenderer {
     this.dirty = true;
   }
 
+  /** Move the camera to one of the standing views of the whole mouth. */
+  setView(view: ViewName, animate = true) {
+    this.view = view;
+    this.focusOn(null, animate, VIEW_MS);
+  }
+
+  /** Open or close the mouth, in degrees. */
+  setOpen(degrees: number, animate = true) {
+    const to = clamp(degrees, 0, MAX_OPEN);
+    if (to === this.openTo) return;
+    this.openFrom = this.jaw.open;
+    this.openTo = to;
+    this.openLength = animate && !this.still ? OPEN_MS : 0;
+    this.openStart = -1;
+    if (!this.openLength) openJaw(this.jaw, to);
+    this.dirty = true;
+  }
+
+  setBone(mode: BoneMode) {
+    if (this.bone === mode) return;
+    this.bone = mode;
+    this.dirty = true;
+  }
+
+  /** Make the selected tooth's ring pulse for a moment, as when it has just been picked. */
+  pulse() {
+    if (this.still) return;
+    this.pulsing = true;
+    this.pulseFrom = -1;
+    this.dirty = true;
+  }
+
+  /** The finger has lifted from a drag: the model glides on and slows. */
+  release() {
+    this.gliding = !this.still && Math.hypot(this.glide[0], this.glide[1]) > 0.5;
+    if (this.gliding) this.dirty = true;
+  }
+
   /** Fly to one tooth, or back out to the whole mouth with null. */
-  focusOn(universal: number | null, animate = true) {
+  focusOn(universal: number | null, animate = true, length = FOCUS_MS) {
+    this.gliding = false;
+    this.spinning = false;
     const tooth = universal ? this.jaw.teeth[universal - 1] : undefined;
     if (tooth) this.focused = tooth.universal;
     this.from = { ...this.pose };
     this.to = tooth ? this.toothPose(tooth) : this.overview();
     this.focusFrom = this.focus;
     this.focusTo = tooth ? 1 : 0;
-    this.tweenLength = animate ? 820 : 0;
+    this.tweenLength = animate && !this.still ? length : 0;
     this.tweenStart = -1;
-    if (!animate) {
+    if (!this.tweenLength) {
       this.pose = { ...this.to };
       this.focus = this.focusTo;
       if (!tooth) this.focused = null;
@@ -327,6 +345,13 @@ export class JawRenderer {
   /** Turn the model by a drag, in points. */
   rotateBy(dx: number, dy: number) {
     this.settle();
+    this.spinning = false;
+    this.gliding = false;
+    this.glide = [dx, dy];
+    this.turn(dx, dy);
+  }
+
+  private turn(dx: number, dy: number) {
     this.pose.yaw -= dx * 0.009;
     this.pose.pitch = clamp(this.pose.pitch + dy * 0.009, -1.35, 1.35);
     this.dirty = true;
@@ -335,16 +360,26 @@ export class JawRenderer {
   /** Pinch: a factor above 1 moves closer. */
   zoomBy(factor: number) {
     this.settle();
+    this.spinning = false;
+    this.gliding = false;
     const base = this.focusTo ? this.to.dist : this.overview().dist;
     this.pose.dist = clamp(this.pose.dist / factor, base * 0.45, base * 1.5);
     this.dirty = true;
   }
 
-  /** Jump to the end of a running camera move. */
+  /** Jump to the end of everything that is moving. */
   finishMove() {
-    if (this.tweenLength === 0) return;
-    this.pose = { ...this.to };
-    this.settle();
+    if (this.tweenLength > 0) {
+      this.pose = { ...this.to };
+      this.settle();
+    }
+    if (this.openLength > 0) {
+      this.openLength = 0;
+      openJaw(this.jaw, this.openTo);
+    }
+    this.gliding = false;
+    this.pulsing = false;
+    this.spinning = false;
     this.dirty = true;
   }
 
@@ -398,6 +433,34 @@ export class JawRenderer {
   /** Draw a frame if anything changed. `moving` stays true while a camera move is running. */
   frame(now: number): { drew: boolean; moving: boolean } {
     let moving = false;
+    const dt = this.now ? Math.min(100, now - this.now) : 16;
+    this.now = now;
+    if (this.openLength > 0) {
+      if (this.openStart < 0) this.openStart = now;
+      const raw = clamp((now - this.openStart) / this.openLength, 0, 1);
+      openJaw(this.jaw, lerp(this.openFrom, this.openTo, ease(raw)));
+      if (raw >= 1) this.openLength = 0;
+      else moving = true;
+      this.dirty = true;
+    }
+    if (this.gliding) {
+      const keep = Math.pow(GLIDE, dt / 16.7);
+      this.glide = [this.glide[0] * keep, this.glide[1] * keep];
+      this.turn(this.glide[0] * (dt / 16.7), this.glide[1] * (dt / 16.7));
+      if (Math.hypot(this.glide[0], this.glide[1]) < 0.15) this.gliding = false;
+      else moving = true;
+    }
+    if (this.pulsing) {
+      if (this.pulseFrom < 0) this.pulseFrom = now;
+      if (now - this.pulseFrom > PULSE_MS) this.pulsing = false;
+      else moving = true;
+      this.dirty = true;
+    }
+    if (this.spinning && this.tweenLength === 0 && this.focusTo === 1) {
+      this.pose.yaw += dt * SPIN;
+      moving = true;
+      this.dirty = true;
+    }
     if (this.tweenLength > 0) {
       if (this.tweenStart < 0) this.tweenStart = now;
       const raw = clamp((now - this.tweenStart) / this.tweenLength, 0, 1);
@@ -412,6 +475,9 @@ export class JawRenderer {
       if (raw >= 1) {
         this.tweenLength = 0;
         if (!this.focusTo) this.focused = null;
+        // A tooth in focus turns slowly by itself until it is touched.
+        else this.spinning = !this.still;
+        if (this.spinning) moving = true;
       } else moving = true;
       this.dirty = true;
     }
@@ -430,23 +496,6 @@ export class JawRenderer {
     gl.clearColor(bg[0], bg[1], bg[2], 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-    // The paper grid first, behind everything.
-    gl.disable(gl.DEPTH_TEST);
-    gl.disable(gl.CULL_FACE);
-    gl.disable(gl.BLEND);
-    gl.depthMask(false);
-    gl.useProgram(this.paper.program);
-    gl.uniform3fv(this.paper.uniforms.uPaper, bg);
-    gl.uniform3fv(this.paper.uniforms.uLine, this.colors.grid);
-    gl.uniform2f(this.paper.uniforms.uCentre, this.width / 2, this.height / 2);
-    gl.uniform1f(this.paper.uniforms.uCell, this.width / 30);
-    gl.uniform1f(this.paper.uniforms.uStroke, Math.max(1, this.width / 520));
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.paper.vbo);
-    gl.enableVertexAttribArray(this.paper.corner);
-    gl.vertexAttribPointer(this.paper.corner, 2, gl.FLOAT, false, 0, 0);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-    gl.depthMask(true);
-
     gl.enable(gl.DEPTH_TEST);
     gl.enable(gl.CULL_FACE);
     gl.cullFace(gl.BACK);
@@ -462,14 +511,14 @@ export class JawRenderer {
     const light = (x: number, y: number, z: number) => normalize(add(add(scale(right, x), scale(up, y)), scale(back, z)));
     gl.uniformMatrix4fv(u.uViewProj, false, viewProj);
     gl.uniform3fv(u.uEye, eye);
-    gl.uniform3fv(u.uKey, light(-0.45, 0.75, 0.6));
+    gl.uniform3fv(u.uKey, light(0.32, 0.5, 0.8));
+    gl.uniform3fv(u.uFill, light(-0.55, -0.2, -0.75));
     gl.uniform3fv(u.uRoot, this.colors.root);
-    gl.uniform3fv(u.uPaper, bg);
-    gl.uniform3fv(u.uInk, this.colors.ink);
-    // Millimetres one pixel covers at the camera's target, for devices without derivatives.
-    gl.uniform1f(u.uPixel, (2 * this.pose.dist * Math.tan(FOV / 2)) / this.height);
 
     const fade = lerp(1, 0.1, this.focus);
+    const hidden: Arch | null = this.view === "upper" ? "lower" : this.view === "lower" ? "upper" : null;
+    // A just-picked tooth's ring breathes, then holds.
+    const glow = this.pulsing ? 0.6 + 0.4 * Math.sin((this.now - this.pulseFrom) / 130) : 0.8;
     const faint: { depth: number; run: () => void }[] = [];
     const forward = scale(back, -1);
     const depthOf = (p: Vec3) => dot(sub(p, eye), forward);
@@ -481,15 +530,17 @@ export class JawRenderer {
       const alpha = isFocus ? 1 : fade;
       const ghost = look.ghost ? 1 : isFocus ? 0 : this.focus;
       const ring = this.selected === tooth.universal ? (isFocus ? 1 - this.focus : 1) : 0;
+      // Looking at one arch's biting surfaces, the other arch would be in the way.
+      const away = this.focusTo === 0 && this.tweenLength === 0 && hidden === tooth.arch;
       const run = () => {
         gl.frontFace(tooth.mirrored ? gl.CW : gl.CCW);
         gl.uniformMatrix4fv(u.uModel, false, tooth.model);
         gl.uniform3fv(u.uBase, look.base);
         gl.uniform1f(u.uGloss, look.gloss);
-        gl.uniform1f(u.uAlpha, look.ghost ? Math.min(alpha, isFocus ? 0.5 : 0.22) : alpha);
-        gl.uniform1f(u.uGhost, ghost);
+        gl.uniform1f(u.uAlpha, look.ghost ? Math.min(alpha, isFocus ? 0.5 : 0.22) : away ? 0.12 : alpha);
+        gl.uniform1f(u.uGhost, away ? 1 : ghost);
         gl.uniform1f(u.uJaw, 0);
-        gl.uniform4f(u.uRim, this.colors.highlight[0], this.colors.highlight[1], this.colors.highlight[2], 0.8 * ring);
+        gl.uniform4f(u.uRim, this.colors.highlight[0], this.colors.highlight[1], this.colors.highlight[2], glow * ring);
         look.surfaces.forEach((s, k) => gl.uniform4f(u[`uSurface${k}`], s ? s[0] : 0, s ? s[1] : 0, s ? s[2] : 0, s ? 1 : 0));
         this.drawMesh(this.toothMeshes.get(`${tooth.arch}${tooth.type}`)!);
       };
@@ -497,22 +548,28 @@ export class JawRenderer {
       faint.push({ depth: depthOf(tooth.crownCentre) - (isFocus ? 500 : 0), run });
     });
 
-    this.jaw.gums.forEach((gum, i) => {
+    const solid = this.bone === "solid";
+    if (this.bone !== "off") this.jaw.bones.forEach((bone, i) => {
       const run = () => {
-        gl.frontFace(gl.CCW);
-        gl.uniformMatrix4fv(u.uModel, false, gum.model);
+        // Bones are thin shells seen from both sides.
+        gl.disable(gl.CULL_FACE);
+        gl.uniformMatrix4fv(u.uModel, false, bone.model);
         gl.uniform3fv(u.uBase, this.colors.bone);
         gl.uniform1f(u.uGloss, 0.2);
-        // The jaw is always see-through, as bone is on an X-ray.
-        gl.uniform1f(u.uAlpha, lerp(0.75, 0.3, this.focus));
-        gl.uniform1f(u.uGhost, 1);
+        // See-through unless asked for solid, and fainter round a tooth in focus.
+        // See-through bone leaves the depth buffer alone, so its far side shows through its near side.
+        gl.depthMask(solid && this.focus < 0.5);
+        gl.uniform1f(u.uAlpha, lerp(1, 0.5, this.focus));
+        gl.uniform1f(u.uGhost, solid ? this.focus : 1);
         gl.uniform1f(u.uJaw, 1);
         gl.uniform4f(u.uRim, 0, 0, 0, 0);
         for (let k = 0; k < 5; k++) gl.uniform4f(u[`uSurface${k}`], 0, 0, 0, 0);
-        this.drawMesh(this.gumMeshes[i]);
+        this.drawMesh(this.boneMeshes[i]);
+        gl.depthMask(true);
+        gl.enable(gl.CULL_FACE);
       };
-      // Drawn after the teeth it holds, so the roots show through it.
-      faint.push({ depth: depthOf(transformPoint(gum.model, [0, 0, -30])) - 1000, run });
+      // See-through bone goes on after the teeth it holds, so the roots show through it; solid bone goes first and hides them.
+      faint.push({ depth: solid && this.focus < 0.5 ? 1e6 : -1000 - i, run });
     });
 
     gl.depthMask(true);

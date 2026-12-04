@@ -1,9 +1,9 @@
 import { lerp, smoothstep, type Vec3 } from "./mat";
-import { TOOTH_MODEL } from "./tooth-model-data";
+import { LOWER_BONE, TOOTH_ROOT_ENDS, TOOTH_SHAPES, UPPER_BONE } from "./tooth-model-data";
 
-// Tooth shapes for the 3D chart. The outside of each tooth is a scanned model
-// (see tooth-model-data.ts for its source and licence); the pulp inside and the
-// gum ridges are built here. A tooth sits in its own frame, in millimetres:
+// Tooth and jaw bone shapes for the 3D chart. The outside of each tooth and the
+// bones are a scanned model (see tooth-model-data.ts for its source and
+// licence); the pulp inside each tooth is built here. A tooth sits in its own frame, in millimetres:
 //   +x distal (away from the midline along the arch), -x mesial
 //   +y buccal (towards the cheek or lip), -y lingual
 //   +z towards the biting surface; z = 0 is where crown meets root; roots run to -z
@@ -35,7 +35,7 @@ export const TOOTH_SPECS: Record<Arch, readonly ToothSpec[]> = {
   lower: [
     { kind: "incisor", w: 5.5, d: 6.6, h: 8.2, root: 13.3, roots: 1 },
     { kind: "incisor", w: 5.2, d: 6.4, h: 9.4, root: 14.1, roots: 1 },
-    { kind: "canine", w: 6.6, d: 7.0, h: 11.0, root: 16.0, roots: 1 },
+    { kind: "canine", w: 6.6, d: 7.0, h: 13.5, root: 13.5, roots: 1 },
     { kind: "premolar", w: 7.2, d: 8.5, h: 7.5, root: 15.0, roots: 1 },
     { kind: "premolar", w: 7.3, d: 8.0, h: 7.1, root: 15.4, roots: 1 },
     { kind: "molar", w: 11.1, d: 11.2, h: 8.2, root: 13.3, roots: 2 },
@@ -170,8 +170,8 @@ const STEPS = 4095;
 
 interface Shell { count: number; pos: Float32Array; crown: Uint8Array; idx: Uint16Array }
 
-/** Unpacks one tooth written by scripts/convert-teeth-model.mjs (the layout is described there). */
-export function unpackTooth(data: string): Shell {
+/** Unpacks one shape written by scripts/convert-teeth-model.mjs (the layout is described there). */
+export function unpackShape(data: string): Shell {
   const bytes = bytesOf(data);
   const view = new DataView(bytes.buffer);
   const count = view.getUint16(0, true), triangles = view.getUint16(2, true), flip = bytes[28] === 1;
@@ -249,8 +249,7 @@ const built = new Map<string, MeshData>();
 
 function unpackAndBuild(arch: Arch, type: number): MeshData {
   const spec = TOOTH_SPECS[arch][type - 1];
-  const model = TOOTH_MODEL[`${arch}${type}`];
-  const shell = shellMesh(unpackTooth(model.data));
+  const shell = shellMesh(unpackShape(TOOTH_SHAPES[`${arch}${type}`]));
   const { w, d, h } = spec;
 
   // The scan is of the outside only, so the pulp is drawn in: a chamber in the
@@ -264,7 +263,7 @@ function unpackAndBuild(arch: Arch, type: number): MeshData {
   };
   const pr = 10, ps = 16;
   b.tube(pr - 2, ps, (i, j) => chamber(((i + 1) / pr) * Math.PI, (j / ps) * Math.PI * 2), 2, chamber(0, 0).p, chamber(Math.PI, 0).p);
-  const ends = model.apices.filter((a, i, all) => all.findIndex((o) => Math.hypot(o[0] - a[0], o[1] - a[1], o[2] - a[2]) < 0.5) === i);
+  const ends = TOOTH_ROOT_ENDS[`${arch}${type}`];
   const canal = PULP * (ends.length > 1 ? 0.5 : 0.75);
   for (const apex of ends) {
     // Start under the chamber, on the apex's side of it, and stop short of the tip.
@@ -284,37 +283,7 @@ function unpackAndBuild(arch: Arch, type: number): MeshData {
   return { vertices, indices };
 }
 
-/** A gum ridge swept along an arch. `frame(s)` gives the arch point and axes at arc length s. */
-export function buildGumMesh(
-  half: number,
-  frame: (s: number) => { origin: Vec3; outward: Vec3; rootward: Vec3 },
-  thickness: (s: number) => number,
-  papilla: (s: number) => number,
-): MeshData {
-  const b = new Builder();
-  const rings = 150, segs = 24;
-  const point = (s: number, a: number, grow: number): Vec3 => {
-    const f = frame(s);
-    const ca = spow(Math.cos(a), 0.45), sa = spow(Math.sin(a), 0.5);
-    const out = ca * thickness(s) * grow;
-    // The edge by the crowns rises between teeth and dips around each one.
-    const margin = sa < 0 ? -sa * (1.5 * papilla(s) - 0.4) : 0;
-    const depth = 7.3 + sa * 7.4 * grow - margin;
-    return [
-      f.origin[0] + f.outward[0] * out + f.rootward[0] * depth,
-      f.origin[1] + f.outward[1] * out + f.rootward[1] * depth,
-      f.origin[2] + f.outward[2] * out + f.rootward[2] * depth,
-    ];
-  };
-  const sAt = (i: number) => -half + (i / rings) * 2 * half;
-  const grow = (i: number) => {
-    const edge = Math.min(i, rings - i) / 5;
-    return edge >= 1 ? 1 : 0.45 + 0.55 * Math.sin((edge * Math.PI) / 2);
-  };
-  const centre = (s: number): Vec3 => {
-    const f = frame(s);
-    return [f.origin[0] + f.rootward[0] * 7.3, f.origin[1] + f.rootward[1] * 7.3, f.origin[2] + f.rootward[2] * 7.3];
-  };
-  b.tube(rings, segs, (i, j) => ({ p: point(sAt(i), (j / segs) * Math.PI * 2, grow(i)) }), 0, centre(-half - 1.2), centre(half + 1.2));
-  return b.build();
+/** The jaw bone of an arch, where it sits in the head with the mouth closed. */
+export function buildBoneMesh(arch: Arch): MeshData {
+  return shellMesh(unpackShape(arch === "upper" ? UPPER_BONE : LOWER_BONE));
 }

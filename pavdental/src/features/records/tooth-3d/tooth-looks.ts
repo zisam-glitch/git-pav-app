@@ -5,8 +5,8 @@ import { SURFACES, type RendererColors, type ToothLook } from "./jaw-renderer";
 import { hexToRgb, type Vec3 } from "./mat";
 
 // How the recorded chart is painted on the 3D model. Like the chart itself,
-// it only restates the record: a tooth with no record is dim, never the bright
-// green of a sound tooth.
+// it only restates the record: a tooth with no record is a dull grey, never the
+// ivory of a sound tooth.
 
 const ENAMEL = hexToRgb(toothModelColors.enamel);
 const UNRECORDED = hexToRgb(toothModelColors.unrecorded);
@@ -18,8 +18,6 @@ export const MODEL_COLORS: RendererColors = {
   bone: hexToRgb(toothModelColors.bone),
   root: hexToRgb(toothModelColors.root),
   highlight: hexToRgb(toothModelColors.selected),
-  grid: hexToRgb(toothModelColors.stageGrid),
-  ink: hexToRgb(toothModelColors.ink),
 };
 
 function tint(condition: ToothCondition | undefined): Vec3 | null {

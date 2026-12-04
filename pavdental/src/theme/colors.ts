@@ -94,21 +94,20 @@ export const illustrationColors = {
 export type IllustrationColor = keyof typeof illustrationColors;
 
 // ─── 3D tooth model palette ───────────────────────────────────────────────────
-// Colours for the tooth chart's 3D model. The owner asked for a green X-ray
-// look on white, not lifelike colours: see-through green teeth with scan lines
-// on gridded paper, the pulp and roots showing inside. Findings keep their own
-// colour so they still stand out.
+// Colours for the tooth chart's 3D model. The owner asked for the lifelike look
+// of the model's source: ivory enamel, yellower roots and see-through jaw bone,
+// on a dark panel so the pale teeth stand out. Findings keep their own colour
+// so they still read at a glance.
 export const toothModelColors = {
-  stage: "#FFFFFF", // the paper behind the model
-  stageGrid: "#D5E3CB", // the paper's grid lines
-  onStage: colors.ink,
-  onStageSecondary: colors.secondaryLabel,
-  enamel: "#4FB81F",
-  root: "#7CCB55",
-  bone: "#6DBE45",
-  ink: "#1B4A08", // scan lines on the model
-  unrecorded: "#A9B3A3",
+  stage: "#10141C", // the panel behind the model
+  stageEdge: "#232A36",
+  onStage: "#FFFFFF",
+  onStageSecondary: "#B9C0CC", // 9.9:1 on the stage
+  enamel: "#EDE8DB",
+  root: "#DBBD85",
+  bone: "#CBBD9C",
+  unrecorded: "#7F8794",
   decay: "#E5391B",
   treated: "#F2B200",
-  selected: colors.onAccent,
+  selected: "#FFC440", // the glow on the chosen tooth
 } as const;

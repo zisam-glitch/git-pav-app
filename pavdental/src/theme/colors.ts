@@ -95,14 +95,10 @@ export type IllustrationColor = keyof typeof illustrationColors;
 
 // ─── 3D tooth model palette ───────────────────────────────────────────────────
 // Colours for the tooth chart's 3D model. The owner asked for the lifelike look
-// of the model's source: ivory enamel, yellower roots and see-through jaw bone,
-// on a dark panel so the pale teeth stand out. Findings keep their own colour
+// of the model's source: ivory enamel, yellower roots and see-through bone. The
+// model has no panel behind it, so these must read on the screen's own background. Findings keep their own colour
 // so they still read at a glance.
 export const toothModelColors = {
-  stage: "#10141C", // the panel behind the model
-  stageEdge: "#232A36",
-  onStage: "#FFFFFF",
-  onStageSecondary: "#B9C0CC", // 9.9:1 on the stage
   enamel: "#EDE8DB",
   root: "#DBBD85",
   bone: "#CBBD9C",

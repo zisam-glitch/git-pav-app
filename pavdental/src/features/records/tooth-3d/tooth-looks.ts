@@ -14,7 +14,6 @@ const DECAY = hexToRgb(toothModelColors.decay);
 const TREATED = hexToRgb(toothModelColors.treated);
 
 export const MODEL_COLORS: RendererColors = {
-  background: hexToRgb(toothModelColors.stage),
   bone: hexToRgb(toothModelColors.bone),
   root: hexToRgb(toothModelColors.root),
   highlight: hexToRgb(toothModelColors.selected),

@@ -165,8 +165,9 @@ function bytesOf(text: string): Uint8Array {
   return out;
 }
 
-/** Positions are stored to 1/4095 of the tooth's box. */
+/** Positions are stored to 1/4095 of the shape's box, or to 1/1023 for a coarse shape. */
 const STEPS = 4095;
+const COARSE_STEPS = 1023;
 
 interface Shell { count: number; pos: Float32Array; crown: Uint8Array; idx: Uint16Array }
 
@@ -174,7 +175,8 @@ interface Shell { count: number; pos: Float32Array; crown: Uint8Array; idx: Uint
 export function unpackShape(data: string): Shell {
   const bytes = bytesOf(data);
   const view = new DataView(bytes.buffer);
-  const count = view.getUint16(0, true), triangles = view.getUint16(2, true), flip = bytes[28] === 1;
+  const count = view.getUint16(0, true), triangles = view.getUint16(2, true), flip = (bytes[28] & 1) === 1;
+  const steps = bytes[28] & 2 ? COARSE_STEPS : STEPS;
   let o = 29;
   const varint = () => {
     let v = 0, shift = 0, byte = 0;
@@ -188,7 +190,7 @@ export function unpackShape(data: string): Shell {
     for (let i = 0; i < count; i++) {
       const z = varint();
       q += z & 1 ? -((z + 1) >> 1) : z >> 1;
-      pos[i * 3 + k] = min + (q * size) / STEPS;
+      pos[i * 3 + k] = min + (q * size) / steps;
     }
   }
   const crown = new Uint8Array(count);

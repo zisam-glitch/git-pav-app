@@ -24,8 +24,7 @@ export interface ToothLook {
 }
 
 export interface RendererColors {
-  background: Vec3;
-  /** The jaw ridge that holds the teeth. */
+  /** The skull and the lower jaw. */
   bone: Vec3;
   root: Vec3;
   highlight: Vec3;
@@ -124,14 +123,15 @@ export type ViewName = (typeof VIEWS)[number];
 export type BoneMode = "ghost" | "solid" | "off";
 
 const VIEW_POSES: Record<ViewName, Pose> = {
-  front: { yaw: 0, pitch: 0.02, dist: 212, target: [0, 2, -12] },
+  // The whole skull, face on.
+  front: { yaw: 0, pitch: 0.02, dist: 560, target: [0, 56, -40] },
   // From a little below, into the open mouth.
   open: { yaw: 0, pitch: -0.23, dist: 207, target: [0, -2, -18] },
   // The biting surfaces of one arch, seen from the other.
   upper: { yaw: 0, pitch: -1.34, dist: 204, target: [0, 0, -20] },
   lower: { yaw: 0, pitch: 1.34, dist: 204, target: [0, 0, -20] },
-  // The patient's right side.
-  side: { yaw: -1.518, pitch: 0.03, dist: 204, target: [0, 2, -16] },
+  // The whole skull from the patient's right side.
+  side: { yaw: -1.518, pitch: 0.03, dist: 560, target: [0, 56, -68] },
 };
 /** Camera moves, in milliseconds: between views, to a tooth, and the jaw opening. */
 const VIEW_MS = 650, FOCUS_MS = 700, OPEN_MS = 320;
@@ -491,16 +491,16 @@ export class JawRenderer {
     const gl = this.gl;
     const u = this.uniforms;
     const { eye, view, viewProj } = this.camera();
-    const bg = this.colors.background;
     gl.viewport(0, 0, this.width, this.height);
-    gl.clearColor(bg[0], bg[1], bg[2], 1);
+    // Nothing behind the model: the screen shows through.
+    gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
     gl.enable(gl.DEPTH_TEST);
     gl.enable(gl.CULL_FACE);
     gl.cullFace(gl.BACK);
     gl.enable(gl.BLEND);
-    // Keep the canvas itself opaque while faded teeth blend over it.
+    // Colour comes out multiplied by its alpha, which is what a see-through canvas wants.
     gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.useProgram(this.program);
 
@@ -556,10 +556,10 @@ export class JawRenderer {
         gl.uniformMatrix4fv(u.uModel, false, bone.model);
         gl.uniform3fv(u.uBase, this.colors.bone);
         gl.uniform1f(u.uGloss, 0.2);
-        // See-through unless asked for solid, and fainter round a tooth in focus.
+        // See-through unless asked for solid, and all but gone round a tooth in focus, which has no panel to stand against.
         // See-through bone leaves the depth buffer alone, so its far side shows through its near side.
         gl.depthMask(solid && this.focus < 0.5);
-        gl.uniform1f(u.uAlpha, lerp(1, 0.5, this.focus));
+        gl.uniform1f(u.uAlpha, lerp(1, 0.12, this.focus));
         gl.uniform1f(u.uGhost, solid ? this.focus : 1);
         gl.uniform1f(u.uJaw, 1);
         gl.uniform4f(u.uRim, 0, 0, 0, 0);

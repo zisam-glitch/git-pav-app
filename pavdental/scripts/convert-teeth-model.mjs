@@ -10,8 +10,8 @@
 //   - the 16 tooth shapes of the left side (the right side mirrors them),
 //   - where each of the 32 teeth sits and how it leans,
 //   - the hinge the lower jaw opens about,
-//   - the upper jaw bones (maxillae, palatines) and the mandible.
-// The rest of the skull is left out.
+//   - the skull (every cranial and upper jaw bone, as one still shape) and the
+//     lower jaw with the hyoid (one shape, which turns about the hinge).
 //
 // A tooth is stored in the chart's own frame (millimetres; +x away from the
 // midline, +y towards the cheek or lip, +z towards the biting surface, z = 0
@@ -20,8 +20,9 @@
 // Every shape is packed the same way:
 //
 //   u16 vertices, u16 triangles, 3 x f32 box minimum, 3 x f32 box size,
-//   u8: 1 when each triangle's last two corners must be swapped to face outwards,
-//   per axis: every vertex's position in the box (0 to 4095), as the zig-zag
+//   u8: bit 0 set when each triangle's last two corners must be swapped to face
+//     outwards, bit 1 set when positions are coarse (0 to 1023, not 0 to 4095),
+//   per axis: every vertex's position in the box, as the zig-zag
 //     varint of its difference from the vertex before,
 //   one bit per vertex: 1 crown, 0 root (lowest bit first),
 //   per corner: varint of (number of vertices met so far) - vertex.
@@ -76,11 +77,12 @@ const nodeNamed = (name) => {
 };
 
 // ── Pack one shape. ──
-const STEPS = 4095;
+const STEPS = 4095, COARSE_STEPS = 1023;
 const varint = (out, v) => { while (v > 127) { out.push((v & 127) | 128); v >>>= 7; } out.push(v); };
 
 /** `pos` in millimetres, `crown` one flag per vertex, `idx` triangles. `closed` shapes are turned to face outwards. */
-function pack(posIn, crownIn, idxIn, closed) {
+function pack(posIn, crownIn, idxIn, closed, coarse = false) {
+  const steps = coarse ? COARSE_STEPS : STEPS;
   // Number the vertices in the order the triangles first use them, which the corner coding needs.
   const order = new Map();
   for (const v of idxIn) if (!order.has(v)) order.set(v, order.size);
@@ -110,12 +112,12 @@ function pack(posIn, crownIn, idxIn, closed) {
   const head = Buffer.alloc(29);
   head.writeUInt16LE(nv, 0); head.writeUInt16LE(nt, 2);
   for (let k = 0; k < 3; k++) { head.writeFloatLE(min[k], 4 + k * 4); head.writeFloatLE(size[k], 16 + k * 4); }
-  head.writeUInt8(flip ? 1 : 0, 28);
+  head.writeUInt8((flip ? 1 : 0) | (coarse ? 2 : 0), 28);
   const body = [];
   for (let k = 0; k < 3; k++) {
     let last = 0;
     for (let i = 0; i < nv; i++) {
-      const q = Math.round(((pos[i * 3 + k] - min[k]) / size[k]) * STEPS);
+      const q = Math.round(((pos[i * 3 + k] - min[k]) / size[k]) * steps);
       const d = q - last; last = q;
       varint(body, d < 0 ? -d * 2 - 1 : d * 2);
     }
@@ -232,28 +234,30 @@ function bones(names) {
     for (const v of m.pos) pos.push(v * 1000);
     for (const v of m.idx) idx.push(v + first);
   }
-  const s = pack(pos, null, idx, false);
+  // Bone is a see-through backdrop, so a quarter of a millimetre is fine enough.
+  const s = pack(pos, null, idx, false, true);
   chars += s.data.length;
-  if (stats) console.log(names.join(" + "), s.nv, s.nt, s.min.map((v) => round(v)), s.max.map((v) => round(v)));
+  if (stats) console.log(names.length, "bones", s.nv, s.nt, s.min.map((v) => round(v)), s.max.map((v) => round(v)));
   return s.data;
 }
-const upperBone = bones(["Maxilla (left)", "Maxilla (right)", "Palatine (left)", "Palatine (right)"]);
-const lowerBone = bones(["Mandible"]);
+const group = (name) => nodeNamed(name).children.map((i) => gltf.nodes[i].name);
+const upperBone = bones(group("Cranial and upper jaw bones"));
+const lowerBone = bones(group("Lower jaw and hyoid bones"));
 
 const out = join(dirname(fileURLToPath(import.meta.url)), "../src/features/records/tooth-3d/tooth-model-data.ts");
 writeFileSync(out, `// Written by scripts/convert-teeth-model.mjs: do not edit by hand.
 //
-// The adult teeth and jaws of the teeth chart model published by
+// The adult teeth and skull of the teeth chart model published by
 // visualizebiology.com (https://visualizebiology.com/tools/teeth-chart/), which
 // is licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/):
 //   teeth: CT-based tooth models by the University of Dundee School of Dentistry
 //     (https://sketchfab.com/DundeeDental), scaled to textbook average sizes,
 //     simplified, mirrored for the right side and placed on the arch;
-//   jaws: BodyParts3D, The Database Center for Life Science (DBCLS).
-// Changes here: repacked for this app, the rest of the skull left out.
+//   skull and jaws: BodyParts3D, The Database Center for Life Science (DBCLS).
+// Changes here: repacked for this app, the bones joined into two shapes.
 // The licence asks for this credit wherever the model is shown: see TOOTH_MODEL_CREDIT.
 
-export const TOOTH_MODEL_CREDIT = "3D model: teeth by University of Dundee School of Dentistry, jaws by BodyParts3D (DBCLS). CC BY 4.0, adapted.";
+export const TOOTH_MODEL_CREDIT = "3D model: teeth by University of Dundee School of Dentistry, skull by BodyParts3D (DBCLS). CC BY 4.0, adapted.";
 
 /** The packed shape of each tooth type of the left side, by arch and type (1 central incisor to 8 third molar). */
 export const TOOTH_SHAPES: Record<string, string> = {
@@ -277,7 +281,7 @@ ${placeLines.slice(1).join("\n")}
 /** A point on the axis the lower jaw turns about (the axis runs left to right). */
 export const JAW_HINGE: readonly [number, number, number] = [${hinge.join(", ")}];
 
-/** The upper jaw bones and the lower jaw bone, packed like the teeth, in the head's frame. */
+/** The skull and the lower jaw (with the hyoid), packed like the teeth, in the head's frame. */
 export const UPPER_BONE = "${upperBone}";
 export const LOWER_BONE = "${lowerBone}";
 `);

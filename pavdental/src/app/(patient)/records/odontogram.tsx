@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Modal, Pressable, RefreshControl, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppIcon, Button, FlowHeader, Skeleton, ThemedText } from "@/components";
 import { usePullToRefresh } from "@/lib/pull-to-refresh";
 import { safeHaptics } from "@/lib/haptics";
-import { colors, spacing, toothModelColors } from "@/theme";
+import { colors, spacing } from "@/theme";
 import { useOdontogram } from "@/features/hooks/use-dental-api";
 import { useCurrentUser } from "@/features/auth/auth-store";
 import { LOWER_CHART_ROW, UPPER_CHART_ROW, fdiText, toothLabel } from "@/features/records/tooth-number";
@@ -23,10 +23,12 @@ import { MAX_OPEN, REST_OPEN } from "@/features/records/tooth-3d/jaw-layout";
 // Patient tooth chart. Header, title and rows follow the accepted Pav/Wise
 // detail pattern (Mobbin f990eb35, dbd8e658). A 3D model of the mouth leads the
 // screen: it shows every tooth first, and choosing one flies in to it. The
-// model cannot be read by a screen reader, so the row of tooth buttons under
+// model cannot be read by a screen reader, so the row of tooth tabs under
 // it does everything the model does. Both read facing the patient
-// (18…11 21…28 over 48…41 31…38), so the patient's right is on the left.
+// (18…11 21…28, then 48…41 31…38), so the patient's right comes first.
 
+/** Room for the "Upper" and "Lower" labels in the row of tooth tabs. */
+const ARCH_LABEL_WIDTH = 48;
 const READING_ORDER = [...UPPER_CHART_ROW, ...LOWER_CHART_ROW];
 const VIEW_LABEL: Record<ViewName, string> = { front: "Front", open: "Inside", upper: "Upper", lower: "Lower", side: "Side" };
 const VIEW_HINT: Record<ViewName, string> = {
@@ -51,26 +53,35 @@ function toothStyle(condition: ChartCondition) {
   }
 }
 
-function ArchRow({ order, chart, selected, onSelect }: {
-  order: readonly number[]; chart: ChartTooth[]; selected: number; onSelect: (n: number) => void;
-}) {
-  return <View style={styles.arch}>
-    {order.map((n, i) => {
-      const tooth = chart[n - 1];
-      const isSelected = n === selected;
-      return <Pressable key={n} accessibilityRole="button" accessibilityState={{ selected: isSelected }}
-        accessibilityLabel={`${toothLabel(n)}, ${toothName(n)}: ${CONDITION_LABEL[tooth.condition]}`}
-        onPress={() => onSelect(n)} style={[styles.toothTarget, i === 8 && styles.midline]}>
-        <View style={[styles.tooth, toothStyle(tooth.condition), isSelected && styles.toothSelected]} />
-      </Pressable>;
-    })}
-  </View>;
-}
+/** Width of a tooth tab and the gap between two, used to scroll the chosen tab into view. */
+const TAB_WIDTH = 48;
+const TAB_GAP = 6;
 
-function NumberRow({ order }: { order: readonly number[] }) {
-  return <View style={styles.arch} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-    {order.map((n, i) => <ThemedText key={n} style={[styles.toothNumber, i === 8 && styles.midline]}>{fdiText(n)}</ThemedText>)}
-  </View>;
+/** Every tooth as one row of tabs that scrolls sideways: the upper teeth, then the lower. */
+function ToothTabs({ chart, selected, onSelect }: { chart: ChartTooth[]; selected: number; onSelect: (n: number) => void }) {
+  const scroller = useRef<ScrollView>(null);
+  const { width } = useWindowDimensions();
+  const index = READING_ORDER.indexOf(selected);
+  // Keep the chosen tab near the middle of the row.
+  useEffect(() => {
+    const x = spacing.gutter + ARCH_LABEL_WIDTH + index * (TAB_WIDTH + TAB_GAP) + (index >= 16 ? ARCH_LABEL_WIDTH + TAB_GAP : 0);
+    scroller.current?.scrollTo({ x: Math.max(0, x - (width - TAB_WIDTH) / 2), animated: true });
+  }, [index, width]);
+  const tabs = (order: readonly number[]) => order.map((n) => {
+    const tooth = chart[n - 1];
+    const isSelected = n === selected;
+    return <Pressable key={n} accessibilityRole="button" accessibilityState={{ selected: isSelected }}
+      accessibilityLabel={`${toothLabel(n)}, ${toothName(n)}: ${CONDITION_LABEL[tooth.condition]}`}
+      onPress={() => onSelect(n)} style={({ pressed }) => [styles.tab, toothStyle(tooth.condition), isSelected && styles.tabSelected, pressed && styles.pressed]}>
+      <ThemedText style={styles.tabText}>{fdiText(n)}</ThemedText>
+    </Pressable>;
+  });
+  return <ScrollView ref={scroller} horizontal showsHorizontalScrollIndicator={false} style={styles.tabs} contentContainerStyle={styles.tabsRow}>
+    <ThemedText style={styles.archLabel}>Upper</ThemedText>
+    {tabs(UPPER_CHART_ROW)}
+    <ThemedText style={[styles.archLabel, styles.archLabelNext]}>Lower</ThemedText>
+    {tabs(LOWER_CHART_ROW)}
+  </ScrollView>;
 }
 
 function ToothRow({ tooth, detail, onPress }: { tooth: ChartTooth; detail: string; onPress: () => void }) {
@@ -142,8 +153,7 @@ export default function OdontogramScreen() {
       <ToothModel3D looks={looks} selected={selected} focused={focused} view={view} mouthOpen={mouthOpen} bone={bone}
         onPick={pickOnModel} style={StyleSheet.absoluteFill}
         accessibilityLabel="3D model of your teeth. Use the tooth buttons below to choose a tooth." />
-      {focused
-        ? <>
+      {focused && <>
           <Pressable accessibilityRole="button" accessibilityLabel="Show all teeth" onPress={() => setFocused(false)}
             style={({ pressed }) => [styles.stagePill, pressed && styles.pressed]}>
             <ThemedText style={styles.stagePillText}>All teeth</ThemedText>
@@ -152,9 +162,13 @@ export default function OdontogramScreen() {
             <ThemedText style={styles.stageTooth}>{toothLabel(selected)}</ThemedText>
             <ThemedText style={styles.stageName}>{toothName(selected)}</ThemedText>
           </View>
-        </>
-        : <ThemedText style={styles.stageHint} importantForAccessibility="no" accessibilityElementsHidden>Drag to turn · Tap a tooth</ThemedText>}
+        </>}
     </View>
+      {/* The hint's line stays when the hint goes, so the tabs under it never jump. */}
+      <View style={styles.stageHintLine}>
+        {!focused && <ThemedText style={styles.stageHint} importantForAccessibility="no" accessibilityElementsHidden>Drag to turn · Tap a tooth</ThemedText>}
+      </View>
+      <ToothTabs chart={chart} selected={selected} onSelect={select} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.controls} contentContainerStyle={styles.controlsRow}>
         {VIEWS.map((v) => {
           const on = !focused && view === v;
@@ -182,8 +196,6 @@ export default function OdontogramScreen() {
           <ThemedText style={styles.chipText}>Bone: {BONE_LABEL[bone].toLowerCase()}</ThemedText>
         </Pressable>
       </ScrollView>
-      {/* The model's licence asks for this credit where the model is shown. */}
-      <ThemedText style={styles.stageCredit}>{TOOTH_MODEL_CREDIT}</ThemedText>
     </>}
 
     <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }]}
@@ -212,26 +224,15 @@ export default function OdontogramScreen() {
       </View>}
 
       {loaded && charted > 0 && <>
-        <View style={styles.chartCard}>
-          <ThemedText style={styles.archLabel}>Upper teeth</ThemedText>
-          <NumberRow order={UPPER_CHART_ROW} />
-          <ArchRow order={UPPER_CHART_ROW} chart={chart} selected={selected} onSelect={select} />
-          <View style={styles.archGap} />
-          <ArchRow order={LOWER_CHART_ROW} chart={chart} selected={selected} onSelect={select} />
-          <NumberRow order={LOWER_CHART_ROW} />
-          <ThemedText style={styles.archLabel}>Lower teeth</ThemedText>
-          <View style={styles.sides} accessible={false}>
-            <ThemedText style={styles.sideLabel}>Your right</ThemedText>
-            <ThemedText style={styles.sideLabel}>Your left</ThemedText>
-          </View>
-        </View>
-
         <View style={styles.legend} accessible accessibilityLabel="Key: sound, decay, filling or crown, missing, not recorded">
           {LEGEND.map((c) => <View key={c} style={styles.legendItem}>
             <View style={[styles.legendSwatch, toothStyle(c)]} />
             <ThemedText style={styles.legendLabel}>{LEGEND_LABEL[c] ?? CONDITION_LABEL[c]}</ThemedText>
           </View>)}
         </View>
+
+        {/* The model's licence asks for this credit where the model is shown. */}
+        <ThemedText style={styles.stageCredit}>{TOOTH_MODEL_CREDIT}</ThemedText>
 
         <ThemedText accessibilityRole="header" style={styles.sectionTitle}>Selected tooth</ThemedText>
         <ToothRow tooth={tooth} detail={tooth.condition === "unrecorded" ? CONDITION_LABEL.unrecorded : findingDetail(tooth)} onPress={() => open(selected)} />
@@ -290,13 +291,13 @@ const styles = StyleSheet.create({
   notice: { gap: 4, marginTop: 16 },
   linkTarget: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
   link: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "600", textDecorationLine: "underline" },
-  // The model sits on one dark panel so the teeth and the see-through bone stand out; its controls float on the panel.
-  stage: { marginHorizontal: spacing.gutter, marginTop: 16, borderRadius: 24, borderCurve: "continuous", overflow: "hidden", backgroundColor: toothModelColors.stage, borderWidth: 1, borderColor: toothModelColors.stageEdge },
-  stagePill: { position: "absolute", top: 12, left: 12, height: 36, paddingHorizontal: 16, borderRadius: 18, backgroundColor: colors.inkSubtle, justifyContent: "center" },
+  // The model has no panel or frame: it floats on the screen, with its controls over its corners.
+  stage: { marginHorizontal: spacing.gutter, marginTop: 8 },
+  stagePill: { position: "absolute", top: 4, left: 0, height: 36, paddingHorizontal: 16, borderRadius: 18, backgroundColor: colors.inkSubtle, justifyContent: "center" },
   stagePillText: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: colors.ink },
-  stageCaption: { position: "absolute", left: 16, right: 16, bottom: 12 },
-  stageTooth: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: toothModelColors.onStage },
-  stageName: { fontSize: 14, lineHeight: 20, color: toothModelColors.onStageSecondary },
+  stageCaption: { position: "absolute", left: 0, right: 0, bottom: 4 },
+  stageTooth: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.label },
+  stageName: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
   // One row of controls under the model: views, the mouth, the jaw bone. It scrolls sideways on a narrow phone.
   controls: { flexGrow: 0, flexShrink: 0, height: 44, marginTop: 8 },
   controlsRow: { paddingHorizontal: spacing.gutter, gap: 8, alignItems: "center" },
@@ -309,26 +310,24 @@ const styles = StyleSheet.create({
   stepOff: { opacity: 0.35 },
   stepText: { fontSize: 20, lineHeight: 24, fontWeight: "600", color: colors.ink },
   stepValue: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: colors.ink, minWidth: 76, textAlign: "center" },
-  stageCredit: { marginHorizontal: spacing.gutter, marginTop: 6, fontSize: 11, lineHeight: 14, color: colors.secondaryLabel },
-  stageHint: { position: "absolute", left: 0, right: 0, bottom: 12, textAlign: "center", fontSize: 12, lineHeight: 16, color: toothModelColors.onStageSecondary },
-  // The tooth buttons read as a small map under the model, with no frame.
+  stageCredit: { marginTop: 12, fontSize: 11, lineHeight: 14, color: colors.secondaryLabel },
+  stageHintLine: { height: 16 },
+  stageHint: { textAlign: "center", fontSize: 12, lineHeight: 16, color: colors.secondaryLabel },
+  // One row of tooth tabs under the model, coloured by what is recorded for each tooth.
+  tabs: { flexGrow: 0, flexShrink: 0, height: 48, marginTop: 8 },
+  tabsRow: { paddingHorizontal: spacing.gutter, gap: TAB_GAP, alignItems: "center" },
+  archLabel: { width: ARCH_LABEL_WIDTH - TAB_GAP, fontSize: 12, lineHeight: 16, fontWeight: "600", color: colors.secondaryLabel },
+  archLabelNext: { marginLeft: TAB_GAP },
+  tab: { width: TAB_WIDTH, height: 44, borderRadius: 12, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  tabSelected: { borderColor: colors.ink, borderWidth: 3 },
+  tabText: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: colors.label },
   chartCard: { marginTop: 20, gap: 4 },
-  archLabel: { fontSize: 12, lineHeight: 16, fontWeight: "600", color: colors.secondaryLabel, marginVertical: 4 },
-  arch: { flexDirection: "row", gap: 2 },
-  midline: { marginLeft: 6 },
-  archGap: { height: 8 },
-  toothNumber: { flex: 1, fontSize: 10, lineHeight: 12, textAlign: "center", color: colors.tertiaryLabel },
-  toothTarget: { flex: 1, height: 44, justifyContent: "center" },
-  tooth: { height: 36, borderRadius: 7, borderWidth: 1 },
   toothSound: { backgroundColor: colors.background, borderColor: SOUND_BORDER },
   toothDecay: { backgroundColor: colors.dangerSubtle, borderColor: colors.danger, borderWidth: 2 },
   toothTreated: { backgroundColor: colors.warningSubtle, borderColor: colors.warning },
   toothMissing: { backgroundColor: "transparent", borderColor: colors.inputUnderline, borderStyle: "dashed" },
   toothUnrecorded: { backgroundColor: colors.inkSubtle, borderColor: colors.inkSubtle },
-  toothSelected: { borderColor: colors.ink, borderWidth: 3 },
-  sides: { flexDirection: "row", justifyContent: "space-between", borderTopWidth: 1, borderTopColor: colors.separator, paddingTop: 8, marginTop: 4 },
-  sideLabel: { fontSize: 12, lineHeight: 16, color: colors.secondaryLabel },
-  legend: { flexDirection: "row", flexWrap: "wrap", columnGap: 16, rowGap: 8, marginTop: 16, paddingBottom: 8 },
+  legend: { flexDirection: "row", flexWrap: "wrap", columnGap: 16, rowGap: 8, marginTop: 16 },
   legendItem: { flexDirection: "row", alignItems: "center", gap: 6 },
   legendSwatch: { width: 12, height: 16, borderRadius: 4, borderWidth: 1 },
   legendLabel: { fontSize: 12, lineHeight: 16, color: colors.secondaryLabel },

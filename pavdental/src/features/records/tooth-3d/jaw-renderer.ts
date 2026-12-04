@@ -29,6 +29,10 @@ export interface RendererColors {
   bone: Vec3;
   root: Vec3;
   highlight: Vec3;
+  /** Lines of the paper grid behind the model. */
+  grid: Vec3;
+  /** Scan lines on the model itself. */
+  ink: Vec3;
 }
 
 interface GlMesh { vbo: WebGLBuffer; ibo: WebGLBuffer; count: number }
@@ -43,6 +47,7 @@ uniform mat4 uModel;
 varying vec3 vWorld;
 varying vec3 vNormal;
 varying vec3 vLocalNormal;
+varying vec3 vLocal;
 varying vec2 vAux;
 void main() {
   vec4 world = uModel * vec4(aPos, 1.0);
@@ -50,31 +55,54 @@ void main() {
   // Placements only rotate and mirror, so the model matrix also turns normals.
   vNormal = mat3(uModel[0].xyz, uModel[1].xyz, uModel[2].xyz) * aNormal;
   vLocalNormal = aNormal;
+  vLocal = aPos;
   vAux = aAux;
   gl_Position = uViewProj * world;
 }`;
 
-const FRAG = `
-precision mediump float;
+// The fragment shader comes in two builds: with screen-space derivatives the
+// scan lines keep one width at any zoom; without them (a device that lacks the
+// extension) they are measured in millimetres instead.
+const FRAG = (derivatives: boolean) => `${derivatives ? "#extension GL_OES_standard_derivatives : enable\n#define DERIVATIVES 1\n" : ""}
+precision highp float;
 varying vec3 vWorld;
 varying vec3 vNormal;
 varying vec3 vLocalNormal;
+varying vec3 vLocal;
 varying vec2 vAux;
 uniform vec3 uEye;
 uniform vec3 uKey;
-uniform vec3 uFill;
 uniform vec3 uBase;
 uniform vec3 uRoot;
+uniform vec3 uPaper;
+uniform vec3 uInk;
 uniform vec4 uSurface[5];
 uniform float uGloss;
 uniform float uAlpha;
 uniform float uGhost;
+uniform float uJaw;
+uniform float uPixel;
 uniform vec4 uRim;
+
+// 1 on a grid line, 0 between lines. \`coord\` counts cells; \`unit\` is one cell in millimetres.
+float gridLine(float coord, float unit) {
+  float d = abs(fract(coord - 0.5) - 0.5);
+#ifdef DERIVATIVES
+  float w = fwidth(coord);
+#else
+  float w = uPixel / unit;
+#endif
+  float line = 1.0 - smoothstep(w * 0.6, w * 1.6, d);
+  // Lines too close to tell apart fade out instead of filling in.
+  return line * (1.0 - smoothstep(0.1, 0.34, w));
+}
+
 void main() {
   vec3 n = normalize(vNormal);
   vec3 v = normalize(uEye - vWorld);
   vec3 ln = normalize(vLocalNormal);
   float crown = 1.0 - step(0.5, vAux.x);
+  float pulp = step(1.5, vAux.x);
 
   vec3 albedo = uBase;
   float top = smoothstep(0.45, 0.85, ln.z);
@@ -86,24 +114,53 @@ void main() {
   albedo = mix(albedo, uSurface[4].rgb, uSurface[4].a * side * smoothstep(0.35, 0.8, -ln.y));
   albedo = mix(uRoot, albedo, crown);
 
+  // A scan grid follows each surface: rings up the tooth and lines round it,
+  // or a square grid through the jaw.
+  float tooth = max(gridLine(vLocal.z, 1.0), gridLine(atan(vLocal.y, vLocal.x) * 3.8197, 1.2));
+  float jaw = max(gridLine(vLocal.y / 2.0, 2.0), max(gridLine(vLocal.x / 2.0, 2.0), gridLine(vLocal.z / 2.0, 2.0)));
+  float grid = mix(tooth, jaw, uJaw) * (1.0 - pulp);
+
+  // X-ray shading on white paper: a surface is pale where it faces the viewer
+  // and dense where it turns away, so every tooth reads by its outline.
+  float ndv = abs(dot(n, v));
+  float fres = pow(1.0 - ndv, 1.6);
   float key = dot(n, uKey) * 0.5 + 0.5;
-  key *= key;
-  float fill = max(dot(n, uFill), 0.0);
-  vec3 sky = mix(vec3(0.80, 0.78, 0.76), vec3(1.0, 1.0, 1.0), n.y * 0.5 + 0.5);
-  vec3 colour = albedo * (0.42 * sky + 0.62 * key + 0.14 * fill);
-  // Grooves between the cusps read darker and a little warmer.
-  colour *= mix(vec3(0.62, 0.56, 0.5), vec3(1.0), vAux.y);
-
-  float gloss = uGloss * mix(0.25, 1.0, crown);
+  vec3 colour = mix(mix(uPaper, albedo, 0.62), albedo * 0.5, fres);
+  colour *= 0.88 + 0.12 * key;
+  // Grooves between the cusps read darker.
+  colour *= mix(0.7, 1.0, vAux.y);
   vec3 h = normalize(uKey + v);
-  float ndh = max(dot(n, h), 0.0);
-  colour += gloss * (0.55 * pow(ndh, 90.0) + 0.1 * pow(ndh, 14.0));
-  float fres = pow(1.0 - max(dot(n, v), 0.0), 3.0);
-  colour += gloss * 0.16 * fres;
-  colour = mix(colour, uRim.rgb, uRim.a * (0.1 + 0.9 * fres));
+  colour += uGloss * crown * 0.25 * pow(max(dot(n, h), 0.0), 48.0);
+  colour = mix(colour, uInk, grid * mix(0.5, 0.6, uJaw));
+  colour = mix(colour, mix(albedo * 0.45, uInk, 0.35), pulp);
+  colour = mix(colour, uRim.rgb, uRim.a * (0.3 + 0.7 * fres));
 
-  float alpha = uAlpha * mix(1.0, 0.45 + 1.1 * fres, uGhost);
+  float shell = mix(mix(0.6, 0.97, fres), 0.92, pulp);
+  float faint = mix(0.1 + 0.85 * fres, 0.5, pulp * 0.5) + 0.3 * grid;
+  float alpha = uAlpha * mix(max(shell, 0.9 * grid), faint, uGhost);
   gl_FragColor = vec4(colour, clamp(alpha, 0.0, 1.0));
+}`;
+
+// The paper behind the model: a fine grid with a heavier line every fifth cell.
+const PAPER_VERT = `
+attribute vec2 aCorner;
+void main() { gl_Position = vec4(aCorner, 0.0, 1.0); }`;
+
+const PAPER_FRAG = `
+precision highp float;
+uniform vec3 uPaper;
+uniform vec3 uLine;
+uniform vec2 uCentre;
+uniform float uCell;
+uniform float uStroke;
+float lines(vec2 p, float cell) {
+  vec2 d = abs(fract(p / cell - 0.5) - 0.5) * cell;
+  return 1.0 - smoothstep(uStroke * 0.5, uStroke * 0.5 + 1.0, min(d.x, d.y));
+}
+void main() {
+  vec2 p = gl_FragCoord.xy - uCentre;
+  float ink = max(0.4 * lines(p, uCell), 0.85 * lines(p, uCell * 5.0));
+  gl_FragColor = vec4(mix(uPaper, uLine, ink), 1.0);
 }`;
 
 const FOV = (28 * Math.PI) / 180;
@@ -120,6 +177,7 @@ export class JawRenderer {
   readonly jaw: Jaw = buildJaw();
   private gl: WebGLRenderingContext;
   private program: WebGLProgram;
+  private paper: { program: WebGLProgram; corner: number; vbo: WebGLBuffer; uniforms: Record<string, WebGLUniformLocation | null> };
   private attrs: { pos: number; normal: number; aux: number };
   private uniforms: Record<string, WebGLUniformLocation | null> = {};
   private toothMeshes = new Map<string, GlMesh>();
@@ -145,13 +203,24 @@ export class JawRenderer {
   constructor(gl: WebGLRenderingContext, width: number, height: number, colors: RendererColors) {
     this.gl = gl;
     this.colors = colors;
-    this.program = this.link();
+    // Derivatives are an extension in WebGL 1; fall back to the plain build without them.
+    let program: WebGLProgram | null = null;
+    if (gl.getExtension("OES_standard_derivatives")) {
+      try { program = this.link(VERT, FRAG(true)); } catch { program = null; }
+    }
+    this.program = program ?? this.link(VERT, FRAG(false));
+    const paper = this.link(PAPER_VERT, PAPER_FRAG);
+    const vbo = gl.createBuffer()!;
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    this.paper = { program: paper, corner: gl.getAttribLocation(paper, "aCorner"), vbo, uniforms: {} };
+    for (const name of ["uPaper", "uLine", "uCentre", "uCell", "uStroke"]) this.paper.uniforms[name] = gl.getUniformLocation(paper, name);
     this.attrs = {
       pos: gl.getAttribLocation(this.program, "aPos"),
       normal: gl.getAttribLocation(this.program, "aNormal"),
       aux: gl.getAttribLocation(this.program, "aAux"),
     };
-    for (const name of ["uViewProj", "uModel", "uEye", "uKey", "uFill", "uBase", "uRoot", "uGloss", "uAlpha", "uGhost", "uRim"]) {
+    for (const name of ["uViewProj", "uModel", "uEye", "uKey", "uBase", "uRoot", "uGloss", "uAlpha", "uGhost", "uRim", "uPaper", "uInk", "uJaw", "uPixel"]) {
       this.uniforms[name] = gl.getUniformLocation(this.program, name);
     }
     for (let i = 0; i < 5; i++) this.uniforms[`uSurface${i}`] = gl.getUniformLocation(this.program, `uSurface[${i}]`);
@@ -166,7 +235,7 @@ export class JawRenderer {
     this.to = this.pose;
   }
 
-  private link(): WebGLProgram {
+  private link(vertex: string, fragment: string): WebGLProgram {
     const gl = this.gl;
     const compile = (type: number, source: string) => {
       const shader = gl.createShader(type)!;
@@ -176,8 +245,8 @@ export class JawRenderer {
       return shader;
     };
     const program = gl.createProgram()!;
-    gl.attachShader(program, compile(gl.VERTEX_SHADER, VERT));
-    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, FRAG));
+    gl.attachShader(program, compile(gl.VERTEX_SHADER, vertex));
+    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fragment));
     gl.linkProgram(program);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(`Tooth model program: ${gl.getProgramInfoLog(program)}`);
     return program;
@@ -352,6 +421,24 @@ export class JawRenderer {
     gl.viewport(0, 0, this.width, this.height);
     gl.clearColor(bg[0], bg[1], bg[2], 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+    // The paper grid first, behind everything.
+    gl.disable(gl.DEPTH_TEST);
+    gl.disable(gl.CULL_FACE);
+    gl.disable(gl.BLEND);
+    gl.depthMask(false);
+    gl.useProgram(this.paper.program);
+    gl.uniform3fv(this.paper.uniforms.uPaper, bg);
+    gl.uniform3fv(this.paper.uniforms.uLine, this.colors.grid);
+    gl.uniform2f(this.paper.uniforms.uCentre, this.width / 2, this.height / 2);
+    gl.uniform1f(this.paper.uniforms.uCell, this.width / 30);
+    gl.uniform1f(this.paper.uniforms.uStroke, Math.max(1, this.width / 520));
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.paper.vbo);
+    gl.enableVertexAttribArray(this.paper.corner);
+    gl.vertexAttribPointer(this.paper.corner, 2, gl.FLOAT, false, 0, 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.depthMask(true);
+
     gl.enable(gl.DEPTH_TEST);
     gl.enable(gl.CULL_FACE);
     gl.cullFace(gl.BACK);
@@ -368,11 +455,13 @@ export class JawRenderer {
     gl.uniformMatrix4fv(u.uViewProj, false, viewProj);
     gl.uniform3fv(u.uEye, eye);
     gl.uniform3fv(u.uKey, light(-0.45, 0.75, 0.6));
-    gl.uniform3fv(u.uFill, light(0.8, -0.1, 0.35));
     gl.uniform3fv(u.uRoot, this.colors.root);
+    gl.uniform3fv(u.uPaper, bg);
+    gl.uniform3fv(u.uInk, this.colors.ink);
+    // Millimetres one pixel covers at the camera's target, for devices without derivatives.
+    gl.uniform1f(u.uPixel, (2 * this.pose.dist * Math.tan(FOV / 2)) / this.height);
 
     const fade = lerp(1, 0.1, this.focus);
-    const solid: (() => void)[] = [];
     const faint: { depth: number; run: () => void }[] = [];
     const forward = scale(back, -1);
     const depthOf = (p: Vec3) => dot(sub(p, eye), forward);
@@ -391,12 +480,13 @@ export class JawRenderer {
         gl.uniform1f(u.uGloss, look.gloss);
         gl.uniform1f(u.uAlpha, look.ghost ? Math.min(alpha, isFocus ? 0.5 : 0.22) : alpha);
         gl.uniform1f(u.uGhost, ghost);
-        gl.uniform4f(u.uRim, this.colors.highlight[0], this.colors.highlight[1], this.colors.highlight[2], 0.75 * ring);
+        gl.uniform1f(u.uJaw, 0);
+        gl.uniform4f(u.uRim, this.colors.highlight[0], this.colors.highlight[1], this.colors.highlight[2], 0.8 * ring);
         look.surfaces.forEach((s, k) => gl.uniform4f(u[`uSurface${k}`], s ? s[0] : 0, s ? s[1] : 0, s ? s[2] : 0, s ? 1 : 0));
         this.drawMesh(this.toothMeshes.get(`${tooth.arch}${tooth.type}`)!);
       };
-      if (look.ghost || alpha < 0.999) faint.push({ depth: depthOf(tooth.crownCentre), run });
-      else solid.push(run);
+      // Every tooth is see-through, so they all go back to front; the one in focus goes last.
+      faint.push({ depth: depthOf(tooth.crownCentre) - (isFocus ? 500 : 0), run });
     });
 
     this.jaw.gums.forEach((gum, i) => {
@@ -404,20 +494,20 @@ export class JawRenderer {
         gl.frontFace(gl.CCW);
         gl.uniformMatrix4fv(u.uModel, false, gum.model);
         gl.uniform3fv(u.uBase, this.colors.bone);
-        gl.uniform1f(u.uGloss, 0.18);
-        gl.uniform1f(u.uAlpha, fade);
-        gl.uniform1f(u.uGhost, this.focus);
+        gl.uniform1f(u.uGloss, 0.2);
+        // The jaw is always see-through, as bone is on an X-ray.
+        gl.uniform1f(u.uAlpha, lerp(0.75, 0.3, this.focus));
+        gl.uniform1f(u.uGhost, 1);
+        gl.uniform1f(u.uJaw, 1);
         gl.uniform4f(u.uRim, 0, 0, 0, 0);
         for (let k = 0; k < 5; k++) gl.uniform4f(u[`uSurface${k}`], 0, 0, 0, 0);
         this.drawMesh(this.gumMeshes[i]);
       };
-      // Gums are drawn after the teeth they hold, so the roots show through once they fade.
-      if (fade < 0.999) faint.push({ depth: depthOf(transformPoint(gum.model, [0, 0, -30])) - 1000, run });
-      else solid.push(run);
+      // Drawn after the teeth it holds, so the roots show through it.
+      faint.push({ depth: depthOf(transformPoint(gum.model, [0, 0, -30])) - 1000, run });
     });
 
     gl.depthMask(true);
-    solid.forEach((run) => run());
     faint.sort((a, b) => b.depth - a.depth).forEach((f) => f.run());
     gl.flush();
   }

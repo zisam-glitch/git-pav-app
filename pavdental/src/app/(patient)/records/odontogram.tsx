@@ -240,14 +240,14 @@ const styles = StyleSheet.create({
   notice: { gap: 4, marginTop: 16 },
   linkTarget: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
   link: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "600", textDecorationLine: "underline" },
-  // The model sits on one soft panel; its controls float on the panel's corners.
-  stage: { marginHorizontal: spacing.gutter, marginTop: 16, borderRadius: 24, borderCurve: "continuous", overflow: "hidden", backgroundColor: toothModelColors.stage },
-  stagePill: { position: "absolute", top: 12, left: 12, height: 36, paddingHorizontal: 16, borderRadius: 18, backgroundColor: colors.background, justifyContent: "center" },
+  // The model sits on one dark panel, like an X-ray on a lightbox; its controls float on the panel's corners.
+  stage: { marginHorizontal: spacing.gutter, marginTop: 16, borderRadius: 24, borderCurve: "continuous", overflow: "hidden", backgroundColor: toothModelColors.stage, borderWidth: 1, borderColor: toothModelColors.stageGrid },
+  stagePill: { position: "absolute", top: 12, left: 12, height: 36, paddingHorizontal: 16, borderRadius: 18, backgroundColor: colors.inkSubtle, justifyContent: "center" },
   stagePillText: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: colors.ink },
   stageCaption: { position: "absolute", left: 16, right: 16, bottom: 12 },
-  stageTooth: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.label },
-  stageName: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
-  stageHint: { position: "absolute", left: 0, right: 0, bottom: 12, textAlign: "center", fontSize: 12, lineHeight: 16, color: colors.secondaryLabel },
+  stageTooth: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: toothModelColors.onStage },
+  stageName: { fontSize: 14, lineHeight: 20, color: toothModelColors.onStageSecondary },
+  stageHint: { position: "absolute", left: 0, right: 0, bottom: 12, textAlign: "center", fontSize: 12, lineHeight: 16, color: toothModelColors.onStageSecondary },
   // The tooth buttons read as a small map under the model, with no frame.
   chartCard: { marginTop: 20, gap: 4 },
   archLabel: { fontSize: 12, lineHeight: 16, fontWeight: "600", color: colors.secondaryLabel, marginVertical: 4 },

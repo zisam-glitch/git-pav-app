@@ -43,7 +43,7 @@ export const TOOTH_SPECS: Record<Arch, readonly ToothSpec[]> = {
   ],
 };
 
-/** Interleaved per vertex: position (3), normal (3), part (1: 0 crown, 1 root), shade (1). */
+/** Interleaved per vertex: position (3), normal (3), part (1: 0 crown, 1 root, 2 pulp), shade (1). */
 export const VERTEX_SIZE = 8;
 
 export interface MeshData {
@@ -153,8 +153,14 @@ function crownPoint(spec: ToothSpec, arch: Arch, type: number, phi: number, thet
     const inner = Math.exp(-(nx * nx + ny * ny) / 0.55);
     const grooves = (Math.exp(-((nx / 0.15) ** 2)) + Math.exp(-((ny / 0.15) ** 2))) * inner;
     const pit = Math.exp(-(nx * nx + ny * ny) / 0.05);
-    z += top * h * soft * (0.19 * cusps - 0.1 * grooves - 0.06 * pit - 0.04);
-    shade = 1 - top * soft * clamp(0.28 * grooves + 0.2 * pit, 0, 0.55);
+    // Small ridges run down each cusp towards the middle, and a groove notches each side.
+    const ridges = 0.5 + 0.5 * Math.cos(9 * Math.atan2(ny, nx));
+    const fine = ridges * Math.exp(-(((Math.hypot(nx, ny) - 0.42) / 0.2) ** 2));
+    z += top * h * soft * (0.19 * cusps - 0.1 * grooves - 0.06 * pit - 0.04 + 0.014 * fine);
+    shade = 1 - top * soft * clamp(0.28 * grooves + 0.2 * pit + 0.08 * (1 - ridges) * inner, 0, 0.55);
+    const flank = (1 - top) * smoothstep(0.3, 0.95, t) * soft;
+    const notch = 1 - 0.05 * flank * (Math.exp(-((nx / 0.14) ** 2)) * ny * ny + 0.6 * Math.exp(-((ny / 0.14) ** 2)) * nx * nx);
+    x *= notch; y *= notch;
     if (arch === "upper") x += 0.07 * w * ny * top; // upper molars are slightly rhomboid
   } else if (kind === "premolar") {
     const lingual = arch === "upper" ? 0.17 : type === 4 ? 0.07 : 0.12;
@@ -162,6 +168,8 @@ function crownPoint(spec: ToothSpec, arch: Arch, type: number, phi: number, thet
     const groove = Math.exp(-((ny / 0.17) ** 2)) * Math.exp(-((nx / 0.7) ** 2));
     z += top * h * (cusps - 0.1 * groove - 0.03);
     shade = 1 - top * clamp(0.3 * groove, 0, 0.5);
+    // A ridge runs down the cheek side from the cusp tip.
+    if (ny > 0) y += 0.03 * d * Math.exp(-((nx / 0.3) ** 2)) * Math.sin(Math.PI * clamp(t, 0, 1));
   } else if (kind === "canine") {
     const taper = smoothstep(0.42, 1, t);
     x *= 1 - 0.52 * taper;
@@ -169,6 +177,10 @@ function crownPoint(spec: ToothSpec, arch: Arch, type: number, phi: number, thet
     if (ny < 0) y *= 0.86;
     y += 0.05 * d * taper;
     z += 0.05 * h * taper;
+    const mid = Math.sin(Math.PI * clamp(t, 0, 1));
+    // The lip side carries a ridge to the tip; the tongue side swells near the gum.
+    if (ny > 0) y += 0.045 * d * Math.exp(-((nx / 0.28) ** 2)) * mid;
+    else y -= 0.07 * d * Math.exp(-(((t - 0.22) / 0.16) ** 2)) * (1 - nx * nx);
   } else {
     // Incisors: a wedge that thins to a straight biting edge.
     x *= lerp(0.74, 1, smoothstep(0, 0.75, t));
@@ -177,6 +189,12 @@ function crownPoint(spec: ToothSpec, arch: Arch, type: number, phi: number, thet
     if (ny < 0) y += 0.09 * d * mid * (1 - nx * nx); // hollow on the tongue side
     y -= 0.05 * d * nx * nx * mid; // the lip side follows the arch
     y += 0.1 * d * smoothstep(0.2, 1, t); // the edge sits towards the lip
+    // Three lobes show as faint grooves on the lip side and a gently scalloped edge.
+    const lobes = Math.exp(-(((nx - 0.33) / 0.09) ** 2)) + Math.exp(-(((nx + 0.33) / 0.09) ** 2));
+    if (ny > 0) { y -= 0.018 * d * lobes * mid * smoothstep(0.25, 0.9, t); shade = 1 - 0.12 * lobes * mid; }
+    z -= 0.012 * h * lobes * top;
+    // The tongue side swells near the gum.
+    if (ny < 0) y -= 0.07 * d * Math.exp(-(((t - 0.2) / 0.15) ** 2)) * (1 - nx * nx);
   }
   // Under the gum line the crown tucks inside the root, so no rim shows round the neck.
   const tuck = 1 - 0.45 * smoothstep(0, 0.16, -t);
@@ -184,8 +202,8 @@ function crownPoint(spec: ToothSpec, arch: Arch, type: number, phi: number, thet
 }
 
 /** A tapering root from `base` to `apex`, wider one way than the other. `capped` closes the top, for roots that branch off a trunk. */
-function addRoot(b: Builder, base: Vec3, apex: Vec3, rx: number, ry: number, bend: Vec3, blunt = false, square = 1, capped = false) {
-  const rings = 9, segs = 18;
+function addRoot(b: Builder, base: Vec3, apex: Vec3, rx: number, ry: number, bend: Vec3, blunt = false, square = 1, capped = false, part = 1) {
+  const rings = part === 1 ? 16 : 9, segs = part === 1 ? 28 : 12;
   const centre = (s: number): Vec3 => [
     lerp(base[0], apex[0], s) + bend[0] * s * s,
     lerp(base[1], apex[1], s) + bend[1] * s * s,
@@ -198,7 +216,7 @@ function addRoot(b: Builder, base: Vec3, apex: Vec3, rx: number, ry: number, ben
     const a = (j / segs) * Math.PI * 2;
     const c = centre(s);
     return { p: [c[0] + spow(Math.cos(a), square) * rx * f, c[1] + spow(Math.sin(a), square) * ry * f, c[2]] };
-  }, 1, capped ? [base[0], base[1], base[2] + 0.5 * Math.min(rx, ry)] : null, centre(1));
+  }, part, capped ? [base[0], base[1], base[2] + 0.5 * Math.min(rx, ry)] : null, centre(1));
 }
 
 /** Crown radius at the gum line, so the root meets it without a step. */
@@ -214,36 +232,57 @@ function neckRadii(spec: ToothSpec, arch: Arch, type: number): [number, number] 
   return [rx, ry];
 }
 
+/** Share of the tooth's width that the pulp and its canals take up. */
+const PULP = 0.36;
+
 /** The mesh for one tooth type (1 central incisor to 8 third molar) of an arch. */
 export function buildToothMesh(arch: Arch, type: number): MeshData {
   const spec = TOOTH_SPECS[arch][type - 1];
   const b = new Builder();
-  const rings = 22, segs = 36;
+  const [rx, ry] = neckRadii(spec, arch, type);
+  const { w, d, h, root: len } = spec;
+  // The root starts on the gum line with the crown's own outline, so the two meet cleanly.
+  const square = spec.kind === "molar" ? 0.74 : spec.kind === "premolar" ? 0.86 : 1;
+
+  // Roots as [base, apex, rx, ry, bend, blunt, square, capped].
+  type Root = [Vec3, Vec3, number, number, Vec3, boolean, number, boolean];
+  const roots: Root[] = [];
+  if (spec.roots === 1) {
+    const lean: Vec3 = spec.kind === "incisor" ? [0.4, -0.6, 0] : [1.1, 0, 0];
+    roots.push([[0, 0, 0], [0, 0, -len], rx, ry, lean, false, square, false]);
+  } else {
+    // A short trunk, then the roots part.
+    roots.push([[0, 0, 0], [0, 0, -0.36 * len], rx, ry, [0, 0, 0], true, square, false]);
+    const fork = -0.12 * len;
+    if (spec.roots === 2) {
+      roots.push([[-0.25 * w, 0, fork], [-0.3 * w, 0, -len], 0.2 * w, 0.36 * d, [0.8, 0, 0], false, 1, true]);
+      roots.push([[0.25 * w, 0, fork], [0.34 * w, 0, -0.94 * len], 0.18 * w, 0.32 * d, [0.9, 0, 0], false, 1, true]);
+    } else {
+      roots.push([[-0.24 * w, 0.2 * d, fork], [-0.3 * w, 0.27 * d, -0.95 * len], 0.18 * w, 0.19 * d, [0.7, 0, 0], false, 1, true]);
+      roots.push([[0.24 * w, 0.2 * d, fork], [0.32 * w, 0.25 * d, -0.9 * len], 0.16 * w, 0.17 * d, [0.5, 0, 0], false, 1, true]);
+      roots.push([[0, -0.2 * d, fork], [0, -0.52 * d, -len], 0.24 * w, 0.2 * d, [0, 0.9, 0], false, 1, true]);
+    }
+  }
+
+  // The pulp goes in first, so it is drawn before the see-through tooth around it:
+  // a chamber in the crown and a canal down each root.
+  const inner = (phi: number, theta: number): { p: Vec3 } => {
+    const c = crownPoint(spec, arch, type, phi, theta).p;
+    return { p: [c[0] * PULP, c[1] * PULP, h * (0.02 + 0.56 * clamp(c[2] / h, -0.1, 1.2))] };
+  };
+  const pr = 10, ps = 16;
+  b.tube(pr - 2, ps, (i, j) => inner(((i + 1) / pr) * Math.PI, (j / ps) * Math.PI * 2), 2, inner(0, 0).p, inner(Math.PI, 0).p);
+  for (const [base, apex, x, y, bend, blunt] of roots) {
+    const top: Vec3 = [base[0], base[1], Math.max(base[2], 0)];
+    addRoot(b, top, apex, x * PULP * 0.8, y * PULP * 0.8, bend, blunt, 1, true, 2);
+  }
+
+  const rings = 34, segs = 56;
   const tip = crownPoint(spec, arch, type, 0, 0);
   const under = crownPoint(spec, arch, type, Math.PI, 0);
   b.tube(rings - 2, segs, (i, j) => crownPoint(spec, arch, type, ((i + 1) / rings) * Math.PI, (j / segs) * Math.PI * 2),
     0, tip.p, under.p);
-
-  const [rx, ry] = neckRadii(spec, arch, type);
-  const { w, d, root: len } = spec;
-  // The root starts on the gum line with the crown's own outline, so the two meet cleanly.
-  const square = spec.kind === "molar" ? 0.74 : spec.kind === "premolar" ? 0.86 : 1;
-  if (spec.roots === 1) {
-    const lean: Vec3 = spec.kind === "incisor" ? [0.4, -0.6, 0] : [1.1, 0, 0];
-    addRoot(b, [0, 0, 0], [0, 0, -len], rx, ry, lean, false, square);
-  } else {
-    // A short trunk, then the roots part.
-    addRoot(b, [0, 0, 0], [0, 0, -0.36 * len], rx, ry, [0, 0, 0], true, square);
-    const fork = -0.12 * len;
-    if (spec.roots === 2) {
-      addRoot(b, [-0.25 * w, 0, fork], [-0.3 * w, 0, -len], 0.2 * w, 0.36 * d, [0.8, 0, 0], false, 1, true);
-      addRoot(b, [0.25 * w, 0, fork], [0.34 * w, 0, -0.94 * len], 0.18 * w, 0.32 * d, [0.9, 0, 0], false, 1, true);
-    } else {
-      addRoot(b, [-0.24 * w, 0.2 * d, fork], [-0.3 * w, 0.27 * d, -0.95 * len], 0.18 * w, 0.19 * d, [0.7, 0, 0], false, 1, true);
-      addRoot(b, [0.24 * w, 0.2 * d, fork], [0.32 * w, 0.25 * d, -0.9 * len], 0.16 * w, 0.17 * d, [0.5, 0, 0], false, 1, true);
-      addRoot(b, [0, -0.2 * d, fork], [0, -0.52 * d, -len], 0.24 * w, 0.2 * d, [0, 0.9, 0], false, 1, true);
-    }
-  }
+  for (const r of roots) addRoot(b, ...r);
   return b.build();
 }
 
@@ -255,7 +294,7 @@ export function buildGumMesh(
   papilla: (s: number) => number,
 ): MeshData {
   const b = new Builder();
-  const rings = 110, segs = 18;
+  const rings = 150, segs = 24;
   const point = (s: number, a: number, grow: number): Vec3 => {
     const f = frame(s);
     const ca = spow(Math.cos(a), 0.45), sa = spow(Math.sin(a), 0.5);

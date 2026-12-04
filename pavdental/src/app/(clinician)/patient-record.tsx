@@ -54,7 +54,7 @@ export default function ClinicianPatientRecordScreen() {
 
   const patientId = params.patientId || "";
   const appointmentId = params.appointmentId || "";
-  const patientName = params.patientName || "Patient Record";
+  const patientName = params.patientName || "Patient record";
 
   async function loadRecord() {
     if (!patientId) {

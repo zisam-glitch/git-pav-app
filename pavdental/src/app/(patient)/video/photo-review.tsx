@@ -191,7 +191,7 @@ export default function PhotoReviewScreen() {
                 onPress={() => retake(slot.id)}
                 style={({ pressed }) => [styles.retakeBtn, pressed && { opacity: 0.7 }]}
               >
-                <AppIcon name="refresh" size={15} color={colors.ink} />
+                <AppIcon name={slot.captured ? "refresh" : "plus"} size={15} color={colors.ink} />
                 <ThemedText variant="caption" style={styles.retakeText}>
                   {slot.captured ? 'Replace' : 'Add'}
                 </ThemedText>

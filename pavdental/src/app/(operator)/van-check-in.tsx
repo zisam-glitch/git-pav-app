@@ -105,7 +105,7 @@ export default function OperatorCheckInScreen() {
       <Button
         title={done ? doneLabel : "Confirm"}
         size="sm"
-        variant={done ? "secondary" : "primary"}
+        variant={done ? "ghost" : "secondary"}
         onPress={onConfirm}
       />
     </View>

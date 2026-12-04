@@ -14,7 +14,7 @@ export interface VisitOutcomeCopy {
 }
 
 export function visitOutcomeCopy(kind: VisitOutcome, patientName?: string): VisitOutcomeCopy {
-  const who = patientName && patientName !== "Patient Record" ? patientName : "this patient";
+  const who = patientName && !/^patient record$/i.test(patientName) ? patientName : "this patient";
   if (kind === "complete") {
     return {
       title: "Mark this visit completed?",

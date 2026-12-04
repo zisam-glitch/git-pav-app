@@ -332,16 +332,8 @@ export default function OperatorShiftScreen() {
         </View>
       </ScrollView>
 
-      {/* One primary pill at the bottom; incoming as the secondary pill */}
+      {/* One primary pill at the bottom (Wise); incoming is reached from its section above */}
       <View style={[styles.footer, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
-        {incoming.length > 0 && (
-          <Button
-            title={`View ${incoming.length} incoming request${incoming.length === 1 ? "" : "s"}`}
-            variant="secondary"
-            size="lg"
-            onPress={() => router.push("/(operator)/incoming" as never)}
-          />
-        )}
         <Button
           title="View live queue route"
           arrow

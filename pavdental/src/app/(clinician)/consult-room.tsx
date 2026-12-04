@@ -250,8 +250,9 @@ export default function ClinicianConsultRoomScreen() {
         {/* Top bar: round close on the left (Wise), the patient and the call timer */}
         <View style={styles.topBar}>
           <IconButton icon="close" label="Exit consultation room" variant="soft" onPress={exitRoom} />
+          {/* Before joining, the video tab shows the name as its large title; don't repeat it here. */}
           <ThemedText variant="headline" style={styles.patientName} numberOfLines={1}>
-            {patientName}
+            {activeTab === "video" && !inCall ? "" : patientName}
           </ThemedText>
           <Badge label={`${formatTime(seconds)}`} variant="success" />
         </View>
@@ -502,19 +503,24 @@ export default function ClinicianConsultRoomScreen() {
           </View>
         )}
 
-        {/* Clinician Action Control Bar */}
+        {/* Clinician action bar */}
         <View style={styles.controls}>
-          <Button
-            title="End call and write prescription"
-            size="lg"
-            onPress={handleEndAndPrescribe}
-          />
-          <Button
-            title={showSummaryModal ? "Hide summary form" : "End call and record summary"}
-            variant="secondary"
-            size="lg"
-            onPress={() => setShowSummaryModal(!showSummaryModal)}
-          />
+          {/* Before the call has started there is nothing to end: the join pill above is the one primary action. */}
+          {inCall || callStartedAt ? (
+            <>
+              <Button
+                title="End call and write prescription"
+                size="lg"
+                onPress={handleEndAndPrescribe}
+              />
+              <Button
+                title={showSummaryModal ? "Hide summary form" : "End call and record summary"}
+                variant="secondary"
+                size="lg"
+                onPress={() => setShowSummaryModal(!showSummaryModal)}
+              />
+            </>
+          ) : null}
           <Button
             title={showMessage ? "Hide message box" : "Message patient"}
             variant="ghost"
@@ -681,7 +687,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.systemBackground,
     borderCurve: "continuous",
     borderRadius: radius.xl,
-    height: 220,
+    height: 140,
     justifyContent: "center",
     width: "100%",
   },

@@ -84,3 +84,7 @@ Stacked on the appointment details branch. `npx tsc --noEmit` passed. `npm run l
 ## Booking payment (3 December 2026)
 
 Stacked on the booking journey branch. `npx tsc --noEmit` passed. `npm run lint`: 0 errors, 88 warnings. All 83 `test:all` steps passed, including 63 component suites / 359 tests. New: `booking-payment-redesign.test.tsx` (3 tests); `booking-summary.test.tsx` unchanged. Native captures are in `visual-review/booking-payment-2026-12-03/`. Payment logic was not changed; the confirmation screen was not captured (needs a live appointment status).
+
+## Design audit (4 December 2026)
+
+Stacked on the booking payment branch. `npx tsc --noEmit` passed. `npm run lint`: 0 errors, 88 warnings. All 83 `test:all` steps passed (run step by step, because `tsx`'s pipe is blocked in the sandbox), including 64 component suites / 362 tests with coverage. New: `design-audit.test.tsx` (3 tests). Native captures are in `visual-review/design-audit-2026-12-04/`. The later van and video screens and the staff screens were not audited on a device.

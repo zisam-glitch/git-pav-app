@@ -4,7 +4,7 @@ import { reportCaughtError } from "@/lib/caught-errors";
 import { View, StyleSheet, ScrollView, Pressable, Switch, Alert, ActivityIndicator } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ThemedText, Input, Button, Card, AppIcon } from "@/components";
+import { ThemedText, Input, Button, Card } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import { useShallow } from "zustand/react/shallow";
 import { useVanStore } from "@/features/van/van-store";
@@ -134,11 +134,8 @@ export default function VanAccessDetailsScreen() {
         </View>
 
         {/* Destination Address */}
-        <Card style={styles.sectionCard}>
-          <View style={styles.sectionTitleRow}>
-            <AppIcon name="mapPin" size={18} color={colors.ink} />
-            <ThemedText variant="headline">Destination address</ThemedText>
-          </View>
+        <View style={styles.sectionCard}>
+          <ThemedText accessibilityRole="header" variant="headline">Destination address</ThemedText>
           <Input
             label="Street address"
             placeholder={`e.g. ${PRACTICE_CONFIG.exampleStreet}`}
@@ -170,7 +167,7 @@ export default function VanAccessDetailsScreen() {
               />
             </View>
           </View>
-        </Card>
+        </View>
 
         {/* Treatment Selection */}
         <View style={styles.section}>
@@ -442,12 +439,6 @@ const styles = StyleSheet.create({
   },
   sectionCard: {
     gap: spacing.sm,
-    padding: spacing.md,
-  },
-  sectionTitleRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.xs,
   },
   serviceCard: {
     backgroundColor: colors.systemBackground,

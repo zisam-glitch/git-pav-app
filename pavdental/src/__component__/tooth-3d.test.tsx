@@ -186,6 +186,31 @@ describe("3D model picking", () => {
   });
 });
 
+describe("3D model of one tooth alone", () => {
+  it("draws only that tooth, with no bone, and brings the mouth back afterwards", () => {
+    let meshes = 0;
+    const gl = new Proxy({}, {
+      get: (_t, name) => (typeof name !== "string" ? undefined : /^[A-Z_0-9]+$/.test(name) ? 1 : name === "drawElements" ? () => { meshes += 1; } : () => ({})),
+    }) as unknown as WebGLRenderingContext;
+    const renderer = new JawRenderer(gl, 800, 500, MODEL_COLORS);
+    renderer.setLooks(toothLooks(buildChart([tooth(2), tooth(30, { occlusal: "crown" })])));
+    renderer.frame(16);
+    const whole = meshes;
+    expect(whole).toBeGreaterThan(32);
+
+    meshes = 0;
+    renderer.setSolo(30);
+    // The camera is already there: nothing is left to move.
+    expect(renderer.frame(32)).toEqual({ drew: true, moving: false });
+    expect(meshes).toBe(1);
+
+    meshes = 0;
+    renderer.setSolo(null);
+    renderer.frame(48);
+    expect(meshes).toBe(whole);
+  });
+});
+
 describe("3D model colours", () => {
   it("only restates the record: unrecorded is grey, missing is a ghost, findings tint their own surface", () => {
     const looks = toothLooks(buildChart([tooth(2), tooth(3, { occlusal: "decay", mesial: "filled" }), { number: 9, condition: "missing" }, { number: 30, condition: "crown" }]));
@@ -215,6 +240,15 @@ describe("Tooth chart screen with the 3D model", () => {
     expect(screen.queryByText(HINT, { includeHiddenElements: true })).toBeNull();
     fireEvent.press(screen.getByRole("button", { name: "Show all teeth" }));
     expect(screen.getByText(HINT, { includeHiddenElements: true })).toBeOnTheScreen();
+  });
+
+  it("shows the chosen tooth alone in its details", () => {
+    mockChart.mockReturnValue({ data: [tooth(2), tooth(30, { occlusal: "crown" })], isLoading: false, isError: false, refetch: jest.fn() });
+    renderScreen(<OdontogramScreen />);
+    expect(screen.queryByLabelText(/^3D model of Tooth/)).toBeNull();
+    fireEvent.press(screen.getByRole("button", { name: "Tooth 46, Lower right first molar: Crown" }));
+    fireEvent.press(screen.getByRole("button", { name: "Open details for Tooth 46" }));
+    expect(screen.getByLabelText("3D model of Tooth 46, Lower right first molar. Drag to turn it.")).toBeOnTheScreen();
   });
 
   it("offers the views, the mouth and the jaw bone as buttons", () => {

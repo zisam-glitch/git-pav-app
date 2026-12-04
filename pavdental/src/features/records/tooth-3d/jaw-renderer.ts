@@ -1,5 +1,5 @@
 import {
-  add, clamp, dot, lerp, lerp3, lookAt, multiply, normalize, perspective, scale, sub, transformDir, transformPoint,
+  add, clamp, dot, fromBasis, lerp, lerp3, lookAt, multiply, normalize, perspective, scale, sub, transformDir, transformPoint,
   type Mat4, type Vec3,
 } from "./mat";
 import { MAX_OPEN, buildJaw, openJaw, type Jaw, type ToothPlacement } from "./jaw-layout";
@@ -145,6 +145,8 @@ const TEETH_POSES: Partial<Record<ViewName, Pose>> = {
 /** A tooth is looked at from between these distances, from a little in front of straight-on and a little above or below. */
 const TOOTH_NEAR = 70, TOOTH_FAR = 118, FRONT_LEAN = 0.22, TOOTH_PITCH = 0.2;
 /** Camera moves, in milliseconds: between views, to a tooth, and the jaw opening. */
+/** A tooth drawn alone: room round it, how far round from straight-on it is seen, and from how far above or below. */
+const SOLO_MARGIN = 1.3, SOLO_TURN = 0.55, SOLO_PITCH = 0.42;
 const VIEW_MS = 650, FOCUS_MS = 700, OPEN_MS = 320, ENTER_MS = 1100;
 /** A picked tooth's ring pulses for this long. */
 const PULSE_MS = 2400;
@@ -201,6 +203,10 @@ export class JawRenderer {
   private focusFrom = 0;
   private focusTo = 0;
   private selected: number | null = null;
+  /** When set, this one tooth is drawn alone, whole, with no mouth round it. */
+  private solo: number | null = null;
+  /** Where that tooth stands: upright in the middle, however it leans in the mouth. */
+  private soloModel: Mat4 | null = null;
   private dirty = true;
 
   constructor(gl: WebGLRenderingContext, width: number, height: number, colors: RendererColors) {
@@ -264,6 +270,8 @@ export class JawRenderer {
 
   /** The whole mouth from the chosen view, drawn back to fit a narrow panel. */
   private overview(): Pose {
+    const alone = this.solo ? this.jaw.teeth[this.solo - 1] : undefined;
+    if (alone) return this.soloPose(alone);
     const v = (this.bone === "off" && TEETH_POSES[this.view]) || VIEW_POSES[this.view];
     const fit = 1 / clamp(this.width / this.height, 0.55, 1);
     return { yaw: v.yaw, pitch: v.pitch, dist: v.dist * fit, target: [v.target[0], v.target[1], v.target[2]] };
@@ -282,6 +290,36 @@ export class JawRenderer {
       dist: clamp(this.pose.dist, TOOTH_NEAR, TOOTH_FAR),
       target: t.crownCentre,
     };
+  }
+
+  /**
+   * Where the camera stands for a tooth drawn alone: three-quarters on to its outer face, a little towards
+   * the biting edge, far enough off that the crown and the roots both fit.
+   */
+  private soloPose(t: ToothPlacement): Pose {
+    const half = ((t.spec.h + t.spec.root) / 2) * SOLO_MARGIN;
+    const fit = 1 / clamp(this.width / this.height, 0.55, 1);
+    const up = t.arch === "upper" ? -1 : 1;
+    return {
+      yaw: SOLO_TURN,
+      pitch: up * SOLO_PITCH,
+      dist: (half / Math.tan(FOV / 2)) * fit,
+      target: [0, (up * (t.spec.h - t.spec.root)) / 2, 0],
+    };
+  }
+
+  /** Draw one tooth alone, or the whole mouth again with null. The camera goes straight to it. */
+  setSolo(universal: number | null) {
+    if (this.solo === universal) return;
+    this.solo = universal;
+    const t = universal ? this.jaw.teeth[universal - 1] : undefined;
+    if (t) {
+      // The tooth stands as it does in the mouth, upper crowns down and lower crowns up, with its outer face to the front.
+      const up = t.arch === "upper" ? -1 : 1;
+      const across = (t.mirrored ? 1 : -1) * up;
+      this.soloModel = fromBasis([across, 0, 0], [0, 0, 1], [0, up, 0], [0, 0, 0]);
+    } else this.soloModel = null;
+    this.focusOn(null, false);
   }
 
   setLooks(looks: ToothLook[]) {
@@ -525,7 +563,8 @@ export class JawRenderer {
     gl.uniform3fv(u.uFill, light(-0.55, -0.2, -0.75));
     gl.uniform3fv(u.uRoot, this.colors.root);
 
-    const hidden: Arch | null = this.view === "upper" ? "lower" : this.view === "lower" ? "upper" : null;
+    const solo = this.solo;
+    const hidden: Arch | null = solo ? null : this.view === "upper" ? "lower" : this.view === "lower" ? "upper" : null;
     // A just-picked tooth's ring breathes, then holds.
     const glow = this.pulsing ? 0.6 + 0.4 * Math.sin((this.now - this.pulseFrom) / 130) : 0.8;
     const faint: { depth: number; run: () => void }[] = [];
@@ -534,17 +573,18 @@ export class JawRenderer {
 
     this.jaw.teeth.forEach((tooth, i) => {
       const look = this.looks[i];
-      if (!look) return;
+      if (!look || (solo && solo !== tooth.universal)) return;
       // The mouth stays whole round a tooth in focus: the camera comes to the tooth, and its ring marks it.
       const ghost = look.ghost ? 1 : 0;
-      const ring = this.selected === tooth.universal ? 1 : 0;
+      // A tooth alone needs no ring to mark it.
+      const ring = !solo && this.selected === tooth.universal ? 1 : 0;
       // Looking at one arch's biting surfaces, the other arch would be in the way.
       const away = hidden === tooth.arch;
       const run = () => {
         // An outline must not hide what is behind it.
         gl.depthMask(!away && !look.ghost);
         gl.frontFace(tooth.mirrored ? gl.CW : gl.CCW);
-        gl.uniformMatrix4fv(u.uModel, false, tooth.model);
+        gl.uniformMatrix4fv(u.uModel, false, (solo && this.soloModel) || tooth.model);
         gl.uniform3fv(u.uBase, look.base);
         gl.uniform1f(u.uGloss, look.gloss);
         // A missing tooth is an outline, strong enough to read on a white screen.
@@ -560,7 +600,7 @@ export class JawRenderer {
     });
 
     const solid = this.bone === "solid";
-    if (this.bone !== "off") this.jaw.bones.forEach((bone, i) => {
+    if (this.bone !== "off" && !solo) this.jaw.bones.forEach((bone, i) => {
       // Looking down on the lower teeth the skull would be in the way, and the lower jaw would be when looking up at the upper ones.
       if (hidden === bone.arch) return;
       const run = () => {

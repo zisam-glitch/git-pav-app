@@ -10,6 +10,8 @@ import { MODEL_COLORS } from "./tooth-looks";
 // pinch to zoom, tap a tooth to pick it. When `focused`, the camera flies to the
 // selected tooth and the rest of the mouth fades so the tooth shows whole, roots
 // included; the tooth then turns slowly until it is touched.
+// With `solo` the selected tooth is drawn alone and whole, with no mouth round
+// it: the tooth details sheet shows it that way.
 // The model is not reachable by a screen reader, so the screen keeps a button
 // for every tooth beside it.
 
@@ -26,13 +28,15 @@ interface Props {
   /** How far the mouth is open, in degrees. */
   mouthOpen: number;
   bone: BoneMode;
+  /** Draw the selected tooth alone, crown and roots, instead of the mouth. */
+  solo?: boolean;
   /** A tap on a tooth gives its number; a tap on empty space gives null. */
-  onPick: (universal: number | null) => void;
+  onPick?: (universal: number | null) => void;
   accessibilityLabel: string;
   style?: StyleProp<ViewStyle>;
 }
 
-export function ToothModel3D({ looks, selected, focused, view, mouthOpen, bone, onPick, accessibilityLabel, style }: Props) {
+export function ToothModel3D({ looks, selected, focused, view, mouthOpen, bone, solo = false, onPick, accessibilityLabel, style }: Props) {
   const reducedMotion = useReducedMotion();
   const renderer = useRef<JawRenderer | null>(null);
   const context = useRef<ExpoWebGLRenderingContext | null>(null);
@@ -40,8 +44,8 @@ export function ToothModel3D({ looks, selected, focused, view, mouthOpen, bone, 
   /** Frames in a row that took too long to draw. */
   const slowFrames = useRef(0);
   const size = useRef({ width: 1, height: 1 });
-  const latest = useRef({ looks, selected, focused, view, mouthOpen, bone, reducedMotion });
-  latest.current = { looks, selected, focused, view, mouthOpen, bone, reducedMotion };
+  const latest = useRef({ looks, selected, focused, view, mouthOpen, bone, solo, reducedMotion });
+  latest.current = { looks, selected, focused, view, mouthOpen, bone, solo, reducedMotion };
   const [failed, setFailed] = useState(false);
 
   // Frames are drawn only while something changes, so a still model costs nothing.
@@ -80,7 +84,8 @@ export function ToothModel3D({ looks, selected, focused, view, mouthOpen, bone, 
       r.setOpen(now.mouthOpen, false);
       r.setBone(now.bone);
       r.setSelected(now.selected);
-      if (now.focused) r.focusOn(now.selected, false);
+      if (now.solo) r.setSolo(now.selected);
+      if (now.focused && !now.solo) r.focusOn(now.selected, false);
       else r.enter();
       context.current = gl;
       renderer.current = r;
@@ -108,20 +113,25 @@ export function ToothModel3D({ looks, selected, focused, view, mouthOpen, bone, 
     r.still = reducedMotion;
     r.slow = slowFrames.current >= 2;
     r.setSelected(selected);
+    if (solo) {
+      r.setSolo(selected);
+      draw();
+      return;
+    }
     if (focused) r.focusOn(selected);
     else if (r.isFocused) r.focusOn(null);
     // The newly chosen tooth's ring pulses for a moment.
     r.pulse();
     draw();
-  }, [selected, focused, reducedMotion, draw]);
+  }, [selected, focused, solo, reducedMotion, draw]);
 
   useEffect(() => {
     const r = renderer.current;
     if (!r) return;
     // Choosing a view leaves a tooth in focus, so the screen clears `focused` with it.
-    if (!focused) r.setView(view);
+    if (!focused && !solo) r.setView(view);
     draw();
-  }, [view, focused, draw]);
+  }, [view, focused, solo, draw]);
 
   useEffect(() => {
     renderer.current?.setOpen(mouthOpen);
@@ -155,7 +165,7 @@ export function ToothModel3D({ looks, selected, focused, view, mouthOpen, bone, 
     const tap = Gesture.Tap().runOnJS(true).maxDistance(10).onEnd((e, success) => {
       const r = renderer.current;
       if (!success || !r) return;
-      onPickRef.current(r.pick(e.x / size.current.width, e.y / size.current.height));
+      onPickRef.current?.(r.pick(e.x / size.current.width, e.y / size.current.height));
     });
     return Gesture.Race(tap, Gesture.Simultaneous(pan, pinch));
   }, [draw]);

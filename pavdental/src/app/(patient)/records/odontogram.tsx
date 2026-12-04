@@ -307,6 +307,9 @@ export default function OdontogramScreen() {
               <AppIcon name="close" size={16} color={colors.ink} />
             </Pressable>
           </View>
+          {/* The tooth alone, whole, to turn round. The text under it says everything it shows. */}
+          {hasModel && sheetOpen && <ToothModel3D solo looks={looks} selected={selected} focused={false} view="front" mouthOpen={REST_OPEN} bone="off"
+            style={styles.sheetTooth} accessibilityLabel={`3D model of ${toothLabel(selected)}, ${toothName(selected)}. Drag to turn it.`} />}
           <ScrollView contentContainerStyle={styles.sheetBody}>
             <View style={styles.detail}>
               <ThemedText style={styles.detailLabel}>Recorded condition</ThemedText>
@@ -402,6 +405,7 @@ const styles = StyleSheet.create({
   sheetHeader: { flexDirection: "row", alignItems: "flex-start", gap: 16 },
   sheetTitle: { fontSize: 22, lineHeight: 28, fontWeight: "600", color: colors.label },
   closeButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.inkSubtle, alignItems: "center", justifyContent: "center" },
+  sheetTooth: { height: 200, alignSelf: "stretch" },
   sheetBody: { gap: 20, paddingBottom: 8 },
   detail: { gap: 4 },
   detailLabel: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },

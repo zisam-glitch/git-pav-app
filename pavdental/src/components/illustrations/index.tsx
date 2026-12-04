@@ -37,8 +37,8 @@ const ART = {
 // ─── Painted art ──────────────────────────────────────────────────────────────
 // Transparent PNGs of chunky 3D objects with a painted green texture, in the
 // style of Wise's success art, used on success screens (220pt) and empty states.
-// A name listed here draws the PNG; every other name, and any PNG that fails
-// to load, draws its SVG.
+// Every piece has one, so the SVGs above are only the fallback: a name missing
+// here, or a PNG that fails to load, draws its SVG.
 const PNG_ART: Partial<Record<keyof typeof ART, ImageSourcePropType>> = {
   bookingConfirmed: require("../../../assets/illustrations/booking-confirmed.png"),
   cancelled: require("../../../assets/illustrations/appointment-cancelled.png"),
@@ -57,6 +57,8 @@ const PNG_ART: Partial<Record<keyof typeof ART, ImageSourcePropType>> = {
   schedule: require("../../../assets/illustrations/schedule.png"),
   error: require("../../../assets/illustrations/error.png"),
   offline: require("../../../assets/illustrations/offline.png"),
+  notFound: require("../../../assets/illustrations/not-found.png"),
+  appointments: require("../../../assets/illustrations/appointments.png"),
 };
 
 export type IllustrationName = keyof typeof ART;

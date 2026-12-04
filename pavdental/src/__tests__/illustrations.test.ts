@@ -57,6 +57,8 @@ for (const { name, path } of pngEntries) {
   // IHDR colour type 6 = RGBA, so the background can be transparent.
   assert(png[25] === 6, `${name}: ${path} has an alpha channel`);
 }
+const unpainted = entries.filter((e) => !pngEntries.some((p) => p.name === e.name)).map((e) => e.name);
+assert(unpainted.length === 0, `every illustration has painted art (${unpainted.join(", ") || "ok"})`);
 assert(/onError=\{\(\) => setPngFailed\(true\)\}/.test(registry), "a PNG that fails to load falls back to its SVG");
 
 // Every name a screen asks for is in the registry.

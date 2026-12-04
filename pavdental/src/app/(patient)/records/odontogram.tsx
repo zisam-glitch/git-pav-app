@@ -127,10 +127,10 @@ export default function OdontogramScreen() {
   const [mouthOpen, setMouthOpen] = useState(REST_OPEN);
   const [bone, setBone] = useState<BoneMode>("ghost");
   const tap = () => { safeHaptics.selectionAsync().catch(() => {}); };
-  const showView = (v: ViewName) => { tap(); setView(v); setFocused(false); };
+  const nextView = () => { tap(); setView((v) => VIEWS[(VIEWS.indexOf(v) + 1) % VIEWS.length]); setFocused(false); };
   const openMouth = (by: number) => { tap(); setMouthOpen((o) => Math.min(MAX_OPEN, Math.max(0, o + by))); };
   const nextBone = () => { tap(); setBone((b) => BONES[(BONES.indexOf(b) + 1) % BONES.length]); };
-  const stageHeight = Math.round(Math.min(380, Math.max(250, useWindowDimensions().height * 0.4)));
+  const stageHeight = Math.round(Math.min(460, Math.max(280, useWindowDimensions().height * 0.5)));
   const selected = picked && picked >= 1 && picked <= 32 ? picked : firstCharted;
   const tooth = chart[selected - 1];
 
@@ -149,22 +149,9 @@ export default function OdontogramScreen() {
   return <View style={[styles.screen, { paddingTop: insets.top }]}>
     <View style={styles.content}>
       <FlowHeader insetHandled />
-      <ThemedText accessibilityRole="header" style={styles.title}>Tooth chart</ThemedText>
-      {summary && <ThemedText style={styles.summary}>{summary}</ThemedText>}
     </View>
 
     {loaded && charted > 0 && <>
-      {/* Which way the model faces: one switch across the top (Mobbin 4f6a44a6, a146f187). */}
-      <View style={styles.views}>
-        {VIEWS.map((v) => {
-          const on = !focused && view === v;
-          return <Pressable key={v} accessibilityRole="button" accessibilityLabel={`${VIEW_LABEL[v]} view`} accessibilityHint={VIEW_HINT[v]}
-            accessibilityState={{ selected: on }} onPress={() => showView(v)}
-            style={({ pressed }) => [styles.view, on && styles.viewOn, pressed && styles.pressed]}>
-            <ThemedText numberOfLines={1} style={[styles.viewText, on && styles.viewTextOn]}>{VIEW_LABEL[v]}</ThemedText>
-          </Pressable>;
-        })}
-      </View>
       <View style={[styles.stage, { height: stageHeight }]}>
         <ToothModel3D looks={looks} selected={selected} focused={focused} view={view} mouthOpen={mouthOpen} bone={bone}
           onPick={pickOnModel} style={StyleSheet.absoluteFill}
@@ -175,6 +162,13 @@ export default function OdontogramScreen() {
 
         {/* Tools for the model itself sit on its right edge (Mobbin 8e9b8ab4): the mouth, then the bone. */}
         <View style={styles.tools}>
+          {/* One button turns the model to its next standing view, and says which one it is on. */}
+          <Pressable accessibilityRole="button" accessibilityLabel={`View: ${VIEW_LABEL[view]}`}
+            accessibilityHint={`Turns to the next view. Now: ${VIEW_HINT[view].toLowerCase()}`} onPress={nextView}
+            style={({ pressed }) => [styles.toolGroup, styles.viewTool, pressed && styles.pressed]}>
+            <AppIcon name="compass" size={20} color={colors.ink} />
+            <ThemedText numberOfLines={1} style={styles.toolValue}>{VIEW_LABEL[view]}</ThemedText>
+          </Pressable>
           <View style={styles.toolGroup}>
             <IconButton icon="plus" label="Open the mouth wider" disabled={mouthOpen >= MAX_OPEN} onPress={() => openMouth(OPEN_STEP)} style={styles.tool} />
             <ThemedText style={styles.toolValue} accessibilityLabel={`Mouth open ${mouthOpen} degrees`}>{mouthOpen}°</ThemedText>
@@ -203,6 +197,9 @@ export default function OdontogramScreen() {
 
     <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }]}
       refreshControl={<RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.onRefresh} />}>
+      {/* The model leads the screen; its title and summary follow it. */}
+      <ThemedText accessibilityRole="header" style={styles.title}>Tooth chart</ThemedText>
+      {summary && <ThemedText style={styles.summary}>{summary}</ThemedText>}
 
       {query.isError && <View style={styles.notice}>
         <ThemedText accessibilityRole="alert" style={styles.rowSubtitle}>
@@ -289,8 +286,8 @@ const SOUND_BORDER = "#D6D6D3";
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { paddingHorizontal: spacing.gutter },
-  title: { fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "600", marginTop: 16 },
-  summary: { fontSize: 16, lineHeight: 24, color: colors.secondaryLabel, marginTop: 8 },
+  title: { fontSize: 28, lineHeight: 34, letterSpacing: -0.6, fontWeight: "600", marginTop: 20 },
+  summary: { fontSize: 16, lineHeight: 24, color: colors.secondaryLabel, marginTop: 4 },
   notice: { gap: 4, marginTop: 16 },
   linkTarget: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
   link: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "600", textDecorationLine: "underline" },
@@ -298,14 +295,10 @@ const styles = StyleSheet.create({
   stage: { marginTop: 4 },
   fadeTop: { position: "absolute", left: 0, right: 0, top: 0, height: 28 },
   fadeBottom: { position: "absolute", left: 0, right: 0, bottom: 0, height: 28 },
-  views: { marginHorizontal: spacing.gutter, marginTop: 12, height: 40, flexDirection: "row", padding: 2, borderRadius: 20, backgroundColor: colors.inkSubtle },
-  view: { flex: 1, borderRadius: 18, alignItems: "center", justifyContent: "center" },
-  viewOn: { backgroundColor: colors.onAccent },
-  viewText: { fontSize: 13, lineHeight: 18, fontWeight: "600", color: colors.ink },
-  viewTextOn: { color: colors.background },
-  tools: { position: "absolute", right: spacing.gutter, top: 16, gap: 8, alignItems: "center" },
+  tools: { position: "absolute", right: spacing.gutter, top: 8, gap: 8, alignItems: "center" },
   toolGroup: { alignItems: "center", borderRadius: 22, backgroundColor: colors.inkSubtle },
   tool: { width: 44, height: 44 },
+  viewTool: { width: 56, paddingTop: 10, paddingBottom: 8, gap: 2 },
   toolValue: { fontSize: 12, lineHeight: 16, fontWeight: "600", color: colors.ink },
   focusBar: { position: "absolute", left: spacing.gutter, right: spacing.gutter, bottom: 4, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   focusPill: { flexShrink: 1, height: 44, paddingLeft: 16, paddingRight: 12, borderRadius: 22, backgroundColor: colors.inkSubtle, flexDirection: "row", alignItems: "center", gap: 6 },
@@ -323,10 +316,10 @@ const styles = StyleSheet.create({
   tabText: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: colors.label },
   chartCard: { marginTop: 20, gap: 4 },
   toothSound: { backgroundColor: colors.background, borderColor: SOUND_BORDER },
-  toothDecay: { backgroundColor: colors.dangerSubtle, borderColor: colors.danger, borderWidth: 2 },
+  toothDecay: { backgroundColor: toothModelColors.decaySubtle, borderColor: toothModelColors.decayEdge, borderWidth: 2 },
   toothTreated: { backgroundColor: toothModelColors.treatedSubtle, borderColor: toothModelColors.treatedEdge, borderWidth: 2 },
   toothMissing: { backgroundColor: "transparent", borderColor: toothModelColors.missing, borderStyle: "dashed", borderWidth: 2 },
-  toothUnrecorded: { backgroundColor: toothModelColors.unrecorded, borderColor: toothModelColors.unrecordedEdge },
+  toothUnrecorded: { backgroundColor: toothModelColors.unrecordedSubtle, borderColor: toothModelColors.unrecordedEdge },
   legend: { flexDirection: "row", flexWrap: "wrap", columnGap: 16, rowGap: 8, marginTop: 16 },
   legendItem: { flexDirection: "row", alignItems: "center", gap: 6 },
   legendSwatch: { width: 12, height: 16, borderRadius: 4, borderWidth: 1 },

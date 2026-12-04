@@ -137,6 +137,11 @@ const VIEW_POSES: Record<ViewName, Pose> = {
   // The whole skull from the patient's right side.
   side: { yaw: -1.518, pitch: 0.03, dist: 560, target: [0, 56, -68] },
 };
+/** With the bone hidden the teeth stand alone, so the whole-skull views close in on them. */
+const TEETH_POSES: Partial<Record<ViewName, Pose>> = {
+  front: { yaw: 0, pitch: 0.02, dist: 230, target: [0, -4, -18] },
+  side: { yaw: -1.518, pitch: 0.03, dist: 230, target: [0, -4, -26] },
+};
 /** Camera moves, in milliseconds: between views, to a tooth, and the jaw opening. */
 const VIEW_MS = 650, FOCUS_MS = 700, OPEN_MS = 320, ENTER_MS = 1100;
 /** A picked tooth's ring pulses for this long. */
@@ -256,7 +261,7 @@ export class JawRenderer {
 
   /** The whole mouth from the chosen view, drawn back to fit a narrow panel. */
   private overview(): Pose {
-    const v = VIEW_POSES[this.view];
+    const v = (this.bone === "off" && TEETH_POSES[this.view]) || VIEW_POSES[this.view];
     const fit = 1 / clamp(this.width / this.height, 0.55, 1);
     return { yaw: v.yaw, pitch: v.pitch, dist: v.dist * fit, target: [v.target[0], v.target[1], v.target[2]] };
   }
@@ -305,8 +310,11 @@ export class JawRenderer {
 
   setBone(mode: BoneMode) {
     if (this.bone === mode) return;
+    const framed = this.overview();
     this.bone = mode;
     this.dirty = true;
+    // Hiding or showing the bone changes what the whole-skull views have to fit.
+    if (this.focusTo === 0 && this.overview().dist !== framed.dist) this.focusOn(null, true, VIEW_MS);
   }
 
   /** The model's entrance: it starts a little turned and further off, and settles into its view. */
@@ -553,7 +561,7 @@ export class JawRenderer {
       const away = this.focusTo === 0 && this.tweenLength === 0 && hidden === tooth.arch;
       const run = () => {
         // An outline must not hide what is behind it.
-        gl.depthMask(isFocus || this.focus < 0.5);
+        gl.depthMask(isFocus || (!away && this.focus < 0.5));
         gl.frontFace(tooth.mirrored ? gl.CW : gl.CCW);
         gl.uniformMatrix4fv(u.uModel, false, tooth.model);
         gl.uniform3fv(u.uBase, look.base);
@@ -571,9 +579,9 @@ export class JawRenderer {
     });
 
     const solid = this.bone === "solid";
-    // Round a tooth in focus the skull stays, thinner, so the tooth keeps its place in the head.
-    const boneAlpha = lerp(1, 0.55, this.focus);
-    if (this.bone !== "off") this.jaw.bones.forEach((bone, i) => {
+    // The skull fades right out round a tooth in focus: there is no panel to hold it back.
+    const boneAlpha = 1 - this.focus;
+    if (this.bone !== "off" && boneAlpha > 0.01) this.jaw.bones.forEach((bone, i) => {
       // Looking down on the lower teeth the skull would be in the way, and the lower jaw would be when looking up at the upper ones.
       if (this.focusTo === 0 && hidden === bone.arch) return;
       const run = () => {

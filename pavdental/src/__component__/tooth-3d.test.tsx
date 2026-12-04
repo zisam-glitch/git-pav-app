@@ -208,15 +208,16 @@ describe("Tooth chart screen with the 3D model", () => {
   it("offers the views, the mouth and the jaw bone as buttons", () => {
     mockChart.mockReturnValue({ data: [tooth(2), tooth(30, { occlusal: "crown" })], isLoading: false, isError: false, refetch: jest.fn() });
     renderScreen(<OdontogramScreen />);
-    expect(screen.getByRole("button", { name: "Front view" })).toBeSelected();
-    fireEvent.press(screen.getByRole("button", { name: "Upper view" }));
-    expect(screen.getByRole("button", { name: "Upper view" })).toBeSelected();
-    expect(screen.getByRole("button", { name: "Front view" })).not.toBeSelected();
+    // One button steps through the views in order and comes back round.
+    for (const [from, to] of [["Front", "Inside"], ["Inside", "Upper"], ["Upper", "Lower"], ["Lower", "Side"], ["Side", "Front"]]) {
+      fireEvent.press(screen.getByRole("button", { name: `View: ${from}` }));
+      expect(screen.getByRole("button", { name: `View: ${to}` })).toHaveTextContent(to);
+    }
 
-    // Choosing a view leaves a zoomed-in tooth.
+    // Changing the view leaves a zoomed-in tooth.
     fireEvent.press(screen.getByRole("button", { name: "Tooth 46, Lower right first molar: Crown" }));
-    expect(screen.getByRole("button", { name: "Upper view" })).not.toBeSelected();
-    fireEvent.press(screen.getByRole("button", { name: "Side view" }));
+    expect(screen.getByRole("button", { name: "Show all teeth" })).toBeOnTheScreen();
+    fireEvent.press(screen.getByRole("button", { name: "View: Front" }));
     expect(screen.queryByRole("button", { name: "Show all teeth" })).toBeNull();
 
     // The mouth opens in steps of 5 degrees, from shut to 30.

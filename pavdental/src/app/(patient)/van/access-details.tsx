@@ -258,7 +258,8 @@ export default function VanAccessDetailsScreen() {
           <Switch
             value={hasGatedAccess}
             onValueChange={setHasGatedAccess}
-            trackColor={{ true: colors.switchOn, false: colors.switchOff }}
+            ios_backgroundColor={colors.switchOff}
+              trackColor={{ true: colors.switchOn, false: colors.switchOff }}
             accessibilityRole="switch"
             accessibilityLabel="Gated Entrance or Intercom Code"
           />

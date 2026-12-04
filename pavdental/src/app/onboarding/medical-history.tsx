@@ -161,6 +161,7 @@ export default function OnboardingMedicalHistoryScreen() {
             <Switch
               value={draftEnabled}
               onValueChange={setDraftEnabled}
+              ios_backgroundColor={colors.switchOff}
               trackColor={{ true: colors.switchOn, false: colors.switchOff }}
               accessibilityRole="switch"
               accessibilityLabel={details[detail].label}

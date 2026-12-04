@@ -199,6 +199,7 @@ export default function OnboardingConsentsScreen() {
             <Switch
               value={draftChoice}
               onValueChange={setDraftChoice}
+              ios_backgroundColor={colors.switchOff}
               trackColor={{ true: colors.switchOn, false: colors.switchOff }}
               accessibilityRole="switch"
               accessibilityLabel={details[detail].label}

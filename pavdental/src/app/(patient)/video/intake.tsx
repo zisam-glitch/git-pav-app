@@ -166,6 +166,7 @@ export default function VideoIntakeScreen() {
               touched.current = true;
               setHasSwelling(v);
             }}
+            ios_backgroundColor={colors.switchOff}
             trackColor={{ true: colors.switchOn, false: colors.switchOff }}
             accessibilityRole="switch"
             accessibilityLabel="Facial Swelling or Gum Boil"

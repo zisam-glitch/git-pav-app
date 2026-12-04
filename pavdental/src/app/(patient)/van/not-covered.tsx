@@ -1,7 +1,7 @@
 import { View, StyleSheet, ScrollView, Pressable } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ThemedText, Card, Button, AppIcon } from "@/components";
+import { ThemedText, Card, Button, AppIcon, Illustration } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 
 // ─── Van coverage not available ────────────────────────────────────────────────
@@ -31,9 +31,7 @@ export default function VanNotCoveredScreen() {
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.hero}>
-          <View style={styles.markTile}>
-            <AppIcon name="truck" size={28} color={colors.secondaryLabel} />
-          </View>
+          <Illustration name="vanComplete" size={200} />
           <ThemedText variant="largeTitle" style={styles.title}>
             The van doesn't reach you — yet
           </ThemedText>
@@ -106,15 +104,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: spacing.xs,
     paddingVertical: spacing.md,
-  },
-  markTile: {
-    alignItems: "center",
-    backgroundColor: colors.inkSubtle,
-    borderRadius: radius.full,
-    height: 64,
-    justifyContent: "center",
-    marginBottom: spacing.xxs,
-    width: 64,
   },
   optionCard: {
     alignItems: "center",

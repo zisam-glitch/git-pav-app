@@ -3,7 +3,7 @@ import { View, StyleSheet, ActivityIndicator, AppState } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useScreenFocused } from "@/lib/app-focus";
-import { ThemedText, Card, Button, AppIcon, Badge } from "@/components";
+import { ThemedText, Card, Button, AppIcon, Badge, Illustration } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import { usePollWaitingRoomMutation, useLeaveWaitingRoomMutation } from "@/features/video/use-video-queries";
 import { isInProgress } from "@/lib/domain-enums";
@@ -94,13 +94,13 @@ export default function WaitingRoomScreen() {
     <SafeAreaView style={styles.safe}>
       <View style={styles.container}>
         <View style={styles.center}>
-          <View style={styles.spinnerCircle}>
-            <ActivityIndicator size="large" color={colors.ink} />
-          </View>
+          <Illustration name="video" size={200} />
 
           <ThemedText variant="largeTitle" style={styles.title}>
             Waiting room
           </ThemedText>
+
+          <ActivityIndicator size="small" color={colors.secondaryLabel} accessibilityLabel="Waiting for your dentist" />
 
           <ThemedText variant="subhead" style={styles.subtitle}>
             {opensAt
@@ -249,15 +249,6 @@ const styles = StyleSheet.create({
   safe: {
     backgroundColor: colors.background,
     flex: 1,
-  },
-  spinnerCircle: {
-    alignItems: "center",
-    backgroundColor: colors.inkSubtle,
-    borderRadius: radius.xl,
-    height: 72,
-    justifyContent: "center",
-    marginBottom: spacing.xxs,
-    width: 72,
   },
   subtitle: {
     color: colors.secondaryLabel,

@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
-import { FlatList, Image, Pressable, RefreshControl, StyleSheet, View } from "react-native";
+import { FlatList, Pressable, RefreshControl, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { AppIcon, Button, ConfirmSheet, Skeleton, ThemedText, Toast, type AppIconName } from "@/components";
+import { AppIcon, Button, ConfirmSheet, Illustration, Skeleton, ThemedText, Toast, type AppIconName } from "@/components";
 import { usePullToRefresh } from "@/lib/pull-to-refresh";
 import { safeHaptics } from "@/lib/haptics";
 import { colors, spacing } from "@/theme";
@@ -120,11 +120,11 @@ export default function PatientAppointmentsScreen() {
       ListEmptyComponent={initialLoading ? <View accessibilityLabel="Loading appointments" style={styles.loading}>
         {[0, 1, 2].map(key => <View key={key} style={styles.skeletonRow}><Skeleton width={48} height={48} borderRadius={24} /><View style={styles.skeletonText}><Skeleton width="75%" height={18} /><Skeleton width="90%" height={14} /></View></View>)}
       </View> : initialError ? <View style={styles.empty}>
-        <View style={styles.emptyIcon}><AppIcon name="alert" size={24} color={colors.ink} /></View>
+        <Illustration name="error" size={180} />
         <ThemedText accessibilityRole="alert" style={styles.emptyBody}>Could not load your appointments. Please try again.</ThemedText>
         <Button title="Try again" onPress={() => refetch()} style={styles.emptyAction} />
       </View> : <View style={styles.empty}>
-        <Image source={require("../../../../assets/bookings-empty.png")} style={styles.emptyArtwork} resizeMode="contain" accessibilityIgnoresInvertColors accessible={false} />
+        <Illustration name="appointments" size={220} />
         <ThemedText style={styles.emptyTitle}>{tab === "past" ? "No past visits" : past.length ? "No upcoming visits" : "No appointments yet"}</ThemedText>
         <ThemedText style={styles.emptyBody}>{tab === "past" ? "Your completed, missed and cancelled visits will appear here." : "Book a clinic, video or dental van visit."}</ThemedText>
         {tab === "upcoming" && <Button title="Book an appointment" onPress={book} style={styles.emptyAction} />}
@@ -162,8 +162,6 @@ const styles = StyleSheet.create({
   cancelTarget: { minHeight: 44, marginLeft: 64, alignSelf: "flex-start", justifyContent: "center" },
   link: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "600", textDecorationLine: "underline" }, pressed: { opacity: 0.7 },
   empty: { alignItems: "center", paddingTop: 48, paddingBottom: 24, gap: 16 },
-  emptyArtwork: { width: 220, height: 220, marginBottom: 8 },
-  emptyIcon: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.inkSubtle, alignItems: "center", justifyContent: "center", marginBottom: 8 },
   emptyTitle: { fontSize: 20, lineHeight: 26, fontWeight: "600", textAlign: "center" }, emptyBody: { fontSize: 16, lineHeight: 24, color: colors.secondaryLabel, textAlign: "center", maxWidth: 330 },
   emptyAction: { width: "100%", marginTop: 8 },
   loading: { gap: 24 }, skeletonRow: { flexDirection: "row", gap: 16, alignItems: "center" }, skeletonText: { flex: 1, gap: 10 },

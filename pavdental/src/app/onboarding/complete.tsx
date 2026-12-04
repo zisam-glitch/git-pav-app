@@ -1,7 +1,7 @@
 import { View, StyleSheet, ScrollView, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { ThemedText, AppIcon, IconButton } from '@/components';
+import { ThemedText, AppIcon, IconButton, Illustration } from '@/components';
 import { colors, spacing } from '@/theme';
 import { authFormStyles } from '@/features/auth/auth-form';
 import { authVisuals } from '@/features/auth/auth-visuals';
@@ -30,6 +30,7 @@ export default function OnboardingCompleteScreen() {
         />
       </View>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <Illustration name="accountCreated" size={180} style={styles.art} />
         <ThemedText accessibilityRole="header" style={styles.title}>
           {'What would you like to\ndo first?'}
         </ThemedText>
@@ -83,6 +84,10 @@ export default function OnboardingCompleteScreen() {
   );
 }
 const styles = StyleSheet.create({
+  art: {
+    alignSelf: 'center',
+    marginBottom: spacing.md,
+  },
   safe: { flex: 1, backgroundColor: authVisuals.canvas },
   nav: { paddingHorizontal: spacing.gutter, paddingTop: 8, paddingBottom: 12 },
   content: { paddingHorizontal: spacing.gutter, paddingTop: 14, paddingBottom: 32, gap: 8 },

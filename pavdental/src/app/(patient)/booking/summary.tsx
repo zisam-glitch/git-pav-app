@@ -20,6 +20,7 @@ import {
 } from "@/features/booking/booking-api";
 import { useRewards } from "@/features/hooks/use-dental-api";
 import { useDependants } from "@/features/account/account-hooks";
+import { STRIPE_PUBLISHABLE_KEY } from "@/lib/stripe-config";
 
 export default function BookingSummaryScreen() {
   const router = useRouter();
@@ -28,6 +29,8 @@ export default function BookingSummaryScreen() {
   // Only offer the Apple Pay / Google Pay button where the wallet can pay.
   const [walletReady, setWalletReady] = useState(false);
   useEffect(() => {
+    // Without a key Stripe isn't set up, and Android crashes on this check.
+    if (!STRIPE_PUBLISHABLE_KEY) return;
     isPlatformPaySupported(Platform.OS === "android" ? { googlePay: { testEnv: process.env.EXPO_PUBLIC_APP_ENV !== "production" } } : undefined)
       .then(setWalletReady, () => setWalletReady(false));
   }, []);

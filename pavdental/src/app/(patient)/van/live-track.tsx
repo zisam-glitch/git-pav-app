@@ -14,7 +14,7 @@ import {
 import { useVanStore } from "@/features/van/van-store";
 import { useState, useEffect } from "react";
 import { View, StyleSheet, Alert, ActivityIndicator, Pressable, AppState } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useScreenFocused } from "@/lib/app-focus";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -37,6 +37,9 @@ export default function VanLiveTrackScreen() {
   const [sheetHeight, setSheetHeight] = useState(0);
   const [isForeground, setIsForeground] = useState(() => AppState.currentState === "active");
   const isFocused = useScreenFocused();
+  // The sheet sits on the screen's bottom edge, so it clears the home
+  // indicator (iOS) or the system navigation bar (Android edge-to-edge).
+  const { bottom: bottomInset } = useSafeAreaInsets();
 
   // Smart polling (N29): 5s while van is en_route, 30s otherwise, paused when hidden/background/terminal.
   const { data: apiRequest, isLoading, isError, refetch } = useQuery<VanServiceRequest | null>({
@@ -262,7 +265,9 @@ export default function VanLiveTrackScreen() {
         </View>
 
         {/* Bottom sheet */}
-        <View style={styles.sheet} onLayout={(e) => setSheetHeight(e.nativeEvent.layout.height)}>
+        <View
+          style={[styles.sheet, { paddingBottom: Math.max(spacing.lg, bottomInset + spacing.sm) }]}
+          onLayout={(e) => setSheetHeight(e.nativeEvent.layout.height)}>
           <View style={styles.grabber} />
 
           <View style={styles.headline}>

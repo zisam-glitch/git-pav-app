@@ -127,6 +127,7 @@ const styles = StyleSheet.create({
   checkItem: {
     alignItems: "center",
     flexDirection: "row",
+    gap: spacing.sm,
     justifyContent: "space-between",
     minHeight: 72,
     paddingVertical: spacing.sm,
@@ -147,7 +148,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 48,
   },
-  rowTitle: { lineHeight: 24 },
+  // Wraps rather than running into the status on narrow phones.
+  rowTitle: { flexShrink: 1, lineHeight: 24 },
   rowNote: { marginLeft: 48 + spacing.md },
   tipRow: {
     alignItems: "center",

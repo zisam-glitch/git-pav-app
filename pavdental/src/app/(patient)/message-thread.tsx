@@ -3,7 +3,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Image } from "expo-image";
-import { AppIcon, Button, EmptyState, FlowHeader, Skeleton, ThemedText, Toast } from "@/components";
+import { AppIcon, Button, EmptyState, FlowHeader, Skeleton, ThemedText, Toast, bottomSpace } from "@/components";
 import { pickTriagePhoto } from "@/features/video/pick-photo";
 import { uploadMessagePhoto } from "@/features/records/records-api";
 import { colors, radius, sizes, spacing } from "@/theme";
@@ -160,7 +160,7 @@ export default function MessageThreadScreen() {
         ))}
       </ScrollView>
 
-      <View style={[styles.composer, { paddingBottom: keyboard.visible ? spacing.sm : Math.max(spacing.sm, insets.bottom) }]}>
+      <View style={[styles.composer, { paddingBottom: keyboard.visible ? spacing.sm : bottomSpace(insets.bottom, spacing.sm) }]}>
         {pending.length > 0 ? (
           <View style={styles.pendingRow}>
             {pending.map((p) => (

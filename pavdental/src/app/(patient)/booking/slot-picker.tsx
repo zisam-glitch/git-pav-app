@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect } from "react";
 import { View, StyleSheet, ScrollView, Pressable } from "react-native";
 import { useRouter, useNavigation } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ThemedText, Button, FlowHeader, ChipPill, Toast, QueryState } from "@/components";
+import { ThemedText, Button, FlowHeader, ChipPill, Toast, QueryState, bottomSpace } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import { useShallow } from "zustand/react/shallow";
 import { useBookingStore } from "@/features/booking/booking-store";
@@ -317,7 +317,7 @@ export default function SlotPickerScreen() {
       </ScrollView>
 
       {/* Bottom Sticky Action Bar */}
-      <View style={[styles.footerBar, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
+      <View style={[styles.footerBar, { paddingBottom: bottomSpace(insets.bottom, spacing.md) }]}>
         <Button
           title={holdMutation.isPending ? "Holding your time…" : selectedSlot ? `Confirm ${selectedSlot.displayTime}` : "Choose a time slot"}
           size="lg"

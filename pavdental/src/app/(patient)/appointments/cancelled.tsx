@@ -2,7 +2,7 @@ import { formatGbp } from "@/lib/money";
 import { View, StyleSheet, ScrollView } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ThemedText, Card, Button, AppIcon, Illustration } from "@/components";
+import { ThemedText, Card, Button, AppIcon, Illustration, bottomSpace } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import { useAppointment } from "@/features/hooks/use-dental-api";
 import { REFUND_TIMING } from "@/features/booking/cancellation-policy";
@@ -61,7 +61,7 @@ export default function CancelledAppointmentScreen() {
       </ScrollView>
 
       {/* One full-width pill at the bottom, link below (Wise "Got it") */}
-      <View style={[styles.footer, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
+      <View style={[styles.footer, { paddingBottom: bottomSpace(insets.bottom, spacing.md) }]}>
         <Button
           title="Book this again"
           size="lg"

@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { View, StyleSheet, ScrollView, Pressable } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ThemedText, Button, ConfirmSheet, EmptyState, FlowHeader, FormLoadError, FormLoading, QueryState, Toast } from "@/components";
+import { ThemedText, Button, ConfirmSheet, EmptyState, FlowHeader, FormLoadError, FormLoading, QueryState, Toast, bottomSpace } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import { useAppointment, useRescheduleAppointmentMutation, useSlots } from "@/features/hooks/use-dental-api";
 import { TimeSlot } from "@/features/booking/booking-types";
@@ -217,7 +217,7 @@ export default function RescheduleScreen() {
         </QueryState>
       </ScrollView>
 
-      <View style={[styles.footerBar, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
+      <View style={[styles.footerBar, { paddingBottom: bottomSpace(insets.bottom, spacing.md) }]}>
         <Button
           title={moveMutation.isPending ? "Moving your booking…" : selected ? `Move to ${selected.displayTime}` : "Choose a new time"}
           size="lg"

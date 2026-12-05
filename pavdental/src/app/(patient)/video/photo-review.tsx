@@ -4,7 +4,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { pickTriagePhoto, uploadFileName } from '@/features/video/pick-photo';
-import { ThemedText, Button, AppIcon, Toast } from '@/components';
+import { ThemedText, Button, AppIcon, Toast, bottomSpace } from '@/components';
 import { colors, radius, spacing } from '@/theme';
 import { useUploadTriagePhotoMutation, useSubmitVideoTriageMutation } from '@/features/video/use-video-queries';
 
@@ -207,7 +207,7 @@ export default function PhotoReviewScreen() {
         </View>
       </ScrollView>
 
-      <View style={[styles.footer, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
+      <View style={[styles.footer, { paddingBottom: bottomSpace(insets.bottom, spacing.md) }]}>
         <Button
           title={slots.some((s) => s.captured) ? 'Send to your dentist' : 'Send without photos'}
           size="lg"

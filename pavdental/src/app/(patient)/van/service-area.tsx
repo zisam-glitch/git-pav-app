@@ -5,7 +5,7 @@ import * as Location from "expo-location";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, { FadeInDown, ReduceMotion, useAnimatedStyle, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ThemedText, Input, Button, AppIcon, IconButton, ListRow, IconTile } from "@/components";
+import { ThemedText, Input, Button, AppIcon, IconButton, ListRow, IconTile, bottomSpace } from "@/components";
 import { colors, spacing, radius, motion, controlMetrics } from "@/theme";
 import { checkVanCoverage } from "@/features/booking/booking-api";
 import { fetchVanAvailability } from "@/features/van/van-api";
@@ -315,7 +315,7 @@ export default function VanServiceAreaScreen() {
       </ScrollView>
 
       {canContinue && !typing ? (
-        <Animated.View entering={enter(80)} style={[styles.footer, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
+        <Animated.View entering={enter(80)} style={[styles.footer, { paddingBottom: bottomSpace(insets.bottom, spacing.md) }]}>
           <Button title="Continue" arrow size="lg" onPress={() => router.push("/(patient)/van/access-details" as never)} />
         </Animated.View>
       ) : null}

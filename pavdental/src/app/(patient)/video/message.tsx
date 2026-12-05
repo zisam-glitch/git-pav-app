@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { View, StyleSheet, KeyboardAvoidingView, Platform } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ThemedText, Button, Input, Toast, Skeleton, AppIcon } from "@/components";
+import { ThemedText, Button, Input, Toast, Skeleton, AppIcon, bottomSpace } from "@/components";
 import { colors, spacing } from "@/theme";
 import { useAppointmentMessageThread, useSendAppointmentMessageMutation } from "@/features/video/use-video-queries";
 
@@ -88,7 +88,7 @@ export default function VideoMessageScreen() {
           fieldStyle={styles.field}
         />
       </View>
-      <View style={[styles.footer, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
+      <View style={[styles.footer, { paddingBottom: bottomSpace(insets.bottom, spacing.md) }]}>
         <Button title="Send" size="lg" loading={sending} disabled={!text.trim()} onPress={send} />
       </View>
     </KeyboardAvoidingView>

@@ -1,7 +1,7 @@
 import { View, StyleSheet, ScrollView, Image } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ThemedText, Button, ChipPill, FlowHeader, FormLoadError, FormLoading, ListRow, IconTile } from "@/components";
+import { ThemedText, Button, ChipPill, FlowHeader, FormLoadError, FormLoading, ListRow, IconTile, bottomSpace } from "@/components";
 import { colors, spacing } from "@/theme";
 import { useClinicians } from "@/features/hooks/use-dental-api";
 import { useBookingStore } from "@/features/booking/booking-store";
@@ -108,7 +108,7 @@ export default function ProviderProfileScreen() {
       />
     </ScrollView>,
     // Sticky book CTA
-    <View style={[styles.footerBar, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
+    <View style={[styles.footerBar, { paddingBottom: bottomSpace(insets.bottom, spacing.md) }]}>
       <Button title={`Book with ${clinician.fullName}`} size="lg" onPress={handleBook} />
     </View>
   );

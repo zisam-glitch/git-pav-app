@@ -4,7 +4,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { pickTriagePhoto } from '@/features/video/pick-photo';
-import { ThemedText, Button, AppIcon } from '@/components';
+import { ThemedText, Button, AppIcon, bottomSpace } from '@/components';
 import { colors, spacing, radius } from '@/theme';
 
 interface PhotoSlot {
@@ -146,7 +146,7 @@ export default function IntraoralPhotosScreen() {
       </ScrollView>
 
       {/* Footer */}
-      <View style={[styles.footer, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
+      <View style={[styles.footer, { paddingBottom: bottomSpace(insets.bottom, spacing.md) }]}>
         <Button title="Review photos" size="lg" onPress={handleContinue} />
         <Button
           title="Continue without photos"

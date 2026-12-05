@@ -3,7 +3,7 @@ import { View, StyleSheet, ScrollView } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import NetInfo from "@react-native-community/netinfo";
-import { ThemedText, Button, Card, AppIcon } from "@/components";
+import { ThemedText, Button, Card, AppIcon, bottomSpace } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import { CameraCheck } from "@/features/video/camera-check";
 
@@ -106,7 +106,7 @@ export default function DeviceCheckScreen() {
         </View>
       </ScrollView>
 
-      <View style={[styles.footer, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
+      <View style={[styles.footer, { paddingBottom: bottomSpace(insets.bottom, spacing.md) }]}>
         <Button
           title="Enter waiting room"
           size="lg"

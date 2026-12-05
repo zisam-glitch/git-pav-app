@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ukDateLabel } from "@/features/booking/uk-time";
 import { usePullToRefresh } from "@/lib/pull-to-refresh";
 import { safeHaptics } from "@/lib/haptics";
-import { AppIcon, ArtCallout, Button, EmergencyTriageModal, EmptyState, Input, Skeleton, ThemedText, Toast } from "@/components";
+import { AppIcon, ArtCallout, Button, EmergencyTriageModal, EmptyState, Input, Skeleton, ThemedText, Toast, bottomSpace } from "@/components";
 import { colors, spacing } from "@/theme";
 import { useCreateMessageThreadMutation, useMessageThreads, usePracticeHours } from "@/features/hooks/use-dental-api";
 import { useAuthKeyboard } from "@/features/auth/auth-form";
@@ -236,7 +236,7 @@ export default function MessagesScreen() {
             <Input label="Subject" placeholder="e.g. Question about appointment or care" value={newSubject} onChangeText={setNewSubject} />
             <Input label="Message" placeholder="Type your message here…" value={newBody} onChangeText={setNewBody} multiline maxLength={4000} />
           </ScrollView>
-          <View style={[styles.sheetFooter, { paddingBottom: keyboard.visible ? spacing.sm : Math.max(spacing.md, insets.bottom) }]}>
+          <View style={[styles.sheetFooter, { paddingBottom: keyboard.visible ? spacing.sm : bottomSpace(insets.bottom, spacing.md) }]}>
             <Button
               title={createMutation.isPending ? "Sending…" : "Send message"}
               variant="primary"

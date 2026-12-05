@@ -3,7 +3,7 @@ import { View, StyleSheet, ScrollView, ActivityIndicator, Alert } from "react-na
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
-import { ThemedText, Button, ErrorState, AppIcon, type AppIconName } from "@/components";
+import { ThemedText, Button, ErrorState, AppIcon, type AppIconName, bottomSpace } from "@/components";
 import { colors, spacing, radius, sizes } from "@/theme";
 import { queryKeys } from "@/lib/query-keys";
 import { fetchCurrentShift } from "@/features/van/van-api";
@@ -147,7 +147,7 @@ export default function OperatorCheckInScreen() {
       </ScrollView>
 
       {/* Footer */}
-      <View style={[styles.footer, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
+      <View style={[styles.footer, { paddingBottom: bottomSpace(insets.bottom, spacing.md) }]}>
         <Button
           title="Check in and start treatment"
           size="lg"

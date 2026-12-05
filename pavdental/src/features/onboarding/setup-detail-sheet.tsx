@@ -9,7 +9,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Button, IconButton, ThemedText } from '@/components';
+import { Button, IconButton, ThemedText, bottomSpace } from '@/components';
 import { authVisuals } from '@/features/auth/auth-visuals';
 import { colors, controlMetrics } from '@/theme';
 
@@ -37,7 +37,7 @@ export function SetupDetailSheet({
       >
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessible={false} />
         <View
-          style={[styles.sheet, { marginBottom: Math.max(insets.bottom, 12) }]}
+          style={[styles.sheet, { marginBottom: bottomSpace(insets.bottom, 12) }]}
           accessibilityViewIsModal
         >
           <View style={styles.closeRow}>

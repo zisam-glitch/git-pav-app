@@ -7,7 +7,7 @@ import { View, StyleSheet, ScrollView, Alert, Pressable, Platform } from "react-
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useStripe } from "@stripe/stripe-react-native";
-import { ThemedText, Button, AppIcon, FlowHeader, DetailRow, CheckboxMark } from "@/components";
+import { ThemedText, Button, AppIcon, FlowHeader, DetailRow, CheckboxMark, bottomSpace } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import { useShallow } from "zustand/react/shallow";
 import { useBookingStore } from "@/features/booking/booking-store";
@@ -306,7 +306,7 @@ export default function BookingSummaryScreen() {
       </ScrollView>
 
       {/* Wallet-first payment CTAs (Apple/Google Pay primary) */}
-      <View style={[styles.footerBar, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
+      <View style={[styles.footerBar, { paddingBottom: bottomSpace(insets.bottom, spacing.md) }]}>
         {/* Soft hold countdown, docked on the action like Wise's "Max speed. Min fees" strip */}
         <View style={styles.timerBanner}>
           <AppIcon name="clock" size={14} color={colors.warning} />

@@ -19,6 +19,7 @@ import {
   IconTile,
   Illustration,
   type IllustrationName,
+  bottomSpace,
 } from "@/components";
 import { PRACTICE_CONFIG } from "@/config/practice";
 import { appointmentClinician, appointmentLocation } from "@/features/booking/appointment-labels";
@@ -292,7 +293,7 @@ export default function AppointmentDetailScreen() {
       </ScrollView>
 
       {/* Lifecycle actions */}
-      <View style={[styles.footerBar, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
+      <View style={[styles.footerBar, { paddingBottom: bottomSpace(insets.bottom, spacing.md) }]}>
         {isCancelled ? (
           <Button
             title="Book this again"

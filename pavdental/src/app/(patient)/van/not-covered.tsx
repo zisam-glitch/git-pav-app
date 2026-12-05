@@ -1,7 +1,7 @@
 import { View, StyleSheet, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ThemedText, Card, Button, AppIcon, Illustration, ListRow, IconTile } from "@/components";
+import { ThemedText, Card, Button, AppIcon, Illustration, ListRow, IconTile, bottomSpace } from "@/components";
 import { colors, spacing } from "@/theme";
 
 // ─── Van coverage not available ────────────────────────────────────────────────
@@ -69,7 +69,7 @@ export default function VanNotCoveredScreen() {
         </Card>
       </ScrollView>
 
-      <View style={[styles.footerBar, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
+      <View style={[styles.footerBar, { paddingBottom: bottomSpace(insets.bottom, spacing.md) }]}>
         <Button title="Back to care options" variant="secondary" size="lg" onPress={() => router.back()} />
       </View>
     </View>

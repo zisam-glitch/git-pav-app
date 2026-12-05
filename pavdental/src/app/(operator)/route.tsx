@@ -3,7 +3,7 @@ import { View, StyleSheet, ScrollView, Alert } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { ThemedText, Badge, Button, ErrorState, Skeleton, IconButton, AppIcon } from "@/components";
+import { ThemedText, Badge, Button, ErrorState, Skeleton, IconButton, AppIcon, bottomSpace } from "@/components";
 import { colors, spacing, radius, sizes } from "@/theme";
 import {
   fetchCurrentShift,
@@ -596,7 +596,7 @@ export default function OperatorRouteScreen() {
 
       {/* Phase Progression Action (current stop only) */}
       {current ? (
-        <View style={[styles.footer, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
+        <View style={[styles.footer, { paddingBottom: bottomSpace(insets.bottom, spacing.md) }]}>
           {renderPhaseAction(current, nameOf(current))}
         </View>
       ) : null}

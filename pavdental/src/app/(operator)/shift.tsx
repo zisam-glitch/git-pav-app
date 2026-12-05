@@ -13,6 +13,7 @@ import {
   IconTile,
   ListRow,
   ToggleSwitch,
+  bottomSpace,
 } from "@/components";
 import { colors, spacing, radius, sizes } from "@/theme";
 import {
@@ -339,7 +340,7 @@ export default function OperatorShiftScreen() {
       </ScrollView>
 
       {/* One primary pill at the bottom (Wise); incoming is reached from its section above */}
-      <View style={[styles.footer, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
+      <View style={[styles.footer, { paddingBottom: bottomSpace(insets.bottom, spacing.md) }]}>
         <Button
           title="View live queue route"
           arrow

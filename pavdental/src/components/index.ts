@@ -1,6 +1,7 @@
 // ─── Shared component barrel ──────────────────────────────────────────────────
 // Import from "@/components" everywhere — never from component sub-files directly.
 export { ThemedText } from "./themed-text";
+export { bottomSpace, useBottomSpace } from "./bottom-space";
 export { AppIcon, type AppIconName } from "./app-icon";
 export { IconButton } from "./icon-button";
 export { IconTile } from "./icon-tile";

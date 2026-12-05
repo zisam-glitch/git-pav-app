@@ -6,7 +6,7 @@ import { useLocalSearchParams, useRouter, useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQueryClient } from "@tanstack/react-query";
 import { visitOutcomeCopy, recordVisitOutcome, failedPartsMessage, type VisitOutcome } from "@/features/clinician/visit-outcome";
-import { ThemedText, Badge, Button, EmptyState, AppIcon, ListRow, IconTile, type AppIconName } from "@/components";
+import { ThemedText, Badge, Button, EmptyState, AppIcon, ListRow, IconTile, type AppIconName, bottomSpace } from "@/components";
 import { colors, spacing, radius, sizes } from "@/theme";
 import {
   fetchPatientProfile,
@@ -348,7 +348,7 @@ export default function ClinicianPatientRecordScreen() {
 
       {/* One primary action at the foot of the screen, the no-show as a quieter pill below it. */}
       {showOutcomeActions ? (
-        <View style={[styles.footer, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
+        <View style={[styles.footer, { paddingBottom: bottomSpace(insets.bottom, spacing.md) }]}>
           <Button
             title="Mark completed"
             size="lg"

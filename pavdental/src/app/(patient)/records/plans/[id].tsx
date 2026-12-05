@@ -7,7 +7,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as LocalAuthentication from "expo-local-authentication";
 import { safeHaptics } from "@/lib/haptics";
-import { ThemedText, Card, Button, AppIcon, ConfirmSheet, Toast, CheckboxMark, FlowHeader, Skeleton } from "@/components";
+import { ThemedText, Card, Button, AppIcon, ConfirmSheet, Toast, CheckboxMark, FlowHeader, Skeleton, bottomSpace } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import { toothLabel } from "@/features/records/tooth-number";
 import {
@@ -264,7 +264,7 @@ export default function TreatmentPlanDetailScreen() {
 
       {/* Decision footer */}
       {!decision ? (
-        <View style={[styles.footerBar, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
+        <View style={[styles.footerBar, { paddingBottom: bottomSpace(insets.bottom, spacing.md) }]}>
           <Button
             title="Review this plan"
             size="lg"

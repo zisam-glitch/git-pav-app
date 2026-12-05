@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { ukDateTimeLabel } from "@/features/booking/uk-time";
 import { View, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from "react-native";
 import { useLocalSearchParams } from "expo-router";
-import { ThemedText, Badge, Button, AppIcon, ErrorState, Input, ListRow, IconTile } from "@/components";
+import { ThemedText, Badge, Button, AppIcon, ErrorState, Input, ListRow, IconTile, useBottomSpace } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import { fetchOdontogram, updateOdontogram, fetchOdontogramHistory } from "@/features/records/records-api";
 import { toLabel } from "@/lib/text";
@@ -32,6 +32,8 @@ interface OdontogramHistoryEntry {
 }
 
 export default function OdontogramEditorScreen() {
+  // The footer keeps clear of the iPhone home indicator and the Android navigation bar.
+  const footerBottom = useBottomSpace(spacing.sm);
   const params = useLocalSearchParams<{
     patientId: string;
     appointmentId?: string;
@@ -367,7 +369,7 @@ export default function OdontogramEditorScreen() {
       </ScrollView>
 
       {chartReady && !showHistory ? (
-        <View style={styles.footer}>
+        <View style={[styles.footer, { paddingBottom: footerBottom }]}>
           <Button
             title={saving ? "Saving chart…" : "Save dental chart"}
             size="lg"

@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useMutation } from "@tanstack/react-query";
 import { useStripe } from "@stripe/stripe-react-native";
 import Animated, { FadeInDown, ReduceMotion } from "react-native-reanimated";
-import { ThemedText, Card, Button, DetailRow, AppIcon } from "@/components";
+import { ThemedText, Card, Button, DetailRow, AppIcon, bottomSpace } from "@/components";
 import { colors, spacing, radius, motion } from "@/theme";
 import {
   createVanRequest,
@@ -262,7 +262,7 @@ export default function VanConfirmScreen() {
       </ScrollView>
 
       {/* Action Footer */}
-      <View style={[styles.footer, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
+      <View style={[styles.footer, { paddingBottom: bottomSpace(insets.bottom, spacing.md) }]}>
         {/* Docked on the action, like Wise's "Max speed. Min fees" strip */}
         <View style={styles.holdBanner}>
           <ThemedText variant="caption" style={styles.holdText}>

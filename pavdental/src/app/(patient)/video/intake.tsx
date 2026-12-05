@@ -7,12 +7,14 @@ import {
   Switch,
 } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
-import { AppIcon, ThemedText, Input, Button } from "@/components";
+import { AppIcon, ThemedText, Input, Button, useBottomSpace } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import { useVideoTriageDraft, useSaveVideoTriageDraftMutation } from "@/features/video/use-video-queries";
 import { DURATIONS, answersFromDraft, draftBody, hasAnswers } from "@/features/video/triage-draft";
 
 export default function VideoIntakeScreen() {
+  // The footer keeps clear of the iPhone home indicator and the Android navigation bar.
+  const footerBottom = useBottomSpace(spacing.sm);
   const router = useRouter();
   const { appointmentId } = useLocalSearchParams<{ appointmentId?: string }>();
   const [symptomText, setSymptomText] = useState("");
@@ -218,7 +220,7 @@ export default function VideoIntakeScreen() {
       </ScrollView>
 
       {/* Footer */}
-      <View style={styles.footer}>
+      <View style={[styles.footer, { paddingBottom: footerBottom }]}>
         <Button
           title="Add photos of your teeth"
           size="lg"

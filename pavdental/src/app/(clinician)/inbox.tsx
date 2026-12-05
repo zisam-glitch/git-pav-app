@@ -23,6 +23,7 @@ import {
   Input,
   Button,
   Toast,
+  bottomSpace,
 } from "@/components";
 import { colors, controlMetrics, spacing, radius, sizes } from "@/theme";
 import {
@@ -249,7 +250,7 @@ export default function ClinicianInboxScreen() {
           </ScrollView>
         )}
 
-        <View style={[styles.replyComposer, { paddingBottom: Math.max(spacing.sm, insets.bottom) }]}>
+        <View style={[styles.replyComposer, { paddingBottom: bottomSpace(insets.bottom, spacing.sm) }]}>
           <View style={styles.composerRow}>
             <View style={styles.composerInput}>
               <Input

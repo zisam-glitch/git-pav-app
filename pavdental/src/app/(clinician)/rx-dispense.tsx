@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { View, StyleSheet, ScrollView, Alert, ActivityIndicator, Linking } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
-import { ThemedText, Input, Button, ErrorState, ToggleSwitch, IconTile, type AppIconName } from "@/components";
+import { ThemedText, Input, Button, ErrorState, ToggleSwitch, IconTile, type AppIconName, useBottomSpace } from "@/components";
 import { colors, radius, spacing, sizes } from "@/theme";
 import { useCurrentUser } from "@/features/auth/auth-store";
 import {
@@ -15,6 +15,8 @@ import { summariseMedicalHistory, describeList } from "@/features/clinical/medic
 // address and their recorded allergies all come from the API. Nothing is
 // pre-filled, and a missing record says "Not recorded", never "none" (MC-1).
 export default function ClinicianRxDispenseScreen() {
+  // The footer keeps clear of the iPhone home indicator and the Android navigation bar.
+  const footerBottom = useBottomSpace(spacing.sm);
   const router = useRouter();
   const currentUser = useCurrentUser();
   const { appointmentId } = useLocalSearchParams<{ appointmentId?: string }>();
@@ -179,7 +181,7 @@ export default function ClinicianRxDispenseScreen() {
         </View>
       </ScrollView>
 
-      <View style={styles.footer}>
+      <View style={[styles.footer, { paddingBottom: footerBottom }]}>
         <Button
           title={isSubmitting ? "Saving..." : "Sign and save prescription"}
           size="lg"

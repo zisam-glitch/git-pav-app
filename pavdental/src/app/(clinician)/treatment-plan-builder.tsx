@@ -2,7 +2,7 @@ import { formatGbp } from "@/lib/money";
 import { useState } from "react";
 import { View, StyleSheet, ScrollView } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ThemedText, Button, EmptyState, Input, ListRow, IconTile } from "@/components";
+import { ThemedText, Button, EmptyState, Input, ListRow, IconTile, useBottomSpace } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import { toothLabel, fdiToUniversal } from "@/features/records/tooth-number";
 import { createTreatmentPlan } from "@/features/records/records-api";
@@ -19,6 +19,8 @@ interface PlanItem {
 // sets on the dashboard (Team & Services). Anything else is a custom item.
 
 export default function TreatmentPlanBuilderScreen() {
+  // The footer keeps clear of the iPhone home indicator and the Android navigation bar.
+  const footerBottom = useBottomSpace(spacing.sm);
   const router = useRouter();
   const params = useLocalSearchParams<{
     patientId: string;
@@ -273,11 +275,11 @@ export default function TreatmentPlanBuilderScreen() {
       </ScrollView>
 
       {success ? (
-        <View style={styles.footer}>
+        <View style={[styles.footer, { paddingBottom: footerBottom }]}>
           <Button title="Return to patient file" size="lg" variant="primary" onPress={() => router.back()} />
         </View>
       ) : items.length > 0 ? (
-        <View style={styles.footer}>
+        <View style={[styles.footer, { paddingBottom: footerBottom }]}>
           <Button
             title={saving ? "Saving plan…" : "Create & send plan"}
             size="lg"

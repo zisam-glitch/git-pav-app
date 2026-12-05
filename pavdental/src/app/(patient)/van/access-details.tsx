@@ -5,7 +5,7 @@ import { View, StyleSheet, ScrollView, Pressable, Switch } from "react-native";
 import Animated, { FadeInDown, ReduceMotion } from "react-native-reanimated";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { AppIcon, ThemedText, Input, Button, Skeleton } from "@/components";
+import { AppIcon, ThemedText, Input, Button, Skeleton, bottomSpace } from "@/components";
 import { colors, spacing, radius, motion } from "@/theme";
 import { useShallow } from "zustand/react/shallow";
 import { useVanStore } from "@/features/van/van-store";
@@ -296,7 +296,7 @@ export default function VanAccessDetailsScreen() {
       </ScrollView>
 
       {/* Footer */}
-      <View style={[styles.footer, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
+      <View style={[styles.footer, { paddingBottom: bottomSpace(insets.bottom, spacing.md) }]}>
         <Button
           title="Review your visit"
           arrow

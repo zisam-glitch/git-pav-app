@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { View, StyleSheet, ScrollView, Alert } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ThemedText, Input, Button, AppIcon } from "@/components";
+import { ThemedText, Input, Button, AppIcon, bottomSpace } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import { useCurrentUser } from "@/features/auth/auth-store";
 import { flushOfflineNotes, queueOfflineNote, sendVisitNote } from "@/features/van/offline-notes";
@@ -143,7 +143,7 @@ export default function OfflineCaptureScreen() {
       </ScrollView>
 
       {/* Footer */}
-      <View style={[styles.footer, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
+      <View style={[styles.footer, { paddingBottom: bottomSpace(insets.bottom, spacing.md) }]}>
         <Button
           title={isSyncing ? "Saving..." : "Save note & complete visit"}
           size="lg"

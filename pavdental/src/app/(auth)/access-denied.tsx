@@ -1,7 +1,7 @@
 import { View, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Button, IconButton, Illustration, ThemedText } from "@/components";
+import { Button, IconButton, Illustration, ThemedText, bottomSpace } from "@/components";
 import { authApi } from "@/features/auth/auth-api";
 import { colors, spacing } from "@/theme";
 
@@ -19,7 +19,7 @@ export default function AccessDeniedScreen() {
   }
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top + spacing.xs, paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
+    <View style={[styles.container, { paddingTop: insets.top + spacing.xs, paddingBottom: bottomSpace(insets.bottom, spacing.md) }]}>
       <IconButton icon="close" label="Close and sign out" variant="soft" onPress={handleSignOut} />
       <View style={styles.body}>
         <Illustration name="accessDenied" size={220} style={styles.art} />

@@ -3,7 +3,7 @@ import { View, StyleSheet, ScrollView } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQueryClient } from "@tanstack/react-query";
-import { ThemedText, Button, Toast, EmptyState, IconTile } from "@/components";
+import { ThemedText, Button, Toast, EmptyState, IconTile, bottomSpace } from "@/components";
 import { colors, sizes, spacing } from "@/theme";
 import { useAppointment } from "@/features/hooks/use-dental-api";
 import { ukDateLabel, ukTime } from "@/features/booking/uk-time";
@@ -89,7 +89,7 @@ export default function CheckInScreen() {
         </ThemedText>
       </ScrollView>
 
-      <View style={[styles.footerBar, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
+      <View style={[styles.footerBar, { paddingBottom: bottomSpace(insets.bottom, spacing.md) }]}>
         <Button testID="check-in-submit" title="Check in" size="lg" loading={busy} onPress={complete} />
       </View>
     </View>

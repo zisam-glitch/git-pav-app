@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { View, StyleSheet, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ThemedText, Button, ConfirmSheet, ListRow, IconTile, type AppIconName } from "@/components";
+import { ThemedText, Button, ConfirmSheet, ListRow, IconTile, type AppIconName, bottomSpace } from "@/components";
 import { colors, radius, spacing } from "@/theme";
 import { authApi } from "@/features/auth/auth-api";
 import { useCurrentUser } from "@/features/auth/auth-store";
@@ -72,7 +72,7 @@ export function StaffSettingsScreen() {
         </View>
       </ScrollView>
 
-      <View style={[styles.footer, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
+      <View style={[styles.footer, { paddingBottom: bottomSpace(insets.bottom, spacing.md) }]}>
         <Button title="Sign out" variant="destructive" size="lg" loading={busy} onPress={() => setConfirming(true)} />
       </View>
 

@@ -111,7 +111,7 @@ export default function MessageThreadScreen() {
     </View>);
   }
   if (!thread) {
-    return frame(<View style={styles.notice}>
+    return frame(<View style={[styles.notice, styles.fill]}>
       <EmptyState
         illustration="messages"
         heading="Conversation not found"
@@ -201,7 +201,9 @@ export default function MessageThreadScreen() {
 
 const styles = StyleSheet.create({
   container: { backgroundColor: colors.background, flex: 1 },
-  content: { paddingHorizontal: spacing.gutter },
+  content: { flex: 1, paddingHorizontal: spacing.gutter },
+  // EmptyState centres itself in the space it is given, so it needs the rest of the screen.
+  fill: { flex: 1 },
   // Wise "Email us": back circle, then a large left title 32/38 on the open canvas (no divider).
   header: { paddingHorizontal: spacing.gutter, paddingBottom: 8 },
   subject: { fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "600", color: colors.label, marginTop: 16 },

@@ -4,6 +4,7 @@ import MapView, { Marker, Polyline, PROVIDER_GOOGLE } from "react-native-maps";
 import Constants from "expo-constants";
 import { AppIcon } from "@/components";
 import { colors, radius } from "@/theme";
+import { sz } from "@/theme/scale";
 import { MAP_MAX_ZOOM, type TrackingView } from "./tracking";
 
 type Props = {
@@ -47,7 +48,7 @@ export function VanTrackingMap({ view, fallback, bottomInset = 0, pin = true, in
     if (points.length < 2) return;
     mapRef.current?.fitToCoordinates(points, {
       // mapPadding (below) already keeps the area under the sheet out of the fit.
-      edgePadding: { top: 100, right: 60, bottom: 60, left: 60 },
+      edgePadding: { top: sz(100), right: sz(60), bottom: sz(60), left: sz(60) },
       animated: true,
     });
     // Re-fit only when fitKey changes: the van moved noticeably, the route

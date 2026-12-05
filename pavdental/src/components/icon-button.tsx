@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { safeHaptics } from '@/lib/haptics';
 import { colors, radius, controlMetrics } from '@/theme';
+import { sz } from '@/theme/scale';
 import { AppIcon, type AppIconName } from './app-icon';
 
 interface IconButtonProps {
@@ -39,10 +40,11 @@ export function IconButton({
   haptic = true,
   style,
 }: IconButtonProps) {
-  const diameter = Math.max(
+  // Sizes are in iPhone 17 Pro points; the button is drawn at this screen's scale.
+  const diameter = sz(Math.max(
     controlMetrics.iconButton.diameter,
     size + controlMetrics.iconButton.inset * 2
-  );
+  ));
 
   const handlePress = () => {
     if (disabled) return;

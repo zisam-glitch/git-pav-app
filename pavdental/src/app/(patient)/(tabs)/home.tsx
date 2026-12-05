@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
 import { AppIcon, EmergencyTriageModal, ErrorState, Skeleton, ThemedText, type AppIconName } from "@/components";
 import { colors, spacing } from "@/theme";
+import { sz } from "@/theme/scale";
 import { usePullToRefresh } from "@/lib/pull-to-refresh";
 import { useScreenFocused, useScreenPollInterval } from "@/lib/app-focus";
 import { safeHaptics } from "@/lib/haptics";
@@ -70,7 +71,7 @@ function OverviewCard({ title, heading, detail, icon, onPress, disabled = false,
   const [size, setSize] = useState({ width: 258, height: 208 });
   return <Pressable onLayout={({ nativeEvent: { layout } }) => setSize(previous => previous.width === layout.width && previous.height === layout.height ? previous : { width: layout.width, height: layout.height })} accessibilityRole="button" accessibilityState={{ disabled }} accessibilityLabel={[title, heading, detail].filter(Boolean).join(". ")} disabled={disabled}
     onPress={onPress} style={({ pressed }) => [styles.overviewCard, newBooking && styles.newBookingCard, pressed && styles.pressed]}>
-    {newBooking && <Svg width={size.width} height={size.height} style={StyleSheet.absoluteFill} pointerEvents="none" accessible={false}><Rect x={0.75} y={0.75} width={Math.max(0, size.width - 1.5)} height={Math.max(0, size.height - 1.5)} rx={15.25} fill="none" stroke="#E0E0E0" strokeWidth={1.5} strokeDasharray="6 6" /></Svg>}
+    {newBooking && <Svg width={size.width} height={size.height} style={StyleSheet.absoluteFill} pointerEvents="none" accessible={false}><Rect x={0.75} y={0.75} width={Math.max(0, size.width - 1.5)} height={Math.max(0, size.height - 1.5)} rx={sz(16) - 0.75} fill="none" stroke="#E0E0E0" strokeWidth={1.5} strokeDasharray="6 6" /></Svg>}
     <View style={styles.overviewTop}><View style={styles.overviewIcon}><AppIcon name={newBooking ? "plus" : icon} size={24} color={colors.label} /></View>
       <ThemedText style={styles.overviewLabel}>{title}</ThemedText>
     </View>

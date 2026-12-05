@@ -2,6 +2,7 @@ import { memo, useMemo, useState } from "react";
 import { Image, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from "react-native";
 import { SvgXml } from "react-native-svg";
 import { illustrationColors } from "@/theme";
+import { sz } from "@/theme/scale";
 
 // ─── Spot illustrations ───────────────────────────────────────────────────────
 // Streamline "New York" art from the Pav Dental Figma file, recoloured to the
@@ -97,7 +98,9 @@ interface IllustrationProps {
 }
 
 /** Decorative: hidden from screen readers, so the heading beside it carries the meaning. */
-export const Illustration = memo(function Illustration({ name, size = 180, style }: IllustrationProps) {
+export const Illustration = memo(function Illustration({ name, size: designSize = 180, style }: IllustrationProps) {
+  // size is in iPhone 17 Pro points; drawn at this screen's scale.
+  const size = sz(designSize);
   const png = PNG_ART[name];
   const [pngFailed, setPngFailed] = useState(false);
   const usePng = png !== undefined && !pngFailed;

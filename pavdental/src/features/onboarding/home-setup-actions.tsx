@@ -4,6 +4,7 @@ import { HomeActionIcon } from './home-action-icon';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { AppIcon, ThemedText } from '@/components';
 import { colors, spacing } from '@/theme';
+import { sz } from '@/theme/scale';
 import type { HomeSetupAction } from './home-actions';
 
 export function HomeSetupActions({ actions, optional, onAction, onOptionalViewed, ready = true, style }: {
@@ -38,7 +39,7 @@ function HomeActionCard({ action, required, onAction }: {
     style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
     <Svg width={size.width} height={size.height} style={StyleSheet.absoluteFill} pointerEvents="none" accessible={false}>
       <Rect x={0.75} y={0.75} width={Math.max(0, size.width - 1.5)} height={Math.max(0, size.height - 1.5)}
-        rx={15.25} fill="none" stroke={actionCardColors.border} strokeWidth={1.5} strokeDasharray="6 6" />
+        rx={sz(16) - 0.75} fill="none" stroke={actionCardColors.border} strokeWidth={1.5} strokeDasharray="6 6" />
     </Svg>
     <View style={styles.icon} accessible={false}>
       <HomeActionIcon name={action.icon} />

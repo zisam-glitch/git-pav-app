@@ -199,7 +199,8 @@ export default function OnboardingConsentsScreen() {
             <Switch
               value={draftChoice}
               onValueChange={setDraftChoice}
-              trackColor={{ true: colors.successFill, false: colors.inkSubtle }}
+              ios_backgroundColor={colors.switchOff}
+              trackColor={{ true: colors.switchOn, false: colors.switchOff }}
               accessibilityRole="switch"
               accessibilityLabel={details[detail].label}
             />
@@ -216,7 +217,7 @@ const styles = StyleSheet.create({
   actions: { paddingHorizontal: spacing.gutter, paddingTop: 12, paddingBottom: 16 },
   consentList: { gap: 8 },
   errorText: { color: colors.danger, fontSize: 14, lineHeight: 20, marginTop: 16 },
-  header: { gap: 16, marginBottom: 24, marginTop: 12 },
+  header: { gap: spacing.xs, marginBottom: spacing.md, marginTop: spacing.sm },
   safe: { backgroundColor: authVisuals.canvas, flex: 1 },
   scrollContent: {
     flexGrow: 1,

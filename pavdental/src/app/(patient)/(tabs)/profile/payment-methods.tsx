@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View, StyleSheet, Alert, Modal, ActivityIndicator, TouchableOpacity } from "react-native";
+import { View, StyleSheet, Alert, Modal, ActivityIndicator } from "react-native";
 import * as Haptics from "expo-haptics";
 import { CardField, useStripe, CardFieldInput } from "@stripe/stripe-react-native";
 import { ThemedText, Badge, Button, AppIcon, EmptyState, FormFrame, FormLoadError, FormLoading } from "@/components";
@@ -9,6 +9,7 @@ import {
   useSetDefaultPaymentMethodMutation,
 } from "@/features/account/account-hooks";
 import { accountApi } from "@/features/account/account-api";
+import { RowPill } from "@/components/settings/RowPill";
 import { colors, spacing } from "@/theme";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -139,8 +140,21 @@ export default function PaymentMethodsScreen() {
   }
 
   return (
+    // Wise "Saved bank cards" (Mobbin 5b49e321): large title, one flat row per
+    // card (outlined circle, name, expiry) with the remove pill at the row's
+    // end, and the add action as one full-width pill pinned at the bottom.
     <FormFrame
       title="Payment methods"
+      footer={
+        paymentMethods.length > 0 ? (
+          <Button
+            title="Add payment method"
+            icon={<AppIcon name="plus" size={18} color={colors.ink} />}
+            variant="secondary"
+            onPress={() => setModalVisible(true)}
+          />
+        ) : undefined
+      }
       summary={'Your saved cards appear when you pay a deposit, so you can pick one instead of typing it in. You can also tick "save card" while paying. Payments are handled by Stripe.'}
     >
       <View style={styles.cardsList}>
@@ -155,44 +169,31 @@ export default function PaymentMethodsScreen() {
           />
         ) : (
           paymentMethods.map((pm) => (
-            <View key={pm.id} style={styles.cardRow}>
-              <View style={styles.cardTop}>
-                <View style={styles.brandIconWrap}>
-                  <AppIcon name="creditCard" size={24} color={colors.ink} />
-                </View>
-                <View style={styles.cardInfo}>
-                  <ThemedText style={styles.cardName}>{pm.brand.toUpperCase()} •••• {pm.last4}</ThemedText>
-                  <ThemedText style={styles.cardExp}>
-                    Expires {String(pm.expMonth).padStart(2, "0")}/{pm.expYear}
-                  </ThemedText>
-                </View>
-                {pm.isDefault ? <Badge variant="success" label="Default" /> : null}
+            <View key={pm.id} style={styles.cardTop}>
+              <View style={styles.brandIconWrap}>
+                <AppIcon name="creditCard" size={24} color={colors.ink} />
               </View>
-              <View style={styles.cardActions}>
-                {pm.isDefault ? null : (
-                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Make this card the default" onPress={() => handleSetDefault(pm.id)} style={styles.linkTarget}>
-                    <ThemedText style={styles.setDefaultText}>Make Default</ThemedText>
-                  </TouchableOpacity>
+              <View style={styles.cardInfo}>
+                <ThemedText style={styles.cardName}>{pm.brand.toUpperCase()} •••• {pm.last4}</ThemedText>
+                <ThemedText style={styles.cardExp}>
+                  Expires {String(pm.expMonth).padStart(2, "0")}/{pm.expYear}
+                </ThemedText>
+                {pm.isDefault ? (
+                  <View style={styles.defaultTag}>
+                    <Badge variant="success" label="Default" />
+                  </View>
+                ) : (
+                  <View style={styles.defaultTag}>
+                    <RowPill title="Make Default" accessibilityLabel="Make this card the default" onPress={() => handleSetDefault(pm.id)} />
+                  </View>
                 )}
-                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove card" onPress={() => handleRemove(pm.id, pm.isDefault)} style={styles.linkTarget}>
-                  <ThemedText style={styles.deleteText}>Remove Card</ThemedText>
-                </TouchableOpacity>
               </View>
+              {/* Wise saved cards: the remove action sits at the end of the row. */}
+              <RowPill title="Remove" accessibilityLabel="Remove card" destructive solid onPress={() => handleRemove(pm.id, pm.isDefault)} />
             </View>
           ))
         )}
       </View>
-
-      {paymentMethods.length > 0 ? (
-        <View style={styles.addButton}>
-          <Button
-            title="Add payment method"
-            icon={<AppIcon name="plus" size={18} color={colors.ink} />}
-            variant="secondary"
-            onPress={() => setModalVisible(true)}
-          />
-        </View>
-      ) : null}
 
       {/* Add Card Modal: full screen so the keyboard never covers Save */}
       <Modal
@@ -250,17 +251,12 @@ export default function PaymentMethodsScreen() {
 const styles = StyleSheet.create({
   brandIconWrap: {
     alignItems: "center",
-    borderColor: "#D6D6D3",
+    borderColor: colors.separator,
     borderRadius: 24,
     borderWidth: 1,
     height: 48,
     justifyContent: "center",
     width: 48,
-  },
-  cardActions: {
-    flexDirection: "row",
-    gap: spacing.md,
-    paddingLeft: 64,
   },
   cardExp: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
   cardField: {
@@ -269,18 +265,16 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   cardInfo: { flex: 1, gap: 2 },
-  cardName: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.label },
-  cardRow: { gap: 0, paddingVertical: spacing.xs },
+  cardName: { fontSize: 16, lineHeight: 24, fontWeight: "600", color: colors.label },
   cardTop: {
     alignItems: "center",
     flexDirection: "row",
     gap: 16,
-    minHeight: 64,
+    minHeight: 72,
+    paddingVertical: spacing.sm,
   },
+  defaultTag: { alignItems: "flex-start", marginTop: spacing.xs },
   cardsList: { marginTop: 24 },
-  addButton: { marginTop: spacing.md },
-  deleteText: { color: colors.danger, fontSize: 14, lineHeight: 20, fontWeight: "600" },
-  linkTarget: { minHeight: 44, justifyContent: "center" },
   loadingOverlay: {
     ...StyleSheet.absoluteFill,
     alignItems: "center",
@@ -289,6 +283,5 @@ const styles = StyleSheet.create({
   },
   modalRoot: { flex: 1 },
   modalContent: { gap: spacing.lg, marginTop: 24 },
-  setDefaultText: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "600" },
   stripeNote: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
 });

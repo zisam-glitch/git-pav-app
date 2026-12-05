@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { View, StyleSheet, Alert, Modal, TouchableOpacity } from "react-native";
 import * as Haptics from "expo-haptics";
-import { ThemedText, Button, Input, EmptyState, CheckboxMark, AppIcon, FormFrame, FormLoadError, FormLoading } from "@/components";
+import { ThemedText, Button, Input, EmptyState, CheckboxMark, FormFrame, FormLoadError, FormLoading, ListRow, IconTile } from "@/components";
 import {
   useDependants,
   useAddDependantMutation,
@@ -10,6 +10,7 @@ import {
 } from "@/features/account/account-hooks";
 import type { DependantItem, DependantRelationship } from "@/features/account/account-api";
 import { changedDependantFields } from "@/features/account/dependant-edits";
+import { RowPill } from "@/components/settings/RowPill";
 import { colors, spacing } from "@/theme";
 import { calendarDateLabel } from "@/features/booking/uk-time";
 
@@ -162,7 +163,26 @@ export default function DependantsScreen() {
       title="Dependants & family"
       summary="Manage linked dental appointments and pediatric records for children under 16 where you hold legal parental responsibility."
     >
-      <View style={styles.list}>
+      {/* Wise "Recipients" (Mobbin b3256c9e): the add action is the first row
+          (outlined + circle, title, chevron), then a grey caption over a
+          hairline and one flat row per person with an initials circle. */}
+      {dependants.length > 0 ? (
+        <View style={styles.addRow}>
+          <ListRow
+            inset="flush"
+            title="Add child / dependant profile"
+            left={<IconTile icon="plus" />}
+            chevron
+            onPress={openAdd}
+          />
+        </View>
+      ) : null}
+      {dependants.length > 0 ? (
+        <View style={styles.caption}>
+          <ThemedText variant="overline">Linked children</ThemedText>
+        </View>
+      ) : null}
+      <View style={dependants.length > 0 ? styles.listAfterCaption : styles.list}>
         {dependants.length === 0 ? (
           <EmptyState
             illustration="family"
@@ -182,7 +202,7 @@ export default function DependantsScreen() {
               <View key={dep.id} style={styles.depRow}>
                 <View style={styles.depTop}>
                   <View style={styles.avatarCircle}>
-                    <ThemedText style={styles.avatarInitial}>{dep.firstName[0]}</ThemedText>
+                    <ThemedText style={styles.avatarInitial}>{`${dep.firstName[0] ?? ""}${dep.lastName[0] ?? ""}`.toUpperCase()}</ThemedText>
                   </View>
                   <View style={styles.depInfo}>
                     <ThemedText style={styles.depName}>{`${dep.firstName} ${dep.lastName}`}</ThemedText>
@@ -193,35 +213,16 @@ export default function DependantsScreen() {
                     </ThemedText>
                   </View>
                 </View>
+                {/* Small grey pills, like Wise's row "Edit" pills */}
                 <View style={styles.depActions}>
-                  <TouchableOpacity
-                    accessibilityRole="button"
-                    accessibilityLabel={`Edit ${dep.firstName}'s details`}
-                    onPress={() => openEdit(dep)}
-                    style={styles.linkTarget}
-                  >
-                    <ThemedText style={styles.editText}>Edit</ThemedText>
-                  </TouchableOpacity>
-                  <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Unlink ${dep.firstName}`} onPress={() => handleRemove(dep.id, dep.firstName)} style={styles.linkTarget}>
-                    <ThemedText style={styles.unlinkText}>Unlink</ThemedText>
-                  </TouchableOpacity>
+                  <RowPill title="Edit" accessibilityLabel={`Edit ${dep.firstName}'s details`} onPress={() => openEdit(dep)} />
+                  <RowPill title="Unlink" accessibilityLabel={`Unlink ${dep.firstName}`} destructive onPress={() => handleRemove(dep.id, dep.firstName)} />
                 </View>
               </View>
             );
           })
         )}
       </View>
-
-      {dependants.length > 0 ? (
-        <View style={styles.addButton}>
-          <Button
-            title="Add child / dependant profile"
-            icon={<AppIcon name="plus" size={18} color={colors.ink} />}
-            variant="secondary"
-            onPress={openAdd}
-          />
-        </View>
-      ) : null}
 
       {/* Full screen, so the keyboard never covers the save button */}
       <Modal
@@ -310,44 +311,52 @@ export default function DependantsScreen() {
 }
 
 const styles = StyleSheet.create({
-  addButton: { marginTop: spacing.md },
+  addRow: { marginTop: spacing.md },
+  caption: {
+    borderBottomColor: colors.separator,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    marginTop: spacing.md,
+    paddingBottom: spacing.xs,
+  },
+  listAfterCaption: { marginTop: spacing.xxs },
   avatarCircle: {
     alignItems: "center",
-    borderColor: "#D6D6D3",
+    borderColor: colors.separator,
     borderRadius: 24,
     borderWidth: 1,
     height: 48,
     justifyContent: "center",
     width: 48,
   },
-  avatarInitial: { fontSize: 18, lineHeight: 24, fontWeight: "600", color: colors.ink },
+  avatarInitial: { fontSize: 18, lineHeight: 24, fontWeight: "600", color: colors.label },
   consentText: { fontSize: 14, lineHeight: 20, fontWeight: "600" },
-  depActions: { flexDirection: "row", gap: spacing.md, paddingLeft: 64 },
+  depActions: { flexDirection: "row", gap: spacing.xs, paddingLeft: 64, paddingTop: spacing.xs },
   depInfo: { flex: 1, gap: 2 },
-  depName: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.label },
-  depRow: { paddingVertical: spacing.xs },
-  depTop: { flexDirection: "row", gap: 16 },
-  editText: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "600" },
+  depName: { fontSize: 16, lineHeight: 24, fontWeight: "600", color: colors.label },
+  depRow: { paddingVertical: spacing.md },
+  depTop: { alignItems: "center", flexDirection: "row", gap: 16 },
   guardianRow: { alignItems: "flex-start", flexDirection: "row", gap: spacing.sm },
   guardianText: { color: colors.secondaryLabel, flex: 1, fontSize: 14, lineHeight: 20 },
-  linkTarget: { minHeight: 44, justifyContent: "center" },
   list: { marginTop: 24 },
   modalContent: { gap: spacing.lg, marginTop: 24 },
   muted: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
   relLabel: { color: colors.label, fontSize: 14, lineHeight: 20, fontWeight: "600" },
+  // Wise choice chip: outlined white pill; the chosen one fills.
   relPill: {
-    backgroundColor: colors.systemBackground,
-    borderRadius: 22,
+    backgroundColor: colors.background,
+    borderColor: colors.inputUnderline,
+    borderRadius: 20,
+    borderWidth: 1,
     justifyContent: "center",
-    minHeight: 44,
+    minHeight: 40,
     paddingHorizontal: 16,
   },
   relPillActive: {
     backgroundColor: colors.accent,
+    borderColor: colors.accent,
   },
-  relPillText: { color: colors.secondaryLabel, fontSize: 14, lineHeight: 20 },
+  relPillText: { color: colors.label, fontSize: 14, fontWeight: "600", lineHeight: 20 },
   relPillTextActive: { color: colors.onAccent, fontWeight: "700" },
   relPills: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
   relSection: { gap: spacing.xs },
-  unlinkText: { color: colors.danger, fontSize: 14, lineHeight: 20, fontWeight: "600" },
 });

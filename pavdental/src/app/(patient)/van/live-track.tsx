@@ -14,11 +14,11 @@ import {
 import { useVanStore } from "@/features/van/van-store";
 import { useState, useEffect } from "react";
 import { View, StyleSheet, Alert, ActivityIndicator, Pressable, AppState } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useScreenFocused } from "@/lib/app-focus";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { ThemedText, Button, AppIcon, ErrorState } from "@/components";
+import { ThemedText, Button, AppIcon, ErrorState, Illustration } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import { fetchVanRequest, fetchActiveVanRequest, cancelVanRequest, retryDepositAuthorization, presentVanDepositSheet, DepositCanceledError } from "@/features/van/van-api";
 import type { VanServiceRequest, VanStopPhase } from "@/features/van/van-types";
@@ -37,6 +37,9 @@ export default function VanLiveTrackScreen() {
   const [sheetHeight, setSheetHeight] = useState(0);
   const [isForeground, setIsForeground] = useState(() => AppState.currentState === "active");
   const isFocused = useScreenFocused();
+  // The sheet sits on the screen's bottom edge, so it clears the home
+  // indicator (iOS) or the system navigation bar (Android edge-to-edge).
+  const { bottom: bottomInset } = useSafeAreaInsets();
 
   // Smart polling (N29): 5s while van is en_route, 30s otherwise, paused when hidden/background/terminal.
   const { data: apiRequest, isLoading, isError, refetch } = useQuery<VanServiceRequest | null>({
@@ -166,24 +169,30 @@ export default function VanLiveTrackScreen() {
   }
 
   if (!request) {
+    // Wise empty state: 3D art and a centred heading in the middle, one
+    // full-width pill at the bottom with a quieter way out beneath it.
     return (
-      <SafeAreaView style={styles.centerContainer}>
-        <AppIcon name="truck" size={32} color={colors.secondaryLabel} />
-        <ThemedText variant="headline">No active van request</ThemedText>
-        <ThemedText variant="caption" style={styles.loadingText}>
-          You don't have a mobile dental van visit in progress right now.
-        </ThemedText>
-        <Button
-          title="Request mobile dental van"
-          variant="primary"
-          onPress={() => router.replace("/(patient)/van/service-area" as any)}
-        />
-        <Button
-          title="Return home"
-          variant="ghost"
-          size="sm"
-          onPress={() => router.replace("/(patient)/(tabs)/home")}
-        />
+      <SafeAreaView style={styles.emptySafe}>
+        <View style={styles.emptyBody}>
+          <Illustration name="vanComplete" size={200} />
+          <ThemedText accessibilityRole="header" style={styles.emptyTitle}>No active van request</ThemedText>
+          <ThemedText style={styles.emptyText}>
+            You don't have a mobile dental van visit in progress right now.
+          </ThemedText>
+        </View>
+        <View style={styles.emptyActions}>
+          <Button
+            title="Request mobile dental van"
+            variant="primary"
+            size="lg"
+            onPress={() => router.replace("/(patient)/van/service-area" as any)}
+          />
+          <Button
+            title="Return home"
+            variant="ghost"
+            onPress={() => router.replace("/(patient)/(tabs)/home")}
+          />
+        </View>
       </SafeAreaView>
     );
   }
@@ -256,7 +265,9 @@ export default function VanLiveTrackScreen() {
         </View>
 
         {/* Bottom sheet */}
-        <View style={styles.sheet} onLayout={(e) => setSheetHeight(e.nativeEvent.layout.height)}>
+        <View
+          style={[styles.sheet, { paddingBottom: Math.max(spacing.lg, bottomInset + spacing.sm) }]}
+          onLayout={(e) => setSheetHeight(e.nativeEvent.layout.height)}>
           <View style={styles.grabber} />
 
           <View style={styles.headline}>
@@ -289,26 +300,6 @@ export default function VanLiveTrackScreen() {
               </View>
             ) : null}
           </View>
-
-          {/* Progress: request, queued, driving, arrived, treating */}
-          {sheet.tone !== "stopped" && (
-            <View
-              style={styles.progress}
-              accessibilityRole="progressbar"
-              accessibilityLabel={`Step ${Math.min(sheet.step + 1, 5)} of 5: ${STEP_LABELS[sheet.step]}`}
-            >
-              {STEP_LABELS.slice(0, 5).map((label, idx) => (
-                <View
-                  key={label}
-                  style={[
-                    styles.progressSegment,
-                    idx < sheet.step && styles.progressDone,
-                    idx === sheet.step && styles.progressCurrent,
-                  ]}
-                />
-              ))}
-            </View>
-          )}
 
           {isError ? (
             <ThemedText variant="caption" style={styles.staleText} accessibilityLiveRegion="polite">
@@ -421,7 +412,7 @@ export default function VanLiveTrackScreen() {
   );
 }
 
-// One per sheet step; the first five are the progress bar's segments.
+// The short name of each stage of a visit, shown over the sheet's title.
 const STEP_LABELS = ["Request sent", "Queued", "Driving", "Arrived", "Treating", "Completed"];
 
 const styles = StyleSheet.create({
@@ -444,6 +435,37 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: spacing.md,
     justifyContent: "center",
+  },
+  emptyActions: {
+    gap: spacing.xs,
+    paddingBottom: spacing.md,
+    paddingHorizontal: spacing.gutter,
+  },
+  emptyBody: {
+    alignItems: "center",
+    flex: 1,
+    gap: spacing.xs,
+    justifyContent: "center",
+    paddingHorizontal: spacing.gutter,
+  },
+  emptySafe: {
+    backgroundColor: colors.background,
+    flex: 1,
+  },
+  emptyText: {
+    color: colors.secondaryLabel,
+    fontSize: 16,
+    lineHeight: 24,
+    textAlign: "center",
+  },
+  emptyTitle: {
+    color: colors.label,
+    fontSize: 22,
+    fontWeight: "600",
+    letterSpacing: -0.3,
+    lineHeight: 28,
+    marginTop: spacing.md,
+    textAlign: "center",
   },
   closeButton: {
     alignItems: "center",
@@ -569,24 +591,6 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     letterSpacing: 1,
   },
-  progress: {
-    flexDirection: "row",
-    gap: 4,
-    marginVertical: spacing.xs,
-  },
-  progressCurrent: {
-    backgroundColor: colors.ink,
-    opacity: 0.45,
-  },
-  progressDone: {
-    backgroundColor: colors.ink,
-  },
-  progressSegment: {
-    backgroundColor: colors.separator,
-    borderRadius: radius.full,
-    flex: 1,
-    height: 4,
-  },
   pulseRing: {
     borderColor: colors.ink,
     borderRadius: radius.full,
@@ -613,7 +617,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   sheet: {
-    backgroundColor: colors.systemBackground,
+    backgroundColor: colors.background,
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
     bottom: 0,
@@ -634,6 +638,9 @@ const styles = StyleSheet.create({
   },
   sheetTitle: {
     color: colors.label,
+    fontSize: 24,
+    letterSpacing: -0.4,
+    lineHeight: 30,
   },
   statusDot: {
     borderRadius: radius.full,
@@ -666,11 +673,13 @@ const styles = StyleSheet.create({
   },
   vehicleAvatar: {
     alignItems: "center",
-    backgroundColor: colors.inkSubtle,
+    backgroundColor: colors.background,
+    borderColor: colors.separator,
     borderRadius: radius.full,
-    height: 44,
+    borderWidth: 1,
+    height: 48,
     justifyContent: "center",
-    width: 44,
+    width: 48,
   },
   vehicleInfo: {
     flex: 1,
@@ -678,14 +687,17 @@ const styles = StyleSheet.create({
   },
   vehicleName: {
     color: colors.label,
+    fontSize: 16,
     fontWeight: "600",
+    lineHeight: 22,
   },
   vehicleRow: {
     alignItems: "center",
     borderColor: colors.separator,
     borderTopWidth: StyleSheet.hairlineWidth,
     flexDirection: "row",
-    gap: spacing.sm,
+    gap: spacing.md,
+    minHeight: 72,
     paddingTop: spacing.sm,
   },
   vehicleSub: {

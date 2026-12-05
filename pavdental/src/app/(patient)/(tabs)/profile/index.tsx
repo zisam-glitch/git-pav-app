@@ -1,11 +1,10 @@
 import { useState } from "react";
-import { View, StyleSheet, ScrollView, Linking } from "react-native";
+import { View, StyleSheet, ScrollView, Linking, Pressable } from "react-native";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
   IconTile,
   ThemedText,
-  Card,
   ListRow,
   Avatar,
   AppIcon,
@@ -14,7 +13,7 @@ import {
   ConfirmSheet,
   type AppIconName,
 } from "@/components";
-import { colors, spacing, radius } from "@/theme";
+import { colors, spacing } from "@/theme";
 import { authApi } from "@/features/auth/auth-api";
 import { useAuthStore } from "@/features/auth/auth-store";
 import { LEGAL_URLS } from "@/config/legal";
@@ -36,6 +35,7 @@ const groups: { heading: string; rows: MenuRow[] }[] = [
     rows: [
       {
         title: "Personal information",
+        subtitle: "Name, date of birth, phone and address",
         icon: "profile",
         route: "/(patient)/(tabs)/profile/personal-info",
       },
@@ -66,11 +66,13 @@ const groups: { heading: string; rows: MenuRow[] }[] = [
       },
       {
         title: "Notification preferences",
+        subtitle: "Choose how you get updates",
         icon: "bell",
         route: "/(patient)/(tabs)/profile/notifications",
       },
       {
         title: "Payment methods",
+        subtitle: "Manage the cards saved to your account",
         icon: "creditCard",
         route: "/(patient)/(tabs)/profile/payment-methods",
       },
@@ -91,6 +93,7 @@ const groups: { heading: string; rows: MenuRow[] }[] = [
     rows: [
       {
         title: "Security & privacy",
+        subtitle: "Change your security and privacy settings",
         icon: "lock",
         route: "/(patient)/(tabs)/profile/security",
       },
@@ -174,9 +177,9 @@ export default function ProfileScreen() {
             left={<IconTile icon={row.icon} />}
             right={
               row.url ? (
-                <AppIcon name="externalLink" size={16} color={colors.tertiaryLabel} />
+                <AppIcon name="externalLink" size={20} color={colors.label} />
               ) : (
-                <AppIcon name="chevronRight" size={16} color={colors.tertiaryLabel} />
+                <AppIcon name="chevronRight" size={20} color={colors.label} />
               )
             }
             onPress={() => {
@@ -195,34 +198,37 @@ export default function ProfileScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <ScrollView contentContainerStyle={styles.content}>
-        {/* Neo Financial Top Header with Circular Close Button */}
-        <View style={styles.headerRow}>
-          <View style={styles.headerTextWrap}>
-            <ThemedText variant="largeTitle">Profile</ThemedText>
-            <ThemedText variant="subhead" style={styles.headerSub}>
-              Manage your details and preferences
-            </ThemedText>
-          </View>
+        {/* Wise profile header (Mobbin 049379d3): round back circle on its own
+            row, then a centred identity block: large avatar, name, a grey
+            detail line and the login email in a soft pill, as Wise shows the
+            @handle. The whole block opens Personal information. */}
+        <View style={styles.backRow}>
           <IconButton
-            icon="close"
+            icon="arrowLeft"
             label="Close profile"
             variant="soft"
-            size={18}
             onPress={() => router.back()}
           />
         </View>
 
-        {/* Identity card — edit target is Personal Information */}
-        <Card padding="none" style={styles.identityCard}>
-          <ListRow
-            title={displayName}
-            subtitle={user?.email}
-            left={<Avatar name={displayName} size="lg" />}
-            right={<AppIcon name="chevronRight" size={16} color={colors.tertiaryLabel} />}
-            onPress={() => router.push("/(patient)/(tabs)/profile/personal-info" as never)}
-            style={styles.identityRow}
-          />
-        </Card>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Profile, ${displayName}`}
+          accessibilityHint="Opens your personal information"
+          onPress={() => router.push("/(patient)/(tabs)/profile/personal-info" as never)}
+          style={({ pressed }) => [styles.identity, pressed && styles.pressed]}
+        >
+          <Avatar name={displayName} size="xl" variant="outline" />
+          <ThemedText accessibilityRole="header" style={styles.name} numberOfLines={2}>
+            {displayName}
+          </ThemedText>
+          <ThemedText style={styles.detail}>Manage your details and preferences</ThemedText>
+          {user?.email ? (
+            <View style={styles.handle}>
+              <ThemedText style={styles.handleText} numberOfLines={1}>{user.email}</ThemedText>
+            </View>
+          ) : null}
+        </Pressable>
 
         {groups
           // Referral codes are for patients only.
@@ -330,29 +336,56 @@ const styles = StyleSheet.create({
     gap: spacing.lg,
     paddingBottom: spacing.xxl,
     paddingHorizontal: spacing.gutter,
-    paddingTop: spacing.md,
+    paddingTop: spacing.xs,
   },
-  headerRow: {
-    flexDirection: "row",
+  // Back circle row, as FlowHeader draws it on the other profile screens.
+  backRow: {
+    alignItems: "flex-start",
+    marginBottom: -spacing.xs,
+  },
+  identity: {
     alignItems: "center",
-    justifyContent: "space-between",
-  },
-  headerTextWrap: {
     gap: spacing.xxs,
+    paddingBottom: spacing.md,
   },
-  headerSub: {
+  pressed: {
+    opacity: 0.7,
+  },
+  // Wise large title 32/38 bold.
+  name: {
+    color: colors.label,
+    fontSize: 32,
+    fontWeight: "600",
+    letterSpacing: -0.8,
+    lineHeight: 38,
+    marginTop: spacing.sm,
+    textAlign: "center",
+  },
+  // Wise lede 16/24 secondaryLabel.
+  detail: {
     color: colors.secondaryLabel,
+    fontSize: 16,
+    lineHeight: 24,
+    textAlign: "center",
   },
-  identityCard: {
-    borderRadius: radius.lg,
-    backgroundColor: colors.systemBackground,
-    borderColor: colors.separator,
+  // Wise @handle pill under the name: neutral fill, 14pt, fully rounded.
+  handle: {
+    backgroundColor: colors.inkSubtle,
+    borderRadius: 999,
+    marginTop: spacing.xs,
+    maxWidth: "90%",
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 6,
   },
-  identityRow: {
-    paddingVertical: spacing.sm,
+  handleText: {
+    color: colors.label,
+    fontSize: 14,
+    fontWeight: "500",
+    lineHeight: 20,
   },
   group: {
     gap: spacing.xxs,
+    marginTop: spacing.xs,
   },
   groupHeading: {
     marginBottom: spacing.xxs,

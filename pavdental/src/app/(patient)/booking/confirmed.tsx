@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { View, StyleSheet, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter, useLocalSearchParams } from "expo-router";
-import { ThemedText, Card, Button, AppIcon, DetailRow, Illustration } from "@/components";
+import { ThemedText, Button, DetailRow, Illustration } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import { useShallow } from "zustand/react/shallow";
 import { useBookingStore } from "@/features/booking/booking-store";
@@ -52,29 +52,21 @@ export default function BookingConfirmedScreen() {
     <SafeAreaView style={styles.safe}>
       <View style={styles.container}>
         <View style={styles.centerBox}>
-          {isConfirmed ? (
-            <Illustration name={isVideo ? "video" : "bookingConfirmed"} size={180} />
-          ) : (
-            <View style={[styles.checkCircle, styles.pendingCircle]}>
-              <AppIcon
-                name={isChecking ? "clock" : "alert"}
-                size={36}
-                color={isChecking ? colors.warning : colors.danger}
-              />
-            </View>
-          )}
+          {/* Wise "All done": the 3D art carries the screen, ~260pt and centred.
+              Still checking or timed out: the card with an hourglass. */}
+          <Illustration name={isConfirmed ? (isVideo ? "video" : "bookingConfirmed") : "paymentPending"} size={isConfirmed ? 260 : 220} />
 
           <ThemedText accessibilityRole="header" style={styles.title}>
-            {isChecking ? "Verifying payment..." : isConfirmed ? "Booking confirmed!" : "Payment verification timeout"}
+            {isChecking ? "Checking your payment" : isConfirmed ? "Booking confirmed" : "Payment still pending"}
           </ThemedText>
           <ThemedText style={styles.subtitle}>
             {isChecking 
-              ? "Your booking is held while payment is verified. This usually takes a few seconds."
+              ? "Your slot is held while your bank confirms. This takes a few seconds."
               : isConfirmed
               ? isVideo
                 ? "Your video consult is booked. Answer the triage questions now so your clinician can read them first. We'll remind you before it starts."
                 : "Your appointment is confirmed. We'll remind you before your visit."
-              : "Payment verification is taking longer than expected. Your appointment may still be confirmed. Please check your appointments list."
+              : "This is taking longer than usual. Your booking may already be confirmed."
             }
           </ThemedText>
 
@@ -82,7 +74,8 @@ export default function BookingConfirmedScreen() {
             <ActivityIndicator size="large" color={colors.ink} style={styles.spinner} />
           )}
 
-          <Card elevation="flat" style={styles.summaryCard}>
+          {/* Booking details: quiet label/value rows under a hairline, below the headline */}
+          <View style={styles.summary}>
             <View style={styles.cardHeader}>
               <ThemedText variant="headline" style={styles.treatmentName}>
                 {service?.name ?? "Your appointment"}
@@ -94,11 +87,9 @@ export default function BookingConfirmedScreen() {
               </View>
             </View>
 
-            <View style={styles.divider} />
-
             <DetailRow label="Date and time" value={slot ? `${slot.dateFormatted} at ${slot.displayTime}` : "See your appointments"} />
             <DetailRow label="Location" value={isVideo ? "Video consultation" : clinic?.name ?? "—"} />
-          </Card>
+          </View>
         </View>
 
         <View style={styles.actions}>
@@ -125,27 +116,16 @@ const styles = StyleSheet.create({
   centerBox: {
     alignItems: "center",
     flex: 1,
-    gap: spacing.md,
+    gap: spacing.sm,
     justifyContent: "center",
-  },
-  checkCircle: {
-    alignItems: "center",
-    borderRadius: radius.full,
-    height: 72,
-    justifyContent: "center",
-    marginBottom: spacing.xs,
-    width: 72,
-  },
-  pendingCircle: {
-    backgroundColor: colors.warningSubtle,
   },
   container: {
     backgroundColor: colors.background,
     flex: 1,
     justifyContent: "space-between",
-    paddingBottom: spacing.xxl,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xxl,
+    paddingBottom: spacing.md,
+    paddingHorizontal: spacing.gutter,
+    paddingTop: spacing.lg,
   },
   safe: {
     backgroundColor: colors.background,
@@ -158,26 +138,26 @@ const styles = StyleSheet.create({
     color: colors.secondaryLabel,
     fontSize: 16,
     lineHeight: 24,
-    paddingHorizontal: spacing.gutter,
     textAlign: "center",
   },
-  summaryCard: {
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.lg,
-    gap: spacing.sm,
-    marginTop: spacing.md,
-    padding: spacing.md,
+  summary: {
+    borderTopColor: colors.separator,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    marginTop: spacing.lg,
+    paddingTop: spacing.md,
     width: "100%",
   },
   cardHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+    marginBottom: spacing.xxs,
   },
   treatmentName: {
     color: colors.label,
-    fontWeight: "700",
-    fontSize: 17,
+    fontWeight: "600",
+    fontSize: 16,
+    lineHeight: 22,
     flex: 1,
   },
   statusPill: {
@@ -191,10 +171,6 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     fontSize: 11,
   },
-  divider: {
-    backgroundColor: colors.separator,
-    height: StyleSheet.hairlineWidth,
-    marginVertical: 4,
-  },
-  title: { color: colors.label, fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "600", textAlign: "center" },
+  // Wise's heavy success headline: bigger and tighter than a page title
+  title: { color: colors.label, fontSize: 38, lineHeight: 44, letterSpacing: -1.2, fontWeight: "700", marginTop: spacing.sm, textAlign: "center" },
 });

@@ -1,14 +1,28 @@
-import { useState, useEffect } from "react";
-import { Alert } from "react-native";
+import { useState, useEffect, type ReactNode } from "react";
+import { Alert, StyleSheet, View } from "react-native";
 import * as Haptics from "expo-haptics";
-import { AppIcon, FormFrame, FormLoadError, FormLoading, FormSection } from "@/components";
+import { AppIcon, FormFrame, FormLoadError, FormLoading, ThemedText } from "@/components";
 import { ToggleSwitch } from "@/components/settings/ToggleSwitch";
 import {
   useNotificationPreferences,
   useUpdateNotificationPreferences,
   useNotificationPermissions,
 } from "@/features/notifications/notification-hooks";
-import { colors } from "@/theme";
+import { colors, spacing } from "@/theme";
+
+// Wise "Notifications" settings (Mobbin 60e825e3): a lede under the title,
+// then each group as a grey 14pt caption over a full-width hairline with
+// switch rows below (48pt outlined circle, 24pt icon), not large headings.
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <View style={styles.group}>
+      <View style={styles.caption}>
+        <ThemedText variant="overline" accessibilityRole="header">{title}</ThemedText>
+      </View>
+      {children}
+    </View>
+  );
+}
 
 export default function NotificationsScreen() {
   const { data: prefs, isLoading, isError, refetch } = useNotificationPreferences();
@@ -95,16 +109,19 @@ export default function NotificationsScreen() {
   }
 
   return (
-    <FormFrame title="Notification preferences">
+    <FormFrame
+      title="Notification preferences"
+      summary="Choose how we keep you updated about your visits."
+    >
       {/* Channels */}
-      <FormSection title="Delivery channels">
+      <Group title="Delivery channels">
         <ToggleSwitch
           label="Push notifications"
           description={!isPushAvailable ? "Not available in Expo Go - requires development build" : "Instant alerts for booking changes and arrival updates"}
           value={pushEnabled}
           onValueChange={isPushAvailable ? handleTogglePush : handleTogglePushStub}
           disabled={!isPushAvailable}
-          icon={<AppIcon name="smartphone" size={18} color={colors.label} />}
+          icon={<AppIcon name="smartphone" size={24} color={colors.label} />}
         />
 
         <ToggleSwitch
@@ -115,14 +132,14 @@ export default function NotificationsScreen() {
             setEmailEnabled(val);
             savePreference({ emailEnabled: val });
           }}
-          icon={<AppIcon name="mail" size={18} color={colors.label} />}
+          icon={<AppIcon name="mail" size={24} color={colors.label} />}
         />
 
         {/* No SMS switch until text messages are built: a switch that does nothing is not shown. */}
-      </FormSection>
+      </Group>
 
       {/* Appointment & Clinical Alerts */}
-      <FormSection title="Appointments & clinical">
+      <Group title="Appointments & clinical">
         <ToggleSwitch
           label="Appointment reminders"
           description="Receive notifications 24 hours and 2 hours before your slot"
@@ -131,7 +148,7 @@ export default function NotificationsScreen() {
             setAppointmentReminders(val);
             savePreference({ appointmentReminders: val });
           }}
-          icon={<AppIcon name="clock" size={18} color={colors.label} />}
+          icon={<AppIcon name="clock" size={24} color={colors.label} />}
         />
 
         <ToggleSwitch
@@ -142,12 +159,12 @@ export default function NotificationsScreen() {
             setAppointmentConfirmations(val);
             savePreference({ appointmentConfirmations: val });
           }}
-          icon={<AppIcon name="calendarCheck" size={18} color={colors.label} />}
+          icon={<AppIcon name="calendarCheck" size={24} color={colors.label} />}
         />
-      </FormSection>
+      </Group>
 
       {/* Preferences & Marketing */}
-      <FormSection title="Marketing & updates">
+      <Group title="Marketing & updates">
         <ToggleSwitch
           label="Oral health tips & promotions"
           description="Occasional updates on dental hygiene products & whitening"
@@ -156,10 +173,20 @@ export default function NotificationsScreen() {
             setMarketingUpdates(val);
             savePreference({ marketingUpdates: val });
           }}
-          icon={<AppIcon name="sparkle" size={18} color={colors.label} />}
+          icon={<AppIcon name="sparkle" size={24} color={colors.label} />}
         />
-      </FormSection>
+      </Group>
     </FormFrame>
   );
 }
 
+
+const styles = StyleSheet.create({
+  group: { marginTop: spacing.lg },
+  caption: {
+    borderBottomColor: colors.separator,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    marginBottom: spacing.xxs,
+    paddingBottom: spacing.xs,
+  },
+});

@@ -69,10 +69,9 @@ describe("Tooth chart screen", () => {
   it("selects a tooth from the chart and opens its recorded details", () => {
     renderScreen(<OdontogramScreen />);
     fireEvent.press(screen.getByRole("button", { name: "Tooth 46, Lower right first molar: Crown" }));
-    // The "Selected tooth" row now names 46; the findings list has its own row for it too.
-    const rows = screen.getAllByRole("button", { name: /^Tooth 46, Lower right first molar\. Crown/ });
-    expect(rows).toHaveLength(2);
-    fireEvent.press(rows[0]);
+    // The floating pill names the chosen tooth and opens its details; the findings list has a row for it too.
+    expect(screen.getAllByRole("button", { name: /^Tooth 46, Lower right first molar\. Crown/ })).toHaveLength(1);
+    fireEvent.press(screen.getByRole("button", { name: "Open details for Tooth 46" }));
     expect(screen.getByRole("header", { name: "Tooth 46" })).toBeOnTheScreen();
   });
 

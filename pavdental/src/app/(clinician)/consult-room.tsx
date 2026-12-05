@@ -2,8 +2,8 @@ import { useState, useEffect } from "react";
 import { View, StyleSheet, Pressable, ScrollView, Alert } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter, useLocalSearchParams } from "expo-router";
-import { ThemedText, Card, Badge, Button, AppIcon, Input, SegmentedControl } from "@/components";
-import { colors, spacing, radius } from "@/theme";
+import { ThemedText, AppIcon, Avatar, Badge, Button, IconButton, IconTile, Input, SegmentedControl, type AppIconName } from "@/components";
+import { colors, spacing, radius, sizes } from "@/theme";
 import { useMyAppointments } from "@/features/hooks/use-dental-api";
 import { triageSummary } from "@/features/video/triage-summary";
 import { FOLLOW_UP_OPTIONS, canSaveConsult, consultPayload, type FollowUp } from "@/features/video/consult-form";
@@ -200,35 +200,61 @@ export default function ClinicianConsultRoomScreen() {
   if (!appointmentId) {
     return (
       <SafeAreaView style={styles.safe}>
-        <View style={styles.triageScroll}>
-          <ThemedText variant="body" style={styles.triageText}>
-            Open the consultation room from an appointment on your schedule.
-          </ThemedText>
-          <Button title="Back to schedule" onPress={() => router.replace("/(clinician)/schedule")} />
+        <View style={styles.page}>
+          <View style={styles.topBar}>
+            <IconButton icon="close" label="Close" variant="soft" onPress={() => router.replace("/(clinician)/schedule")} />
+          </View>
+          <View style={styles.pageBody}>
+            <ThemedText variant="largeTitle" accessibilityRole="header" style={styles.title}>
+              Consultation room
+            </ThemedText>
+            <ThemedText variant="body" style={styles.lede}>
+              Open the consultation room from an appointment on your schedule.
+            </ThemedText>
+          </View>
+          <View style={styles.pageFooter}>
+            <Button title="Back to schedule" size="lg" onPress={() => router.replace("/(clinician)/schedule")} />
+          </View>
         </View>
       </SafeAreaView>
     );
   }
 
+  const renderTooth = (num: number) => {
+    const isSelected = selectedTooth === num;
+    return (
+      <Pressable accessibilityRole="button" accessibilityLabel={toothLabel(num)} accessibilityState={{ selected: isSelected }}
+        key={num}
+        onPress={() => setSelectedTooth(num)}
+        style={[
+          styles.toothCapsule,
+          isSelected && styles.toothCapsuleSelected,
+        ]}
+      >
+        <ThemedText
+          variant="caption"
+          style={[
+            styles.toothNumText,
+            isSelected && styles.toothNumTextSelected,
+          ]}
+        >
+          {fdiText(num)}
+        </ThemedText>
+      </Pressable>
+    );
+  };
+
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.container}>
-        {/* Top Header */}
+        {/* Top bar: round close on the left (Wise), the patient and the call timer */}
         <View style={styles.topBar}>
-          <View style={styles.patientBadge}>
-            <ThemedText variant="headline" style={styles.patientName}>
-              {patientName}
-            </ThemedText>
-            <Badge label={`${formatTime(seconds)}`} variant="success" />
-          </View>
-          <Pressable accessibilityRole="button" accessibilityLabel="Exit consultation room"
-            onPress={exitRoom}
-            style={styles.exitBtn}
-          >
-            <ThemedText variant="caption" style={styles.exitText}>
-              Exit room
-            </ThemedText>
-          </Pressable>
+          <IconButton icon="close" label="Exit consultation room" variant="soft" onPress={exitRoom} />
+          {/* Before joining, the video tab shows the name as its large title; don't repeat it here. */}
+          <ThemedText variant="headline" style={styles.patientName} numberOfLines={1}>
+            {activeTab === "video" && !inCall ? "" : patientName}
+          </ThemedText>
+          <Badge label={`${formatTime(seconds)}`} variant="success" />
         </View>
 
         <View style={styles.segmentWrap}>
@@ -255,11 +281,11 @@ export default function ClinicianConsultRoomScreen() {
             />
             {!admitted && (
               <View style={styles.callActions}>
-                <Button title="Let patient in" variant="secondary" loading={admitting} onPress={admitPatient} />
+                <Button title="Let patient in" variant="secondary" size="lg" loading={admitting} onPress={admitPatient} />
               </View>
             )}
             {roomError && (
-              <ThemedText variant="caption" style={styles.roomError} accessibilityRole="alert">
+              <ThemedText variant="footnote" style={styles.roomError} accessibilityRole="alert">
                 {roomError}
               </ThemedText>
             )}
@@ -269,167 +295,139 @@ export default function ClinicianConsultRoomScreen() {
         {/* Dynamic Center Area */}
         {activeTab === "video" ? (
           inCall ? null : (
-          <View style={styles.videoArea}>
-            <View style={styles.streamBox}>
-              <AppIcon name="video" size={44} color={colors.tertiaryLabel} />
-              <ThemedText variant="headline" style={styles.streamText}>
+          /* Before joining (and while the room opens, or if it failed to): Wise page layout */
+          <ScrollView style={styles.flex} contentContainerStyle={styles.preJoin}>
+            <View style={styles.headerBlock}>
+              <ThemedText variant="largeTitle" accessibilityRole="header" style={styles.title}>
                 {patientName}
               </ThemedText>
-              <ThemedText variant="caption" style={styles.roomTag}>
+              <ThemedText variant="body" style={styles.lede}>
                 {patientPresenceLine({ admitted, waiting: !!presence?.patientWaiting })}
               </ThemedText>
               {roomError && (
-                <ThemedText variant="caption" style={styles.roomError} accessibilityRole="alert">
+                <ThemedText variant="footnote" style={styles.roomError} accessibilityRole="alert">
                   {roomError}
                 </ThemedText>
               )}
             </View>
 
+            {/* Call-app waiting stage: a tall tile with the patient's initials in the middle
+                and the camera state in the corner, where the picture appears once joined. */}
+            <View style={styles.streamBox}>
+              <Avatar name={patientName} size="lg" />
+              <ThemedText variant="footnote" style={styles.streamCaption} numberOfLines={1}>
+                {patientName}
+              </ThemedText>
+              <View style={styles.streamCorner}>
+                <AppIcon name="video" size={18} color={colors.label} />
+              </View>
+            </View>
+
             <View style={styles.callActions}>
               <Button
                 title={callStartedAt ? "Rejoin video call" : "Join video call"}
+                size="lg"
                 disabled={!room}
                 loading={!room && !roomError}
                 onPress={joinCall}
               />
               {!room && roomError ? (
-                <Button title="Try opening the room again" variant="secondary" onPress={() => setRoomAttempt((n) => n + 1)} />
+                <Button title="Try opening the room again" variant="secondary" size="lg" onPress={() => setRoomAttempt((n) => n + 1)} />
               ) : null}
               <Button
                 title={admitted ? "Patient let in" : "Let patient in"}
                 variant="secondary"
+                size="lg"
                 disabled={admitted}
                 loading={admitting}
                 onPress={admitPatient}
               />
             </View>
-          </View>
+          </ScrollView>
           )
         ) : activeTab === "triage" ? (
-          <ScrollView contentContainerStyle={styles.triageScroll}>
-            <Card style={styles.triageCard}>
-              <ThemedText variant="headline">Patient reported symptoms</ThemedText>
-              <ThemedText variant="body" style={styles.triageText}>
+          <ScrollView style={styles.flex} contentContainerStyle={styles.tabScroll}>
+            <View style={styles.section}>
+              <ThemedText accessibilityRole="header" style={styles.sectionTitle}>
+                Patient reported symptoms
+              </ThemedText>
+              <ThemedText variant="body" style={styles.lede}>
                 {chiefComplaint ? `"${chiefComplaint}"` : "The patient has not submitted any symptoms for this appointment."}
               </ThemedText>
               {triage.redFlag ? (
-                <ThemedText variant="body" style={styles.roomError} accessibilityRole="alert">
+                <ThemedText variant="body" style={styles.redFlag} accessibilityRole="alert">
                   {`Urgent: ${triage.redFlag}`}
                 </ThemedText>
               ) : null}
+            </View>
+
+            <View>
               {triage.painLevel !== null ? (
-                <ThemedText variant="body" style={styles.triageFact}>{`Pain: ${triage.painLevel} out of 10`}</ThemedText>
+                <FactRow icon="activity">{`Pain: ${triage.painLevel} out of 10`}</FactRow>
               ) : null}
               {triage.duration ? (
-                <ThemedText variant="body" style={styles.triageFact}>{`How long: ${triage.duration}`}</ThemedText>
+                <FactRow icon="clock">{`How long: ${triage.duration}`}</FactRow>
               ) : null}
               {triage.submitted ? (
-                <ThemedText variant="body" style={styles.triageFact}>
+                <FactRow icon="alert">
                   {triage.swelling ? "Facial swelling or gum boil: yes" : "Facial swelling or gum boil: no"}
-                </ThemedText>
+                </FactRow>
               ) : null}
-              <ThemedText variant="body" style={styles.triageFact}>
+              <FactRow icon="camera">
                 {triage.photoCount > 0
                   ? `${triage.photoCount} intraoral photo${triage.photoCount === 1 ? "" : "s"} sent`
                   : "No intraoral photos sent."}
+              </FactRow>
+            </View>
+
+            {photosFailed ? (
+              <ThemedText variant="footnote" style={styles.roomError} accessibilityRole="alert">
+                The photos couldn't be loaded. Check the connection and reopen this tab.
               </ThemedText>
-              {photosFailed ? (
-                <ThemedText variant="caption" style={styles.roomError} accessibilityRole="alert">
-                  The photos couldn't be loaded. Check the connection and reopen this tab.
-                </ThemedText>
-              ) : null}
-              {triagePhotos && triagePhotos.length > 0 ? (
-                <View style={styles.photoGrid}>
-                  {triagePhotos.map((p, i) => (
-                    <Image
-                      key={p.url}
-                      source={{ uri: p.url }}
-                      style={styles.photoThumb}
-                      contentFit="cover"
-                      accessibilityLabel={`Intraoral photo ${i + 1}`}
-                    />
-                  ))}
-                </View>
-              ) : null}
-            </Card>
+            ) : null}
+            {triagePhotos && triagePhotos.length > 0 ? (
+              <View style={styles.photoGrid}>
+                {triagePhotos.map((p, i) => (
+                  <Image
+                    key={p.url}
+                    source={{ uri: p.url }}
+                    style={styles.photoThumb}
+                    contentFit="cover"
+                    accessibilityLabel={`Intraoral photo ${i + 1}`}
+                  />
+                ))}
+              </View>
+            ) : null}
           </ScrollView>
         ) : (
-          <ScrollView contentContainerStyle={styles.triageScroll}>
-            <Card style={styles.triageCard}>
-              <View style={styles.odontogramHeader}>
-                <ThemedText variant="headline">Tooth chart</ThemedText>
-              </View>
-              <ThemedText variant="caption" style={styles.chartSub}>
+          <ScrollView style={styles.flex} contentContainerStyle={styles.tabScroll}>
+            <View style={styles.section}>
+              <ThemedText accessibilityRole="header" style={styles.sectionTitle}>
+                Tooth chart
+              </ThemedText>
+              <ThemedText variant="body" style={styles.lede}>
                 Tap a tooth to see what is recorded for it.
               </ThemedText>
 
               {/* Upper Arch */}
-              <ThemedText variant="caption" style={styles.archLabel}>
+              <ThemedText variant="overline" style={styles.archLabel}>
                 Upper (18–11, 21–28)
               </ThemedText>
-              <View style={styles.archRow}>
-                {UPPER_CHART_ROW.map((num) => {
-                  const isSelected = selectedTooth === num;
-                  return (
-                    <Pressable accessibilityRole="button" accessibilityLabel={toothLabel(num)} accessibilityState={{ selected: isSelected }}
-                      key={num}
-                      onPress={() => setSelectedTooth(num)}
-                      style={[
-                        styles.toothCapsule,
-                        isSelected && styles.toothCapsuleSelected,
-                      ]}
-                    >
-                      <ThemedText
-                        variant="caption"
-                        style={[
-                          styles.toothNumText,
-                          isSelected && styles.toothNumTextSelected,
-                        ]}
-                      >
-                        {fdiText(num)}
-                      </ThemedText>
-                    </Pressable>
-                  );
-                })}
-              </View>
+              <View style={styles.archRow}>{UPPER_CHART_ROW.map(renderTooth)}</View>
 
               {/* Lower Arch */}
-              <ThemedText variant="caption" style={styles.archLabel}>
+              <ThemedText variant="overline" style={styles.archLabel}>
                 Lower (48–41, 31–38)
               </ThemedText>
-              <View style={styles.archRow}>
-                {LOWER_CHART_ROW.map((num) => {
-                  const isSelected = selectedTooth === num;
-                  return (
-                    <Pressable accessibilityRole="button" accessibilityLabel={toothLabel(num)} accessibilityState={{ selected: isSelected }}
-                      key={num}
-                      onPress={() => setSelectedTooth(num)}
-                      style={[
-                        styles.toothCapsule,
-                        isSelected && styles.toothCapsuleSelected,
-                      ]}
-                    >
-                      <ThemedText
-                        variant="caption"
-                        style={[
-                          styles.toothNumText,
-                          isSelected && styles.toothNumTextSelected,
-                        ]}
-                      >
-                        {fdiText(num)}
-                      </ThemedText>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </Card>
+              <View style={styles.archRow}>{LOWER_CHART_ROW.map(renderTooth)}</View>
+            </View>
 
             {/* Selected Tooth Detail */}
-            <Card style={styles.triageCard}>
-              <View style={styles.odontogramHeader}>
-                <ThemedText variant="headline">{toothLabel(selectedTooth)}</ThemedText>
-              </View>
-              <ThemedText variant="body" style={styles.triageText}>
+            <View style={styles.section}>
+              <ThemedText accessibilityRole="header" style={styles.sectionTitle}>
+                {toothLabel(selectedTooth)}
+              </ThemedText>
+              <ThemedText variant="body" style={styles.lede}>
                 {chart.isError
                   ? "The chart couldn't be loaded, so nothing can be said about this tooth."
                   : chart.isLoading || !patientId
@@ -444,14 +442,18 @@ export default function ClinicianConsultRoomScreen() {
                   onPress={handleEndAndPrescribe}
                 />
               </View>
-            </Card>
+            </View>
           </ScrollView>
         )}
 
         {showSummaryModal && (
-          <Card style={styles.summaryFormCard}>
-            <ThemedText variant="headline">What to tell the patient</ThemedText>
-            <ThemedText variant="caption">The patient reads exactly this when the visit ends.</ThemedText>
+          <View style={styles.panel}>
+            <ThemedText accessibilityRole="header" style={styles.sectionTitle}>
+              What to tell the patient
+            </ThemedText>
+            <ThemedText variant="footnote" style={styles.note}>
+              The patient reads exactly this when the visit ends.
+            </ThemedText>
             <Input
               label="What you found"
               placeholder="e.g. Sensitivity in the lower left molar"
@@ -474,20 +476,23 @@ export default function ClinicianConsultRoomScreen() {
               value={concludePlan}
               onChangeText={setConcludePlan}
             />
-            <ThemedText variant="footnote">Follow-up visit needed</ThemedText>
+            <ThemedText variant="fieldLabel">Follow-up visit needed</ThemedText>
             <SegmentedControl segments={FOLLOW_UP_OPTIONS} value={concludeFollowUp} onChange={setConcludeFollowUp} />
             <Button
               title="Save and complete visit"
+              size="lg"
               loading={isEnding}
               disabled={!canSaveConsult({ diagnosis: concludeDiagnosis, notes: concludeNotes, plan: concludePlan, followUp: concludeFollowUp })}
               onPress={handleEndConsultation}
             />
-          </Card>
+          </View>
         )}
 
         {showMessage && (
-          <Card style={styles.summaryFormCard}>
-            <ThemedText variant="headline">Message the patient</ThemedText>
+          <View style={styles.panel}>
+            <ThemedText accessibilityRole="header" style={styles.sectionTitle}>
+              Message the patient
+            </ThemedText>
             <Input
               label=""
               placeholder="Write to the patient…"
@@ -498,32 +503,37 @@ export default function ClinicianConsultRoomScreen() {
               accessibilityLabel="Message to the patient"
             />
             {messageNote ? (
-              <ThemedText variant="caption" accessibilityRole={messageNote.failed ? "alert" : undefined} style={messageNote.failed ? styles.roomError : undefined}>
+              <ThemedText variant="footnote" accessibilityRole={messageNote.failed ? "alert" : undefined} style={messageNote.failed ? styles.roomError : styles.note}>
                 {messageNote.text}
               </ThemedText>
             ) : null}
-            <Button title="Send message" loading={sendingMessage} disabled={!messageText.trim()} onPress={sendMessage} />
-          </Card>
+            <Button title="Send message" size="lg" loading={sendingMessage} disabled={!messageText.trim()} onPress={sendMessage} />
+          </View>
         )}
 
-        {/* Clinician Action Control Bar */}
+        {/* Clinician action bar */}
         <View style={styles.controls}>
-          <Button
-            title="End call and write prescription"
-            size="lg"
-            onPress={handleEndAndPrescribe}
-          />
+          {/* Before the call has started there is nothing to end: the join pill above is the one primary action. */}
+          {inCall || callStartedAt ? (
+            <>
+              <Button
+                title="End call and write prescription"
+                size="lg"
+                onPress={handleEndAndPrescribe}
+              />
+              <Button
+                title={showSummaryModal ? "Hide summary form" : "End call and record summary"}
+                variant="secondary"
+                size="lg"
+                onPress={() => setShowSummaryModal(!showSummaryModal)}
+              />
+            </>
+          ) : null}
           <Button
             title={showMessage ? "Hide message box" : "Message patient"}
             variant="ghost"
             size="md"
             onPress={() => setShowMessage(!showMessage)}
-          />
-          <Button
-            title={showSummaryModal ? "Hide summary form" : "End call and record summary"}
-            variant="secondary"
-            size="md"
-            onPress={() => setShowSummaryModal(!showSummaryModal)}
           />
         </View>
       </View>
@@ -531,13 +541,37 @@ export default function ClinicianConsultRoomScreen() {
   );
 }
 
+/** A flat triage fact: 48pt outlined icon and the patient's answer. */
+function FactRow({ icon, children }: { icon: AppIconName; children: React.ReactNode }) {
+  return (
+    <View style={styles.factRow}>
+      <IconTile icon={icon} />
+      <ThemedText variant="headline" style={styles.factText}>
+        {children}
+      </ThemedText>
+    </View>
+  );
+}
+
+const TOOTH_SIZE = 38;
+
 const styles = StyleSheet.create({
-  segmentWrap: {
-    paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.xs,
+  actionPillRow: {
+    flexDirection: "row",
+    marginTop: spacing.xs,
+  },
+  archLabel: {
+    color: colors.secondaryLabel,
+    marginTop: spacing.sm,
+  },
+  archRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: spacing.xxs,
+    justifyContent: "center",
   },
   callActions: {
-    gap: spacing.xs,
+    gap: spacing.sm,
     marginTop: spacing.md,
     width: "100%",
   },
@@ -545,91 +579,73 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     width: "100%",
   },
-  hidden: {
-    display: "none",
-  },
   container: {
     flex: 1,
     justifyContent: "space-between",
   },
   controls: {
-    backgroundColor: colors.systemBackground,
+    backgroundColor: colors.background,
     borderTopColor: colors.separator,
     borderTopWidth: StyleSheet.hairlineWidth,
-    gap: spacing.sm,
-    padding: spacing.md,
+    gap: spacing.xs,
+    paddingHorizontal: spacing.gutter,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.xs,
   },
-  summaryFormCard: {
-    backgroundColor: colors.systemBackground,
-    borderTopColor: colors.separator,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    gap: spacing.sm,
-    padding: spacing.md,
-  },
-  exitBtn: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xxs,
-  },
-  exitText: {
-    color: colors.danger,
-    fontWeight: "600",
-  },
-  patientBadge: {
+  factRow: {
     alignItems: "center",
     flexDirection: "row",
+    gap: spacing.md,
+    minHeight: sizes.row,
+    paddingVertical: spacing.sm,
+  },
+  factText: {
+    color: colors.label,
+    flex: 1,
+    fontSize: 16,
+    lineHeight: 24,
+  },
+  flex: {
+    flex: 1,
+  },
+  headerBlock: {
+    gap: spacing.xs,
+  },
+  hidden: {
+    display: "none",
+  },
+  lede: {
+    color: colors.secondaryLabel,
+    fontSize: 16,
+    lineHeight: 24,
+  },
+  note: {
+    color: colors.secondaryLabel,
+  },
+  page: {
+    flex: 1,
+  },
+  pageBody: {
+    flex: 1,
+    gap: spacing.xs,
+    paddingHorizontal: spacing.gutter,
+    paddingTop: spacing.md,
+  },
+  pageFooter: {
+    paddingHorizontal: spacing.gutter,
+    paddingVertical: spacing.sm,
+  },
+  panel: {
+    backgroundColor: colors.background,
+    borderTopColor: colors.separator,
+    borderTopWidth: StyleSheet.hairlineWidth,
     gap: spacing.sm,
+    paddingHorizontal: spacing.gutter,
+    paddingVertical: spacing.md,
   },
   patientName: {
     color: colors.label,
-  },
-  roomError: {
-    color: colors.danger,
-    paddingHorizontal: spacing.gutter,
-    textAlign: "center",
-  },
-  roomTag: {
-    color: colors.secondaryLabel,
-    paddingHorizontal: spacing.gutter,
-    textAlign: "center",
-  },
-  safe: {
-    backgroundColor: colors.background,
     flex: 1,
-  },
-  streamBox: {
-    alignItems: "center",
-    backgroundColor: colors.inkSubtle,
-    borderRadius: radius.lg,
-    gap: spacing.xs,
-    height: 320,
-    justifyContent: "center",
-    width: "100%",
-  },
-  streamText: {
-    color: colors.label,
-  },
-  topBar: {
-    alignItems: "center",
-    borderBottomColor: colors.separator,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.xs,
-  },
-  triageCard: {
-    backgroundColor: colors.systemBackground,
-    gap: spacing.sm,
-    padding: spacing.md,
-  },
-  triageScroll: {
-    gap: spacing.md,
-    padding: spacing.md,
-  },
-  triageText: {
-    color: colors.secondaryLabel,
-    fontStyle: "italic",
-    lineHeight: 20,
   },
   photoGrid: {
     flexDirection: "row",
@@ -637,64 +653,114 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   photoThumb: {
-    width: 140,
-    height: 140,
-    borderRadius: radius.md,
     backgroundColor: colors.inkSubtle,
+    borderRadius: radius.lg,
+    height: 140,
+    width: 140,
   },
-  triageFact: {
-    color: colors.label,
-    lineHeight: 20,
+  preJoin: {
+    gap: spacing.md,
+    paddingHorizontal: spacing.gutter,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.lg,
   },
-  videoArea: {
-    alignItems: "center",
-    flex: 1,
-    justifyContent: "center",
-    padding: spacing.md,
-  },
-  actionPillRow: {
-    flexDirection: "row",
-    marginTop: spacing.xs,
-  },
-  archLabel: {
-    color: colors.secondaryLabel,
+  redFlag: {
+    color: colors.danger,
     fontWeight: "600",
-    marginTop: spacing.xs,
   },
-  archRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 4,
-    justifyContent: "space-between",
-    marginTop: 4,
+  roomError: {
+    color: colors.danger,
   },
-  chartSub: {
+  safe: {
+    backgroundColor: colors.background,
+    flex: 1,
+  },
+  section: {
+    gap: spacing.xs,
+  },
+  sectionTitle: {
+    color: colors.label,
+    fontSize: 22,
+    fontWeight: "600",
+    letterSpacing: -0.3,
+    lineHeight: 28,
+  },
+  segmentWrap: {
+    paddingHorizontal: spacing.gutter,
+    paddingVertical: spacing.xs,
+  },
+  // The one grey panel on the page: where the picture appears once joined.
+  // Tall like a call app's waiting tile, not a short strip.
+  streamBox: {
+    alignItems: "center",
+    backgroundColor: colors.systemBackground,
+    borderCurve: "continuous",
+    borderRadius: radius.xl,
+    gap: spacing.sm,
+    height: 260,
+    justifyContent: "center",
+    width: "100%",
+  },
+  streamCaption: {
     color: colors.secondaryLabel,
+    maxWidth: "80%",
   },
-  odontogramHeader: {
+  streamCorner: {
+    alignItems: "center",
+    backgroundColor: colors.background,
+    borderRadius: radius.full,
+    bottom: spacing.sm,
+    height: 36,
+    justifyContent: "center",
+    left: spacing.sm,
+    position: "absolute",
+    width: 36,
+  },
+  tabScroll: {
+    gap: spacing.lg,
+    paddingHorizontal: spacing.gutter,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.lg,
+  },
+  title: {
+    color: colors.label,
+    fontSize: 32,
+    letterSpacing: -0.8,
+    lineHeight: 38,
+  },
+  topBar: {
     alignItems: "center",
     flexDirection: "row",
-    justifyContent: "space-between",
+    gap: spacing.sm,
+    paddingHorizontal: spacing.gutter,
+    paddingVertical: spacing.xs,
   },
   toothCapsule: {
     alignItems: "center",
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.sm,
-    height: 28,
+    backgroundColor: colors.background,
+    borderColor: colors.separator,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    height: TOOTH_SIZE,
     justifyContent: "center",
-    minWidth: 20,
-    paddingHorizontal: 2,
+    width: TOOTH_SIZE,
   },
+  // Chosen tooth: forest ink fill, white number (Wise chip selection).
   toothCapsuleSelected: {
     backgroundColor: colors.ink,
     borderColor: colors.ink,
   },
   toothNumText: {
     color: colors.label,
-    fontSize: 11,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   toothNumTextSelected: {
-    color: colors.alwaysWhite,
+    color: colors.onInk,
+  },
+  videoArea: {
+    alignItems: "center",
+    flex: 1,
+    justifyContent: "center",
+    padding: spacing.md,
   },
 });

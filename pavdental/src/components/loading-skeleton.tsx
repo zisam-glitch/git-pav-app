@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { View, Animated, StyleSheet } from "react-native";
 import { colors, radius, spacing } from "@/theme";
+import { sz } from "@/theme/scale";
 
 interface SkeletonProps {
   width?: number | `${number}%`;
@@ -32,9 +33,10 @@ export function Skeleton({ width = "100%", height = 20, borderRadius = radius.sm
     <Animated.View
       style={[
         {
-          width,
-          height,
-          borderRadius,
+          // Sizes are in iPhone 17 Pro points, drawn at this screen's scale.
+          width: typeof width === "number" ? sz(width) : width,
+          height: sz(height),
+          borderRadius: sz(borderRadius),
           backgroundColor: colors.inkSubtle,
           opacity,
         },

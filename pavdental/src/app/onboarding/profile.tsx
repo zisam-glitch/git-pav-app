@@ -100,6 +100,11 @@ export default function OnboardingProfileScreen() {
               onChangeText={setGender}
             />
 
+            {/* Wise splits long forms with a grey section label over a hairline. */}
+            <View style={styles.section}>
+              <ThemedText variant="overline">Emergency contact</ThemedText>
+            </View>
+
             <Input
               label="Emergency contact name"
               placeholder="Next of kin or contact"
@@ -166,6 +171,12 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.lg,
     paddingHorizontal: spacing.gutter,
     paddingTop: spacing.xxs,
+  },
+  section: {
+    borderBottomColor: colors.separator,
+    borderBottomWidth: StyleSheet.hairlineWidth * 2,
+    marginTop: spacing.xs,
+    paddingBottom: spacing.xs,
   },
   title: {
     color: colors.label,

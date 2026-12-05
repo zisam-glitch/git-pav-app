@@ -1,8 +1,7 @@
 import { View, StyleSheet } from "react-native";
-import { colors, spacing, radius } from "@/theme";
+import { colors, spacing } from "@/theme";
 import { ThemedText } from "./themed-text";
 import { Button } from "./button";
-import { AppIcon } from "./app-icon";
 import { Illustration, type IllustrationName } from "./illustrations";
 
 interface ErrorStateProps {
@@ -33,9 +32,7 @@ export function ErrorState({
       accessibilityLabel={message}
     >
       {compact ? (
-        <View style={styles.iconWrap} accessibilityElementsHidden>
-          <AppIcon name="alert" size={30} color={colors.warning} />
-        </View>
+        <Illustration name={illustration} size={96} />
       ) : (
         <Illustration name={illustration} size={160} />
       )}
@@ -66,14 +63,6 @@ const styles = StyleSheet.create({
   },
   cta: {
     marginTop: spacing.xs,
-  },
-  iconWrap: {
-    alignItems: "center",
-    backgroundColor: colors.warningSubtle,
-    borderRadius: radius.full,
-    height: 64,
-    justifyContent: "center",
-    width: 64,
   },
   message: {
     color: colors.secondaryLabel,

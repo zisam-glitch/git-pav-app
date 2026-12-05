@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
 import { View, StyleSheet, ScrollView, Alert } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
-import { ThemedText, Input, Button, Badge, AppIcon } from "@/components";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ThemedText, Input, Button, AppIcon, bottomSpace } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import { useCurrentUser } from "@/features/auth/auth-store";
 import { flushOfflineNotes, queueOfflineNote, sendVisitNote } from "@/features/van/offline-notes";
@@ -9,6 +10,7 @@ import { reportCaughtError } from "@/lib/caught-errors";
 
 export default function OfflineCaptureScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const currentUser = useCurrentUser();
   const params = useLocalSearchParams<{
     stopId?: string;
@@ -93,29 +95,29 @@ export default function OfflineCaptureScreen() {
 
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={styles.content}>
-        {/* Offline Sync Status Banner */}
-        <View style={styles.syncBanner}>
-          <View style={styles.syncLeft}>
-            <View style={styles.onlineDot} />
-            <ThemedText variant="caption" style={styles.syncText}>
-              {queuedCount > 0
-                ? `${queuedCount} ${queuedCount === 1 ? "note" : "notes"} waiting to send · sends when you're online`
-                : "Notes are sent as soon as you save them"}
-            </ThemedText>
-          </View>
-          <Badge
-            label={queuedCount > 0 ? `${queuedCount} waiting` : "All sent"}
-            variant={queuedCount > 0 ? "warning" : "success"}
-          />
-        </View>
-
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
-          <ThemedText variant="largeTitle" style={styles.title}>
+          <ThemedText variant="largeTitle" accessibilityRole="header" style={styles.title}>
             Clinical note & discharge
           </ThemedText>
-          <ThemedText variant="subhead" style={styles.subtitle}>
+          <ThemedText variant="body" style={styles.subtitle}>
             Logged by {clinicianName} for {patientName}.
+          </ThemedText>
+        </View>
+
+        {/* Offline sync status as Wise's form notice: grey panel, icon in a dark circle. */}
+        <View style={styles.syncRow}>
+          <View
+            style={styles.syncCircle}
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+          >
+            <AppIcon name={queuedCount > 0 ? "clock" : "check"} size={18} color={colors.onInk} />
+          </View>
+          <ThemedText variant="footnote" style={styles.syncText}>
+            {queuedCount > 0
+              ? `${queuedCount} ${queuedCount === 1 ? "note" : "notes"} waiting to send · sends when you're online`
+              : "Notes are sent as soon as you save them"}
           </ThemedText>
         </View>
 
@@ -130,11 +132,10 @@ export default function OfflineCaptureScreen() {
           containerStyle={styles.notesContainer}
         />
 
-
         {isSavedOffline ? (
           <View style={styles.successBanner}>
             <AppIcon name="checkCircle" size={16} color={colors.success} />
-            <ThemedText variant="caption" style={styles.successText}>
+            <ThemedText variant="footnote" style={styles.successText}>
               Note saved. Returning to your route…
             </ThemedText>
           </View>
@@ -142,7 +143,7 @@ export default function OfflineCaptureScreen() {
       </ScrollView>
 
       {/* Footer */}
-      <View style={styles.footer}>
+      <View style={[styles.footer, { paddingBottom: bottomSpace(insets.bottom, spacing.md) }]}>
         <Button
           title={isSyncing ? "Saving..." : "Save note & complete visit"}
           size="lg"
@@ -160,61 +161,65 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    gap: spacing.md,
+    gap: spacing.lg,
     paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.md,
+    paddingTop: spacing.md,
     paddingBottom: spacing.xxl,
   },
   footer: {
     backgroundColor: colors.background,
     paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.sm,
+    paddingTop: spacing.sm,
   },
   header: {
-    gap: spacing.xxs,
+    gap: spacing.xs,
   },
   notesContainer: {
     minHeight: 140,
   },
-  onlineDot: {
-    backgroundColor: colors.success,
-    borderRadius: radius.full,
-    height: 8,
-    width: 8,
-  },
   subtitle: {
     color: colors.secondaryLabel,
+    fontSize: 16,
+    lineHeight: 24,
   },
   successBanner: {
     alignItems: "center",
+    backgroundColor: colors.successSubtle,
+    borderCurve: "continuous",
+    borderRadius: radius.lg,
     flexDirection: "row",
     gap: spacing.xs,
-    backgroundColor: colors.successSubtle,
-    borderRadius: radius.sm,
     padding: spacing.sm,
   },
   successText: {
     color: colors.success,
     fontWeight: "600",
   },
-  syncBanner: {
+  syncCircle: {
+    alignItems: "center",
+    backgroundColor: colors.label,
+    borderRadius: radius.full,
+    height: 40,
+    justifyContent: "center",
+    width: 40,
+  },
+  syncRow: {
     alignItems: "center",
     backgroundColor: colors.systemBackground,
-    borderRadius: radius.sm,
+    borderCurve: "continuous",
+    borderRadius: radius.lg,
     flexDirection: "row",
-    justifyContent: "space-between",
-    padding: spacing.sm,
-  },
-  syncLeft: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: 6,
+    gap: spacing.md,
+    padding: spacing.md,
   },
   syncText: {
     color: colors.secondaryLabel,
+    flex: 1,
+    lineHeight: 20,
   },
   title: {
     color: colors.label,
+    fontSize: 32,
+    lineHeight: 38,
   },
 });
-

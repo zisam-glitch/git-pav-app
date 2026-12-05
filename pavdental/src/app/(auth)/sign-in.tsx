@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { ThemedText, Input, Button, IconButton, AppIcon } from '@/components';
+import { ThemedText, Input, Button, IconButton, AppIcon, bottomSpace } from '@/components';
 import { colors, spacing, radius } from '@/theme';
 import { authApi } from '@/features/auth/auth-api';
 import { authVisuals } from '@/features/auth/auth-visuals';
@@ -132,7 +132,7 @@ export default function SignInScreen() {
         <ScrollView
           contentContainerStyle={[
             styles.scrollContent,
-            { paddingBottom: keyboardVisible ? spacing.md : Math.max(spacing.lg, insets.bottom) },
+            { paddingBottom: keyboardVisible ? spacing.md : bottomSpace(insets.bottom, spacing.lg) },
           ]}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive"

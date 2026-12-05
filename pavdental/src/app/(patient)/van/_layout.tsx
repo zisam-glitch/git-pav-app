@@ -6,10 +6,10 @@ export default function VanLayout() {
     <Stack
       screenOptions={stackScreenOptions}
     >
-      <Stack.Screen name="service-area" options={{ title: "Van coverage check", headerTitle: "" }} />
+      <Stack.Screen name="service-area" options={{ title: "Van coverage check", headerShown: false }} />
       <Stack.Screen name="not-covered" options={{ title: "Area not covered", headerTitle: "" }} />
       <Stack.Screen name="access-details" options={{ title: "Van parking & access", headerTitle: "" }} />
-      <Stack.Screen name="confirm" options={{ title: "Review & dispatch hold" }} />
+      <Stack.Screen name="confirm" options={{ title: "Review & dispatch hold", headerTitle: "" }} />
       <Stack.Screen name="live-track" options={{ title: "Live van tracking", headerShown: false }} />
       <Stack.Screen name="complete" options={{ title: "Visit summary", headerShown: false }} />
     </Stack>

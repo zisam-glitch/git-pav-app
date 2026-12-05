@@ -1,7 +1,7 @@
 import { View, StyleSheet, ScrollView, Image } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ThemedText, Button, AppIcon, ChipPill, FlowHeader, FormLoadError, FormLoading } from "@/components";
+import { ThemedText, Button, ChipPill, FlowHeader, FormLoadError, FormLoading, ListRow, IconTile, bottomSpace } from "@/components";
 import { colors, spacing } from "@/theme";
 import { useClinicians } from "@/features/hooks/use-dental-api";
 import { useBookingStore } from "@/features/booking/booking-store";
@@ -62,7 +62,7 @@ export default function ProviderProfileScreen() {
 
   return frame(
     <ScrollView contentContainerStyle={styles.content}>
-      {/* Identity */}
+      {/* Identity (Alan doctor page): avatar on its own line, then a large left name */}
       <View style={styles.identity}>
         {clinician.photoUrl ? (
           <Image
@@ -72,12 +72,12 @@ export default function ProviderProfileScreen() {
           />
         ) : (
           <View style={styles.avatar}>
-            <ThemedText style={styles.avatarText}>{shortName.charAt(0)}</ThemedText>
+            <ThemedText style={styles.avatarText}>{(clinician?.fullName ?? shortName).replace(/\./g, "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join("")}</ThemedText>
           </View>
         )}
         <View style={styles.identityInfo}>
           <ThemedText accessibilityRole="header" style={styles.title}>{clinician.fullName}</ThemedText>
-          <ThemedText style={styles.muted}>
+          <ThemedText style={styles.role}>
             {clinician.roleTitle} · GDC {clinician.gdcNumber}
           </ThemedText>
         </View>
@@ -99,18 +99,16 @@ export default function ProviderProfileScreen() {
       ) : null}
 
       {/* Payment (D-07) */}
-      <View style={styles.section}>
-        <View style={styles.paymentRow}>
-          <AppIcon name="creditCard" size={20} color={colors.ink} />
-          <ThemedText style={styles.paymentText}>Paying for your visit</ThemedText>
-        </View>
-        <ThemedText style={styles.muted}>
-          Some treatments need a deposit when you book. You pay the rest at your visit.
-        </ThemedText>
-      </View>
+      {/* Wise flat row: outlined 48pt circle, semibold title, grey subtitle */}
+      <ListRow
+        inset="flush"
+        left={<IconTile icon="creditCard" />}
+        title="Paying for your visit"
+        subtitle="Some treatments need a deposit when you book. You pay the rest at your visit."
+      />
     </ScrollView>,
     // Sticky book CTA
-    <View style={[styles.footerBar, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
+    <View style={[styles.footerBar, { paddingBottom: bottomSpace(insets.bottom, spacing.md) }]}>
       <Button title={`Book with ${clinician.fullName}`} size="lg" onPress={handleBook} />
     </View>
   );
@@ -119,7 +117,7 @@ export default function ProviderProfileScreen() {
 const styles = StyleSheet.create({
   avatar: {
     alignItems: "center",
-    borderColor: "#D6D6D3",
+    borderColor: colors.separator,
     borderRadius: 32,
     borderWidth: 1,
     height: 64,
@@ -131,7 +129,7 @@ const styles = StyleSheet.create({
   chipWrap: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: spacing.xxs,
+    gap: spacing.xs,
     marginTop: spacing.xxs,
   },
   container: {
@@ -141,7 +139,7 @@ const styles = StyleSheet.create({
   content: {
     gap: spacing.lg,
     paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.md,
+    paddingTop: spacing.xs,
     paddingBottom: spacing.xxl,
   },
   footerBar: {
@@ -151,23 +149,16 @@ const styles = StyleSheet.create({
   },
   headerWrap: { paddingHorizontal: spacing.gutter },
   identity: {
-    alignItems: "center",
-    flexDirection: "row",
+    alignItems: "flex-start",
     gap: spacing.md,
   },
   identityInfo: {
-    flex: 1,
-    gap: 2,
+    gap: spacing.xxs,
   },
+  role: { color: colors.secondaryLabel, fontSize: 16, lineHeight: 24 },
   muted: { color: colors.secondaryLabel, fontSize: 14, lineHeight: 20 },
-  paymentRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.xs,
-  },
-  paymentText: { color: colors.label, fontSize: 16, lineHeight: 22, fontWeight: "600" },
-  section: { gap: spacing.xs },
+  section: { gap: spacing.sm },
   sectionTitle: { color: colors.label, fontSize: 22, lineHeight: 28, letterSpacing: -0.3, fontWeight: "600" },
   stateWrap: { paddingHorizontal: spacing.gutter },
-  title: { color: colors.label, fontSize: 24, lineHeight: 30, letterSpacing: -0.4, fontWeight: "600" },
+  title: { color: colors.label, fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "600" },
 });

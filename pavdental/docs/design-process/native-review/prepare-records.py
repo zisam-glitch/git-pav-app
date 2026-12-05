@@ -185,10 +185,18 @@ if state == 'cached-error':
 base = base.replace("if (path.includes('/profile')) body =", "if (path.includes('/profile') && !/^\\/api\\/patients\\/[^/]+\\/profile$/.test(path)) body =")
 base = base.replace("if (path === '/api/payments/methods') body = [];", "if (false) body = [];")
 base = base.replace("if (path === '/api/patients/dependants') body = [];", "if (false) body = [];")
-base = base.replace("if (path === '/api/rewards') body = {pointsBalance:120};", "if (path === '/api/rewards') body = {pointsBalance:120,vouchers:[{voucherCode:'V-EX-0001',discountPence:500}]};")
+rewards = {'pointsBalance': 120, 'pointsPerCompletedVisit': 50,
+           'vouchers': [{'id': 'v1', 'voucherCode': 'V-EX-0001', 'rewardTitle': 'Deposit voucher', 'discountPence': 500}],
+           'catalog': [{'id': 'r1', 'title': '£5 off a deposit', 'category': 'Voucher', 'pointsCost': 100, 'discountPence': 500, 'description': 'Synthetic review reward: money off your next deposit.'},
+                       {'id': 'r2', 'title': '£15 off a deposit', 'category': 'Voucher', 'pointsCost': 250, 'discountPence': 1500, 'description': 'Synthetic review reward: money off your next deposit.'}]}
+notifications = [{'id': 'n1', 'type': 'push', 'title': 'Appointment reminder', 'body': 'Your check-up is tomorrow at 10:00.', 'sentAt': '2026-12-02T10:00:00Z', 'data': {'type': 'appointment', 'appointmentId': 'far'}},
+                 {'id': 'n2', 'type': 'push', 'title': 'New message', 'body': 'Dr Example replied to your message.', 'sentAt': '2026-11-30T15:20:00Z', 'data': {}}]
+if state == 'new':
+    notifications = []
+base = base.replace("if (path === '/api/rewards') body = {pointsBalance:120};", "if (path === '/api/notifications/history') body = (parsedUrl.searchParams.get('offset') || '0') === '0' ? " + json.dumps(notifications) + " : [];\n if (path === '/api/rewards') body = " + json.dumps(rewards) + ";")
 base = base.replace("if (path === '/api/consents/current') body = [{consentType:", "if (false) body = [{consentType:")
 base = base.replace("if (path === '/api/services/clinics' || path === '/api/messages') body = [];", "if (false) body = [];")
-marker = " if (path === '/api/rewards') body"
+marker = " if (path === '/api/notifications/history') body"
 assert marker in base
 base = base.replace(marker, ' ' + route + marker, 1)
 if draft_js:

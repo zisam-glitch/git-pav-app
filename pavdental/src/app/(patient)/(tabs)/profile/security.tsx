@@ -8,7 +8,7 @@ import { PasswordChangeForm, PasswordChangeFormData } from "@/components/forms/P
 import { useBiometrics } from "@/features/security/biometric-hooks";
 import { useCurrentUser } from "@/features/auth/auth-store";
 import { useChangePasswordMutation, useResendVerificationMutation } from "@/features/account/account-hooks";
-import { colors, spacing, radius } from "@/theme";
+import { colors, spacing } from "@/theme";
 import { TwoStepCard } from "@/features/security/two-step-card";
 
 export default function SecurityScreen() {
@@ -77,55 +77,52 @@ export default function SecurityScreen() {
 
   return (
     <FormFrame title="Security & privacy">
-      {/* Biometric App Lock */}
-      <FormSection title="Biometric protection">
-        <ToggleSwitch
-          label={`${biometricType} app lock`}
-          description={
-            isSupported
-              ? isEnrolled
-                ? `Require ${biometricType} every time you open Pav Dental`
-                : "No biometrics registered on this device"
-              : "Biometric hardware not available on this device"
-          }
-          value={isBiometricLockEnabled}
-          onValueChange={handleToggleBiometric}
-          disabled={!isSupported || !isEnrolled}
-          icon={<AppIcon name="lock" size={18} color={colors.label} />}
-        />
-      </FormSection>
-
-      {/* Account Security */}
-      <FormSection title="Login & passwords">
+      {/* Wise "Security and privacy" (Mobbin 7ff1c601): one "Security" group
+          in Wise's order (password, two-step, app lock, log out everywhere),
+          each a 72pt flat row with an outlined 48pt circle and a dark chevron. */}
+      <FormSection title="Security">
         <View>
           <ListRow
             inset="flush"
             title="Change account password"
             subtitle="Update your master security password"
             left={<IconTile icon="key" />}
-            right={<AppIcon name="chevronRight" size={16} color={colors.tertiaryLabel} />}
+            chevron
             onPress={() => setPasswordModalVisible(true)}
+          />
+          {/* Two-step sign-in: a flat row with a switch, like the rows around it */}
+          <TwoStepCard />
+          <ToggleSwitch
+            label={`${biometricType} app lock`}
+            description={
+              isSupported
+                ? isEnrolled
+                  ? `Require ${biometricType} every time you open Pav Dental`
+                  : "No biometrics registered on this device"
+                : "Biometric hardware not available on this device"
+            }
+            value={isBiometricLockEnabled}
+            onValueChange={handleToggleBiometric}
+            disabled={!isSupported || !isEnrolled}
+            icon={<AppIcon name="lock" size={24} color={colors.label} />}
           />
           <ListRow
             inset="flush"
             title="Active logged-in sessions"
             subtitle="View devices and sign out other sessions"
             left={<IconTile icon="smartphone" />}
-            right={<AppIcon name="chevronRight" size={16} color={colors.tertiaryLabel} />}
+            chevron
             onPress={() => router.push("/(patient)/(tabs)/profile/sessions" as never)}
           />
         </View>
       </FormSection>
 
-      {/* Two-step sign-in */}
-      <View style={styles.twoStep}>
-        <TwoStepCard />
-      </View>
-
       {/* Email Verification Status */}
       <FormSection title="Verified identity">
-        <View style={styles.verifyCard}>
+        {/* Flat row like the others: outlined circle, email, status, badge */}
+        <View style={styles.verify}>
           <View style={styles.verifyRow}>
+            <IconTile icon="mail" />
             <View style={styles.verifyInfo}>
               <ThemedText style={styles.verifyEmail} numberOfLines={1}>{user?.email}</ThemedText>
               <ThemedText style={styles.verifySub}>
@@ -138,26 +135,28 @@ export default function SecurityScreen() {
             />
           </View>
           {!user?.emailVerified && (
-            <Button
-              title={resendVerification.isPending ? "Sending..." : "Resend verification email"}
-              variant="secondary"
-              size="sm"
-              onPress={handleResendEmail}
-              disabled={resendVerification.isPending}
-            />
+            <View style={styles.verifyAction}>
+              <Button
+                title={resendVerification.isPending ? "Sending..." : "Resend verification email"}
+                variant="secondary"
+                size="sm"
+                onPress={handleResendEmail}
+                disabled={resendVerification.isPending}
+              />
+            </View>
           )}
         </View>
       </FormSection>
 
       {/* Privacy */}
-      <FormSection title="Data privacy & legal">
+      <FormSection title="Privacy">
         <View>
           <ListRow
             inset="flush"
             title="Consent & data usage"
             subtitle="Signed GDPR records & retention disclosures"
             left={<IconTile icon="fileText" />}
-            right={<AppIcon name="chevronRight" size={16} color={colors.tertiaryLabel} />}
+            chevron
             onPress={() => router.push("/(patient)/(tabs)/profile/consent" as never)}
           />
         </View>
@@ -181,14 +180,11 @@ export default function SecurityScreen() {
 }
 
 const styles = StyleSheet.create({
-  twoStep: { marginTop: 32 },
-  verifyCard: {
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.lg,
-    gap: spacing.sm,
-    padding: spacing.md,
+  verify: {
+    gap: spacing.xs,
   },
-  verifyEmail: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.label },
+  verifyAction: { alignItems: "flex-start", paddingLeft: 64 },
+  verifyEmail: { fontSize: 16, lineHeight: 24, fontWeight: "600", color: colors.label },
   verifyInfo: {
     flex: 1,
     gap: 2,
@@ -196,8 +192,8 @@ const styles = StyleSheet.create({
   verifyRow: {
     alignItems: "center",
     flexDirection: "row",
-    gap: 12,
-    justifyContent: "space-between",
+    gap: spacing.md,
+    minHeight: 72,
   },
   verifySub: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
 });

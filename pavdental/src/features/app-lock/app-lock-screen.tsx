@@ -1,7 +1,7 @@
 import { View, StyleSheet } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/button';
-import { AppIcon } from '@/components/app-icon';
+import { Illustration } from '@/components/illustrations';
 import { colors } from '@/theme';
 import { useAppLockStore } from './app-lock-store';
 
@@ -20,7 +20,7 @@ export function AppLockScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.content}>
-        <AppIcon name="lock" size={48} color={colors.alwaysWhite} />
+        <Illustration name="accessDenied" size={160} />
         <ThemedText variant="title" style={styles.title}>
           App Locked
         </ThemedText>

@@ -2,6 +2,7 @@ import { View, StyleSheet, type StyleProp, type ViewStyle, type TextStyle } from
 import type { Icon as SpecialistIcon } from "iconsax-react-native";
 import Svg, { Path } from "react-native-svg";
 import { colors, controlMetrics } from "@/theme";
+import { sz } from "@/theme/scale";
 import { WISE_ICONS, type WiseIconName } from "./wise-icon-data";
 import { WISE_ICON_MAP, SPECIALIST_ICON_MAP, type AppIconName } from "./wise-icon-map";
 
@@ -37,7 +38,9 @@ export interface AppIconProps {
 }
 
 /** Shared Wise icon renderer. Original filled SVG paths encode the outline weight. */
-export function AppIcon({ name, size = controlMetrics.icon.size, color = colors.label, variant = "Linear", style }: AppIconProps) {
+export function AppIcon({ name, size: designSize = controlMetrics.icon.size, color = colors.label, variant = "Linear", style }: AppIconProps) {
+  // size is in iPhone 17 Pro points; drawn at this screen's scale.
+  const size = sz(designSize);
   const specialist = SPECIALIST_ICON_MAP[name as keyof typeof SPECIALIST_ICON_MAP];
   const Specialist = specialist ? SPECIALIST_ICONS[specialist] : undefined;
   let wiseName: WiseIconName = WISE_ICON_MAP[name as keyof typeof WISE_ICON_MAP] ?? "alert";

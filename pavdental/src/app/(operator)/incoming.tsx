@@ -1,9 +1,9 @@
 import { View, StyleSheet, ScrollView, Alert } from "react-native";
 import { useRouter } from "expo-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { ThemedText, Card, Badge, Button, ErrorState, Skeleton } from "@/components";
+import { ThemedText, AppIcon, Badge, Button, ErrorState, Skeleton, type AppIconName } from "@/components";
 import { requestAreaLabel } from "@/features/van/request-area";
-import { colors, spacing } from "@/theme";
+import { colors, spacing, radius, sizes } from "@/theme";
 import { fetchCurrentShift, acceptRequest, declineRequest } from "@/features/van/van-api";
 import { useScreenPollInterval } from "@/lib/app-focus";
 
@@ -78,86 +78,104 @@ export default function OperatorIncomingScreen() {
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
-          <ThemedText variant="largeTitle">Incoming requests</ThemedText>
-          <ThemedText variant="caption" style={styles.subtitle}>
+          <ThemedText variant="largeTitle" accessibilityRole="header" style={styles.pageTitle}>
+            Incoming requests
+          </ThemedText>
+          <ThemedText variant="body" style={styles.lede}>
             Requests expire in 4 minutes if not accepted.
           </ThemedText>
         </View>
 
         {incoming.length === 0 ? (
-          <Card style={styles.emptyCard}>
+          <View style={styles.emptyBlock}>
             <ThemedText variant="headline" style={styles.emptyTitle}>
               No incoming requests
             </ThemedText>
-            <ThemedText variant="caption" style={styles.emptyBody}>
+            <ThemedText variant="body" style={styles.lede}>
               New patient requests in your coverage area will appear here automatically.
             </ThemedText>
             <Button
               title="Return to shift console"
               variant="secondary"
+              size="lg"
+              style={styles.emptyButton}
               onPress={() => router.back()}
             />
-          </Card>
+          </View>
         ) : (
-          incoming.map((req) => {
+          incoming.map((req, index) => {
             const patientName = `${req.patient?.firstName ?? "Patient"} ${req.patient?.lastName ?? ""}`.trim();
+            const initials =
+              [req.patient?.firstName, req.patient?.lastName]
+                .filter(Boolean)
+                .map((part) => (part as string)[0]?.toUpperCase())
+                .join("") || "P";
             const timeRemaining = Math.max(
               0,
               Math.round((new Date(req.expiresAt).getTime() - Date.now()) / 1000 / 60)
             );
 
             return (
-              <Card key={req.id} style={styles.requestCard}>
-                <View style={styles.cardHeader}>
+              <View key={req.id} style={[styles.request, index > 0 && styles.requestDivider]}>
+                {/* Flat Wise row: initials circle, name, service, expiry pill */}
+                <View style={styles.row}>
+                  <View
+                    style={styles.initialCircle}
+                    accessibilityElementsHidden
+                    importantForAccessibility="no-hide-descendants"
+                  >
+                    <ThemedText variant="headline" style={styles.initialText}>
+                      {initials}
+                    </ThemedText>
+                  </View>
+                  <View style={styles.rowText}>
+                    <ThemedText variant="headline" style={styles.name}>
+                      {patientName}
+                    </ThemedText>
+                    {req.service?.name ? (
+                      <ThemedText variant="footnote" style={styles.detail}>
+                        {req.service.name}
+                      </ThemedText>
+                    ) : null}
+                  </View>
                   <Badge label={`Expires in ~${timeRemaining}m`} variant="warning" />
-                  <ThemedText variant="caption" style={styles.procedure}>
-                    {req.service?.name}
-                  </ThemedText>
                 </View>
 
+                {/* Courier offer: each fact on its own line with a small leading icon, under a hairline. */}
                 <View style={styles.details}>
-                  <ThemedText variant="headline">{patientName}</ThemedText>
-                  <ThemedText variant="caption" style={styles.detail}>
-                    {requestAreaLabel(req.accessDetails)}
-                  </ThemedText>
-                  <ThemedText variant="caption" style={styles.detail}>
-                    Parking: {req.accessDetails?.parkingType?.replace("_", " ")}
-                  </ThemedText>
-                  {req.accessDetails?.gateCode && (
-                    <ThemedText variant="caption" style={styles.detail}>
-                      Gate: {req.accessDetails.gateCode}
-                    </ThemedText>
-                  )}
+                  <DetailLine icon="mapPin">{requestAreaLabel(req.accessDetails)}</DetailLine>
+                  <DetailLine icon="truck">Parking: {req.accessDetails?.parkingType?.replace("_", " ")}</DetailLine>
+                  {req.accessDetails?.gateCode && <DetailLine icon="key">Gate: {req.accessDetails.gateCode}</DetailLine>}
                   {req.accessDetails?.accessNotes && (
-                    <ThemedText variant="caption" style={styles.notes}>
-                      Note: {req.accessDetails.accessNotes}
-                    </ThemedText>
+                    <DetailLine icon="notes">Note: {req.accessDetails.accessNotes}</DetailLine>
                   )}
                   {req.etaSecondsSnapshot && (
-                    <ThemedText variant="caption" style={styles.eta}>
+                    <DetailLine icon="clock" strong>
                       Initial ETA: ~{Math.round(req.etaSecondsSnapshot / 60)} min
-                    </ThemedText>
+                    </DetailLine>
                   )}
                 </View>
 
-                <View style={styles.actionRow}>
-                  <Button
-                    title="Decline"
-                    variant="secondary"
-                    size="sm"
-                    loading={declineMutation.isPending}
-                    onPress={() => handleDecline(req.id, patientName)}
-                  />
+                {/* Accept is the primary pill; Decline the secondary pill below it */}
+                <View style={styles.actions}>
                   <Button
                     title="Accept stop"
-              arrow
+                    arrow
                     variant="primary"
-                    size="sm"
+                    size="lg"
                     loading={acceptMutation.isPending}
                     onPress={() => acceptMutation.mutate(req.id)}
                   />
+                  <Button
+                    title="Decline"
+                    variant="ghost"
+                    size="lg"
+                    style={styles.outlineButton}
+                    loading={declineMutation.isPending}
+                    onPress={() => handleDecline(req.id, patientName)}
+                  />
                 </View>
-              </Card>
+              </View>
             );
           })
         )}
@@ -166,70 +184,113 @@ export default function OperatorIncomingScreen() {
   );
 }
 
+/** One offer fact: 18pt ink icon, then the text. */
+function DetailLine({ icon, strong = false, children }: { icon: AppIconName; strong?: boolean; children: React.ReactNode }) {
+  return (
+    <View style={styles.detailLine}>
+      <AppIcon name={icon} size={18} color={colors.ink} />
+      <ThemedText variant="footnote" style={[styles.detailText, strong && styles.eta]}>
+        {children}
+      </ThemedText>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  actionRow: {
-    borderTopColor: colors.separator,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    flexDirection: "row",
-    gap: spacing.sm,
-    justifyContent: "flex-end",
-    marginTop: spacing.xs,
-    paddingTop: spacing.sm,
-  },
-  cardHeader: {
+  detailLine: {
     alignItems: "center",
     flexDirection: "row",
-    justifyContent: "space-between",
+    gap: spacing.sm,
+    minHeight: 28,
+  },
+  detailText: {
+    color: colors.label,
+    flex: 1,
+  },
+  // Wise secondary: white pill with a 1pt ink outline.
+  outlineButton: {
+    borderColor: colors.ink,
+    borderWidth: 1,
+  },
+  actions: {
+    gap: spacing.sm,
+    marginTop: spacing.xs,
   },
   container: {
     backgroundColor: colors.background,
     flex: 1,
   },
   content: {
-    gap: spacing.md,
+    gap: spacing.lg,
     paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.md,
+    paddingTop: spacing.md,
     paddingBottom: spacing.xxl,
   },
   detail: {
     color: colors.secondaryLabel,
   },
   details: {
-    gap: 3,
+    borderTopColor: colors.separator,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    gap: spacing.xxs,
+    paddingTop: spacing.sm,
   },
-  emptyBody: {
-    color: colors.secondaryLabel,
-    textAlign: "center",
+  emptyBlock: {
+    gap: spacing.xxs,
   },
-  emptyCard: {
-    alignItems: "center",
-    backgroundColor: colors.systemBackground,
-    gap: spacing.sm,
-    padding: spacing.xl,
+  emptyButton: {
+    marginTop: spacing.md,
   },
   emptyTitle: {
     color: colors.label,
   },
   eta: {
-    color: colors.ink,
+    color: colors.label,
     fontWeight: "600",
   },
   header: {
-    gap: spacing.xxs,
+    gap: spacing.xs,
   },
-  notes: {
+  initialCircle: {
+    alignItems: "center",
+    backgroundColor: colors.background,
+    borderColor: colors.separator,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    height: sizes.iconTile,
+    justifyContent: "center",
+    width: sizes.iconTile,
+  },
+  initialText: {
+    color: colors.label,
+  },
+  lede: {
     color: colors.secondaryLabel,
-    fontStyle: "italic",
+    fontSize: 16,
+    lineHeight: 24,
   },
-  procedure: {
-    color: colors.ink,
-    fontWeight: "600",
+  name: {
+    color: colors.label,
+    fontSize: 16,
+    lineHeight: 24,
   },
-  requestCard: {
-    gap: spacing.sm,
-    padding: spacing.md,
+  pageTitle: { fontSize: 32, lineHeight: 38 },
+  request: {
+    gap: spacing.xs,
   },
-  subtitle: {
-    color: colors.secondaryLabel,
+  requestDivider: {
+    borderTopColor: colors.separator,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    paddingTop: spacing.lg,
+  },
+  row: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.md,
+    minHeight: sizes.row,
+  },
+  rowText: {
+    flex: 1,
+    gap: 2,
   },
 });

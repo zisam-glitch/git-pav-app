@@ -1,7 +1,6 @@
 import { useCurrentUser } from "@/features/auth/auth-store";
 import { usePatientProfile } from "@/features/hooks/use-dental-api";
 import { describeMissing, missingProfileParts } from "@/features/onboarding/profile-completion";
-import { bookingStep } from "@/features/booking/booking-steps";
 import { useState, useMemo } from "react";
 import { View, StyleSheet, ScrollView, Pressable, Alert } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -16,7 +15,7 @@ import {
   ListRow,
   QueryState,
 } from "@/components";
-import { colors, spacing, radius } from "@/theme";
+import { colors, spacing, radius, controlMetrics } from "@/theme";
 import { useServices } from "@/features/hooks/use-dental-api";
 import { useBookingStore } from "@/features/booking/booking-store";
 import { DentalService } from "@/features/booking/booking-types";
@@ -101,14 +100,14 @@ export default function ServiceCatalogScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.topNav}>
-        <FlowHeader step={bookingStep(onlyChannel, "treatment")} />
+        <FlowHeader />
       </View>
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <ThemedText variant="largeTitle" accessibilityRole="header">
+        <ThemedText variant="largeTitle" accessibilityRole="header" style={styles.title}>
           {onlyChannel === "video"
             ? "Book a video consult"
             : onlyChannel === "van"
@@ -122,7 +121,9 @@ export default function ServiceCatalogScreen() {
           value={search}
           onChangeText={setSearch}
           returnKeyType="search"
-          rightSlot={<AppIcon name="search" size={18} color={colors.secondaryLabel} />}
+          // Wise "Choose a currency": round search pill, magnifier leading
+          fieldStyle={styles.searchField}
+          leftSlot={<AppIcon name="search" size={20} color={colors.label} />}
         />
 
         {/* Filter pills (Wise: neutral pills, bright green when selected) */}
@@ -167,6 +168,12 @@ export default function ServiceCatalogScreen() {
         >
           {(list) => (
             <View>
+              {/* Wise grey section label over a hairline ("Suggested currencies") */}
+              <View style={styles.sectionHead}>
+                <ThemedText variant="overline">
+                  {selectedCategory === "all" ? "All treatments" : CATEGORIES.find((c) => c.value === selectedCategory)?.label}
+                </ThemedText>
+              </View>
               {list.map((srv) => (
                 <ListRow
                   key={srv.id}
@@ -189,6 +196,7 @@ export default function ServiceCatalogScreen() {
           )}
         </QueryState>
 
+        <View style={styles.divider} />
         <ListRow
           title="Questions about a treatment?"
           subtitle="Message the practice team"
@@ -243,6 +251,27 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: colors.background,
     flex: 1,
+  },
+  divider: {
+    backgroundColor: colors.separator,
+    height: StyleSheet.hairlineWidth,
+  },
+  searchField: {
+    backgroundColor: colors.inkSubtle,
+    borderColor: colors.inkSubtle,
+    borderRadius: controlMetrics.field.searchRadius,
+  },
+  sectionHead: {
+    borderBottomColor: colors.separator,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    marginBottom: spacing.xxs,
+    paddingBottom: spacing.xs,
+    paddingTop: spacing.xs,
+  },
+  title: {
+    fontSize: 32,
+    letterSpacing: -0.8,
+    lineHeight: 38,
   },
   content: {
     gap: spacing.md,

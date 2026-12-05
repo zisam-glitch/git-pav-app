@@ -4,7 +4,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { pickTriagePhoto } from '@/features/video/pick-photo';
-import { ThemedText, Button, AppIcon } from '@/components';
+import { ThemedText, Button, AppIcon, bottomSpace } from '@/components';
 import { colors, spacing, radius } from '@/theme';
 
 interface PhotoSlot {
@@ -88,18 +88,20 @@ export default function IntraoralPhotosScreen() {
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
-          <ThemedText variant="headline" style={styles.title}>
-            Guided dental photos
+          <ThemedText accessibilityRole="header" style={styles.title}>
+            Photos of your teeth
           </ThemedText>
-          <ThemedText variant="caption" style={styles.subtitle}>
+          <ThemedText style={styles.subtitle}>
             Clear photos help your dentist understand the problem before your video call.
           </ThemedText>
         </View>
 
         {/* Tip Banner */}
+        {/* Plain helper line with an icon, as Wise sets its upload hint: no panel. */}
         <View style={styles.tipBox}>
-          <ThemedText variant="caption" style={styles.tipText}>
-            <ThemedText variant="caption" style={styles.tipBold}>
+          <AppIcon name="sun" size={20} color={colors.secondaryLabel} />
+          <ThemedText variant="footnote" style={styles.tipText}>
+            <ThemedText variant="footnote" style={styles.tipBold}>
               Tip:
             </ThemedText>{' '}
             Use your smartphone's camera flash or stand near natural window light.
@@ -115,30 +117,28 @@ export default function IntraoralPhotosScreen() {
               accessibilityState={{ checked: slot.isCaptured }}
               key={slot.id}
               onPress={() => toggleCapture(slot.id)}
-              style={[styles.slotCard, slot.isCaptured && styles.slotCardCaptured]}
+              style={({ pressed }) => [styles.slotCard, pressed && styles.slotPressed]}
             >
-              <View style={styles.thumbnailBox}>
-                {slot.uri ? (
-                  <Image source={{ uri: slot.uri }} style={styles.thumbnailImage} contentFit="cover" accessible={false} />
-                ) : (
-                  <AppIcon name="plus" size={22} color={colors.ink} />
-                )}
-              </View>
+              {/* Wise upload box: outlined, upload arrow, underlined action, grey hint. */}
+              {slot.uri ? (
+                <Image source={{ uri: slot.uri }} style={styles.thumbnailImage} contentFit="cover" accessible={false} />
+              ) : (
+                <View style={styles.thumbnailBox}>
+                  <AppIcon name={slot.isCaptured ? 'checkCircle' : 'upload'} size={24} color={colors.ink} />
+                </View>
+              )}
               <View style={styles.slotInfo}>
-                <ThemedText variant="headline" style={styles.slotLabel}>
+                <ThemedText variant="headline" style={[styles.slotLabel, !slot.isCaptured && styles.slotLabelAction]}>
                   {slot.label}
                 </ThemedText>
-                <ThemedText variant="caption" style={styles.slotDesc}>
+                <ThemedText variant="footnote" style={styles.slotDesc}>
                   {slot.description}
                 </ThemedText>
-              </View>
-              <View style={styles.statusBox}>
-                <ThemedText
-                  variant="caption"
-                  style={slot.isCaptured ? styles.statusDone : styles.statusPending}
-                >
-                  {slot.isCaptured ? 'Change' : 'Tap to add'}
-                </ThemedText>
+                {slot.isCaptured ? (
+                  <ThemedText variant="footnote" style={styles.statusDone}>
+                    Added · Change
+                  </ThemedText>
+                ) : null}
               </View>
             </Pressable>
           ))}
@@ -146,8 +146,8 @@ export default function IntraoralPhotosScreen() {
       </ScrollView>
 
       {/* Footer */}
-      <View style={[styles.footer, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
-        <Button title="Review photos" arrow size="lg" onPress={handleContinue} />
+      <View style={[styles.footer, { paddingBottom: bottomSpace(insets.bottom, spacing.md) }]}>
+        <Button title="Review photos" size="lg" onPress={handleContinue} />
         <Button
           title="Continue without photos"
           variant="ghost"
@@ -188,20 +188,21 @@ const styles = StyleSheet.create({
     gap: spacing.xxs,
   },
   slotCard: {
-    alignItems: 'center',
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.lg,
+    alignItems: 'flex-start',
+    backgroundColor: colors.background,
+    borderColor: colors.inputUnderline,
+    borderCurve: 'continuous',
+    borderRadius: radius.sm,
+    borderWidth: 1,
     flexDirection: 'row',
     gap: spacing.md,
     padding: spacing.md,
   },
-  slotCardCaptured: {
-    backgroundColor: colors.inkSubtle,
-    borderColor: colors.ink,
+  slotPressed: {
+    backgroundColor: colors.systemBackground,
   },
   slotDesc: {
     color: colors.secondaryLabel,
-    lineHeight: 16,
   },
   slotInfo: {
     flex: 1,
@@ -210,48 +211,52 @@ const styles = StyleSheet.create({
   slotLabel: {
     color: colors.label,
   },
+  slotLabelAction: {
+    color: colors.ink,
+    textDecorationLine: 'underline',
+  },
   slotList: {
     gap: spacing.sm,
   },
-  statusBox: {
-    alignItems: 'flex-end',
-  },
   statusDone: {
     color: colors.ink,
-    fontWeight: '700',
-  },
-  statusPending: {
-    color: colors.secondaryLabel,
+    fontWeight: '600',
+    marginTop: spacing.xxs,
   },
   subtitle: {
     color: colors.secondaryLabel,
+    fontSize: 16,
+    lineHeight: 24,
   },
   thumbnailBox: {
     alignItems: 'center',
-    backgroundColor: colors.inkSubtle,
-    borderRadius: radius.md,
-    height: 48,
+    height: 24,
     justifyContent: 'center',
-    overflow: 'hidden',
-    width: 48,
+    width: 24,
   },
   thumbnailImage: {
+    borderRadius: radius.sm,
     height: 48,
     width: 48,
   },
   tipBold: {
-    color: colors.info,
-    fontWeight: '700',
+    color: colors.label,
+    fontWeight: '600',
   },
   tipBox: {
-    backgroundColor: colors.infoSubtle,
-    borderRadius: radius.sm,
-    padding: spacing.sm,
+    alignItems: 'flex-start',
+    flexDirection: 'row',
+    gap: spacing.sm,
   },
   tipText: {
-    color: colors.info,
+    color: colors.secondaryLabel,
+    flex: 1,
   },
   title: {
     color: colors.label,
+    fontSize: 32,
+    lineHeight: 38,
+    letterSpacing: -0.8,
+    fontWeight: "600",
   },
 });

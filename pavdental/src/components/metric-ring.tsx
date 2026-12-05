@@ -1,5 +1,6 @@
 import { View, StyleSheet } from "react-native";
 import { colors, radius, spacing } from "@/theme";
+import { sz } from "@/theme/scale";
 import { ThemedText } from "./themed-text";
 
 interface MetricRingProps {
@@ -21,8 +22,8 @@ export function MetricRing({
         style={[
           styles.ringOuter,
           {
-            width: size,
-            height: size,
+            width: sz(size),
+            height: sz(size),
             borderColor: "rgba(0,0,0,0.06)",
           },
         ]}

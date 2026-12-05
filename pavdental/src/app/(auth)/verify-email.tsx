@@ -275,6 +275,7 @@ export default function VerifyEmailScreen() {
                   : 'Resend code'
             }
             variant="ghost"
+            style={[authFormStyles.button, !keyboard.visible && styles.outlineButton]}
             loading={resending}
             disabled={cooldown > 0}
             onPress={handleResend}
@@ -294,6 +295,11 @@ export default function VerifyEmailScreen() {
 }
 
 const styles = StyleSheet.create({
+  // Wise's "Resend email" is a grey-outlined pill under the primary one.
+  outlineButton: {
+    borderColor: colors.inputUnderline,
+    borderWidth: 1,
+  },
   actions: {
     backgroundColor: authVisuals.canvas,
     paddingHorizontal: spacing.gutter,

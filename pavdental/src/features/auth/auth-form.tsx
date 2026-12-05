@@ -2,7 +2,7 @@ import { useEffect, useState, type ComponentProps } from "react";
 import { Image, Keyboard, StyleSheet, View, type TextStyle, type ViewStyle } from "react-native";
 import { useFonts } from "expo-font";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Input, ThemedText } from "@/components";
+import { Input, ThemedText, bottomSpace } from "@/components";
 import { colors, spacing, controlMetrics } from "@/theme";
 import { authVisuals } from "./auth-visuals";
 
@@ -18,7 +18,7 @@ export function useAuthKeyboard() {
     ];
     return () => subscriptions.forEach(subscription => subscription.remove());
   }, []);
-  return { visible, bottom: visible ? 0 : Math.max(insets.bottom, spacing.md) };
+  return { visible, bottom: visible ? 0 : bottomSpace(insets.bottom, spacing.md) };
 }
 
 /** The completed login's field geometry and native text centering. */

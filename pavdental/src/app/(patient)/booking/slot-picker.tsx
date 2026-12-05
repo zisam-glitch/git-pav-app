@@ -1,9 +1,8 @@
-import { bookingStep } from "@/features/booking/booking-steps";
 import { useState, useMemo, useEffect } from "react";
 import { View, StyleSheet, ScrollView, Pressable } from "react-native";
 import { useRouter, useNavigation } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ThemedText, Button, FlowHeader, ChipPill, Toast, QueryState } from "@/components";
+import { ThemedText, Button, FlowHeader, ChipPill, Toast, QueryState, bottomSpace } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import { useShallow } from "zustand/react/shallow";
 import { useBookingStore } from "@/features/booking/booking-store";
@@ -155,7 +154,7 @@ export default function SlotPickerScreen() {
 
       {/* Top Navigation */}
       <View style={styles.topNav}>
-        <FlowHeader step={bookingStep(channel, "time")} />
+        <FlowHeader />
         <ThemedText accessibilityRole="header" style={styles.title}>Choose a time</ThemedText>
       </View>
 
@@ -185,11 +184,18 @@ export default function SlotPickerScreen() {
                   pressed && { opacity: 0.8 },
                 ]}
               >
+                {/* Alan / Warby Parker day cell: weekday over the date */}
+                <ThemedText
+                  variant="caption"
+                  style={[styles.dateWeekday, active && styles.dateTextActive]}
+                >
+                  {d.split(" ")[0]}
+                </ThemedText>
                 <ThemedText
                   variant="caption"
                   style={[styles.dateText, active && styles.dateTextActive]}
                 >
-                  {d}
+                  {d.split(" ").slice(1).join(" ")}
                 </ThemedText>
               </Pressable>
             );
@@ -226,10 +232,6 @@ export default function SlotPickerScreen() {
             }}
           />
         </View>
-
-        <ThemedText accessibilityRole="header" style={styles.sectionHeader}>
-          Available Times for {selectedDate}
-        </ThemedText>
 
         {!isLoading && !isError && apiSlots !== undefined && visibleSlots.length === 0 ? (
           nextDay ? (
@@ -269,42 +271,58 @@ export default function SlotPickerScreen() {
           skeletonHeight={120}
         >
           {(list) => (
-            <View style={styles.slotGrid}>
-              {list.map((slot) => {
-                const selected = selectedSlot?.id === slot.id;
-                return (
-                  <Pressable
-                    key={slot.id}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected }}
-                    accessibilityLabel={`Appointment at ${slot.displayTime}`}
-                    onPress={() => setSelectedSlotState(slot)}
-                    style={({ pressed }) => [
-                      styles.slotItem,
-                      selected && styles.slotItemSelected,
-                      pressed && { opacity: 0.85 },
-                    ]}
-                  >
-                    <ThemedText
-                      variant="headline"
-                      style={[styles.slotTime, selected && styles.slotTimeSelected]}
-                    >
-                      {slot.displayTime}
+            // Alan "Choose a time": times grouped under Morning / Afternoon, one full-width option each
+            <View style={styles.periods}>
+              {([
+                { key: "am", label: "Morning", items: list.filter((slot) => hourOf(slot) < 12) },
+                { key: "pm", label: "Afternoon", items: list.filter((slot) => hourOf(slot) >= 12) },
+              ] as const)
+                .filter((group) => group.items.length > 0)
+                .map((group) => (
+                  <View key={group.key} style={styles.period}>
+                    <ThemedText accessibilityRole="header" style={styles.sectionHeader}>
+                      {group.label}
                     </ThemedText>
-                  </Pressable>
-                );
-              })}
+                    <View style={styles.slotGrid}>
+                      {group.items.map((slot) => {
+                        const selected = selectedSlot?.id === slot.id;
+                        return (
+                          <Pressable
+                            key={slot.id}
+                            accessibilityRole="radio"
+                            accessibilityState={{ selected }}
+                            accessibilityLabel={`Appointment at ${slot.displayTime}`}
+                            onPress={() => setSelectedSlotState(slot)}
+                            style={({ pressed }) => [
+                              styles.slotItem,
+                              selected && styles.slotItemSelected,
+                              pressed && { opacity: 0.85 },
+                            ]}
+                          >
+                            <ThemedText
+                              variant="headline"
+                              style={[styles.slotTime, selected && styles.slotTimeSelected]}
+                            >
+                              {slot.displayTime}
+                            </ThemedText>
+                          </Pressable>
+                        );
+                      })}
+                    </View>
+                  </View>
+                ))}
             </View>
           )}
         </QueryState>
       </ScrollView>
 
       {/* Bottom Sticky Action Bar */}
-      <View style={[styles.footerBar, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
+      <View style={[styles.footerBar, { paddingBottom: bottomSpace(insets.bottom, spacing.md) }]}>
         <Button
-          title={selectedSlot ? `Confirm ${selectedSlot.displayTime}` : "Choose a time slot"}
+          title={holdMutation.isPending ? "Holding your time…" : selectedSlot ? `Confirm ${selectedSlot.displayTime}` : "Choose a time slot"}
           size="lg"
           arrow
+          loading={holdMutation.isPending}
           disabled={!selectedSlot}
           onPress={handleContinue}
         />
@@ -325,35 +343,49 @@ const styles = StyleSheet.create({
   content: {
     gap: spacing.md,
     paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.md,
+    paddingVertical: spacing.sm,
     paddingBottom: spacing.xxxl,
   },
+  // Day strip on the white canvas: Wise outlined 40pt pills, ink when selected
   dateBar: {
-    backgroundColor: colors.systemBackground,
-    borderBottomColor: colors.separator,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    backgroundColor: colors.background,
   },
+  // Two-line day cell (weekday over date), 64pt wide, as in Alan and Warby Parker
   datePill: {
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.full,
-    paddingHorizontal: spacing.gutter,
-    paddingVertical: 10,
+    alignItems: "center",
+    backgroundColor: colors.background,
+    borderColor: colors.separator,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    gap: 2,
+    justifyContent: "center",
+    minHeight: 60,
+    minWidth: 64,
+    paddingHorizontal: spacing.sm,
   },
   datePillActive: {
-    backgroundColor: colors.accent,
+    backgroundColor: colors.ink,
+    borderColor: colors.ink,
   },
   dateScroll: {
     alignItems: "center",
     gap: spacing.xs,
     paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing.xs,
   },
   dateText: {
     color: colors.label,
+    fontSize: 15,
+    lineHeight: 20,
     fontWeight: "600",
   },
+  dateWeekday: {
+    color: colors.secondaryLabel,
+    fontSize: 13,
+    lineHeight: 18,
+  },
   dateTextActive: {
-    color: colors.onAccent,
+    color: colors.onInk,
   },
   footerBar: {
     backgroundColor: colors.background,
@@ -365,33 +397,36 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     gap: spacing.xs,
   },
-  sectionHeader: { color: colors.label, fontSize: 22, lineHeight: 28, letterSpacing: -0.3, fontWeight: "600" },
+  period: { gap: spacing.sm },
+  periods: { gap: spacing.lg },
+  sectionHeader: { color: colors.label, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, fontWeight: "600" },
   noTimes: { color: colors.label, fontSize: 14, lineHeight: 20, fontWeight: "600" },
   title: { fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "600", color: colors.label, marginTop: 16 },
   slotGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: spacing.sm,
+    gap: spacing.xs,
   },
+  // Time options: full-width 52pt outlined pills (Alan), ink when selected
   slotItem: {
     alignItems: "center",
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.lg,
+    backgroundColor: colors.background,
+    borderColor: colors.separator,
+    borderRadius: radius.full,
+    borderWidth: 1,
     justifyContent: "center",
-    paddingVertical: spacing.md,
-    width: "31%",
+    minHeight: 52,
   },
   slotItemSelected: {
-    backgroundColor: colors.accent,
-    borderColor: colors.accent,
+    backgroundColor: colors.ink,
+    borderColor: colors.ink,
   },
   slotTime: {
     color: colors.label,
+    fontSize: 16,
+    lineHeight: 24,
     fontWeight: "600",
   },
   slotTimeSelected: {
-    color: colors.onAccent,
-    fontWeight: "700",
+    color: colors.onInk,
   },
   topNav: {
     paddingHorizontal: spacing.gutter,

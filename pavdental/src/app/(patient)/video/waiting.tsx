@@ -3,7 +3,7 @@ import { View, StyleSheet, ActivityIndicator, AppState } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useScreenFocused } from "@/lib/app-focus";
-import { ThemedText, Card, Button, AppIcon, Badge } from "@/components";
+import { ThemedText, Card, Button, AppIcon, Badge, Illustration } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import { usePollWaitingRoomMutation, useLeaveWaitingRoomMutation } from "@/features/video/use-video-queries";
 import { isInProgress } from "@/lib/domain-enums";
@@ -94,15 +94,15 @@ export default function WaitingRoomScreen() {
     <SafeAreaView style={styles.safe}>
       <View style={styles.container}>
         <View style={styles.center}>
-          <View style={styles.spinnerCircle}>
-            <ActivityIndicator size="large" color={colors.ink} />
-          </View>
+          <Illustration name="video" size={200} />
 
           <ThemedText variant="largeTitle" style={styles.title}>
             Waiting room
           </ThemedText>
 
-          <ThemedText variant="subhead" style={styles.subtitle}>
+          <ActivityIndicator size="small" color={colors.secondaryLabel} accessibilityLabel="Waiting for your dentist" />
+
+          <ThemedText variant="body" style={[styles.subtitle, styles.lede]}>
             {opensAt
               ? `The waiting room opens at ${new Date(opensAt).toLocaleTimeString("en-GB", { timeZone: "Europe/London", hour: "2-digit", minute: "2-digit" })}.`
               : "Your dentist will let you in soon. Please keep this screen open."}
@@ -120,10 +120,10 @@ export default function WaitingRoomScreen() {
             <View style={styles.checklist}>
               <View style={styles.checkItem}>
                 <View style={styles.checkTextGroup}>
-                  <ThemedText variant="subhead" style={styles.checkTitle}>
+                  <ThemedText variant="headline" style={styles.checkTitle}>
                     Your dentist
                   </ThemedText>
-                  <ThemedText variant="caption" style={styles.muted}>
+                  <ThemedText variant="footnote" style={styles.muted}>
                     Waiting for your dentist to let you in
                   </ThemedText>
                 </View>
@@ -132,22 +132,22 @@ export default function WaitingRoomScreen() {
           </Card>
 
           {trouble === "connection" ? (
-            <ThemedText variant="caption" style={styles.subtitle}>
+            <ThemedText variant="footnote" style={styles.subtitle}>
               We can't reach the practice. Check your connection; we'll keep trying.
             </ThemedText>
           ) : trouble === "closed" ? (
-            <ThemedText variant="caption" style={styles.subtitle}>
+            <ThemedText variant="footnote" style={styles.subtitle}>
               This consultation is no longer open. Go back to your bookings to see what happened.
             </ThemedText>
           ) : isRunningLate(startTimeUtc, now) ? (
-            <ThemedText variant="caption" style={styles.subtitle}>
+            <ThemedText variant="footnote" style={styles.subtitle}>
               Your clinician is running a little late. Please stay here, or call us on {PRACTICE_CONFIG.phone}.
             </ThemedText>
           ) : null}
 
           <View style={styles.reassuranceBox}>
-            <AppIcon name="lock" size={14} color={colors.secondaryLabel} />
-            <ThemedText variant="caption" style={styles.reassuranceText}>
+            <AppIcon name="lock" size={16} color={colors.secondaryLabel} />
+            <ThemedText variant="footnote" style={styles.reassuranceText}>
               Private room: only you and your clinician can join this call
             </ThemedText>
           </View>
@@ -195,11 +195,10 @@ const styles = StyleSheet.create({
   },
   checkTextGroup: {
     flex: 1,
-    gap: 1,
+    gap: 2,
   },
   checkTitle: {
     color: colors.label,
-    fontWeight: "600",
   },
   checklist: {
     gap: spacing.sm,
@@ -208,8 +207,8 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: "space-between",
-    paddingBottom: spacing.xl,
-    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.md,
+    paddingHorizontal: spacing.gutter,
     paddingTop: spacing.lg,
   },
   muted: {
@@ -218,9 +217,9 @@ const styles = StyleSheet.create({
   queueCard: {
     borderCurve: "continuous",
     borderColor: colors.separator,
-    borderRadius: radius.xl,
+    borderRadius: radius.lg,
     borderWidth: 1,
-    gap: spacing.sm,
+    gap: spacing.xs,
     marginTop: spacing.md,
     padding: spacing.md,
     width: "100%",
@@ -243,32 +242,27 @@ const styles = StyleSheet.create({
   },
   reassuranceText: {
     color: colors.secondaryLabel,
-    lineHeight: 16,
-    textAlign: "center",
+    flexShrink: 1,
+  },
+  lede: {
+    color: colors.secondaryLabel,
+    lineHeight: 24,
   },
   safe: {
     backgroundColor: colors.background,
     flex: 1,
   },
-  spinnerCircle: {
-    alignItems: "center",
-    backgroundColor: colors.inkSubtle,
-    borderRadius: radius.xl,
-    height: 72,
-    justifyContent: "center",
-    marginBottom: spacing.xxs,
-    width: 72,
-  },
   subtitle: {
     color: colors.secondaryLabel,
-    lineHeight: 20,
     paddingHorizontal: spacing.gutter,
     textAlign: "center",
   },
+  // Wise centred success headline: 32/38.
   title: {
     color: colors.label,
-    fontWeight: "700",
-    letterSpacing: -0.5,
+    fontSize: 32,
+    letterSpacing: -0.8,
+    lineHeight: 38,
     textAlign: "center",
   },
 });

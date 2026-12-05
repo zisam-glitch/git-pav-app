@@ -1,5 +1,6 @@
 import { StyleSheet, View } from "react-native";
 import { colors, radius } from "@/theme";
+import { sz } from "@/theme/scale";
 import { AppIcon } from "./app-icon";
 
 interface CheckboxMarkProps {
@@ -14,7 +15,7 @@ interface CheckboxMarkProps {
  */
 export function CheckboxMark({ checked, size = 24 }: CheckboxMarkProps) {
   if (checked) return <AppIcon name="checkbox" size={size} color={colors.ink} variant="Bold" />;
-  return <View style={[styles.empty, { height: size - 4, width: size - 4 }]} />;
+  return <View style={[styles.empty, { height: sz(size - 4), width: sz(size - 4) }]} />;
 }
 
 const styles = StyleSheet.create({

@@ -161,7 +161,8 @@ export default function OnboardingMedicalHistoryScreen() {
             <Switch
               value={draftEnabled}
               onValueChange={setDraftEnabled}
-              trackColor={{ true: colors.successFill, false: colors.inkSubtle }}
+              ios_backgroundColor={colors.switchOff}
+              trackColor={{ true: colors.switchOn, false: colors.switchOff }}
               accessibilityRole="switch"
               accessibilityLabel={details[detail].label}
             />
@@ -208,9 +209,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   header: {
-    gap: 16,
-    marginBottom: 24,
-    marginTop: 12,
+    gap: spacing.xs,
+    marginBottom: spacing.md,
+    marginTop: spacing.sm,
   },
   toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   toggleTitle: { flex: 1, fontSize: 16, lineHeight: 22, fontWeight: '600', color: colors.label },

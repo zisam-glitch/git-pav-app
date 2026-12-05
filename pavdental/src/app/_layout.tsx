@@ -25,11 +25,10 @@ import { setupNetworkMonitoring } from "@/lib/network";
 import "@/features/van/background-location";
 import { colors, spacing } from "@/theme";
 import { PRACTICE_CONFIG } from "@/config/practice";
+import { STRIPE_PUBLISHABLE_KEY } from "@/lib/stripe-config";
 
 initErrorTracking();
 
-const STRIPE_PUBLISHABLE_KEY =
-  process.env.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? process.env.EXPO_PUBLIC_STRIPE_PK ?? "";
 
 
 // ─── Notification registrar ──────────────────────────────────────────────────

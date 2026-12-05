@@ -15,6 +15,11 @@ import {
   EmptyState,
   FlowHeader,
   FormLoading,
+  ListRow,
+  IconTile,
+  Illustration,
+  type IllustrationName,
+  bottomSpace,
 } from "@/components";
 import { PRACTICE_CONFIG } from "@/config/practice";
 import { appointmentClinician, appointmentLocation } from "@/features/booking/appointment-labels";
@@ -35,6 +40,8 @@ import { TOO_LATE_MESSAGE, rescheduleState } from "@/features/booking/reschedule
 import { ukDateLabel, ukTime } from "@/features/booking/uk-time";
 import type { AppointmentDetail } from "@/features/booking/booking-types";
 import { WAITING_ROOM_OPENS_MINUTES, waitingRoomOpen } from "@/features/video/waiting-room-window";
+
+const CHANNEL_ART: Record<string, IllustrationName> = { video: "video", van: "vanComplete", clinic: "appointments" };
 
 // ─── Appointment detail — full context + lifecycle actions ────────────────────
 // Reference pattern: Mobbin Zocdoc appointment detail (map, cancel)
@@ -142,14 +149,18 @@ export default function AppointmentDetailScreen() {
 
       <View style={styles.headerWrap}>
         <FlowHeader insetHandled />
-        <ThemedText accessibilityRole="header" style={styles.title}>Appointment details</ThemedText>
       </View>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        {/* What the visit is, and where it stands */}
-        <View style={styles.heroTop}>
-          <ThemedText style={styles.serviceTitle}>{booking.service?.name || "Dental Treatment"}</ThemedText>
-          <Badge label={badge.label} variant={badge.variant} />
+        {/* Wise transaction detail hero (Mobbin 59943f29): 3D art for the visit type,
+            the status under it, then the visit name large and centred. */}
+        <View style={styles.hero}>
+          <Illustration name={CHANNEL_ART[booking.channel] ?? "appointments"} size={140} />
+          <View style={styles.heroBadge}>
+            <Badge label={badge.label} variant={badge.variant} />
+          </View>
+          <ThemedText accessibilityRole="header" style={styles.serviceTitle}>{booking.service?.name || "Dental Treatment"}</ThemedText>
+          <ThemedText style={styles.heroLine}>{dateLine} · {ukTime(start)}</ThemedText>
         </View>
 
         {/* Visit summary: Wise review-details rows */}
@@ -171,24 +182,36 @@ export default function AppointmentDetailScreen() {
           ) : null}
         </View>
 
+        {/* Visit actions: Wise flat rows (outlined circle, title, chevron) */}
         {!isCancelled && !isPast ? (
-          <View style={styles.contactActions}>
+          <View style={styles.actionRows}>
             {directionsUrl(booking.clinic) ? (
-              <Button
+              <ListRow
+                inset="flush"
                 title="Get directions"
-                variant="secondary"
-                size="md"
-                style={styles.footerBtn}
+                left={<IconTile icon="navigation" />}
+                chevron
                 onPress={() => Linking.openURL(directionsUrl(booking.clinic) as string).catch(() => {})}
               />
             ) : null}
-            <Button
+            <ListRow
+              inset="flush"
               title="Call the practice"
-              variant="secondary"
-              size="md"
-              style={styles.footerBtn}
+              left={<IconTile icon="phone" />}
+              chevron
               onPress={() => Linking.openURL(PRACTICE_CONFIG.telUrl).catch(() => {})}
             />
+            {rescheduleOffer === "allowed" ? (
+              <ListRow
+                inset="flush"
+                title="Reschedule"
+                left={<IconTile icon="calendar" />}
+                chevron
+                onPress={() =>
+                  router.push({ pathname: "/(patient)/appointments/reschedule" as never, params: { appointmentId: booking.id } })
+                }
+              />
+            ) : null}
           </View>
         ) : null}
 
@@ -270,7 +293,7 @@ export default function AppointmentDetailScreen() {
       </ScrollView>
 
       {/* Lifecycle actions */}
-      <View style={[styles.footerBar, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
+      <View style={[styles.footerBar, { paddingBottom: bottomSpace(insets.bottom, spacing.md) }]}>
         {isCancelled ? (
           <Button
             title="Book this again"
@@ -288,28 +311,15 @@ export default function AppointmentDetailScreen() {
             onPress={() => router.push("/(patient)/booking/service-catalog" as never)}
           />
         ) : (
-          <>
-            {rescheduleOffer === "allowed" ? (
-              <Button
-                title="Reschedule"
-                variant="secondary"
-                size="lg"
-                style={styles.footerBtn}
-                onPress={() =>
-                  router.push({ pathname: "/(patient)/appointments/reschedule" as never, params: { appointmentId: booking.id } })
-                }
-              />
-            ) : null}
-            <Button
-              testID="appointment-cancel"
-              title="Cancel"
-              variant="destructive"
-              size="lg"
-              style={styles.footerBtn}
-              loading={cancelMutation.isPending}
-              onPress={() => setConfirmCancel(true)}
-            />
-          </>
+          <Button
+            testID="appointment-cancel"
+            title="Cancel"
+            variant="destructive"
+            size="lg"
+            style={styles.footerBtn}
+            loading={cancelMutation.isPending}
+            onPress={() => setConfirmCancel(true)}
+          />
         )}
       </View>
 
@@ -329,10 +339,8 @@ export default function AppointmentDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  contactActions: {
-    flexDirection: "row",
-    gap: spacing.sm,
-  },
+  // Wise review rows: flush to the gutter, no card, 72pt each
+  actionRows: { marginTop: spacing.xs },
   videoActions: {
     gap: spacing.xs,
     marginTop: spacing.sm,
@@ -389,19 +397,17 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   headerWrap: { paddingHorizontal: spacing.gutter },
-  heroTop: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.xs,
-    justifyContent: "space-between",
-  },
+  hero: { alignItems: "center", gap: spacing.xs, paddingTop: spacing.xs, paddingBottom: spacing.sm },
+  // Badge pins itself to flex-start, so centre it along a row.
+  heroBadge: { alignSelf: "stretch", flexDirection: "row", justifyContent: "center" },
+  heroLine: { color: colors.secondaryLabel, fontSize: 16, lineHeight: 24, textAlign: "center" },
   rescheduleNote: {
     color: colors.secondaryLabel,
     fontSize: 14,
     lineHeight: 20,
   },
   sectionTitle: { fontSize: 22, lineHeight: 28, letterSpacing: -0.3, fontWeight: "600", color: colors.label, marginBottom: spacing.xxs },
-  serviceTitle: { color: colors.label, flex: 1, fontSize: 18, lineHeight: 24, fontWeight: "600" },
+  serviceTitle: { color: colors.label, fontSize: 28, lineHeight: 34, letterSpacing: -0.6, fontWeight: "600", textAlign: "center" },
   summary: { gap: 0, marginTop: spacing.sm },
   title: { fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "600", color: colors.label, marginTop: 16 },
 });

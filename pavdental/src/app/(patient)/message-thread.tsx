@@ -3,10 +3,10 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Image } from "expo-image";
-import { AppIcon, Button, EmptyState, FlowHeader, Skeleton, ThemedText, Toast } from "@/components";
+import { AppIcon, Button, EmptyState, FlowHeader, Skeleton, ThemedText, Toast, bottomSpace } from "@/components";
 import { pickTriagePhoto } from "@/features/video/pick-photo";
 import { uploadMessagePhoto } from "@/features/records/records-api";
-import { colors, spacing } from "@/theme";
+import { colors, radius, sizes, spacing } from "@/theme";
 import {
   useMessageThread,
   useReplyMessageThreadMutation,
@@ -18,6 +18,14 @@ import { useAuthKeyboard } from "@/features/auth/auth-form";
 
 // One conversation: the newest messages, oldest first, with earlier ones a tap
 // away and a compact reply bar underneath (photo, text, send).
+
+// A new run starts when someone else speaks or ten minutes have passed.
+const RUN_GAP_MS = 10 * 60 * 1000;
+function startsRun(prev: { sender: string; mine: boolean; sentAtIso: string } | undefined, m: { sender: string; mine: boolean; sentAtIso: string }) {
+  if (!prev || prev.sender !== m.sender || prev.mine !== m.mine) return true;
+  const gap = Date.parse(m.sentAtIso) - Date.parse(prev.sentAtIso);
+  return !(gap >= 0 && gap < RUN_GAP_MS);
+}
 export default function MessageThreadScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -31,6 +39,7 @@ export default function MessageThreadScreen() {
   // Photos waiting to be sent with the next reply: the stored key and a preview (V53).
   const [pending, setPending] = useState<{ key: string; uri: string }[]>([]);
   const [uploading, setUploading] = useState(false);
+  const [focused, setFocused] = useState(false);
   const [toast, setToast] = useState<{ message: string; tone: "success" | "error" } | null>(null);
   const scroller = useRef<ScrollView>(null);
 
@@ -102,7 +111,7 @@ export default function MessageThreadScreen() {
     </View>);
   }
   if (!thread) {
-    return frame(<View style={styles.notice}>
+    return frame(<View style={[styles.notice, styles.fill]}>
       <EmptyState
         illustration="messages"
         heading="Conversation not found"
@@ -133,12 +142,14 @@ export default function MessageThreadScreen() {
             onPress={() => fetchNextPage()}
           />
         ) : null}
-        {messages.map((m) => (
+        {messages.map((m, i) => (
           <View key={m.id} style={[styles.group, m.mine ? styles.groupMine : styles.groupTheirs]}>
-            <ThemedText style={styles.meta}>
+            {/* Alan care chat (Mobbin 87f86008): who and when only where the speaker
+                changes or time has passed, not over every bubble */}
+            {startsRun(messages[i - 1], m) ? <ThemedText style={styles.meta}>
               {m.sender} ·{" "}
               {ukDateTimeLabel(new Date(m.sentAtIso), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
-            </ThemedText>
+            </ThemedText> : null}
             <View style={[styles.bubble, m.mine ? styles.mine : styles.theirs]}>
               {m.body ? <ThemedText style={m.mine ? styles.bodyMine : styles.body}>{m.body}</ThemedText> : null}
               {m.photos.map((url) => (
@@ -149,7 +160,7 @@ export default function MessageThreadScreen() {
         ))}
       </ScrollView>
 
-      <View style={[styles.composer, { paddingBottom: keyboard.visible ? spacing.sm : Math.max(spacing.sm, insets.bottom) }]}>
+      <View style={[styles.composer, { paddingBottom: keyboard.visible ? spacing.sm : bottomSpace(insets.bottom, spacing.sm) }]}>
         {pending.length > 0 ? (
           <View style={styles.pendingRow}>
             {pending.map((p) => (
@@ -166,7 +177,9 @@ export default function MessageThreadScreen() {
             <AppIcon name="camera" size={20} color={colors.ink} />
           </Pressable>
           <TextInput
-            style={styles.replyInput}
+            style={[styles.replyInput, focused && styles.replyInputFocused]}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
             placeholder="Write a reply…"
             placeholderTextColor={colors.tertiaryLabel}
             value={reply}
@@ -188,31 +201,38 @@ export default function MessageThreadScreen() {
 
 const styles = StyleSheet.create({
   container: { backgroundColor: colors.background, flex: 1 },
-  content: { paddingHorizontal: spacing.gutter },
-  header: { paddingHorizontal: spacing.gutter, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: colors.separator },
-  subject: { fontSize: 22, lineHeight: 28, letterSpacing: -0.3, fontWeight: "600", color: colors.label, marginTop: 12 },
+  content: { flex: 1, paddingHorizontal: spacing.gutter },
+  // EmptyState centres itself in the space it is given, so it needs the rest of the screen.
+  fill: { flex: 1 },
+  // Wise "Email us": back circle, then a large left title 32/38 on the open canvas (no divider).
+  header: { paddingHorizontal: spacing.gutter, paddingBottom: 8 },
+  subject: { fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "600", color: colors.label, marginTop: 16 },
   loading: { gap: 16, marginTop: 16 },
   notice: { gap: 4, marginTop: 16 },
   linkTarget: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
   link: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "600", textDecorationLine: "underline" },
   muted: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
-  messages: { gap: 16, paddingHorizontal: spacing.gutter, paddingVertical: 16 },
+  messages: { gap: 12, paddingHorizontal: spacing.gutter, paddingVertical: 16 },
   group: { gap: 4, maxWidth: "85%" },
   groupMine: { alignSelf: "flex-end", alignItems: "flex-end" },
   groupTheirs: { alignSelf: "flex-start", alignItems: "flex-start" },
   meta: { fontSize: 12, lineHeight: 18, color: colors.secondaryLabel },
-  bubble: { borderRadius: 20, paddingHorizontal: 16, paddingVertical: 12, gap: 8 },
-  mine: { backgroundColor: colors.ink, borderBottomRightRadius: 6 },
-  theirs: { backgroundColor: colors.systemBackground, borderBottomLeftRadius: 6 },
+  // Wise panel radius (16) and colours: ink for your own, the grey panel fill for the practice's.
+  bubble: { borderRadius: radius.lg, borderCurve: "continuous", paddingHorizontal: 16, paddingVertical: 12, gap: 8 },
+  mine: { backgroundColor: colors.ink, borderBottomRightRadius: radius.xs },
+  theirs: { backgroundColor: colors.systemBackground, borderBottomLeftRadius: radius.xs },
   body: { fontSize: 16, lineHeight: 22, color: colors.label },
   bodyMine: { fontSize: 16, lineHeight: 22, color: colors.onInk },
   photo: { borderRadius: 12, height: 200, width: 240 },
-  composer: { backgroundColor: colors.background, borderTopColor: colors.separator, borderTopWidth: 1, gap: 8, paddingHorizontal: spacing.gutter, paddingTop: 8 },
+  // Wise keeps the field and action on the white canvas with no rule above them.
+  composer: { backgroundColor: colors.background, gap: 8, paddingHorizontal: spacing.gutter, paddingTop: 8 },
   pendingRow: { alignItems: "center", flexDirection: "row", gap: 8 },
   thumb: { borderRadius: 8, height: 48, width: 48 },
   replyRow: { flexDirection: "row", alignItems: "flex-end", gap: 8 },
-  replyInput: { flex: 1, minHeight: 44, maxHeight: 120, borderRadius: 22, borderWidth: 1, borderColor: colors.inputUnderline, paddingHorizontal: 16, paddingTop: 11, paddingBottom: 11, fontSize: 16, lineHeight: 22, color: colors.label, fontFamily: "Inter-Regular" },
-  roundButton: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
+  // 48pt field (sizes.input) with the Wise 1px grey outline, ink 2px when focused.
+  replyInput: { flex: 1, minHeight: sizes.input, maxHeight: 120, borderRadius: sizes.input / 2, borderWidth: 1, borderColor: colors.inputUnderline, paddingHorizontal: 16, paddingTop: 13, paddingBottom: 13, fontSize: 16, lineHeight: 22, color: colors.label, fontFamily: "Inter-Regular" },
+  replyInputFocused: { borderWidth: 2, borderColor: colors.ink, paddingHorizontal: 15, paddingTop: 12, paddingBottom: 12 },
+  roundButton: { width: sizes.input, height: sizes.input, borderRadius: sizes.input / 2, alignItems: "center", justifyContent: "center" },
   photoButton: { backgroundColor: colors.inkSubtle },
   sendButton: { backgroundColor: colors.accent },
   sendDisabled: { backgroundColor: colors.inkSubtle },

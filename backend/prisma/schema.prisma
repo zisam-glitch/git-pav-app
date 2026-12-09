@@ -142,6 +142,8 @@ model PatientProfile {
   gender                String?
   emergencyContactName  String?             @map("emergency_contact_name")
   emergencyContactPhone String?             @map("emergency_contact_phone")
+  emergencyContactRelationship     String?             @map("emergency_contact_relationship") @db.VarChar(40)
+  emergencyContactAlternativePhone String?             @map("emergency_contact_alternative_phone") @db.VarChar(32)
   addressLine1          String?             @map("address_line1")
   addressLine2          String?             @map("address_line2")
   city                  String?

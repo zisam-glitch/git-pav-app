@@ -62,6 +62,8 @@ describe("erasure", () => {
           postcode: "ZZ1 1ZZ",
           emergencyContactName: "Synthetic Contact",
           emergencyContactPhone: "000",
+          emergencyContactRelationship: "Friend",
+          emergencyContactAlternativePhone: "0000000",
         },
       });
       const token = signAccessToken({ sub: user.id, role: "patient", sessionId: crypto.randomUUID() });
@@ -181,7 +183,7 @@ describe("erasure", () => {
       expect(erasedUser.erasedAt).toBeTruthy();
 
       const erasedProfile = await prisma.patientProfile.findUniqueOrThrow({ where: { id: profile.id } });
-      expect(erasedProfile).toMatchObject({ addressLine1: null, postcode: null, emergencyContactName: null, emergencyContactPhone: null, stripeCustomerId: null });
+      expect(erasedProfile).toMatchObject({ addressLine1: null, postcode: null, emergencyContactName: null, emergencyContactPhone: null, emergencyContactRelationship: null, emergencyContactAlternativePhone: null, stripeCustomerId: null });
       expect(erasedProfile.retainUntil?.toISOString().slice(0, 10)).toBe("2036-06-02");
 
       expect(await prisma.pushToken.count({ where: { userId: user.id } })).toBe(0);

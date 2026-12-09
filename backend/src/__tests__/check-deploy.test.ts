@@ -24,6 +24,7 @@ describe("check:deploy", () => {
     STRIPE_WEBHOOK_SECRET: ["whsec", "synthetic"].join("_"),
     ALLOWED_ORIGINS: "https://pavdental.example.test",
     APP_URL: "https://pavdental.example.test",
+    API_BASE_URL: "https://api.pavdental.example.test",
     POSTMARK_SERVER_TOKEN: "synthetic-postmark-token",
     DAILY_API_KEY: "synthetic-daily-key",
     S3_BUCKET_NAME: "synthetic-bucket",

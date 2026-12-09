@@ -96,6 +96,7 @@ export function validateDeployedConfig(envName: NodeEnv, values: {
   stripePublishableKey?: string;
   allowedOrigins: string[];
   appUrl?: string;
+  apiBaseUrl?: string;
   postmarkServerToken?: string;
   dailyApiKey?: string;
   s3BucketName?: string;
@@ -202,6 +203,7 @@ export function validateDeployedConfig(envName: NodeEnv, values: {
 /** Services that are missing or still set to a placeholder or stub. */
 export function deployedServiceGaps(values: {
   appUrl?: string;
+  apiBaseUrl?: string;
   postmarkServerToken?: string;
   dailyApiKey?: string;
   s3BucketName?: string;
@@ -221,6 +223,15 @@ export function deployedServiceGaps(values: {
     appUrlOk = false;
   }
   if (!appUrlOk) gaps.push("APP_URL (an https URL)");
+  // The API's own public address: document and intake-photo links are built
+  // from it, and without it they point at localhost on patients' phones.
+  let apiBaseUrlOk = false;
+  try {
+    apiBaseUrlOk = !!values.apiBaseUrl && new URL(values.apiBaseUrl).protocol === "https:";
+  } catch {
+    apiBaseUrlOk = false;
+  }
+  if (!apiBaseUrlOk) gaps.push("API_BASE_URL or API_PUBLIC_URL (an https URL)");
   if (placeholder(values.postmarkServerToken)) gaps.push("POSTMARK_SERVER_TOKEN");
   if (placeholder(values.dailyApiKey)) gaps.push("DAILY_API_KEY");
   if (!values.s3BucketName) gaps.push("S3_BUCKET_NAME");
@@ -327,6 +338,7 @@ const values = {
   stripePublishableKey: readOptional("STRIPE_PUBLISHABLE_KEY"),
   allowedOrigins,
   appUrl: readOptional("APP_URL"),
+  apiBaseUrl: readOptional("API_BASE_URL") ?? readOptional("API_PUBLIC_URL"),
   postmarkServerToken: readOptional("POSTMARK_SERVER_TOKEN"),
   dailyApiKey: readOptional("DAILY_API_KEY"),
   s3BucketName: readOptional("S3_BUCKET_NAME"),

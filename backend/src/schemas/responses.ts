@@ -58,6 +58,8 @@ export const patientProfileSchema = z.object({
   emergencyContact: z.object({
     name: z.string().nullable(),
     phone: z.string().nullable(),
+    relationship: z.string().nullable(),
+    alternativePhone: z.string().nullable(),
   }),
   medicalHistory: z.string().nullable(),
   consents: z.record(z.string(), z.string()).nullable(),

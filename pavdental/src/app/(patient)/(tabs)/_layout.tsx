@@ -101,6 +101,8 @@ export default function PatientTabsLayout() {
         name="messages"
         options={{
           title: "Messages",
+          // Messages draws its own header, aligned with Bookings.
+          headerShown: false,
           tabBarLabel: tabLabel("Messages"),
           tabBarBadge: unread > 0 ? unread : undefined,
           tabBarIcon: ({ focused }) => <TabIcon name="message" focused={focused} />,

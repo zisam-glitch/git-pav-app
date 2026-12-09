@@ -1,28 +1,18 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
+import { FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ukDateLabel } from "@/features/booking/uk-time";
-import { View, StyleSheet, FlatList, Pressable, Modal, RefreshControl } from "react-native";
 import { usePullToRefresh } from "@/lib/pull-to-refresh";
 import { safeHaptics } from "@/lib/haptics";
-import {
-  ThemedText,
-  Card,
-  Badge,
-  EmptyState,
-  ErrorState,
-  AppIcon,
-  Skeleton,
-  Input,
-  Button,
-  EmergencyTriageModal,
-  Toast,
-} from "@/components";
-import { colors, spacing, radius } from "@/theme";
-import {
-  useMessageThreads,
-  usePracticeHours,
-  useCreateMessageThreadMutation,
-} from "@/features/hooks/use-dental-api";
+import { AppIcon, Button, EmergencyTriageModal, EmptyState, Input, Skeleton, ThemedText, Toast } from "@/components";
+import { colors, spacing } from "@/theme";
+import { useCreateMessageThreadMutation, useMessageThreads, usePracticeHours } from "@/features/hooks/use-dental-api";
+import { useAuthKeyboard } from "@/features/auth/auth-form";
+
+// Secure inbox. Header follows Bookings (New pill, large title); search and
+// rows follow Wise Team (Mobbin d0cc9388) and Payment requests (da0c60b4);
+// the compose sheet follows Wise "Email us" (f83db0df).
 
 export interface ThreadListItem {
   id: string;
@@ -34,8 +24,16 @@ export interface ThreadListItem {
   hasAttachment: boolean;
 }
 
+type Recipient = "practice" | "care_team";
+const RECIPIENTS: { key: Recipient; label: string; a11y: string }[] = [
+  { key: "practice", label: "Practice team", a11y: "Send to the practice team" },
+  { key: "care_team", label: "Your dentist", a11y: "Send to your dentist" },
+];
+
 export default function MessagesScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const keyboard = useAuthKeyboard();
   const [query, setQuery] = useState("");
   const [showTriage, setShowTriage] = useState(false);
   const [toast, setToast] = useState<{ message: string; tone: "success" | "error" } | null>(null);
@@ -44,12 +42,13 @@ export default function MessagesScreen() {
   const [isComposing, setIsComposing] = useState(false);
   const [newSubject, setNewSubject] = useState("");
   const [newBody, setNewBody] = useState("");
-  const [newRecipientType, setNewRecipientType] = useState<"practice" | "care_team">("practice");
+  const [newRecipientType, setNewRecipientType] = useState<Recipient>("practice");
 
   const { hoursText } = usePracticeHours();
   const { data: rawThreads, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useMessageThreads();
   const createMutation = useCreateMessageThreadMutation();
   const refresh = usePullToRefresh();
+  const loaded = rawThreads !== undefined;
 
   const threads: ThreadListItem[] = Array.isArray(rawThreads)
     ? rawThreads.map((t: any) => ({
@@ -66,11 +65,7 @@ export default function MessagesScreen() {
   const filtered = threads.filter((m) => {
     const q = query.trim().toLowerCase();
     if (!q) return true;
-    return (
-      m.subject.toLowerCase().includes(q) ||
-      m.from.toLowerCase().includes(q) ||
-      m.preview.toLowerCase().includes(q)
-    );
+    return m.subject.toLowerCase().includes(q) || m.from.toLowerCase().includes(q) || m.preview.toLowerCase().includes(q);
   });
 
   const unreadCount = threads.filter((m) => !m.isRead).length;
@@ -80,33 +75,29 @@ export default function MessagesScreen() {
     router.push({ pathname: "/(patient)/message-thread" as never, params: { id: msg.id } });
   };
 
+  const closeCompose = () => setIsComposing(false);
+
   const handleCreateThread = async () => {
     if (!newSubject.trim() || !newBody.trim()) return;
     try {
-      await createMutation.mutateAsync({
-        subject: newSubject.trim(),
-        body: newBody.trim(),
-        recipientType: newRecipientType,
-      });
+      await createMutation.mutateAsync({ subject: newSubject.trim(), body: newBody.trim(), recipientType: newRecipientType });
       safeHaptics.notificationAsync("success").catch(() => {});
-      setToast({
-        message: newRecipientType === "care_team" ? "Message sent to your care team" : "Message sent to practice team",
-        tone: "success",
-      });
+      setToast({ message: newRecipientType === "care_team" ? "Message sent to your care team" : "Message sent to practice team", tone: "success" });
       setIsComposing(false);
       setNewSubject("");
       setNewBody("");
       refetch();
     } catch (err: any) {
+      // Keep what they wrote and say plainly that it did not send.
       setToast({ message: err?.message || "Your message did not send. Please try again.", tone: "error" });
     }
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.screen, { paddingTop: insets.top }]}>
       {toast ? <Toast message={toast.message} tone={toast.tone} onDismiss={() => setToast(null)} /> : null}
       <FlatList
-        data={!isLoading && !(isError && rawThreads === undefined) ? filtered : []}
+        data={!isLoading && !(isError && !loaded) ? filtered : []}
         keyExtractor={(msg) => msg.id}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
@@ -115,409 +106,203 @@ export default function MessagesScreen() {
           if (hasNextPage && !isFetchingNextPage) fetchNextPage();
         }}
         onEndReachedThreshold={0.5}
-        ListHeaderComponent={
-          <View style={styles.headerStack}>
-        <View style={styles.headerRow}>
-          <View style={styles.headerTitleGroup}>
-            <ThemedText variant="overline">Secure inbox</ThemedText>
-            {unreadCount > 0 ? <Badge label={`${unreadCount} new`} variant="info" /> : null}
+        ListHeaderComponent={<>
+          <View style={styles.toolbar}>
+            <Pressable accessibilityRole="button" accessibilityLabel="New message" onPress={() => setIsComposing(true)} hitSlop={{ top: 6, bottom: 6 }}
+              style={({ pressed }) => [styles.newButton, pressed && styles.pressed]}>
+              <AppIcon name="plus" size={20} color={colors.ink} />
+              <ThemedText style={styles.newLabel}>New message</ThemedText>
+            </Pressable>
           </View>
-          <Button
-            title="New message"
-            icon={<AppIcon name="plus" size={16} color={colors.ink} />}
-            variant="secondary"
-            size="sm"
-            onPress={() => setIsComposing(true)}
-          />
-        </View>
+          <ThemedText accessibilityRole="header" style={styles.title}>Messages</ThemedText>
 
-        {/* Dental emergency symptom check */}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Check urgent dental symptoms"
-          onPress={() => {
-            safeHaptics.impactAsync("medium").catch(() => {});
-            setShowTriage(true);
-          }}
-          style={({ pressed }) => [styles.triageBanner, pressed && { opacity: 0.9 }]}
-        >
-          <View style={styles.triageIconBadge}>
-            <AppIcon name="alert" size={16} color={colors.danger} />
-          </View>
-          <View style={styles.triageTextGroup}>
-            <View style={styles.triageHeaderLine}>
-              <ThemedText variant="subhead" style={styles.triageTitle}>
-                Dental emergency?
+          {/* Dental emergency symptom check */}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Check urgent dental symptoms"
+            onPress={() => {
+              safeHaptics.impactAsync("medium").catch(() => {});
+              setShowTriage(true);
+            }}
+            style={({ pressed }) => [styles.emergency, pressed && styles.pressed]}
+          >
+            <View style={styles.emergencyIcon}><AppIcon name="alert" size={20} color={colors.danger} /></View>
+            <View style={styles.flex}>
+              <ThemedText style={styles.rowTitle}>Dental emergency?</ThemedText>
+              <ThemedText style={styles.muted}>
+                Pain, swelling, or trauma? Call 999 or attend A&E for acute emergencies. For urgent advice call 111.
               </ThemedText>
             </View>
-            <ThemedText variant="caption" style={styles.triageSubtitle}>
-              Pain, swelling, or trauma? Call 999 or attend A&E for acute emergencies. For urgent advice call 111.
+            <AppIcon name="chevronRight" size={16} color={colors.ink} />
+          </Pressable>
+
+          <View style={styles.search}>
+            <Input label="" placeholder="Search messages" value={query} onChangeText={setQuery} accessibilityLabel="Search messages" />
+          </View>
+          <View style={styles.hours}>
+            <AppIcon name="clock" size={16} color={colors.secondaryLabel} />
+            <ThemedText style={[styles.small, styles.flex]}>
+              Practice hours: {hoursText}. Responses typically within 1 business day.
             </ThemedText>
           </View>
-          <AppIcon name="chevronRight" size={16} color={colors.secondaryLabel} />
-        </Pressable>
 
-        {/* SLA & Practice Hours Notice */}
-        <View style={styles.slaNoticeCard}>
-          <AppIcon name="clock" size={14} color={colors.secondaryLabel} />
-          <ThemedText variant="caption" style={styles.slaNoticeText}>
-            Practice hours: {hoursText}. Responses typically within 1 business day.
-          </ThemedText>
-        </View>
+          {isError && loaded ? <View style={styles.notice}>
+            <ThemedText accessibilityRole="alert" style={styles.muted}>We couldn’t refresh your messages. Showing the last update.</ThemedText>
+            <Pressable accessibilityRole="button" accessibilityLabel="Try again" onPress={() => refetch()} style={styles.linkTarget}>
+              <ThemedText style={styles.link}>Try again</ThemedText>
+            </Pressable>
+          </View> : null}
 
-        <Input
-          label=""
-          placeholder="Search messages"
-          value={query}
-          onChangeText={setQuery}
-          accessibilityLabel="Search messages"
-        />
-          </View>
-        }
+          {filtered.length > 0 ? <View style={styles.listHeading}>
+            <ThemedText style={styles.muted}>{query.trim() ? "Matching conversations" : "Newest first"}</ThemedText>
+            {unreadCount > 0 ? <ThemedText style={styles.newCount}>{`${unreadCount} new`}</ThemedText> : null}
+          </View> : null}
+        </>}
         renderItem={({ item: msg }) => {
           const unread = !msg.isRead;
           return (
-    <Pressable
-            accessibilityRole="button"
-      accessibilityLabel={`Message from ${msg.from}: ${msg.subject}`}
-      onPress={() => openMessage(msg)}
-      style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
-    >
-      <Card style={[styles.threadCard, unread && styles.threadCardUnread]}>
-        <View style={styles.avatarTile}>
-          <AppIcon name="message" size={18} color={unread ? colors.onInk : colors.ink} />
-        </View>
-        <View style={styles.threadInfo}>
-          <View style={styles.threadTop}>
-            <ThemedText variant="subhead" style={styles.threadFrom} numberOfLines={1}>
-              {msg.from}
-            </ThemedText>
-            <ThemedText variant="caption" style={styles.threadTime}>
-              {ukDateLabel(new Date(msg.sentAtIso), {
-                day: "numeric",
-                month: "short",
-              })}
-            </ThemedText>
-          </View>
-          <ThemedText
-            variant="body"
-            style={unread ? styles.threadSubjectUnread : styles.threadSubject}
-            numberOfLines={1}
-          >
-            {msg.subject}
-          </ThemedText>
-          <ThemedText variant="caption" style={styles.threadPreview} numberOfLines={2}>
-            {msg.preview}
-          </ThemedText>
-          {msg.hasAttachment ? (
-            <View style={styles.attachRow}>
-              <AppIcon name="fileText" size={12} color={colors.secondaryLabel} />
-              <ThemedText variant="caption" style={styles.attachText}>
-                Attachment
-              </ThemedText>
-            </View>
-          ) : null}
-        </View>
-        {unread ? <View style={styles.unreadDot} /> : null}
-      </Card>
-    </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Message from ${msg.from}: ${msg.subject}`}
+              accessibilityHint={unread ? "Unread" : undefined}
+              onPress={() => openMessage(msg)}
+              style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+            >
+              <View style={[styles.rowIcon, unread && styles.rowIconUnread]}>
+                <AppIcon name="message" size={24} color={unread ? colors.onInk : colors.ink} />
+              </View>
+              <View style={styles.flex}>
+                <View style={styles.rowTop}>
+                  <ThemedText style={[styles.from, unread && styles.fromUnread]} numberOfLines={1}>{msg.from}</ThemedText>
+                  <ThemedText style={styles.small}>{ukDateLabel(new Date(msg.sentAtIso), { day: "numeric", month: "short" })}</ThemedText>
+                </View>
+                <ThemedText style={[styles.subject, unread && styles.subjectUnread]} numberOfLines={1}>{msg.subject}</ThemedText>
+                <ThemedText style={styles.muted} numberOfLines={2}>{msg.preview}</ThemedText>
+                {msg.hasAttachment ? <View style={styles.attachRow}>
+                  <AppIcon name="image" size={16} color={colors.secondaryLabel} />
+                  <ThemedText style={styles.small}>Attachment</ThemedText>
+                </View> : null}
+              </View>
+              {unread ? <View style={styles.unreadDot} /> : null}
+            </Pressable>
           );
         }}
         ListEmptyComponent={
           isLoading ? (
-            <View style={styles.stack}>
-              <Skeleton height={84} />
-              <Skeleton height={84} />
+            <View accessibilityLabel="Loading messages" style={styles.loading}>
+              {[0, 1, 2].map((k) => <View key={k} style={styles.skeletonRow}>
+                <Skeleton width={48} height={48} borderRadius={24} />
+                <View style={styles.flex}><Skeleton width="60%" height={18} /><Skeleton width="90%" height={14} /></View>
+              </View>)}
             </View>
-          ) : isError && rawThreads === undefined ? (
-            <ErrorState
-              message="We couldn't load your messages. Check your connection and try again."
-              onRetry={() => refetch()}
-            />
+          ) : isError && !loaded ? (
+            <View style={styles.notice}>
+              <ThemedText accessibilityRole="alert" style={styles.muted}>We couldn't load your messages. Check your connection and try again.</ThemedText>
+              <Pressable accessibilityRole="button" accessibilityLabel="Try again" onPress={() => refetch()} style={styles.linkTarget}>
+                <ThemedText style={styles.link}>Try again</ThemedText>
+              </Pressable>
+            </View>
           ) : (
-            <EmptyState
-              illustration="messages"
-              heading={query ? "No messages found" : "Your inbox is clear"}
-              body={query ? `Nothing matches “${query}”.` : "Messages and updates from your dental care team will appear here."}
-              actionLabel={query ? undefined : "Send a message"}
-              onAction={query ? undefined : () => setIsComposing(true)}
-              icon="message"
-            />
+            <View style={styles.empty}>
+              <EmptyState
+                illustration="messages"
+                heading={query ? "No messages found" : "Your inbox is clear"}
+                body={query ? `Nothing matches “${query}”.` : "Messages and updates from your dental care team will appear here."}
+                actionLabel={query ? undefined : "Send a message"}
+                onAction={query ? undefined : () => setIsComposing(true)}
+                icon="message"
+              />
+            </View>
           )
         }
+        ListFooterComponent={isFetchingNextPage ? <Skeleton height={64} borderRadius={16} /> : null}
       />
 
       {/* Frame 6: emergency triage modal */}
       <EmergencyTriageModal visible={showTriage} onClose={() => setShowTriage(false)} />
 
-      {/* Frame 7: new message compose modal */}
-      <Modal visible={isComposing} animationType="slide" transparent>
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <View style={styles.modalHeader}>
-              <ThemedText variant="headline">New message</ThemedText>
-              <Button title="Cancel" variant="ghost" size="sm" onPress={() => setIsComposing(false)} />
+      {/* Frame 7: new message, full screen like Wise "Email us", with the fields and Send kept above the keyboard */}
+      <Modal visible={isComposing} animationType="slide" presentationStyle="fullScreen" onRequestClose={closeCompose}>
+        <KeyboardAvoidingView style={[styles.sheet, { paddingTop: insets.top }]} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+          <ScrollView contentContainerStyle={styles.sheetContent} keyboardShouldPersistTaps="handled">
+            <Pressable accessibilityRole="button" accessibilityLabel="Cancel" onPress={closeCompose} style={({ pressed }) => [styles.close, pressed && styles.pressed]}>
+              <AppIcon name="close" size={16} color={colors.ink} />
+            </Pressable>
+            <ThemedText accessibilityRole="header" style={styles.title}>New message</ThemedText>
+            <ThemedText style={styles.sheetIntro}>Your message goes to the Pav Dental team securely. For emergencies, call 999 or 111.</ThemedText>
+
+            <ThemedText style={styles.fieldLabel}>Who is this for?</ThemedText>
+            <View accessibilityRole="radiogroup" style={styles.segments}>
+              {RECIPIENTS.map((r) => {
+                const selected = newRecipientType === r.key;
+                return <Pressable key={r.key} accessibilityRole="radio" accessibilityLabel={r.a11y} accessibilityState={{ selected, checked: selected }}
+                  onPress={() => setNewRecipientType(r.key)} style={[styles.segment, selected && styles.segmentSelected]}>
+                  <ThemedText style={[styles.segmentLabel, selected && styles.segmentLabelSelected]}>{r.label}</ThemedText>
+                </Pressable>;
+              })}
             </View>
 
-            <ThemedText variant="caption" style={styles.modalSubtext}>
-              Who is this for?
-            </ThemedText>
-
-            <View style={styles.recipientSelector}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Send to the practice team"
-                onPress={() => setNewRecipientType("practice")}
-                style={[
-                  styles.recipientOption,
-                  newRecipientType === "practice" && styles.recipientOptionActive,
-                ]}
-              >
-                <ThemedText
-                  variant="caption"
-                  style={[
-                    styles.recipientText,
-                    newRecipientType === "practice" && styles.recipientTextActive,
-                  ]}
-                >
-                  Practice team
-                </ThemedText>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Send to your dentist"
-                onPress={() => setNewRecipientType("care_team")}
-                style={[
-                  styles.recipientOption,
-                  newRecipientType === "care_team" && styles.recipientOptionActive,
-                ]}
-              >
-                <ThemedText
-                  variant="caption"
-                  style={[
-                    styles.recipientText,
-                    newRecipientType === "care_team" && styles.recipientTextActive,
-                  ]}
-                >
-                  Your dentist
-                </ThemedText>
-              </Pressable>
-            </View>
-
-            <Input
-              label="Subject"
-              placeholder="e.g. Question about appointment or care"
-              value={newSubject}
-              onChangeText={setNewSubject}
+            <Input label="Subject" placeholder="e.g. Question about appointment or care" value={newSubject} onChangeText={setNewSubject} />
+            <Input label="Message" placeholder="Type your message here…" value={newBody} onChangeText={setNewBody} multiline maxLength={4000} />
+          </ScrollView>
+          <View style={[styles.sheetFooter, { paddingBottom: keyboard.visible ? spacing.sm : Math.max(spacing.md, insets.bottom) }]}>
+            <Button
+              title={createMutation.isPending ? "Sending…" : "Send message"}
+              variant="primary"
+              size="lg"
+              disabled={!newSubject.trim() || !newBody.trim() || createMutation.isPending}
+              onPress={handleCreateThread}
             />
-
-            <Input
-              label="Message"
-              placeholder="Type your message here…"
-              value={newBody}
-              onChangeText={setNewBody}
-              multiline
-              maxLength={4000}
-            />
-
-            <View style={styles.modalActions}>
-              <Button
-                title={createMutation.isPending ? "Sending…" : "Send message"}
-                variant="primary"
-                size="md"
-                disabled={!newSubject.trim() || !newBody.trim() || createMutation.isPending}
-                onPress={handleCreateThread}
-              />
-            </View>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  modalOverlay: {
-    backgroundColor: "rgba(0, 0, 0, 0.4)",
-    flex: 1,
-    justifyContent: "flex-end",
-  },
-  modalContent: {
-    backgroundColor: colors.sheet,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-    gap: spacing.sm,
-    padding: spacing.lg,
-    paddingBottom: spacing.xxl,
-  },
-  modalHeader: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  modalSubtext: {
-    color: colors.secondaryLabel,
-  },
-  recipientSelector: {
-    flexDirection: "row",
-    gap: spacing.xs,
-  },
-  recipientOption: {
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.full,
-    paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.xs,
-  },
-  recipientOptionActive: {
-    backgroundColor: colors.accent,
-    borderColor: colors.accent,
-  },
-  recipientText: {
-    color: colors.secondaryLabel,
-    fontWeight: "500",
-  },
-  recipientTextActive: {
-    color: colors.onAccent,
-    fontWeight: "600",
-  },
-  modalActions: {
-    marginTop: spacing.sm,
-  },
-  slaNoticeCard: {
-    alignItems: "center",
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.md,
-    flexDirection: "row",
-    gap: spacing.xs,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-  },
-  slaNoticeText: {
-    color: colors.secondaryLabel,
-    flex: 1,
-    fontSize: 11,
-    lineHeight: 15,
-  },
-  headerTitleGroup: {
-    alignItems: "center",
-    flex: 1,
-    flexDirection: "row",
-    gap: spacing.xs,
-  },
-  triageBanner: {
-    alignItems: "center",
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.lg,
-    flexDirection: "row",
-    gap: spacing.sm,
-    padding: spacing.md,
-  },
-  triageIconBadge: {
-    alignItems: "center",
-    backgroundColor: colors.dangerSubtle,
-    borderRadius: radius.full,
-    height: 36,
-    justifyContent: "center",
-    width: 36,
-  },
-  triageTextGroup: {
-    flex: 1,
-    gap: 2,
-  },
-  triageHeaderLine: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: 6,
-  },
-  triageTitle: {
-    color: colors.label,
-    fontSize: 14,
-    fontWeight: "700",
-  },
-  triageSubtitle: {
-    color: colors.secondaryLabel,
-    fontSize: 11,
-    lineHeight: 15,
-  },
-  attachRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: 3,
-    marginTop: 2,
-  },
-  attachText: {
-    color: colors.secondaryLabel,
-  },
-  avatarTile: {
-    alignItems: "center",
-    backgroundColor: colors.inkSubtle,
-    borderRadius: radius.full,
-    height: 40,
-    justifyContent: "center",
-    width: 40,
-  },
-  container: {
-    backgroundColor: colors.background,
-    flex: 1,
-  },
-  content: {
-    gap: spacing.sm,
-    paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.md,
-    paddingBottom: spacing.xxl,
-  },
-  headerStack: {
-    gap: spacing.sm,
-  },
-  headerRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.xs,
-  },
-  stack: {
-    gap: spacing.sm,
-  },
-  threadCard: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.sm,
-    padding: spacing.md,
-  },
-  threadCardUnread: {
-    backgroundColor: colors.inkSubtle,
-  },
-  threadFrom: {
-    color: colors.label,
-    flex: 1,
-    fontWeight: "700",
-  },
-  threadInfo: {
-    flex: 1,
-    gap: 2,
-  },
-  threadPreview: {
-    color: colors.secondaryLabel,
-    lineHeight: 16,
-  },
-  threadSubject: {
-    color: colors.label,
-  },
-  threadSubjectUnread: {
-    color: colors.ink,
-    fontWeight: "700",
-  },
-  threadTime: {
-    color: colors.tertiaryLabel,
-  },
-  threadTop: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  unreadDot: {
-    backgroundColor: colors.ink,
-    borderRadius: radius.full,
-    height: 8,
-    width: 8,
-  },
+  screen: { flex: 1, backgroundColor: colors.background },
+  content: { paddingTop: 8, paddingHorizontal: spacing.gutter, paddingBottom: 32 },
+  toolbar: { height: 40, marginBottom: 16, flexDirection: "row", justifyContent: "flex-end", alignItems: "center" },
+  newButton: { minHeight: 32, borderRadius: 16, backgroundColor: colors.accent, flexDirection: "row", gap: 8, paddingHorizontal: 12, alignItems: "center", justifyContent: "center" },
+  newLabel: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: colors.ink },
+  title: { fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "600", color: colors.label, marginBottom: 16 },
+  flex: { flex: 1, gap: 2 },
+  pressed: { opacity: 0.7 },
+  emergency: { flexDirection: "row", alignItems: "center", gap: 16, padding: 16, borderRadius: 16, backgroundColor: colors.systemBackground },
+  emergencyIcon: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.dangerSubtle, alignItems: "center", justifyContent: "center" },
+  search: { marginTop: 16 },
+  hours: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 12 },
+  notice: { gap: 4, marginTop: 16 },
+  linkTarget: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
+  link: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "600", textDecorationLine: "underline" },
+  listHeading: { flexDirection: "row", justifyContent: "space-between", marginTop: 32, borderBottomWidth: 1, borderBottomColor: colors.separator, paddingBottom: 10 },
+  newCount: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: colors.ink },
+  row: { flexDirection: "row", alignItems: "flex-start", gap: 16, paddingVertical: 14 },
+  rowIcon: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, borderColor: "#D6D6D3", alignItems: "center", justifyContent: "center" },
+  rowIconUnread: { backgroundColor: colors.ink, borderColor: colors.ink },
+  rowTop: { flexDirection: "row", alignItems: "baseline", gap: 8 },
+  from: { flex: 1, fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
+  fromUnread: { color: colors.label, fontWeight: "600" },
+  subject: { fontSize: 16, lineHeight: 22, color: colors.label },
+  subjectUnread: { fontWeight: "600" },
+  rowTitle: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.label },
+  muted: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
+  small: { fontSize: 12, lineHeight: 18, color: colors.secondaryLabel },
+  attachRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 4 },
+  unreadDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.ink, marginTop: 6 },
+  loading: { gap: 24, marginTop: 32 },
+  skeletonRow: { flexDirection: "row", gap: 16, alignItems: "center" },
+  empty: { marginTop: 32 },
+  sheet: { flex: 1, backgroundColor: colors.sheet },
+  sheetContent: { paddingHorizontal: spacing.gutter, paddingTop: spacing.xs, paddingBottom: 24, gap: 16 },
+  close: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.inkSubtle, alignItems: "center", justifyContent: "center" },
+  sheetIntro: { fontSize: 16, lineHeight: 24, color: colors.secondaryLabel, marginTop: -8 },
+  fieldLabel: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: colors.label, marginBottom: -8 },
+  segments: { minHeight: 44, padding: 4, borderRadius: 22, backgroundColor: "#EEEEED", flexDirection: "row" },
+  segment: { minHeight: 36, flex: 1, borderRadius: 18, alignItems: "center", justifyContent: "center", paddingHorizontal: 8 },
+  segmentSelected: { backgroundColor: colors.background },
+  segmentLabel: { fontSize: 14, lineHeight: 20, color: colors.ink },
+  segmentLabelSelected: { fontWeight: "600" },
+  sheetFooter: { paddingHorizontal: spacing.gutter, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.separator, backgroundColor: colors.sheet },
 });

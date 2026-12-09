@@ -72,25 +72,41 @@ docs = [
      'downloadUrl': 'https://example.test/documents/2', 'expiresAt': '2099-01-01T00:00:00Z'},
     {'id': 'example-doc-3', 'docType': 'letter', 'title': 'Referral letter', 'createdAt': '2026-09-02T10:30:00Z', 'downloadUrl': ''},
 ]
+threads = [
+    {'id': 'example-thread-1', 'subject': 'Sensitivity after your filling', 'clinicianName': 'Dr Example', 'clinicianRole': 'Dentist',
+     'preview': 'Some sensitivity for a few days is common. Let us know if it gets worse.', 'sentAtIso': '2026-11-30T15:20:00Z', 'isRead': False, 'hasAttachment': False},
+    {'id': 'example-thread-2', 'subject': 'Your appointment on 4 December', 'from': 'Pav Dental care team',
+     'preview': 'Please arrive ten minutes early so we can check your details.', 'sentAtIso': '2026-11-27T09:05:00Z', 'isRead': True, 'hasAttachment': False},
+    {'id': 'example-thread-3', 'subject': 'Photo of the swelling', 'clinicianName': 'Dr Example', 'clinicianRole': 'Dentist',
+     'preview': 'Thanks for the photo. It looks like it is settling.', 'sentAtIso': '2026-11-12T11:40:00Z', 'isRead': True, 'hasAttachment': True},
+]
+thread_page = {'id': 'example-thread-1', 'subject': 'Sensitivity after your filling', 'isRead': False, 'hasMore': False, 'nextBefore': None, 'messages': [
+    {'id': 'm1', 'senderRole': 'patient', 'senderName': 'Alex Morgan', 'body': 'My new filling feels sensitive when I drink something cold. Is that normal?', 'sentAtIso': '2026-11-30T14:02:00Z'},
+    {'id': 'm2', 'senderRole': 'clinician', 'senderName': 'Dr Example', 'body': 'Some sensitivity for a few days is common. Let us know if it gets worse.', 'sentAtIso': '2026-11-30T15:20:00Z'},
+]}
 if state == 'new':
     plans = []
     rxs = []
     docs = []
-route = ("if (/^\\/api\\/patients\\/[^/]+\\/documents$/.test(path)) body = " + json.dumps(docs) + ";\n"
+    threads = []
+route = ("if (path === '/api/messages') body = " + json.dumps(threads) + ";\n"
+         " if (/^\\/api\\/messages\\/[^/]+$/.test(path) && path !== '/api/messages/meta') body = " + json.dumps(thread_page) + ";\n"
+         " if (/^\\/api\\/patients\\/[^/]+\\/documents$/.test(path)) body = " + json.dumps(docs) + ";\n"
          " if (/^\\/api\\/prescriptions\\/patient\\/[^/]+$/.test(path)) body = " + json.dumps(rxs) + ";\n"
          " if (/^\\/api\\/patients\\/[^/]+\\/plans$/.test(path)) body = " + json.dumps(plans) + ";\n"
          " if (/^\\/api\\/patients\\/[^/]+\\/odontogram$/.test(path)) body = " + json.dumps(teeth) + ";\n"
          " if (path === '/api/rewards/insights') body = " + json.dumps(insights) + ";\n")
 if state == 'loading':
-    route = ("if (/^\\/api\\/patients\\/[^/]+\\/(odontogram|plans|documents)$/.test(path) || /^\\/api\\/prescriptions\\/patient\\//.test(path) || path === '/api/rewards/insights') return new Promise(()=>{});\n")
+    route = ("if (/^\\/api\\/patients\\/[^/]+\\/(odontogram|plans|documents)$/.test(path) || /^\\/api\\/prescriptions\\/patient\\//.test(path) || path.startsWith('/api/messages') || path === '/api/rewards/insights') return new Promise(()=>{});\n")
 if state == 'error':
-    route = ("if (/^\\/api\\/patients\\/[^/]+\\/(odontogram|plans|documents)$/.test(path) || /^\\/api\\/prescriptions\\/patient\\//.test(path) || path === '/api/rewards/insights') {status=503;body={error:'Synthetic review failure'};}\n")
+    route = ("if (/^\\/api\\/patients\\/[^/]+\\/(odontogram|plans|documents)$/.test(path) || /^\\/api\\/prescriptions\\/patient\\//.test(path) || path.startsWith('/api/messages') || path === '/api/rewards/insights') {status=503;body={error:'Synthetic review failure'};}\n")
 if state == 'cached-error':
     route = ("if (/^\\/api\\/patients\\/[^/]+\\/odontogram$/.test(path) || path === '/api/rewards/insights') {recordRequests++;"
              "if(recordRequests>2){status=503;body={error:'Synthetic review failure'};}"
              "else body = path === '/api/rewards/insights' ? " + json.dumps(insights) + " : " + json.dumps(teeth) + ";}\n")
     base = 'let recordRequests=0;\n' + base
     base += "\nsetTimeout(()=>{const q=require('../src/lib/query-client').queryClient;q.invalidateQueries();},6000);\n"
+base = base.replace("if (path === '/api/services/clinics' || path === '/api/messages') body = [];", "if (path === '/api/services/clinics') body = [];")
 marker = " if (path === '/api/rewards') body"
 assert marker in base
 base = base.replace(marker, ' ' + route + marker, 1)

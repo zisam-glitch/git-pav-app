@@ -1,0 +1,266 @@
+{
+  "generator": "pav-native-design-match",
+  "spec": "review-spec.json",
+  "title": "Pav Dental · Messages comparison",
+  "buildLabel": "Native iOS prebuild shell · iPhone 17 Pro · iOS 26.5 · 1 December 2026",
+  "pairs": [
+    {
+      "id": "inbox-before-after",
+      "title": "Inbox before / after",
+      "state": "Three synthetic conversations, one unread",
+      "note": "Before: system header, card rows and an unread icon drawn white on white. After: Bookings-style title with a New message pill, Wise rows, a filled ink circle for unread, and an 'N new' count. Emergency wording unchanged.",
+      "reference": {
+        "path": "native/inbox-before.png",
+        "scale": 3,
+        "role": "Earlier native capture (before this change)",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "47da137fe363dc1775c8f1ac89e6e28eab86039625efcced4e640d9f20570351",
+        "url": "native/inbox-before.png?v=47da137fe363"
+      },
+      "app": {
+        "path": "native/inbox.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T11:07:37Z",
+        "buildId": "records-review bundle b83d898b671a",
+        "sourceCapture": "inbox.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "7c95f4596afceeba51e8d1aa5b9093be40163079705ab800bae91f6a593bacf6",
+        "url": "native/inbox.png?v=7c95f4596afc"
+      }
+    },
+    {
+      "id": "inbox",
+      "title": "Inbox",
+      "state": "Newest first",
+      "note": "Wise list rows with outlined circles; unread gets the filled circle.",
+      "reference": {
+        "path": "references/wise-team-list.jpg",
+        "scale": 3,
+        "pixelWidth": 1180,
+        "role": "Layout reference · Wise team list (Mobbin d0cc9388)",
+        "sourceUrl": "https://mobbin.com/screens/d0cc9388-ee4e-4ef0-9076-fbb454402d2e",
+        "status": "unknown",
+        "pointWidth": 393.3333333333333,
+        "sha256": "2dfc561a372ed07db821c7b74cd62008d274768f5ac76d5791e19f257f9ef97d",
+        "url": "references/wise-team-list.jpg?v=2dfc561a372e"
+      },
+      "app": {
+        "path": "native/inbox.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T11:07:37Z",
+        "buildId": "records-review bundle b83d898b671a",
+        "sourceCapture": "inbox.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "7c95f4596afceeba51e8d1aa5b9093be40163079705ab800bae91f6a593bacf6",
+        "url": "native/inbox.png?v=7c95f4596afc"
+      }
+    },
+    {
+      "id": "thread-before-after",
+      "title": "Conversation before / after",
+      "state": "Clinician message and patient reply",
+      "note": "Before: system header and a full-width reply card. After: back circle, subject header, rounded bubbles with a meta line, and a compact photo / text / send bar.",
+      "reference": {
+        "path": "native/thread-before.png",
+        "scale": 3,
+        "role": "Earlier native capture (before this change)",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "c4d81272a818c51ed796a44287f20bdb406d275466ec686839f64e07e6b8a5be",
+        "url": "native/thread-before.png?v=c4d81272a818"
+      },
+      "app": {
+        "path": "native/thread.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T11:07:48Z",
+        "buildId": "records-review bundle b83d898b671a",
+        "sourceCapture": "thread.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "1f096ff3bc0f407f8633e0db521cc2b5defaf85baa3d860cd316f82433e8f140",
+        "url": "native/thread.png?v=1f096ff3bc0f"
+      }
+    },
+    {
+      "id": "thread-typing",
+      "title": "Conversation, typing",
+      "state": "Reply typed, keyboard up, not sent",
+      "note": "The reply bar sits on the keyboard with no home-indicator gap; Send turns accent once there is text.",
+      "reference": {
+        "path": "references/wise-payment-requests.jpg",
+        "scale": 3,
+        "pixelWidth": 1179,
+        "role": "Layout reference · Wise payment requests (Mobbin da0c60b4)",
+        "sourceUrl": "https://mobbin.com/screens/da0c60b4-8280-4cff-8c8a-40accb15fe2b",
+        "status": "unknown",
+        "pointWidth": 393.0,
+        "sha256": "dee2653480944cdde3143248dc08122bff68b7af95aba5d8d5b0e91d1fcb1ec1",
+        "url": "references/wise-payment-requests.jpg?v=dee265348094"
+      },
+      "app": {
+        "path": "native/thread-typing.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T11:08:58Z",
+        "buildId": "records-review bundle 60eba5ba607e",
+        "sourceCapture": "thread-typing.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "37ccc132eba46935a895465658f142f51122644d59447a89883eba566246b00a",
+        "url": "native/thread-typing.png?v=37ccc132eba4"
+      }
+    },
+    {
+      "id": "compose-before-after",
+      "title": "New message before / after",
+      "state": "Compose open",
+      "note": "Before: page sheet. After: full-screen compose with a close circle, the existing safety line, and a segmented recipient choice.",
+      "reference": {
+        "path": "native/compose-before.png",
+        "scale": 3,
+        "role": "Earlier native capture (before this change)",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "b4ed215bc377392a47daf60dc72f141b9a48e686a510ce920221afa262cddb2b",
+        "url": "native/compose-before.png?v=b4ed215bc377"
+      },
+      "app": {
+        "path": "native/compose.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T11:10:07Z",
+        "buildId": "records-review bundle 1067ec64e981",
+        "sourceCapture": "compose.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "362f8c6a0ac6f8d67696db0206ff8471b57fea84b66e23fa38f478508944a19b",
+        "url": "native/compose.png?v=362f8c6a0ac6"
+      }
+    },
+    {
+      "id": "compose-keyboard-before-after",
+      "title": "New message with keyboard before / after",
+      "state": "Typing the message",
+      "note": "Before: the keyboard covered the message field and Send. After: the fields and Send stay above the keyboard.",
+      "reference": {
+        "path": "native/compose-keyboard-before.png",
+        "scale": 3,
+        "role": "Earlier native capture (before this change)",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "ec6d2965b38327264143529b0e23e00a2d8e16cd1964d798f70a17e50bebafa5",
+        "url": "native/compose-keyboard-before.png?v=ec6d2965b383"
+      },
+      "app": {
+        "path": "native/compose-keyboard.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T11:26:49Z",
+        "buildId": "records-review bundle 1067ec64e981",
+        "sourceCapture": "compose-keyboard.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "faf3a6e918a2a74064b53628ac77b49cb211c2d8ddf47176905701e3273f1293",
+        "url": "native/compose-keyboard.png?v=faf3a6e918a2"
+      }
+    },
+    {
+      "id": "compose",
+      "title": "New message",
+      "state": "Compose open",
+      "note": "Form layout from Wise email us.",
+      "reference": {
+        "path": "references/wise-email-us.jpg",
+        "scale": 3,
+        "pixelWidth": 1180,
+        "role": "Layout reference · Wise email us (Mobbin f83db0df)",
+        "sourceUrl": "https://mobbin.com/screens/f83db0df-2698-4b6b-8186-31e083171931",
+        "status": "unknown",
+        "pointWidth": 393.3333333333333,
+        "sha256": "9fb7436e757b43b4aa4e8b77983c994ed6c1ab3822e0dcf7026d9e07ad19f520",
+        "url": "references/wise-email-us.jpg?v=9fb7436e757b"
+      },
+      "app": {
+        "path": "native/compose.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T11:10:07Z",
+        "buildId": "records-review bundle 1067ec64e981",
+        "sourceCapture": "compose.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "362f8c6a0ac6f8d67696db0206ff8471b57fea84b66e23fa38f478508944a19b",
+        "url": "native/compose.png?v=362f8c6a0ac6"
+      }
+    },
+    {
+      "id": "inbox-empty",
+      "title": "Inbox, empty",
+      "state": "No conversations",
+      "note": "Existing empty state kept under the new header.",
+      "reference": {
+        "path": "references/wise-talk-to-team.jpg",
+        "scale": 3,
+        "pixelWidth": 1179,
+        "role": "Layout reference · Wise talk to the team (Mobbin 03d7528d)",
+        "sourceUrl": "https://mobbin.com/screens/03d7528d-eb45-453f-8ead-9269dd462f6b",
+        "status": "unknown",
+        "pointWidth": 393.0,
+        "sha256": "64b6a229a0ee7b1e74c121e43f419a57f57e493182faf2a929b079b815c30d35",
+        "url": "references/wise-talk-to-team.jpg?v=64b6a229a0ee"
+      },
+      "app": {
+        "path": "native/inbox-empty.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T11:27:21Z",
+        "buildId": "records-review bundle 185ba21d6e49",
+        "sourceCapture": "inbox-empty.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "056f4420c11ca185fe1f8f9b614a07d18dfbe65fc957a91cf7535327304f429e",
+        "url": "native/inbox-empty.png?v=056f4420c11c"
+      }
+    },
+    {
+      "id": "inbox-error",
+      "title": "Inbox, initial error",
+      "state": "Request failed, nothing cached",
+      "note": "Inline alert with Try again; a failed refresh keeps loaded conversations (covered by tests).",
+      "reference": {
+        "path": "references/wise-team-list.jpg",
+        "scale": 3,
+        "pixelWidth": 1180,
+        "role": "Layout reference · Wise team list (Mobbin d0cc9388)",
+        "sourceUrl": "https://mobbin.com/screens/d0cc9388-ee4e-4ef0-9076-fbb454402d2e",
+        "status": "unknown",
+        "pointWidth": 393.3333333333333,
+        "sha256": "2dfc561a372ed07db821c7b74cd62008d274768f5ac76d5791e19f257f9ef97d",
+        "url": "references/wise-team-list.jpg?v=2dfc561a372e"
+      },
+      "app": {
+        "path": "native/inbox-error.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T11:28:11Z",
+        "buildId": "records-review bundle 69d2619d3ea0",
+        "sourceCapture": "inbox-error.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "13117f44d10364ba590cf43d82f6ab1dce7df1f6c84214db2145c85a025a1beb",
+        "url": "native/inbox-error.png?v=13117f44d103"
+      }
+    }
+  ],
+  "details": []
+}

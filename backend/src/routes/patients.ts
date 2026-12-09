@@ -105,8 +105,6 @@ router.get("/:id/profile", requireAuth, validateParams(patientIdParamsSchema), a
     emergencyContact: {
       name: profile.emergencyContactName,
       phone: profile.emergencyContactPhone,
-      relationship: profile.emergencyContactRelationship,
-      alternativePhone: profile.emergencyContactAlternativePhone,
     },
     medicalHistory: await decryptField(profile.medicalHistory),
     consents: resolvedConsents,
@@ -126,7 +124,6 @@ router.put("/:id/profile", requireAuth, validateParams(patientIdParamsSchema), v
     addressLine1, addressLine2, city, postcode,
     phone, phoneOtp,
     emergencyContactName, emergencyContactPhone,
-    emergencyContactRelationship, emergencyContactAlternativePhone,
     medicalHistory,
   } = req.body;
 
@@ -181,11 +178,6 @@ router.put("/:id/profile", requireAuth, validateParams(patientIdParamsSchema), v
         gender,
         addressLine1, addressLine2: addressLine2 ?? null, city, postcode,
         emergencyContactName, emergencyContactPhone,
-        emergencyContactRelationship,
-        // An empty second number clears it.
-        emergencyContactAlternativePhone: emergencyContactAlternativePhone === undefined
-          ? undefined
-          : emergencyContactAlternativePhone || null,
         medicalHistory: storedMedicalHistory,
       },
     }),
@@ -216,8 +208,6 @@ router.put("/:id/profile", requireAuth, validateParams(patientIdParamsSchema), v
     emergencyContact: {
       name: updated.emergencyContactName,
       phone: updated.emergencyContactPhone,
-      relationship: updated.emergencyContactRelationship,
-      alternativePhone: updated.emergencyContactAlternativePhone,
     },
     updatedAt: updated.updatedAt,
   });

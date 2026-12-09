@@ -195,8 +195,6 @@ export async function erasePatient(userId: string, opts: { handledById: string; 
       data: {
         emergencyContactName: null,
         emergencyContactPhone: null,
-        emergencyContactRelationship: null,
-        emergencyContactAlternativePhone: null,
         addressLine1: null,
         addressLine2: null,
         city: null,

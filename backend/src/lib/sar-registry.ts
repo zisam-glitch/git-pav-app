@@ -48,8 +48,6 @@ export const PATIENT_DATA_EXTRACTORS: Record<string, ModelExtractor> = {
         postcode: true,
         emergencyContactName: true,
         emergencyContactPhone: true,
-        emergencyContactRelationship: true,
-        emergencyContactAlternativePhone: true,
         medicalHistory: true,
         consents: true,
         createdAt: true,

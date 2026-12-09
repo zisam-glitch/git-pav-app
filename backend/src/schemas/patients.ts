@@ -4,14 +4,6 @@ import { LIST_CAPS } from "../lib/list-caps";
 const uuid = z.string().guid();
 const name = z.string().trim().min(1).max(100);
 const phone = z.string().trim().min(7).max(32);
-export const EMERGENCY_CONTACT_RELATIONSHIPS = [
-  "Spouse / Partner",
-  "Parent / Guardian",
-  "Sibling",
-  "Child",
-  "Friend",
-  "Other",
-] as const;
 const postcode = z.string().trim().regex(/^[A-Z]{1,2}\d[A-Z\d]? \d[A-Z]{2}$/);
 
 export const patientIdParamsSchema = z.object({ id: uuid }).strict();
@@ -29,9 +21,6 @@ export const updatePatientProfileSchema = z.object({
   phoneOtp: z.string().trim().min(4).max(10).optional(),
   emergencyContactName: name.optional(),
   emergencyContactPhone: phone.optional(),
-  // How the patient knows the contact, from the app's fixed list, and a second number.
-  emergencyContactRelationship: z.enum(EMERGENCY_CONTACT_RELATIONSHIPS).nullable().optional(),
-  emergencyContactAlternativePhone: z.string().trim().max(32).nullable().optional(),
   medicalHistory: z.record(z.string(), z.unknown()).optional(),
 }).strict();
 

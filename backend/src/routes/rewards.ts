@@ -8,19 +8,16 @@ import { pseudonymiseIp } from "../lib/audit-security";
 import { createAuditLogWithIntegrity } from "../lib/audit-integrity";
 import { availableVoucherWhere, POINTS_PER_COMPLETED_VISIT, REWARDS_CATALOG } from "../lib/rewards";
 import { LIST_CAPS } from "../lib/list-caps";
+import { brushingWeekStart, currentWeek, logSession, WEEK_DAYS } from "../lib/brushing-week";
 
 const router = Router();
-
-const WEEK_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
-// A new patient starts with nothing logged, not a pre-filled week.
-const EMPTY_WEEKLY_BRUSHING = WEEK_DAYS.map((day) => ({ day, am: false, pm: false, durationSec: 0 }));
 
 const redeemRewardSchema = z.object({
   rewardId: z.string().trim().min(1).max(50),
 }).strict();
 
 const logBrushingSchema = z.object({
-  day: z.enum(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]).optional(),
+  day: z.enum(WEEK_DAYS).optional(),
   session: z.enum(["am", "pm"]),
   durationSec: z.number().int().min(30).max(600),
 }).strict();
@@ -155,7 +152,9 @@ router.get("/insights", requireAuth, async (req: AuthRequest, res: Response) => 
     streakDays: metric.streakDays,
     pointsBalance: metric.pointsBalance,
     practitionerAdvice: metric.practitionerAdvice,
-    weeklyBrushing: metric.weeklyBrushing ?? EMPTY_WEEKLY_BRUSHING,
+    // A new patient, or a patient whose last log was in an earlier UK week,
+    // sees an empty week.
+    weeklyBrushing: currentWeek(metric.weeklyBrushing, metric.weeklyBrushingWeekOf, new Date()),
     updatedAt: metric.updatedAt,
   });
 });
@@ -164,37 +163,46 @@ router.get("/insights", requireAuth, async (req: AuthRequest, res: Response) => 
 router.post("/brushing-log", requireAuth, validateBody(logBrushingSchema), async (req: AuthRequest, res: Response) => {
   const userId = req.user!.sub;
   const { day = "Sun", session, durationSec } = req.body;
-  const metric = await getOrCreateMetrics(userId);
+  await getOrCreateMetrics(userId);
 
-  const currentWeekly = Array.isArray(metric.weeklyBrushing)
-    ? (metric.weeklyBrushing as Array<{ day: string; am: boolean; pm: boolean; durationSec: number }>)
-    : EMPTY_WEEKLY_BRUSHING;
+  // Retry when another log for this patient lands between the read and the
+  // write, so two posts for the same session can't both count.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const metric = await prisma.oralHealthMetric.findUniqueOrThrow({ where: { userId } });
+    const now = new Date();
+    const week = currentWeek(metric.weeklyBrushing, metric.weeklyBrushingWeekOf, now);
+    const updatedWeek = logSession(week, day, session, durationSec);
 
-  const updatedWeekly = currentWeekly.map((entry) =>
-    entry.day === day
-      ? {
-          ...entry,
-          [session]: true,
-          durationSec: Math.min(300, entry.durationSec + durationSec),
-        }
-      : entry
-  );
+    // This session is already logged: a repeat post changes nothing.
+    if (!updatedWeek) {
+      return res.json({
+        pointsBalance: metric.pointsBalance,
+        streakDays: metric.streakDays,
+        weeklyBrushing: week,
+      });
+    }
 
-  const updated = await prisma.oralHealthMetric.update({
-    where: { userId },
-    // Self-reported brushing earns no points (decisions log #14): points
-    // come only from completed appointments.
-    data: {
-      streakDays: { increment: 1 },
-      weeklyBrushing: updatedWeekly,
-    },
-  });
+    const written = await prisma.oralHealthMetric.updateMany({
+      where: { userId, updatedAt: metric.updatedAt },
+      // Self-reported brushing earns no points (decisions log #14): points
+      // come only from completed appointments.
+      data: {
+        streakDays: { increment: 1 },
+        weeklyBrushing: updatedWeek,
+        weeklyBrushingWeekOf: brushingWeekStart(now),
+      },
+    });
+    if (written.count === 1) {
+      const updated = await prisma.oralHealthMetric.findUniqueOrThrow({ where: { userId } });
+      return res.json({
+        pointsBalance: updated.pointsBalance,
+        streakDays: updated.streakDays,
+        weeklyBrushing: updatedWeek,
+      });
+    }
+  }
 
-  return res.json({
-    pointsBalance: updated.pointsBalance,
-    streakDays: updated.streakDays,
-    weeklyBrushing: updated.weeklyBrushing,
-  });
+  return res.status(409).json({ error: "Brushing log changed while saving. Please try again." });
 });
 
 export default router;

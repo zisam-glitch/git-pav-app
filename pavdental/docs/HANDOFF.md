@@ -12,7 +12,7 @@ The accepted work is in `pavdental/` on this branch. The illustrated mobile impl
 
 Read root `AGENTS.md`, this file, the [portable design skill](design-process/pav-native-design-match/SKILL.md), and the relevant flow notes before changing UI. Later owner decisions supersede earlier iterations in the review history. Keep unrelated website, dashboard and backend work in their own apps/worktrees.
 
-Current status: welcome, login and registration have an owner-accepted visual baseline. Home and Bookings have completed the requested Wise-led implementation and native comparison passes. The latest Bookings pass has no pending empty/error screenshots. The Records tab hub was redesigned on 1 December 2026 ([notes](visual-review/records-2026-12-01/DESIGN-NOTES.md)); the screens it opens were not. Broader app redesign and real-environment acceptance remain future work, not implied completion.
+Current status: welcome, login and registration have an owner-accepted visual baseline. Home and Bookings have completed the requested Wise-led implementation and native comparison passes. The latest Bookings pass has no pending empty/error screenshots. The Records tab hub was redesigned on 1 December 2026 ([notes](visual-review/records-2026-12-01/DESIGN-NOTES.md)); the tooth chart was redesigned the same day ([notes](visual-review/tooth-chart-2026-12-01/DESIGN-NOTES.md)); the other Records screens were not. Broader app redesign and real-environment acceptance remain future work, not implied completion.
 
 ## What was completed
 
@@ -111,6 +111,7 @@ Persistent evidence is in `docs/visual-review/`. Every meaningful flow keeps ref
 | Latest Home / shared icons | `home-redesign-2026-11-30/index.html`, `DESIGN-NOTES.md`, `STATE-MATRIX.md`, `icons/`, `artwork/` |
 | Latest Bookings | `bookings-2026-11-30/index.html`, `DESIGN-NOTES.md`, `review-spec.json`, `index-captures.json`, `capture-records.json`, `contact-sheet.png` |
 | Records hub | `records-2026-12-01/index.html`, `DESIGN-NOTES.md`, `review-spec.json`, `index-captures.json`, `capture-log.txt` |
+| Tooth chart | `tooth-chart-2026-12-01/index.html`, `DESIGN-NOTES.md`, `review-spec.json`, `index-captures.json`, `capture-log.txt` |
 
 From `pavdental/`, run separate terminals:
 
@@ -183,7 +184,7 @@ Native evidence uses iPhone 17 Pro / iOS 26.5 at 1206 × 2622 pixels, 3x, in `co
 ## Next steps, in order
 
 1. **Review this branch and handoff on GitHub.** Inspect the latest Home and Bookings comparisons and registration history. Keep older captures visibly historical. Merge only through the owner's normal PR process after required CI/review; publishing this branch does not authorize a merge.
-2. **Continue Records, then the next area.** The Records hub is done; next are its tooth chart (titled "Clean progress"), oral health activity, plans, prescriptions, documents and payment plans screens. Then Messages, profile subsections, appointment detail and the treatment/booking journey. Only the Bookings list page was redesigned in that area; its linked downstream screens are not claimed to match Wise yet.
+2. **Continue Records, then the next area.** The Records hub and tooth chart are done; next are oral health activity, treatment plans and plan detail, prescriptions, documents and payment plans. The chart still needs a clinician to review how prominent decay is, plus larger-text and small-screen checks. Then Messages, profile subsections, appointment detail and the treatment/booking journey. Only the Bookings list page was redesigned in that area; its linked downstream screens are not claimed to match Wise yet.
 3. **Apply the same reference → implementation → prebuild → paired-capture loop** to the chosen area. Preserve accepted shared controls, navigation and the clinical meaning of dental content.
 4. **Run real staging acceptance with synthetic accounts:** email-first login, email/SMS request/verify, skip/resume setup, saved country/DOB/address, medical draft Save/Close, consent gating, dynamic Home queue, booking/catalog/detail/pagination and cancellation policy behavior. Respect final-action approval requirements. Record real service failures rather than hiding them with fixtures.
 5. **Verify additional native configurations:** Android prebuild, smaller iPhone, larger text, keyboard/sheet clipping, accessibility navigation and reduced-motion behavior where relevant. Rebuild the native splash to validate the updated `app.json`; JS-only shell refresh does not establish the native launch-screen update.

@@ -44,12 +44,26 @@ if state == 'new':
     insights = {'recallDaysRemaining': None, 'weeklyBrushing': [{'day': d, 'am': False, 'pm': False, 'durationSec': 0} for d in WEEK],
                 'plaqueIndexPercent': None, 'bleedingPercent': None, 'practitionerAdvice': None}
 
-route = ("if (/^\\/api\\/patients\\/[^/]+\\/odontogram$/.test(path)) body = " + json.dumps(teeth) + ";\n"
+clinician = {'fullName': 'Dr Example', 'roleTitle': 'Dentist', 'gdcNumber': '00000'}
+plans = [
+    {'id': 'example-plan-1', 'title': 'Restorative treatment', 'status': 'proposed', 'createdAt': '2026-11-20T10:30:00Z',
+     'clinician': clinician, 'totalCostPence': 31500, 'items': [
+        {'id': 'i1', 'code': 'F2', 'description': 'White filling', 'toothNumber': 3, 'costPence': 12500},
+        {'id': 'i2', 'code': 'F2', 'description': 'White filling', 'toothNumber': 19, 'costPence': 12500},
+        {'id': 'i3', 'code': 'SC', 'description': 'Scale and polish', 'costPence': 6500}]},
+    {'id': 'example-plan-2', 'title': 'Crown review', 'status': 'accepted', 'createdAt': '2026-09-02T10:30:00Z',
+     'patientSignedAt': '2026-09-03T09:00:00Z', 'clinician': clinician, 'totalCostPence': 0, 'items': [
+        {'id': 'i4', 'code': 'RV', 'description': 'Crown check', 'toothNumber': 30, 'costPence': 0}]},
+]
+if state == 'new':
+    plans = []
+route = ("if (/^\\/api\\/patients\\/[^/]+\\/plans$/.test(path)) body = " + json.dumps(plans) + ";\n"
+         " if (/^\\/api\\/patients\\/[^/]+\\/odontogram$/.test(path)) body = " + json.dumps(teeth) + ";\n"
          " if (path === '/api/rewards/insights') body = " + json.dumps(insights) + ";\n")
 if state == 'loading':
-    route = ("if (/^\\/api\\/patients\\/[^/]+\\/odontogram$/.test(path) || path === '/api/rewards/insights') return new Promise(()=>{});\n")
+    route = ("if (/^\\/api\\/patients\\/[^/]+\\/(odontogram|plans)$/.test(path) || path === '/api/rewards/insights') return new Promise(()=>{});\n")
 if state == 'error':
-    route = ("if (/^\\/api\\/patients\\/[^/]+\\/odontogram$/.test(path) || path === '/api/rewards/insights') {status=503;body={error:'Synthetic review failure'};}\n")
+    route = ("if (/^\\/api\\/patients\\/[^/]+\\/(odontogram|plans)$/.test(path) || path === '/api/rewards/insights') {status=503;body={error:'Synthetic review failure'};}\n")
 if state == 'cached-error':
     route = ("if (/^\\/api\\/patients\\/[^/]+\\/odontogram$/.test(path) || path === '/api/rewards/insights') {recordRequests++;"
              "if(recordRequests>2){status=503;body={error:'Synthetic review failure'};}"

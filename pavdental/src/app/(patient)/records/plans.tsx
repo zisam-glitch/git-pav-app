@@ -1,279 +1,128 @@
-import { ukDateLabel } from "@/features/booking/uk-time";
-import { View, StyleSheet, ScrollView, Pressable } from "react-native";
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
-import { ThemedText, Card, Button, Badge, EmptyState, ErrorState, Skeleton, AppIcon } from "@/components";
-import { colors, spacing, radius } from "@/theme";
-import { toothLabel } from "@/features/records/tooth-number";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { AppIcon, EmptyState, FlowHeader, Skeleton, ThemedText } from "@/components";
+import { usePullToRefresh } from "@/lib/pull-to-refresh";
+import { colors, spacing } from "@/theme";
+import { ukDateLabel } from "@/features/booking/uk-time";
 import { useTreatmentPlans } from "@/features/hooks/use-dental-api";
 import { useCurrentUser } from "@/features/auth/auth-store";
+import { planListStatus } from "@/features/records/plan-actions";
 import { formatGbp } from "@/lib/money";
 
-export default function TreatmentPlansScreen() {
+// Treatment plans list. One row per plan, Wise activity-list style
+// (Mobbin dbd8e658): title, who and when, total and status. Items, costs and
+// the read confirmation live on the plan's own screen.
+
+interface PlanLike {
+  id: string;
+  title: string;
+  status?: string;
+  patientSignedAt?: string | null;
+  createdAt: string;
+  totalCostPence?: number;
+  items?: unknown[];
+  clinician?: { fullName?: string } | null;
+}
+
+function PlanRow({ plan }: { plan: PlanLike }) {
   const router = useRouter();
-  const user = useCurrentUser();
-  const userId = user?.id || "";
-  const { data: apiPlans, isLoading, isError, refetch } = useTreatmentPlans(userId);
-
-  const plans = apiPlans ?? [];
-
-  const handleAcceptPlan = (planId: string) => {
-    router.push({
-      pathname: "/(patient)/records/plans/[id]" as never,
-      params: { id: planId, signSheet: "true" },
-    });
-  };
-
-  if (isLoading && !apiPlans) {
-    return (
-      <View style={[styles.container, styles.centeredState]}>
-        <Skeleton height={120} borderRadius={16} />
-        <Skeleton height={80} borderRadius={16} />
-      </View>
-    );
-  }
-
-  if (isError) {
-    return (
-      <View style={[styles.container, styles.centeredState]}>
-        <ErrorState
-          message="Could not load treatment plans. Please try again."
-          onRetry={() => refetch()}
-        />
-      </View>
-    );
-  }
-
-  if (plans.length === 0) {
-    return (
-      <View style={[styles.container, styles.centeredState]}>
-        <EmptyState
-          illustration="plans"
-          heading="No treatment plans"
-          body="Plans prescribed by your clinician will appear here."
-          icon="clipboard"
-        />
-      </View>
-    );
-  }
-
-  return (
-    <View style={styles.container}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.header}>
-          <ThemedText variant="largeTitle" style={styles.title}>
-            Treatment plans
-          </ThemedText>
-          <ThemedText variant="subhead" style={styles.subtitle}>
-            {plans.length} plan{plans.length !== 1 ? "s" : ""} prescribed by your clinician.
-          </ThemedText>
-        </View>
-
-        {plans.map((plan: any) => {
-          const isAccepted =
-            plan.status === "completed" ||
-            plan.status === "accepted" ||
-            Boolean(plan.patientSignedAt);
-          const clinicianName = plan.clinician?.fullName
-            ? `${plan.clinician.fullName} (${plan.clinician.roleTitle || ""})`
-            : "Your Clinician";
-          const createdAt = ukDateLabel(new Date(plan.createdAt), {
-            day: "numeric",
-            month: "short",
-            year: "numeric",
-          });
-          const totalCostPence = plan.totalCostPence || 0;
-
-          return (
-            <View key={plan.id}>
-              {/* Plan Header Card */}
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Open treatment plan ${plan.title}`}
-                onPress={() => router.push({ pathname: "/(patient)/records/plans/[id]" as never, params: { id: plan.id } })}
-                style={({ pressed }) => [{ opacity: pressed ? 0.85 : 1 }]}
-              >
-              <Card style={styles.card}>
-                <View style={styles.rowBetween}>
-                  <ThemedText variant="headline" style={styles.planTitle}>
-                    {plan.title}
-                  </ThemedText>
-                  <Badge
-                    label={isAccepted ? "Read" : "Not read yet"}
-                    variant={isAccepted ? "success" : "warning"}
-                  />
-                </View>
-                <ThemedText variant="caption" style={styles.legalNotice}>
-                  Prescribed by {clinicianName} on {createdAt}.
-                </ThemedText>
-                <ThemedText variant="caption" style={styles.legalNotice}>
-                  Itemised estimate of the treatment your dentist recommends. Your dentist will go through it with you before treatment starts.
-                </ThemedText>
-              </Card>
-              </Pressable>
-
-              {/* Itemised Procedures List */}
-              <View style={styles.section}>
-                <ThemedText variant="headline">Procedures included</ThemedText>
-                {(plan.items || []).map((item: any) => (
-                  <Card key={item.id} style={styles.itemCard}>
-                    <View style={styles.itemRow}>
-                      <View style={styles.itemInfo}>
-                        <ThemedText variant="headline" style={styles.itemName}>
-                          {item.description}
-                        </ThemedText>
-                        <ThemedText variant="caption" style={styles.itemCode}>
-                          Clinical code: #{item.code}
-                          {item.toothNumber ? ` · ${toothLabel(item.toothNumber)}` : ""}
-                        </ThemedText>
-                      </View>
-                      <ThemedText variant="mono" style={styles.itemCost}>
-                        {formatGbp(item.costPence || 0)}
-                      </ThemedText>
-                    </View>
-                  </Card>
-                ))}
-              </View>
-
-              {/* Total & Finance */}
-              <Card style={styles.totalCard}>
-                <View style={styles.rowBetween}>
-                  <ThemedText variant="headline">Total treatment cost</ThemedText>
-                  <ThemedText variant="title" style={styles.totalPrice}>
-                    {formatGbp(totalCostPence)}
-                  </ThemedText>
-                </View>
-                {totalCostPence > 0 && (
-                  <Button
-                    title="Ways to pay"
-                    variant="ghost"
-                    size="sm"
-                    onPress={() => router.push("/(patient)/records/financing" as never)}
-                  />
-                )}
-              </Card>
-
-              {isAccepted ? (
-                <View style={styles.signatureBox}>
-                  <AppIcon name="checkCircle" size={16} color={colors.success} />
-                  <ThemedText variant="caption" style={styles.sigText}>
-                    You've confirmed you read this plan.
-                  </ThemedText>
-                </View>
-              ) : (
-                <View style={styles.footer}>
-                  <Button
-                    title="I've read this plan"
-                    size="lg"
-                    onPress={() => handleAcceptPlan(plan.id)}
-                  />
-                </View>
-              )}
-            </View>
-          );
-        })}
-      </ScrollView>
+  const status = planListStatus(plan);
+  const date = ukDateLabel(new Date(plan.createdAt), { day: "numeric", month: "short", year: "numeric" });
+  const who = plan.clinician?.fullName || "Your clinician";
+  const steps = plan.items?.length ?? 0;
+  return <Pressable accessibilityRole="button"
+    accessibilityLabel={`${plan.title}, ${formatGbp(plan.totalCostPence || 0)}, ${status}. From ${who} on ${date}. Open plan`}
+    onPress={() => router.push({ pathname: "/(patient)/records/plans/[id]" as never, params: { id: plan.id } })}
+    style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+    <View style={styles.rowIcon}><AppIcon name="clipboard" size={24} color={colors.ink} /></View>
+    <View style={styles.rowText}>
+      <ThemedText style={styles.rowTitle}>{plan.title}</ThemedText>
+      <ThemedText style={styles.rowSubtitle}>{who} · {date}</ThemedText>
+      <ThemedText style={styles.rowSubtitle}>{steps} {steps === 1 ? "step" : "steps"}</ThemedText>
     </View>
-  );
+    <View style={styles.trailing}>
+      <ThemedText style={styles.amount}>{formatGbp(plan.totalCostPence || 0)}</ThemedText>
+      <ThemedText style={[styles.status, status === "Awaiting review" && styles.statusOpen, status === "Declined" && styles.statusDeclined]}>{status}</ThemedText>
+    </View>
+  </Pressable>;
+}
+
+export default function TreatmentPlansScreen() {
+  const insets = useSafeAreaInsets();
+  const refresh = usePullToRefresh();
+  const userId = useCurrentUser()?.id || "";
+  const { data: apiPlans, isLoading, isError, refetch } = useTreatmentPlans(userId);
+  const plans = (apiPlans ?? []) as PlanLike[];
+  const loaded = apiPlans !== undefined;
+  const awaiting = plans.filter((p) => planListStatus(p) === "Awaiting review").length;
+
+  return <View style={[styles.screen, { paddingTop: insets.top }]}>
+    <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }]}
+      refreshControl={<RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.onRefresh} />}>
+      <FlowHeader insetHandled />
+      <ThemedText accessibilityRole="header" style={styles.title}>Treatment plans</ThemedText>
+      {loaded && plans.length > 0 && <ThemedText style={styles.summary}>
+        {plans.length} {plans.length === 1 ? "plan" : "plans"} from your dental team{awaiting ? ` · ${awaiting} awaiting review` : ""}
+      </ThemedText>}
+
+      {isError && <View style={styles.notice}>
+        <ThemedText accessibilityRole="alert" style={styles.rowSubtitle}>
+          {loaded ? "We couldn’t refresh your plans. Showing the last update." : "Could not load treatment plans. Please try again."}
+        </ThemedText>
+        <Pressable accessibilityRole="button" accessibilityLabel="Try again" onPress={() => refetch()} style={styles.linkTarget}>
+          <ThemedText style={styles.link}>Try again</ThemedText>
+        </Pressable>
+      </View>}
+
+      {isLoading && !loaded && <View accessibilityLabel="Loading treatment plans" style={styles.loading}>
+        {[0, 1].map((k) => <View key={k} style={styles.skeletonRow}>
+          <Skeleton width={48} height={48} borderRadius={24} />
+          <View style={styles.rowText}><Skeleton width="70%" height={18} /><Skeleton width="50%" height={14} /></View>
+        </View>)}
+      </View>}
+
+      {loaded && plans.length === 0 && <View style={styles.empty}>
+        <EmptyState illustration="plans" heading="No treatment plans" body="Plans prescribed by your clinician will appear here." icon="clipboard" />
+      </View>}
+
+      {plans.length > 0 && <View style={styles.list}>
+        <View style={styles.listHeading}>
+          <ThemedText style={styles.rowSubtitle}>Newest first</ThemedText>
+          <ThemedText style={styles.rowSubtitle}>Estimated total</ThemedText>
+        </View>
+        {[...plans].sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt)).map((p) => <PlanRow key={p.id} plan={p} />)}
+        <ThemedText style={[styles.rowSubtitle, styles.footnote]}>
+          Itemised estimate of the treatment your dentist recommends. Your dentist will go through it with you before treatment starts.
+        </ThemedText>
+      </View>}
+    </ScrollView>
+  </View>;
 }
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.systemBackground,
-    gap: spacing.xs,
-    padding: spacing.md,
-  },
-  centeredState: {
-    alignItems: "center",
-    gap: spacing.sm,
-    justifyContent: "center",
-    padding: spacing.xl,
-  },
-  container: {
-    backgroundColor: colors.background,
-    flex: 1,
-  },
-  content: {
-    gap: spacing.md,
-    paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.md,
-    paddingBottom: spacing.xxl,
-  },
-  footer: {
-    backgroundColor: colors.background,
-    paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.sm,
-  },
-  header: {
-    gap: spacing.xxs,
-  },
-  itemCard: {
-    backgroundColor: colors.systemBackground,
-    padding: spacing.md,
-  },
-  itemCode: {
-    color: colors.secondaryLabel,
-  },
-  itemCost: {
-    color: colors.ink,
-    fontWeight: "700",
-  },
-  itemInfo: {
-    flex: 1,
-    gap: 2,
-    paddingRight: spacing.sm,
-  },
-  itemName: {
-    color: colors.label,
-  },
-  itemRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  legalNotice: {
-    color: colors.secondaryLabel,
-    lineHeight: 16,
-    marginTop: 2,
-  },
-  planTitle: {
-    color: colors.label,
-    flex: 1,
-    paddingRight: spacing.xs,
-  },
-  rowBetween: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  section: {
-    gap: spacing.xs,
-    marginTop: spacing.md,
-  },
-  sigText: {
-    color: colors.success,
-    fontWeight: "600",
-  },
-  signatureBox: {
-    alignItems: "center",
-    backgroundColor: colors.successSubtle,
-    borderRadius: radius.sm,
-    flexDirection: "row",
-    gap: spacing.xxs,
-    justifyContent: "center",
-    padding: spacing.sm,
-  },
-  subtitle: {
-    color: colors.secondaryLabel,
-  },
-  title: {
-    color: colors.label,
-  },
-  totalCard: {
-    backgroundColor: colors.systemBackground,
-    gap: spacing.sm,
-    padding: spacing.md,
-  },
-  totalPrice: {
-    color: colors.ink,
-  },
+  screen: { flex: 1, backgroundColor: colors.background },
+  content: { paddingHorizontal: spacing.gutter },
+  title: { fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "600", marginTop: 16 },
+  summary: { fontSize: 16, lineHeight: 24, color: colors.secondaryLabel, marginTop: 8 },
+  notice: { gap: 4, marginTop: 16 },
+  linkTarget: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
+  link: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "600", textDecorationLine: "underline" },
+  loading: { gap: 24, marginTop: 32 },
+  skeletonRow: { flexDirection: "row", gap: 16, alignItems: "center" },
+  empty: { marginTop: 32 },
+  list: { marginTop: 32 },
+  listHeading: { flexDirection: "row", justifyContent: "space-between", borderBottomWidth: 1, borderBottomColor: colors.separator, paddingBottom: 10 },
+  row: { flexDirection: "row", alignItems: "flex-start", gap: 16, paddingVertical: 16 },
+  rowIcon: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, borderColor: "#D6D6D3", alignItems: "center", justifyContent: "center" },
+  rowText: { flex: 1, gap: 4 },
+  rowTitle: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.label },
+  rowSubtitle: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
+  trailing: { alignItems: "flex-end", gap: 4, paddingTop: 1 },
+  amount: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.label },
+  status: { fontSize: 12, lineHeight: 18, color: colors.secondaryLabel },
+  statusOpen: { color: colors.ink, fontWeight: "600" },
+  statusDeclined: { color: colors.danger },
+  footnote: { marginTop: 16, borderTopWidth: 1, borderTopColor: colors.separator, paddingTop: 16 },
+  pressed: { opacity: 0.7 },
 });

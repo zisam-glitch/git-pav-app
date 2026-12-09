@@ -1,13 +1,13 @@
 import { reportCaughtError } from "@/lib/caught-errors";
 import { declinePlan, decisionFromStatus, findPlan, planBadge, prescribedBy, signPlan } from "@/features/records/plan-actions";
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { ukDateLabel, ukTime } from "@/features/booking/uk-time";
 import { View, StyleSheet, ScrollView, Pressable, Modal } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as LocalAuthentication from "expo-local-authentication";
 import { safeHaptics } from "@/lib/haptics";
-import { ThemedText, Card, Badge, Button, AppIcon, ConfirmSheet, Toast, ErrorState, CheckboxMark } from "@/components";
+import { ThemedText, Card, Button, AppIcon, ConfirmSheet, Toast, CheckboxMark, FlowHeader, Skeleton } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import { toothLabel } from "@/features/records/tooth-number";
 import {
@@ -47,7 +47,8 @@ export default function TreatmentPlanDetailScreen() {
     hash: string;
     signerName: string;
   } | null>(null);
-  const [consentChecked, setConsentChecked] = useState(true);
+  // Owner decision (1 Dec 2026): the read confirmation is an active choice, so the box starts unticked.
+  const [consentChecked, setConsentChecked] = useState(false);
   const [toast, setToast] = useState<{ message: string; tone: "success" | "error" } | null>(null);
 
   useEffect(() => {
@@ -64,44 +65,38 @@ export default function TreatmentPlanDetailScreen() {
     if (earlier) setDecision(earlier);
   }, [plan?.status]);
 
-  if (isLoading) {
-    return (
-      <View style={styles.container}>
-        <View style={styles.centered}>
-          <View style={{ padding: spacing.md, minHeight: 160, backgroundColor: colors.inkSubtle, borderRadius: radius.lg, width: "100%" }} />
-        </View>
-      </View>
-    );
+  const frame = (body: React.ReactNode) => <View style={[styles.container, { paddingTop: insets.top }]}>
+    <View style={styles.content}><FlowHeader insetHandled />{body}</View>
+  </View>;
+
+  if (isLoading && apiPlans === undefined) {
+    return frame(<View accessibilityLabel="Loading treatment plan" style={styles.loading}>
+      <Skeleton width="70%" height={32} /><Skeleton width="50%" height={18} /><Skeleton height={160} borderRadius={16} />
+    </View>);
   }
 
   if (isError && apiPlans === undefined) {
-    return (
-      <View style={styles.container}>
-        <ErrorState
-          message="We couldn't load this treatment plan. Check your connection and try again."
-          onRetry={() => refetch()}
-        />
-      </View>
-    );
+    return frame(<View style={styles.notice}>
+      <ThemedText accessibilityRole="alert" style={styles.muted}>
+        We couldn't load this treatment plan. Check your connection and try again.
+      </ThemedText>
+      <Pressable accessibilityRole="button" accessibilityLabel="Try again" onPress={() => refetch()} style={styles.linkTarget}>
+        <ThemedText style={styles.link}>Try again</ThemedText>
+      </Pressable>
+    </View>);
   }
 
   if (!plan) {
-    return (
-      <View style={styles.container}>
-        <View style={styles.centered}>
-          <ThemedText variant="body" style={styles.muted}>
-            This treatment plan is no longer available.
-          </ThemedText>
-          <Button title="Back to plans" variant="secondary" onPress={() => router.back()} />
-        </View>
-      </View>
-    );
+    return frame(<View style={styles.notice}>
+      <ThemedText variant="body" style={styles.muted}>
+        This treatment plan is no longer available.
+      </ThemedText>
+      <Button title="Back to plans" variant="secondary" onPress={() => router.back()} />
+    </View>);
   }
 
   const items = plan.items || [];
   const totalCostPence: number = plan.totalCostPence || 0;
-  const completedCount = decision === "accepted" ? items.length : 0;
-  const progress = items.length ? completedCount / items.length : 0;
 
   const prescribed = prescribedBy(plan.clinician);
   const created = ukDateLabel(new Date(plan.createdAt), {
@@ -184,151 +179,87 @@ export default function TreatmentPlanDetailScreen() {
     }
   };
 
+  const badge = planBadge(decision);
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingTop: insets.top }]}>
       {toast ? <Toast message={toast.message} tone={toast.tone} onDismiss={() => setToast(null)} /> : null}
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        {/* Header card */}
-        <Card style={styles.card}>
-          <View style={styles.topRow}>
-            <ThemedText variant="title" style={styles.planTitle}>
-              {plan.title}
-            </ThemedText>
-            <Badge
-              label={planBadge(decision).label}
-              variant={planBadge(decision).variant}
-            />
-          </View>
-          <ThemedText variant="caption" style={styles.muted}>
-            Prescribed by {prescribed} · {created}
-          </ThemedText>
-        </Card>
-
-        {/* Signed Legal Audit Certificate Card (Visible when signed) */}
-        {decision === "accepted" && signedInfo ? (
-          <Card style={styles.signedCertificateCard}>
-            <View style={styles.certHeader}>
-              <View style={styles.certShield}>
-                <AppIcon name="shieldCheck" size={16} color={colors.success} />
-              </View>
-              <View style={styles.certHeaderText}>
-                <ThemedText variant="headline" style={styles.certTitle}>
-                  You've confirmed you read this plan
-                </ThemedText>
-                <ThemedText variant="caption" style={styles.certMeta}>
-                  Your dentist will go through it with you and take your consent in person
-                </ThemedText>
-              </View>
-            </View>
-
-            <View style={styles.certDetailsBox}>
-              <View style={styles.certDetailRow}>
-                <ThemedText variant="caption" style={styles.certFieldLabel}>
-                  Confirmed by:
-                </ThemedText>
-                <ThemedText variant="subhead" style={styles.certFieldValue}>
-                  {signedInfo.signerName}
-                </ThemedText>
-              </View>
-              <View style={styles.certDetailRow}>
-                <ThemedText variant="caption" style={styles.certFieldLabel}>
-                  Confirmed at:
-                </ThemedText>
-                <ThemedText variant="mono" style={styles.certMetaMono}>
-                  {signedInfo.signedAt}
-                </ThemedText>
-              </View>
-              <View style={styles.certDetailRow}>
-                <ThemedText variant="caption" style={styles.certFieldLabel}>
-                  Record reference:
-                </ThemedText>
-                <ThemedText variant="mono" style={styles.certMetaMono}>
-                  {signedInfo.hash || "Recorded on our servers"}
-                </ThemedText>
-              </View>
-            </View>
-
-            <Button
-              title="Book first treatment appointment"
-              arrow
-              variant="primary"
-              size="lg"
-              onPress={handleBookFirstAppointment}
-              style={styles.bookFirstBtn}
-            />
-          </Card>
-        ) : null}
-
-        {/* Progress ring card */}
-        <Card elevation="flat" style={styles.progressCard}>
-          <View style={styles.ring}>
-            <ThemedText variant="mono" style={styles.ringText}>
-              {Math.round(progress * 100)}%
-            </ThemedText>
-          </View>
-          <View style={styles.progressInfo}>
-            <ThemedText variant="subhead" style={styles.progressTitle}>
-              {decision === "accepted" ? "Plan accepted — all items ready to schedule" : "Awaiting patient authorization"}
-            </ThemedText>
-            <ThemedText variant="caption" style={styles.muted}>
-              {items.length} clinical step{items.length !== 1 ? "s" : ""} · {formatGbp(totalCostPence)} total
-            </ThemedText>
-          </View>
-        </Card>
-
-        {/* Items */}
-        <View style={styles.section}>
-          <ThemedText variant="overline">What's included</ThemedText>
-          {items.map((item) => (
-            <Card key={item.id} elevation="flat" style={styles.itemCard}>
-              <View style={styles.itemRow}>
-                <View style={styles.itemInfo}>
-                  <ThemedText variant="subhead" style={styles.itemName}>
-                    {item.description}
-                  </ThemedText>
-                  <ThemedText variant="caption" style={styles.itemMeta}>
-                    #{item.code}
-                    {item.toothNumber ? ` · ${toothLabel(item.toothNumber)}` : ""}
-                  </ThemedText>
-                </View>
-                <ThemedText variant="mono" style={styles.itemCost}>
-                  {formatGbp(item.costPence || 0)}
-                </ThemedText>
-              </View>
-            </Card>
-          ))}
+        <FlowHeader insetHandled />
+        <ThemedText accessibilityRole="header" style={styles.title}>{plan.title}</ThemedText>
+        <ThemedText style={styles.summary}>Prescribed by {prescribed} · {created}</ThemedText>
+        <View style={styles.statusRow}>
+          <View style={[styles.statusDot, badge.variant === "success" && styles.dotRead, badge.variant === "danger" && styles.dotDeclined]} />
+          <ThemedText style={styles.statusText}>{badge.label}</ThemedText>
         </View>
 
-        {/* Total + finance callout */}
-        <Card style={styles.card}>
-          <View style={styles.topRow}>
-            <ThemedText variant="subhead" style={styles.muted}>
-              Total treatment estimate
-            </ThemedText>
-            <ThemedText variant="title" style={styles.totalPrice}>
-              {formatGbp(totalCostPence)}
-            </ThemedText>
-          </View>
-          {totalCostPence > 0 ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Ask about payment plans, learn more"
-              onPress={() => router.push("/(patient)/records/financing" as never)}
-              style={styles.financeBox}
-            >
-              <View style={styles.financeLeft}>
-                <AppIcon name="creditCard" size={16} color={colors.ink} />
-                <ThemedText variant="caption" style={styles.financeText}>
-                  Ask about payment plans
-                </ThemedText>
+        {isError ? <View style={styles.notice}>
+          <ThemedText accessibilityRole="alert" style={styles.muted}>We couldn’t refresh this plan. Showing the last update.</ThemedText>
+          <Pressable accessibilityRole="button" accessibilityLabel="Try again" onPress={() => refetch()} style={styles.linkTarget}>
+            <ThemedText style={styles.link}>Try again</ThemedText>
+          </Pressable>
+        </View> : null}
+
+        {/* Read confirmation, shown after confirming in this visit */}
+        {decision === "accepted" && signedInfo ? (
+          <View style={styles.confirmation}>
+            <View style={styles.confirmationHeader}>
+              <AppIcon name="shieldCheck" size={24} color={colors.success} />
+              <View style={styles.flex}>
+                <ThemedText style={styles.rowTitle}>You've confirmed you read this plan</ThemedText>
+                <ThemedText style={styles.muted}>Your dentist will go through it with you and take your consent in person</ThemedText>
               </View>
-              <ThemedText variant="caption" style={styles.financeLink}>
-                Learn more
-              </ThemedText>
-            </Pressable>
-          ) : null}
-        </Card>
+            </View>
+            <View style={styles.detailPair}>
+              <ThemedText style={styles.detailLabel}>Confirmed by</ThemedText>
+              <ThemedText style={styles.detailValue}>{signedInfo.signerName}</ThemedText>
+            </View>
+            <View style={styles.detailPair}>
+              <ThemedText style={styles.detailLabel}>Confirmed at</ThemedText>
+              <ThemedText style={styles.detailValue}>{signedInfo.signedAt}</ThemedText>
+            </View>
+            <View style={styles.detailPair}>
+              <ThemedText style={styles.detailLabel}>Record reference</ThemedText>
+              <ThemedText variant="mono" style={styles.detailValue}>{signedInfo.hash || "Recorded on our servers"}</ThemedText>
+            </View>
+            <Button title="Book first treatment appointment" arrow variant="primary" size="lg" onPress={handleBookFirstAppointment} />
+          </View>
+        ) : null}
+
+        <View style={styles.sectionHeading}>
+          <ThemedText accessibilityRole="header" style={styles.sectionTitle}>What's included</ThemedText>
+          <ThemedText style={styles.muted}>{items.length} {items.length === 1 ? "step" : "steps"}</ThemedText>
+        </View>
+        {items.map((item) => (
+          <View key={item.id} style={styles.itemRow} accessible
+            accessibilityLabel={`${item.description}${item.toothNumber ? `, ${toothLabel(item.toothNumber)}` : ""}, ${formatGbp(item.costPence || 0)}`}>
+            <View style={styles.flex}>
+              <ThemedText style={styles.rowTitle}>{item.description}</ThemedText>
+              <ThemedText style={styles.muted}>#{item.code}{item.toothNumber ? ` · ${toothLabel(item.toothNumber)}` : ""}</ThemedText>
+            </View>
+            <ThemedText style={styles.itemAmount}>{formatGbp(item.costPence || 0)}</ThemedText>
+          </View>
+        ))}
+
+        <View style={styles.totalRow}>
+          <ThemedText style={styles.rowTitle}>Total treatment estimate</ThemedText>
+          <ThemedText style={styles.totalAmount}>{formatGbp(totalCostPence)}</ThemedText>
+        </View>
+        {totalCostPence > 0 ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Ask about payment plans, learn more"
+            onPress={() => router.push("/(patient)/records/financing" as never)}
+            style={({ pressed }) => [styles.financeRow, pressed && { opacity: 0.7 }]}
+          >
+            <View style={styles.rowIcon}><AppIcon name="creditCard" size={24} color={colors.ink} /></View>
+            <View style={styles.flex}>
+              <ThemedText style={styles.rowTitle}>Ask about payment plans</ThemedText>
+              <ThemedText style={styles.muted}>Learn more</ThemedText>
+            </View>
+            <AppIcon name="chevronRight" size={16} color={colors.ink} />
+          </Pressable>
+        ) : null}
       </ScrollView>
 
       {/* Decision footer */}
@@ -338,7 +269,7 @@ export default function TreatmentPlanDetailScreen() {
             title="Review this plan"
             size="lg"
             style={styles.footerBtn}
-            onPress={() => setShowSignSheet(true)}
+            onPress={() => { setConsentChecked(false); setShowSignSheet(true); }}
           />
           <Button
             title="Decline"
@@ -406,7 +337,7 @@ export default function TreatmentPlanDetailScreen() {
                 {items.map((it) => (
                   <View key={it.id} style={styles.miniItemRow}>
                     <ThemedText variant="caption" style={styles.miniItemText} numberOfLines={1}>
-                      • {it.description} {it.toothNumber ? `(#${it.toothNumber})` : ""}
+                      • {it.description}{it.toothNumber ? ` (${toothLabel(it.toothNumber)})` : ""}
                     </ThemedText>
                     <ThemedText variant="mono" style={styles.miniItemCost}>
                       {formatGbp(it.costPence || 0)}
@@ -500,52 +431,39 @@ export default function TreatmentPlanDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: {
-    gap: spacing.xs,
-    padding: spacing.md,
-  },
-  centered: {
-    alignItems: "center",
-    flex: 1,
-    gap: spacing.md,
-    justifyContent: "center",
-    padding: spacing.xl,
-  },
+  title: { fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "600", marginTop: 16, color: colors.label },
+  summary: { fontSize: 16, lineHeight: 24, color: colors.secondaryLabel, marginTop: 8 },
+  statusRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 12 },
+  statusDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.warningFill },
+  dotRead: { backgroundColor: colors.successFill },
+  dotDeclined: { backgroundColor: colors.danger },
+  statusText: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: colors.label },
+  loading: { gap: 12, marginTop: 16 },
+  notice: { gap: 8, marginTop: 16, alignItems: "flex-start" },
+  linkTarget: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
+  link: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "600", textDecorationLine: "underline" },
+  confirmation: { marginTop: 24, padding: 16, gap: 12, borderRadius: 16, backgroundColor: colors.successSubtle },
+  confirmationHeader: { flexDirection: "row", gap: 12, alignItems: "flex-start" },
+  detailPair: { gap: 2 },
+  detailLabel: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
+  detailValue: { fontSize: 16, lineHeight: 22, color: colors.label },
+  flex: { flex: 1, gap: 2 },
+  rowTitle: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.label },
+  sectionHeading: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginTop: 32, marginBottom: 4, borderBottomWidth: 1, borderBottomColor: colors.separator, paddingBottom: 10 },
+  sectionTitle: { fontSize: 22, lineHeight: 28, letterSpacing: -0.3, fontWeight: "600", color: colors.label },
+  itemRow: { flexDirection: "row", alignItems: "flex-start", gap: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.separator },
+  itemAmount: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.label },
+  totalRow: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 16, paddingVertical: 16 },
+  totalAmount: { fontSize: 22, lineHeight: 28, fontWeight: "600", color: colors.ink },
+  financeRow: { flexDirection: "row", alignItems: "center", gap: 16, minHeight: 72, paddingVertical: 12 },
+  rowIcon: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, borderColor: "#D6D6D3", alignItems: "center", justifyContent: "center" },
   container: {
     backgroundColor: colors.background,
     flex: 1,
   },
   content: {
-    gap: spacing.md,
     paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.md,
     paddingBottom: spacing.xxl,
-  },
-  financeBox: {
-    alignItems: "center",
-    backgroundColor: colors.inkSubtle,
-    borderRadius: radius.lg,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginTop: spacing.xxs,
-    padding: spacing.sm,
-  },
-  financeLeft: {
-    alignItems: "center",
-    flex: 1,
-    flexDirection: "row",
-    gap: spacing.xs,
-  },
-  financeText: {
-    color: colors.ink,
-    flex: 1,
-    fontSize: 13,
-    fontWeight: "500",
-  },
-  financeLink: {
-    color: colors.ink,
-    fontSize: 13,
-    fontWeight: "700",
   },
   footerBar: {
     backgroundColor: colors.background,
@@ -560,140 +478,9 @@ const styles = StyleSheet.create({
   footerBtnDecline: {
     flex: 1,
   },
-  itemCard: {
-    backgroundColor: colors.systemBackground,
-    padding: spacing.sm,
-  },
-  itemCost: {
-    color: colors.ink,
-    fontWeight: "700",
-  },
-  itemInfo: {
-    flex: 1,
-  },
-  itemMeta: {
-    color: colors.secondaryLabel,
-  },
-  itemName: {
-    color: colors.label,
-  },
-  itemRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
   muted: {
     color: colors.secondaryLabel,
   },
-  planTitle: {
-    color: colors.label,
-    flex: 1,
-  },
-  progressCard: {
-    alignItems: "center",
-    backgroundColor: colors.systemBackground,
-    flexDirection: "row",
-    gap: spacing.md,
-    padding: spacing.md,
-  },
-  progressInfo: {
-    flex: 1,
-    gap: 2,
-  },
-  progressTitle: {
-    color: colors.label,
-  },
-  ring: {
-    alignItems: "center",
-    backgroundColor: colors.systemBackground,
-    borderColor: colors.success,
-    borderRadius: radius.full,
-    borderWidth: 3,
-    height: 48,
-    justifyContent: "center",
-    width: 48,
-  },
-  ringText: {
-    color: colors.label,
-    fontSize: 13,
-    fontWeight: "700",
-  },
-  section: {
-    gap: spacing.xs,
-  },
-  topRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.sm,
-    justifyContent: "space-between",
-  },
-  totalPrice: {
-    color: colors.label,
-    fontWeight: "700",
-  },
-  /* Signed Certificate Styles */
-  signedCertificateCard: {
-    backgroundColor: colors.successSubtle,
-    borderColor: colors.successSubtle,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    gap: spacing.sm,
-    padding: spacing.md,
-  },
-  certHeader: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.xs,
-  },
-  certShield: {
-    alignItems: "center",
-    backgroundColor: colors.successSubtle,
-    borderRadius: radius.full,
-    height: 32,
-    justifyContent: "center",
-    width: 32,
-  },
-  certHeaderText: {
-    flex: 1,
-  },
-  certTitle: {
-    color: colors.success,
-    fontSize: 14,
-    fontWeight: "700",
-  },
-  certMeta: {
-    color: colors.success,
-    fontSize: 11,
-  },
-  certDetailsBox: {
-    backgroundColor: colors.systemBackground,
-    borderColor: colors.successSubtle,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    gap: 4,
-    padding: spacing.sm,
-  },
-  certDetailRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  certFieldLabel: {
-    color: colors.secondaryLabel,
-    fontSize: 11,
-  },
-  certFieldValue: {
-    color: colors.label,
-    fontSize: 13,
-    fontWeight: "600",
-  },
-  certMetaMono: {
-    color: colors.label,
-    fontSize: 11,
-  },
-  bookFirstBtn: {
-    marginTop: spacing.xxs,
-  },
-  /* Sheet Modal Styles */
   modalOverlay: {
     backgroundColor: "rgba(0, 0, 0, 0.45)",
     flex: 1,

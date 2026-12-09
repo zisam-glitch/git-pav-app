@@ -1,0 +1,7 @@
+before 2026-12-01T07:53:59Z bundle main-before
+new-patient 2026-12-01T07:57:30Z bundle 4ba921f3d99a
+error 2026-12-01T07:58:09Z bundle 615dc6c7078e
+cached-error 2026-12-01T07:58:52Z bundle e3e9d5aa25ee
+loading 2026-12-01T07:59:22Z bundle 71821a180467
+populated 2026-12-01T07:59:50Z bundle 94087493cda8 (final source; supersedes earlier populated frame)
+downstream-tooth-chart-unchanged 2026-12-01T08:00:00Z bundle 94087493cda8 (tap from populated; screen not redesigned)

@@ -1,0 +1,5 @@
+activity-before 2026-12-01T08:18:15Z bundle 97b76ca914fe (code at 271b390)
+activity-populated 2026-12-01T08:19:59Z bundle 311d8e815038 (one edit before final: only the empty-week text spacing changed afterwards, which this state does not render)
+activity-scrolled 2026-12-01T08:20:12Z bundle 311d8e815038 (one edit before final, as populated; swiped up; shows clipping under status bar and dentist advice)
+activity-new 2026-12-01T08:21:15Z bundle 842cb215b6e0 (final source)
+activity-error 2026-12-01T08:22:04Z bundle c934f6a5e08c (final source)

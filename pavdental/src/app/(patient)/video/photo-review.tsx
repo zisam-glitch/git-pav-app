@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { symptomChunks, SYMPTOM_TEXT_MAX } from '@/features/video/symptom-chunks';
 import { View, StyleSheet, ScrollView, Pressable } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -110,14 +111,15 @@ export default function PhotoReviewScreen() {
         throw new Error(`${what} ${lastUploadError ?? 'Try again, or send without photos.'}`);
       }
 
-      const chiefComplaint = params.symptomText?.trim() || 'Intake triage review';
+      const chiefComplaint = params.symptomText?.trim().slice(0, SYMPTOM_TEXT_MAX) || 'Intake triage review';
       // Never invent a pain score: without one, go back and ask.
       if (!params.painLevel || !Number.isInteger(Number(params.painLevel))) {
         throw new Error('Please go back and choose how bad the pain is.');
       }
       const painLevelNum = Math.max(0, Math.min(10, Number(params.painLevel)));
       const symptomsList: string[] = [];
-      if (params.symptomText?.trim()) symptomsList.push(params.symptomText.trim());
+      // Long descriptions go as several entries, each within the server's limit.
+      if (params.symptomText?.trim()) symptomsList.push(...symptomChunks(params.symptomText));
       if (params.hasSwelling === 'true') symptomsList.push('Swelling');
 
       const triagePayload: Record<string, unknown> = {

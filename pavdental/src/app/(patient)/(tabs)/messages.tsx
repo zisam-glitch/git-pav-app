@@ -279,7 +279,6 @@ const styles = StyleSheet.create({
   fromUnread: { color: colors.label, fontWeight: "600" },
   subject: { fontSize: 16, lineHeight: 22, color: colors.label },
   subjectUnread: { fontWeight: "600" },
-  rowTitle: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.label },
   muted: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
   small: { fontSize: 12, lineHeight: 18, color: colors.secondaryLabel },
   date: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },

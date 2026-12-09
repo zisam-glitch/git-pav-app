@@ -34,6 +34,14 @@ function tabLabel(text: string) {
   return TabLabel;
 }
 
+// Built once, so a re-render of the tab bar (the unread poll) doesn't remount the labels.
+const LABELS = {
+  home: tabLabel("Home"),
+  bookings: tabLabel("Bookings"),
+  records: tabLabel("Records"),
+  messages: tabLabel("Messages"),
+};
+
 export default function PatientTabsLayout() {
   const insets = useSafeAreaInsets();
   // The Messages tab shows how many conversations have something new (V54).
@@ -74,7 +82,7 @@ export default function PatientTabsLayout() {
           title: "Home",
           // Home draws its own top bar (avatar, perks, notifications), as in the reference
           headerShown: false,
-          tabBarLabel: tabLabel("Home"),
+          tabBarLabel: LABELS.home,
           tabBarIcon: ({ focused }) => <TabIcon name="home" focused={focused} />,
         }}
       />
@@ -83,7 +91,7 @@ export default function PatientTabsLayout() {
         options={{
           title: "Bookings",
           headerShown: false,
-          tabBarLabel: tabLabel("Bookings"),
+          tabBarLabel: LABELS.bookings,
           tabBarIcon: ({ focused }) => <TabIcon name="calendar" focused={focused} />,
         }}
       />
@@ -93,7 +101,7 @@ export default function PatientTabsLayout() {
           title: "Dental records",
           // Records draws its own large title, aligned with Bookings.
           headerShown: false,
-          tabBarLabel: tabLabel("Records"),
+          tabBarLabel: LABELS.records,
           tabBarIcon: ({ focused }) => <TabIcon name="records" focused={focused} />,
         }}
       />
@@ -103,7 +111,7 @@ export default function PatientTabsLayout() {
           title: "Messages",
           // Messages draws its own header, aligned with Bookings.
           headerShown: false,
-          tabBarLabel: tabLabel("Messages"),
+          tabBarLabel: LABELS.messages,
           tabBarBadge: unread > 0 ? unread : undefined,
           tabBarIcon: ({ focused }) => <TabIcon name="message" focused={focused} />,
         }}

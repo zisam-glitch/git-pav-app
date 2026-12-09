@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { SYMPTOM_TEXT_MAX } from "@/features/video/symptom-chunks";
 import {
   View,
   StyleSheet,
@@ -112,6 +113,7 @@ export default function VideoIntakeScreen() {
           placeholder="e.g. Constant throbbing pain on lower right molar when drinking cold fluids"
           multiline
           numberOfLines={4}
+          maxLength={SYMPTOM_TEXT_MAX}
           containerStyle={styles.textAreaContainer}
           value={symptomText}
           onChangeText={(val) => {

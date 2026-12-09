@@ -223,7 +223,7 @@ export default function PaymentMethodsScreen() {
             {/* Stripe native card input — PCI-compliant */}
             <CardField
               postalCodeEnabled={false}
-              placeholders={{ number: "4242 4242 4242 4242" }}
+              placeholders={{ number: "Card number" }}
               cardStyle={{
                 backgroundColor: colors.secondaryBackground as string,
                 textColor: colors.label as string,

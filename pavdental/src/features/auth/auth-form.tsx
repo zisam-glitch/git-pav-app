@@ -39,10 +39,10 @@ export function RegistrationHero({ artwork, title, children, inverse = false }: 
   const [loaded] = useFonts({ WiseHeavy: require("../../../assets/wise-sans-heavy.ttf") });
   return <View style={styles.hero}>
     <Image source={{
-      email: require("../../../assets/registration-email.png"),
-      security: require("../../../assets/registration-security.png"),
-      passcode: require("../../../assets/registration-passcode.png"),
-      profile: require("../../../assets/registration-profile.png"),
+      email: require("../../../assets/registration-email.webp"),
+      security: require("../../../assets/registration-security.webp"),
+      passcode: require("../../../assets/registration-passcode.webp"),
+      profile: require("../../../assets/registration-profile.webp"),
     }[artwork]}
       style={styles.artwork} resizeMode="contain" accessible={false} />
     <ThemedText accessibilityRole="header" accessibilityLabel={title} variant="largeTitle" style={[

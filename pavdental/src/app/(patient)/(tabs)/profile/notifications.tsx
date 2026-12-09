@@ -72,7 +72,7 @@ export default function NotificationsScreen() {
     // No-op for disabled toggle
   };
 
-  // Disable push toggle if notifications are not available (Expo Go)
+  // Push is unavailable on simulators and in Expo Go: the toggle is shown switched off.
   const isPushAvailable = requestPermissions !== undefined;
 
   const savePreference = (updated: Record<string, boolean>) => {
@@ -117,7 +117,7 @@ export default function NotificationsScreen() {
       <Group title="Delivery channels">
         <ToggleSwitch
           label="Push notifications"
-          description={!isPushAvailable ? "Not available in Expo Go - requires development build" : "Instant alerts for booking changes and arrival updates"}
+          description={!isPushAvailable ? "Not available on this device" : "Instant alerts for booking changes and arrival updates"}
           value={pushEnabled}
           onValueChange={isPushAvailable ? handleTogglePush : handleTogglePushStub}
           disabled={!isPushAvailable}

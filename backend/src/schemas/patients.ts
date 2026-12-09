@@ -6,6 +6,9 @@ const name = z.string().trim().min(1).max(100);
 const phone = z.string().trim().min(7).max(32);
 const postcode = z.string().trim().regex(/^[A-Z]{1,2}\d[A-Z\d]? \d[A-Z]{2}$/);
 
+// The choices the app offers when it asks how the contact relates to the patient.
+export const EMERGENCY_CONTACT_RELATIONSHIPS = ["Spouse / Partner", "Parent / Guardian", "Sibling", "Child", "Friend", "Other"] as const;
+
 export const patientIdParamsSchema = z.object({ id: uuid }).strict();
 
 export const updatePatientProfileSchema = z.object({
@@ -21,6 +24,8 @@ export const updatePatientProfileSchema = z.object({
   phoneOtp: z.string().trim().min(4).max(10).optional(),
   emergencyContactName: name.optional(),
   emergencyContactPhone: phone.optional(),
+  emergencyContactRelationship: z.enum(EMERGENCY_CONTACT_RELATIONSHIPS).optional(),
+  emergencyContactAlternativePhone: phone.nullable().optional(),
   medicalHistory: z.record(z.string(), z.unknown()).optional(),
 }).strict();
 

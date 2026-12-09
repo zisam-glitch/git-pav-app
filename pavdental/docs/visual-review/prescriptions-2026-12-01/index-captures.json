@@ -1,0 +1,210 @@
+{
+  "generator": "pav-native-design-match",
+  "spec": "review-spec.json",
+  "title": "Pav Dental · Prescriptions comparison",
+  "buildLabel": "Native iOS prebuild shell · iPhone 17 Pro · iOS 26.5 · 1 December 2026",
+  "pairs": [
+    {
+      "id": "list-before-after",
+      "title": "List before / after",
+      "state": "Two active, one past (synthetic)",
+      "note": "Before: card rows with a water-drop glyph, an Active badge without a chevron, and no issue date. After: Wise rows with the approved pill glyph, issue date, status word and chevron on every row.",
+      "reference": {
+        "path": "native/list-before.png",
+        "scale": 3,
+        "role": "Earlier native capture (before this change)",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "a48b4741670d5d494bee128adc657680c29478e9cfde24835a776e4852fc08b0",
+        "url": "native/list-before.png?v=a48b4741670d"
+      },
+      "app": {
+        "path": "native/list.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T08:44:47Z",
+        "buildId": "records-review bundle ddaa5c3922d6",
+        "sourceCapture": "list.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "15cf5f09e77a957d14edadc128a39e27830815c23c512718b136d9f796c583e9",
+        "url": "native/list.png?v=15cf5f09e77a"
+      }
+    },
+    {
+      "id": "list",
+      "title": "Prescriptions",
+      "state": "Active and past courses",
+      "note": "Section titles and rows follow the Wise activity list.",
+      "reference": {
+        "path": "references/wise-activity-list.jpg",
+        "scale": 3,
+        "pixelWidth": 1179,
+        "role": "Layout reference · Wise activity list (Mobbin dbd8e658)",
+        "sourceUrl": "https://mobbin.com/screens/dbd8e658-3f48-42f6-85d1-f9845a925cec",
+        "status": "unknown",
+        "pointWidth": 393.0,
+        "sha256": "116466dd55b5941c9634157cbd620201b4731cc6cdf3327d5f5a35d7c81cedef",
+        "url": "references/wise-activity-list.jpg?v=116466dd55b5"
+      },
+      "app": {
+        "path": "native/list.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T08:44:47Z",
+        "buildId": "records-review bundle ddaa5c3922d6",
+        "sourceCapture": "list.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "15cf5f09e77a957d14edadc128a39e27830815c23c512718b136d9f796c583e9",
+        "url": "native/list.png?v=15cf5f09e77a"
+      }
+    },
+    {
+      "id": "detail-before-after",
+      "title": "Detail before / after",
+      "state": "Amoxicillin, active, PDF available",
+      "note": "Cards replaced by a large title, status and label/value pairs. All clinical text unchanged.",
+      "reference": {
+        "path": "native/detail-before.png",
+        "scale": 3,
+        "role": "Earlier native capture (before this change)",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "0551fb02ce9426339101d645c7ec60f7fb33b9ad6b7c34dd7f21e63c39fbb991",
+        "url": "native/detail-before.png?v=0551fb02ce94"
+      },
+      "app": {
+        "path": "native/detail.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T08:45:00Z",
+        "buildId": "records-review bundle ddaa5c3922d6",
+        "sourceCapture": "detail.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "2972d6ec2313e2b936b287dfedcf789a52c7ffeffe8ac768f4d14933d1cf0c2b",
+        "url": "native/detail.png?v=2972d6ec2313"
+      }
+    },
+    {
+      "id": "detail",
+      "title": "Prescription detail",
+      "state": "How to take it and dispensing",
+      "note": "Label/value pairs as in Wise details.",
+      "reference": {
+        "path": "references/wise-detail-values.jpg",
+        "scale": 3,
+        "pixelWidth": 1179,
+        "role": "Layout reference · Wise schedule details (Mobbin db8670cd)",
+        "sourceUrl": "https://mobbin.com/screens/db8670cd-2c24-4da9-83cb-2c72d81dab19",
+        "status": "unknown",
+        "pointWidth": 393.0,
+        "sha256": "d82a3df1840a03e5ccf112ebfe708a488b8b936ee84604ab7789a0b0f5374264",
+        "url": "references/wise-detail-values.jpg?v=d82a3df1840a"
+      },
+      "app": {
+        "path": "native/detail.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T08:45:00Z",
+        "buildId": "records-review bundle ddaa5c3922d6",
+        "sourceCapture": "detail.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "2972d6ec2313e2b936b287dfedcf789a52c7ffeffe8ac768f4d14933d1cf0c2b",
+        "url": "native/detail.png?v=2972d6ec2313"
+      }
+    },
+    {
+      "id": "detail-actions",
+      "title": "Detail actions",
+      "state": "Scrolled to repeat note and actions",
+      "note": "Repeat note, Open prescription PDF with its pharmacy caveat, and Call the practice.",
+      "reference": {
+        "path": "references/wise-detail-values.jpg",
+        "scale": 3,
+        "pixelWidth": 1179,
+        "role": "Layout reference · Wise schedule details (Mobbin db8670cd)",
+        "sourceUrl": "https://mobbin.com/screens/db8670cd-2c24-4da9-83cb-2c72d81dab19",
+        "status": "unknown",
+        "pointWidth": 393.0,
+        "sha256": "d82a3df1840a03e5ccf112ebfe708a488b8b936ee84604ab7789a0b0f5374264",
+        "url": "references/wise-detail-values.jpg?v=d82a3df1840a"
+      },
+      "app": {
+        "path": "native/detail-scrolled.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T08:45:15Z",
+        "buildId": "records-review bundle ddaa5c3922d6",
+        "sourceCapture": "detail-scrolled.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "2c6e8390c512a242340216fcbfac8e0930620c4378e7a5442ff05cbaa29bb569",
+        "url": "native/detail-scrolled.png?v=2c6e8390c512"
+      }
+    },
+    {
+      "id": "empty",
+      "title": "No prescriptions",
+      "state": "Loaded empty",
+      "note": "Existing empty-state illustration kept.",
+      "reference": {
+        "path": "references/wise-review-details.jpg",
+        "scale": 3,
+        "pixelWidth": 1179,
+        "role": "Layout reference · Wise review details (Mobbin f990eb35)",
+        "sourceUrl": "https://mobbin.com/screens/f990eb35-85c9-41e4-9a75-4f11cd79e79c",
+        "status": "unknown",
+        "pointWidth": 393.0,
+        "sha256": "1b91a78617983181a424c07fd67255ffd9c058359dfb7c33f601df07e59f6aa0",
+        "url": "references/wise-review-details.jpg?v=1b91a7861798"
+      },
+      "app": {
+        "path": "native/empty.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T08:45:51Z",
+        "buildId": "records-review bundle c41f9355b44b",
+        "sourceCapture": "empty.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "69d5b3d0ea77aa8fc69e8e39234fdc5d8d15fff672f16037a321874078850ab5",
+        "url": "native/empty.png?v=69d5b3d0ea77"
+      }
+    },
+    {
+      "id": "error",
+      "title": "Initial error",
+      "state": "Request failed, nothing cached",
+      "note": "Inline alert with Try again; original message.",
+      "reference": {
+        "path": "references/wise-review-details.jpg",
+        "scale": 3,
+        "pixelWidth": 1179,
+        "role": "Layout reference · Wise review details (Mobbin f990eb35)",
+        "sourceUrl": "https://mobbin.com/screens/f990eb35-85c9-41e4-9a75-4f11cd79e79c",
+        "status": "unknown",
+        "pointWidth": 393.0,
+        "sha256": "1b91a78617983181a424c07fd67255ffd9c058359dfb7c33f601df07e59f6aa0",
+        "url": "references/wise-review-details.jpg?v=1b91a7861798"
+      },
+      "app": {
+        "path": "native/error.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T08:46:41Z",
+        "buildId": "records-review bundle 901a87c7bd59",
+        "sourceCapture": "error.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "e8e9b8437cb6602bb90c6c4af1d586e3bf2725b025a0c2ea607e80bc33343647",
+        "url": "native/error.png?v=e8e9b8437cb6"
+      }
+    }
+  ],
+  "details": []
+}

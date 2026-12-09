@@ -1,155 +1,122 @@
-import { buildGroupedRows } from "@/lib/list-rows";
-import { View, StyleSheet, FlatList, Pressable } from "react-native";
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
-import { ThemedText, Card, Badge, EmptyState, ErrorState, AppIcon, Skeleton } from "@/components";
-import { colors, spacing, radius } from "@/theme";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { AppIcon, EmptyState, FlowHeader, Skeleton, ThemedText } from "@/components";
+import { usePullToRefresh } from "@/lib/pull-to-refresh";
+import { colors, spacing } from "@/theme";
+import { ukDateLabel } from "@/features/booking/uk-time";
 import { usePatientPrescriptions } from "@/features/hooks/use-dental-api";
 import { useCurrentUser } from "@/features/auth/auth-store";
-
-import {
-  normalizePrescription,
-  type NormalizedPrescription,
-} from "@/features/records/prescription-normalize";
+import { normalizePrescription, type NormalizedPrescription } from "@/features/records/prescription-normalize";
 
 export { normalizePrescription };
 
-export default function PrescriptionsScreen() {
+// Prescriptions list. Wise activity-list rows (Mobbin dbd8e658) grouped into
+// Active and Past courses. Every value comes from the record; missing fields
+// read "Not recorded" (MC-4).
+
+function issuedLabel(rx: NormalizedPrescription): string {
+  return rx.issuedIso
+    ? `Issued ${ukDateLabel(new Date(rx.issuedIso), { day: "numeric", month: "short", year: "numeric" })}`
+    : "Issue date not recorded";
+}
+
+function PrescriptionRow({ rx }: { rx: NormalizedPrescription }) {
   const router = useRouter();
-  const user = useCurrentUser();
-  const userId = user?.id || "";
-  const { data: rawList, isLoading, isError, refetch } = usePatientPrescriptions(userId);
-
-  const prescriptions: NormalizedPrescription[] = Array.isArray(rawList)
-    ? rawList.map(normalizePrescription)
-    : [];
-
-  const active = prescriptions.filter((rx) => rx.status === "active");
-  const past = prescriptions.filter((rx) => rx.status !== "active");
-
-  const Row = ({ rx }: { rx: NormalizedPrescription }) => (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`Prescription ${rx.drugName} ${rx.strength}`}
-      onPress={() =>
-        router.push({
-          pathname: "/(patient)/records/prescriptions/[id]" as never,
-          params: { id: rx.id },
-        })
-      }
-      style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
-    >
-      <Card style={styles.rowCard}>
-        <View style={styles.rowIcon}>
-          <AppIcon name="droplet" size={18} color={colors.ink} />
-        </View>
-        <View style={styles.rowInfo}>
-          <ThemedText variant="subhead" style={styles.rowTitle}>
-            {rx.drugName} {rx.strength}
-          </ThemedText>
-          <ThemedText variant="caption" style={styles.rowMeta}>
-            {rx.dosage} · {rx.course}
-          </ThemedText>
-        </View>
-        {rx.status === "active" ? (
-          <Badge label="Active" variant="success" />
-        ) : (
-          <AppIcon name="chevronRight" size={15} color={colors.tertiaryLabel} />
-        )}
-      </Card>
-    </Pressable>
-  );
-
-  if (isLoading) {
-    return (
-      <View style={styles.container}>
-        <View style={styles.content}>
-          <Skeleton height={76} />
-          <Skeleton height={76} />
-        </View>
-      </View>
-    );
-  }
-
-  if (isError && rawList === undefined) {
-    return (
-      <View style={styles.container}>
-        <ErrorState
-          message="We couldn't load your prescriptions. Check your connection and try again."
-          onRetry={() => refetch()}
-        />
-      </View>
-    );
-  }
-
-  if (prescriptions.length === 0) {
-    return (
-      <View style={styles.container}>
-        <EmptyState
-          illustration="writing"
-          heading="No prescriptions"
-          body="Prescriptions issued by your dentist will appear here."
-          icon="droplet"
-        />
-      </View>
-    );
-  }
-
-  const rows = buildGroupedRows([
-    { key: "active", title: "Active", items: active },
-    { key: "past", title: "Past courses", items: past },
-  ]);
-
-  return (
-    <View style={styles.container}>
-      <FlatList
-        data={rows}
-        keyExtractor={(row) => row.key}
-        contentContainerStyle={styles.content}
-        renderItem={({ item: row }) =>
-          row.kind === "heading" ? (
-            <ThemedText variant="overline">{row.title}</ThemedText>
-          ) : (
-            <Row rx={row.item} />
-          )
-        }
-      />
+  const name = `${rx.drugName}${rx.strength ? ` ${rx.strength}` : ""}`;
+  const status = rx.status === "active" ? "Active" : "Completed";
+  return <Pressable accessibilityRole="button"
+    accessibilityLabel={`Prescription ${name}, ${status}. ${rx.dosage}, ${rx.course}. ${issuedLabel(rx)}. Open details`}
+    onPress={() => router.push({ pathname: "/(patient)/records/prescriptions/[id]" as never, params: { id: rx.id } })}
+    style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+    <View style={styles.rowIcon}><AppIcon name="pill" size={24} color={colors.ink} /></View>
+    <View style={styles.rowText}>
+      <ThemedText style={styles.rowTitle}>{name}</ThemedText>
+      <ThemedText style={styles.rowSubtitle}>{rx.dosage} · {rx.course}</ThemedText>
+      <ThemedText style={styles.rowSubtitle}>{issuedLabel(rx)}</ThemedText>
     </View>
-  );
+    <View style={styles.trailing}>
+      <ThemedText style={[styles.status, rx.status === "active" && styles.statusActive]}>{status}</ThemedText>
+      <AppIcon name="chevronRight" size={16} color={colors.ink} />
+    </View>
+  </Pressable>;
+}
+
+function Section({ title, items }: { title: string; items: NormalizedPrescription[] }) {
+  if (!items.length) return null;
+  return <View style={styles.section}>
+    <ThemedText accessibilityRole="header" style={styles.sectionTitle}>{title}</ThemedText>
+    {items.map((rx) => <PrescriptionRow key={rx.id} rx={rx} />)}
+  </View>;
+}
+
+export default function PrescriptionsScreen() {
+  const insets = useSafeAreaInsets();
+  const refresh = usePullToRefresh();
+  const userId = useCurrentUser()?.id || "";
+  const { data: rawList, isLoading, isError, refetch } = usePatientPrescriptions(userId);
+  const loaded = rawList !== undefined;
+  const prescriptions: NormalizedPrescription[] = Array.isArray(rawList) ? rawList.map(normalizePrescription) : [];
+  const byNewest = (a: NormalizedPrescription, b: NormalizedPrescription) =>
+    (b.issuedIso ? Date.parse(b.issuedIso) : 0) - (a.issuedIso ? Date.parse(a.issuedIso) : 0);
+  const active = prescriptions.filter((rx) => rx.status === "active").sort(byNewest);
+  const past = prescriptions.filter((rx) => rx.status !== "active").sort(byNewest);
+
+  return <View style={[styles.screen, { paddingTop: insets.top }]}>
+    <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }]}
+      refreshControl={<RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.onRefresh} />}>
+      <FlowHeader insetHandled />
+      <ThemedText accessibilityRole="header" style={styles.title}>Prescriptions</ThemedText>
+      {prescriptions.length > 0 && <ThemedText style={styles.summary}>
+        {active.length} active · {past.length} past {past.length === 1 ? "course" : "courses"}
+      </ThemedText>}
+
+      {isError && <View style={styles.notice}>
+        <ThemedText accessibilityRole="alert" style={styles.rowSubtitle}>
+          {loaded ? "We couldn’t refresh your prescriptions. Showing the last update." : "We couldn't load your prescriptions. Check your connection and try again."}
+        </ThemedText>
+        <Pressable accessibilityRole="button" accessibilityLabel="Try again" onPress={() => refetch()} style={styles.linkTarget}>
+          <ThemedText style={styles.link}>Try again</ThemedText>
+        </Pressable>
+      </View>}
+
+      {isLoading && !loaded && <View accessibilityLabel="Loading prescriptions" style={styles.loading}>
+        {[0, 1].map((k) => <View key={k} style={styles.skeletonRow}>
+          <Skeleton width={48} height={48} borderRadius={24} />
+          <View style={styles.rowText}><Skeleton width="60%" height={18} /><Skeleton width="80%" height={14} /></View>
+        </View>)}
+      </View>}
+
+      {loaded && prescriptions.length === 0 && <View style={styles.empty}>
+        <EmptyState illustration="writing" heading="No prescriptions" body="Prescriptions issued by your dentist will appear here." icon="pill" />
+      </View>}
+
+      <Section title="Active" items={active} />
+      <Section title="Past courses" items={past} />
+    </ScrollView>
+  </View>;
 }
 
 const styles = StyleSheet.create({
-  container: {
-    backgroundColor: colors.background,
-    flex: 1,
-  },
-  content: {
-    gap: spacing.sm,
-    paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.md,
-    paddingBottom: spacing.xxl,
-  },
-  rowCard: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.sm,
-    padding: spacing.md,
-  },
-  rowIcon: {
-    alignItems: "center",
-    backgroundColor: colors.inkSubtle,
-    borderRadius: radius.full,
-    height: 40,
-    justifyContent: "center",
-    width: 40,
-  },
-  rowInfo: {
-    flex: 1,
-    gap: 2,
-  },
-  rowMeta: {
-    color: colors.secondaryLabel,
-  },
-  rowTitle: {
-    color: colors.label,
-  },
+  screen: { flex: 1, backgroundColor: colors.background },
+  content: { paddingHorizontal: spacing.gutter },
+  title: { fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "600", marginTop: 16 },
+  summary: { fontSize: 16, lineHeight: 24, color: colors.secondaryLabel, marginTop: 8 },
+  notice: { gap: 4, marginTop: 16 },
+  linkTarget: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
+  link: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "600", textDecorationLine: "underline" },
+  loading: { gap: 24, marginTop: 32 },
+  skeletonRow: { flexDirection: "row", gap: 16, alignItems: "center" },
+  empty: { marginTop: 32 },
+  section: { marginTop: 32 },
+  sectionTitle: { fontSize: 22, lineHeight: 28, letterSpacing: -0.3, fontWeight: "600", marginBottom: 4 },
+  row: { flexDirection: "row", alignItems: "flex-start", gap: 16, paddingVertical: 14 },
+  rowIcon: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, borderColor: "#D6D6D3", alignItems: "center", justifyContent: "center" },
+  rowText: { flex: 1, gap: 2 },
+  rowTitle: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.label },
+  rowSubtitle: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
+  trailing: { flexDirection: "row", alignItems: "center", gap: 8, paddingTop: 1 },
+  status: { fontSize: 12, lineHeight: 18, color: colors.secondaryLabel },
+  statusActive: { color: colors.ink, fontWeight: "600" },
+  pressed: { opacity: 0.7 },
 });

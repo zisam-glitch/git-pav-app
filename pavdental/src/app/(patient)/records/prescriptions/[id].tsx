@@ -1,18 +1,30 @@
-import { ukDateLabel } from "@/features/booking/uk-time";
-import { View, StyleSheet, ScrollView, Linking, Alert } from "react-native";
+import type { ReactNode } from "react";
+import { Alert, Linking, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ThemedText, Card, Badge, Button, AppIcon, EmptyState, ErrorState, Skeleton } from "@/components";
-import { colors, spacing, radius } from "@/theme";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { AppIcon, Button, EmptyState, FlowHeader, Skeleton, ThemedText } from "@/components";
+import { colors, spacing } from "@/theme";
+import { ukDateLabel } from "@/features/booking/uk-time";
 import { usePatientPrescriptions, usePrescriptionPdfLinkMutation } from "@/features/hooks/use-dental-api";
 import { useCurrentUser } from "@/features/auth/auth-store";
-import { normalizePrescription } from "../prescriptions";
+import { normalizePrescription } from "@/features/records/prescription-normalize";
 import { PRACTICE_CONFIG } from "@/config/practice";
+
+// Prescription detail. Wise detail pattern (Mobbin db8670cd): large title,
+// status, then label/value pairs. Clinical wording and actions are unchanged.
+
+function Pair({ label, children }: { label: string; children: ReactNode }) {
+  return <View style={styles.pair}>
+    <ThemedText style={styles.pairLabel}>{label}</ThemedText>
+    {children}
+  </View>;
+}
 
 export default function PrescriptionDetailScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const user = useCurrentUser();
-  const userId = user?.id || "";
+  const userId = useCurrentUser()?.id || "";
   const { data: rawList, isLoading, isError, refetch } = usePatientPrescriptions(userId);
   const pdfLinkMutation = usePrescriptionPdfLinkMutation();
   const openingPdf = pdfLinkMutation.isPending;
@@ -28,26 +40,27 @@ export default function PrescriptionDetailScreen() {
     }
   };
 
-  if (isLoading) {
-    return (
-      <View style={styles.container}>
-        <View style={styles.content}>
-          <Skeleton height={96} />
-          <Skeleton height={140} />
-        </View>
-      </View>
-    );
+  const frame = (body: ReactNode) => <View style={[styles.screen, { paddingTop: insets.top }]}>
+    <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }]}>
+      <FlowHeader insetHandled />{body}
+    </ScrollView>
+  </View>;
+
+  if (isLoading && rawList === undefined) {
+    return frame(<View accessibilityLabel="Loading prescription" style={styles.loading}>
+      <Skeleton width="70%" height={32} /><Skeleton width="50%" height={18} /><Skeleton height={140} borderRadius={16} />
+    </View>);
   }
 
   if (isError && rawList === undefined) {
-    return (
-      <View style={styles.container}>
-        <ErrorState
-          message="We couldn't load this prescription. Check your connection and try again."
-          onRetry={() => refetch()}
-        />
-      </View>
-    );
+    return frame(<View style={styles.notice}>
+      <ThemedText accessibilityRole="alert" style={styles.muted}>
+        We couldn't load this prescription. Check your connection and try again.
+      </ThemedText>
+      <Pressable accessibilityRole="button" accessibilityLabel="Try again" onPress={() => refetch()} style={styles.linkTarget}>
+        <ThemedText style={styles.link}>Try again</ThemedText>
+      </Pressable>
+    </View>);
   }
 
   const prescriptions = Array.isArray(rawList) ? rawList.map(normalizePrescription) : [];
@@ -55,241 +68,102 @@ export default function PrescriptionDetailScreen() {
   const rx = prescriptions.find((p) => p.id === id);
 
   if (!rx) {
-    return (
-      <View style={styles.container}>
-        <EmptyState
-          illustration="notFound"
-          heading="Prescription not found"
-          body="This prescription may have been removed."
-          actionLabel="Back to prescriptions"
-          onAction={() => router.back()}
-          icon="droplet"
-        />
-      </View>
-    );
+    return frame(<View style={styles.empty}>
+      <EmptyState
+        illustration="notFound"
+        heading="Prescription not found"
+        body="This prescription may have been removed."
+        actionLabel="Back to prescriptions"
+        onAction={() => router.back()}
+        icon="pill"
+      />
+    </View>);
   }
 
   const issued = rx.issuedIso
-    ? ukDateLabel(new Date(rx.issuedIso), {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      })
+    ? ukDateLabel(new Date(rx.issuedIso), { day: "numeric", month: "long", year: "numeric" })
     : "date not recorded";
+  const active = rx.status === "active";
 
-  return (
-    <View style={styles.container}>
-      <ScrollView contentContainerStyle={styles.content}>
-        {/* Header */}
-        <Card style={styles.headerCard}>
-          <View style={styles.headerTop}>
-            <View style={styles.headerIcon}>
-              <AppIcon name="droplet" size={22} color={colors.onInk} />
-            </View>
-            <View style={styles.headerInfo}>
-              <ThemedText variant="title">
-                {rx.drugName} {rx.strength}
-              </ThemedText>
-              <ThemedText variant="caption" style={styles.muted}>
-                {rx.form ? `${rx.form} · ` : ""}issued {issued}
-              </ThemedText>
-            </View>
-            <Badge
-              label={rx.status === "active" ? "Active" : "Completed"}
-              variant={rx.status === "active" ? "success" : "default"}
-            />
-          </View>
-        </Card>
-
-        {/* Dosage card */}
-        <Card style={styles.card}>
-          <ThemedText variant="overline">How to take it</ThemedText>
-          <View style={styles.detailRow}>
-            <ThemedText variant="subhead" style={styles.detailLabel}>
-              Dose
-            </ThemedText>
-            <ThemedText variant="subhead" style={styles.detailValue}>
-              {rx.dosage}
-            </ThemedText>
-          </View>
-          <View style={styles.detailRow}>
-            <ThemedText variant="body" style={styles.detailLabel}>
-              Course
-            </ThemedText>
-            <ThemedText variant="body" style={styles.detailValue}>
-              {rx.course}
-            </ThemedText>
-          </View>
-          {rx.reference ? (
-            <View style={styles.detailRow}>
-              <ThemedText variant="caption" style={styles.detailLabel}>
-                Reference
-              </ThemedText>
-              <ThemedText variant="mono" style={styles.detailValue}>
-                {rx.reference}
-              </ThemedText>
-            </View>
-          ) : null}
-          {rx.notes ? (
-            <View style={styles.notesBox}>
-              <ThemedText variant="caption" style={styles.notesText}>
-                {rx.notes}
-              </ThemedText>
-            </View>
-          ) : null}
-        </Card>
-
-        {/* Pharmacy + prescriber */}
-        <Card style={styles.card}>
-          <View style={styles.pharmRow}>
-            <AppIcon name="mapPin" size={15} color={colors.secondaryLabel} />
-            <View style={styles.pharmInfo}>
-              <ThemedText variant="subhead" style={styles.pharmName}>
-                {rx.pharmacy}
-              </ThemedText>
-              <ThemedText variant="caption" style={styles.muted}>
-                Prescribed by {rx.prescriber}
-              </ThemedText>
-            </View>
-          </View>
-
-          {rx.status === "active" ? (
-            rx.refillsRemaining > 0 ? (
-              <View style={styles.refillBox}>
-                <AppIcon name="refresh" size={15} color={colors.success} />
-                <ThemedText variant="caption" style={styles.refillText}>
-                  {rx.refillsRemaining} refill{rx.refillsRemaining !== 1 ? "s" : ""} remaining — request from the practice.
-                </ThemedText>
-              </View>
-            ) : (
-              <View style={styles.refillBoxDone}>
-                <ThemedText variant="caption" style={styles.refillTextDone}>
-                  Course in progress — contact the practice for a repeat.
-                </ThemedText>
-              </View>
-            )
-          ) : null}
-        </Card>
-
-        {rx.hasPdf ? (
-          <Button
-            title={openingPdf ? "Opening…" : "Open prescription PDF"}
-            size="lg"
-            loading={openingPdf}
-            accessibilityLabel="Open your prescription PDF"
-            onPress={() => openPdf(rx.id)}
-          />
-        ) : null}
-        {rx.hasPdf ? (
-          <ThemedText variant="caption" style={styles.muted}>
-            This copy is for your records. To collect your medicine, take the paper copy your dentist signed to the pharmacy.
-          </ThemedText>
-        ) : null}
-
-        <Button
-          title={`Call the practice (${PRACTICE_CONFIG.phone})`}
-          variant="secondary"
-          size="lg"
-          accessibilityLabel="Call Pav Dental practice"
-          onPress={() => Linking.openURL(PRACTICE_CONFIG.telUrl).catch(() => {})}
-        />
-      </ScrollView>
+  return frame(<>
+    <ThemedText accessibilityRole="header" style={styles.title}>{rx.drugName}{rx.strength ? ` ${rx.strength}` : ""}</ThemedText>
+    <ThemedText style={styles.summary}>{rx.form ? `${rx.form} · ` : ""}Issued {issued}</ThemedText>
+    <View style={styles.statusRow}>
+      <View style={[styles.statusDot, active && styles.statusDotActive]} />
+      <ThemedText style={styles.statusText}>{active ? "Active" : "Completed"}</ThemedText>
     </View>
-  );
+
+    {isError && <View style={styles.notice}>
+      <ThemedText accessibilityRole="alert" style={styles.muted}>We couldn’t refresh this prescription. Showing the last update.</ThemedText>
+      <Pressable accessibilityRole="button" accessibilityLabel="Try again" onPress={() => refetch()} style={styles.linkTarget}>
+        <ThemedText style={styles.link}>Try again</ThemedText>
+      </Pressable>
+    </View>}
+
+    <ThemedText accessibilityRole="header" style={styles.sectionTitle}>How to take it</ThemedText>
+    <Pair label="Dose"><ThemedText style={styles.value}>{rx.dosage}</ThemedText></Pair>
+    <Pair label="Course"><ThemedText style={styles.value}>{rx.course}</ThemedText></Pair>
+    {rx.notes ? <Pair label="Notes"><ThemedText style={styles.value}>{rx.notes}</ThemedText></Pair> : null}
+
+    <ThemedText accessibilityRole="header" style={styles.sectionTitle}>Dispensing</ThemedText>
+    <Pair label="Pharmacy"><ThemedText style={styles.value}>{rx.pharmacy}</ThemedText></Pair>
+    <Pair label="Prescribed by"><ThemedText style={styles.value}>{rx.prescriber}</ThemedText></Pair>
+    {rx.reference ? <Pair label="Reference"><ThemedText variant="mono" style={styles.value}>{rx.reference}</ThemedText></Pair> : null}
+    {active ? (
+      <View style={styles.refill}>
+        <AppIcon name="refresh" size={20} color={colors.ink} />
+        <ThemedText style={styles.refillText}>
+          {rx.refillsRemaining > 0
+            ? `${rx.refillsRemaining} refill${rx.refillsRemaining !== 1 ? "s" : ""} remaining — request from the practice.`
+            : "Course in progress — contact the practice for a repeat."}
+        </ThemedText>
+      </View>
+    ) : null}
+
+    <View style={styles.actions}>
+      {rx.hasPdf ? <>
+        <Button
+          title={openingPdf ? "Opening…" : "Open prescription PDF"}
+          size="lg"
+          loading={openingPdf}
+          accessibilityLabel="Open your prescription PDF"
+          onPress={() => openPdf(rx.id)}
+        />
+        <ThemedText style={styles.muted}>
+          This copy is for your records. To collect your medicine, take the paper copy your dentist signed to the pharmacy.
+        </ThemedText>
+      </> : null}
+      <Button
+        title={`Call the practice (${PRACTICE_CONFIG.phone})`}
+        variant="secondary"
+        size="lg"
+        accessibilityLabel="Call Pav Dental practice"
+        onPress={() => Linking.openURL(PRACTICE_CONFIG.telUrl).catch(() => {})}
+      />
+    </View>
+  </>);
 }
 
 const styles = StyleSheet.create({
-  card: {
-    gap: spacing.xs,
-    padding: spacing.md,
-  },
-  container: {
-    backgroundColor: colors.background,
-    flex: 1,
-  },
-  content: {
-    gap: spacing.md,
-    paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.md,
-    paddingBottom: spacing.xxl,
-  },
-  detailLabel: {
-    color: colors.secondaryLabel,
-    width: 70,
-  },
-  detailRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.xs,
-    paddingVertical: 2,
-  },
-  detailValue: {
-    color: colors.label,
-    flex: 1,
-  },
-  headerCard: {
-    padding: spacing.md,
-  },
-  headerIcon: {
-    alignItems: "center",
-    backgroundColor: colors.ink,
-    borderRadius: radius.full,
-    height: 48,
-    justifyContent: "center",
-    width: 48,
-  },
-  headerInfo: {
-    flex: 1,
-    gap: 2,
-  },
-  headerTop: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.sm,
-  },
-  muted: {
-    color: colors.secondaryLabel,
-  },
-  notesBox: {
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.sm,
-    padding: spacing.sm,
-  },
-  notesText: {
-    color: colors.label,
-    lineHeight: 17,
-  },
-  pharmInfo: {
-    flex: 1,
-    gap: 2,
-  },
-  pharmName: {
-    color: colors.label,
-  },
-  pharmRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.xs,
-  },
-  refillBox: {
-    alignItems: "center",
-    backgroundColor: colors.successSubtle,
-    borderRadius: radius.sm,
-    flexDirection: "row",
-    gap: spacing.xxs,
-    padding: spacing.sm,
-  },
-  refillBoxDone: {
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.sm,
-    padding: spacing.sm,
-  },
-  refillText: {
-    color: colors.success,
-    flex: 1,
-    fontWeight: "600",
-  },
-  refillTextDone: {
-    color: colors.secondaryLabel,
-  },
+  screen: { flex: 1, backgroundColor: colors.background },
+  content: { paddingHorizontal: spacing.gutter },
+  title: { fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "600", marginTop: 16, color: colors.label },
+  summary: { fontSize: 16, lineHeight: 24, color: colors.secondaryLabel, marginTop: 8 },
+  statusRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 12 },
+  statusDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.inputUnderline },
+  statusDotActive: { backgroundColor: colors.successFill },
+  statusText: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: colors.label },
+  loading: { gap: 12, marginTop: 16 },
+  empty: { marginTop: 32 },
+  notice: { gap: 4, marginTop: 16 },
+  linkTarget: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
+  link: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "600", textDecorationLine: "underline" },
+  sectionTitle: { fontSize: 22, lineHeight: 28, letterSpacing: -0.3, fontWeight: "600", marginTop: 32, marginBottom: 4, color: colors.label },
+  pair: { gap: 2, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.separator },
+  pairLabel: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
+  value: { fontSize: 16, lineHeight: 22, color: colors.label },
+  refill: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 16, padding: 16, borderRadius: 16, backgroundColor: colors.systemBackground },
+  refillText: { flex: 1, fontSize: 14, lineHeight: 20, color: colors.label },
+  muted: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
+  actions: { gap: 12, marginTop: 32 },
 });

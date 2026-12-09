@@ -1,6 +1,6 @@
 import { ukDateLabel } from "@/features/booking/uk-time";
-import { View, StyleSheet, ScrollView, Alert } from "react-native";
-import { ThemedText, Card, Badge, Button, AppIcon } from "@/components";
+import { View, StyleSheet, Alert } from "react-native";
+import { ThemedText, Card, Badge, Button, AppIcon, FormFrame, FormLoadError, FormLoading, FormSection } from "@/components";
 import {
   useCurrentConsents,
   useConsentHistory,
@@ -8,7 +8,7 @@ import {
   useExportDataAccessMutation,
 } from "@/features/account/account-hooks";
 import { consentLabel } from "@/features/account/consents";
-import { colors, spacing, type, radius } from "@/theme";
+import { colors, spacing, radius } from "@/theme";
 
 export default function ConsentScreen() {
   const currentConsentsQuery = useCurrentConsents();
@@ -39,10 +39,10 @@ export default function ConsentScreen() {
     const nextState = !marketingOptedIn;
     try {
       await toggleMarketingMutation.mutateAsync(nextState);
-    } catch (err: any) {
+    } catch (err: unknown) {
       Alert.alert(
         "Consent Update Error",
-        err?.message || "Could not update your marketing consent preference."
+        (err instanceof Error && err.message) || "Could not update your marketing consent preference."
       );
     }
   };
@@ -60,8 +60,8 @@ export default function ConsentScreen() {
           : "Your data download is ready in Documents.",
         [{ text: "OK" }]
       );
-    } catch (err: any) {
-      Alert.alert("Export Error", err?.message || "Could not generate GDPR export bundle.");
+    } catch (err: unknown) {
+      Alert.alert("Export Error", (err instanceof Error && err.message) || "Could not generate GDPR export bundle.");
     }
   };
 
@@ -78,8 +78,21 @@ export default function ConsentScreen() {
     }
   };
 
+  // Until the consents have loaded, say so. Showing every consent as "Pending"
+  // and marketing as "Opted Out" would misstate what the patient agreed to.
+  if (currentConsentsQuery.isLoading) {
+    return <FormFrame title="Privacy and consent"><FormLoading label="Loading your consents" /></FormFrame>;
+  }
+  if (currentConsentsQuery.isError && currentConsentsQuery.data === undefined) {
+    return (
+      <FormFrame title="Privacy and consent">
+        <FormLoadError message="We couldn't load your consents. Check your connection and try again." onRetry={() => currentConsentsQuery.refetch()} />
+      </FormFrame>
+    );
+  }
+
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <FormFrame title="Privacy and consent">
       <View style={styles.banner}>
         <AppIcon name="clipboard" size={24} color={colors.ink} />
         <View style={styles.bannerTextWrap}>
@@ -91,10 +104,7 @@ export default function ConsentScreen() {
       </View>
 
       {/* Consents List */}
-      <View style={styles.section}>
-        <ThemedText variant="subhead" style={styles.sectionTitle}>
-          Active consent records
-        </ThemedText>
+      <FormSection title="Active consent records">
 
         <Card style={styles.card}>
           <View style={styles.cardHeader}>
@@ -163,13 +173,10 @@ export default function ConsentScreen() {
             onPress={handleToggleMarketingConsent}
           />
         </Card>
-      </View>
+      </FormSection>
 
       {/* Consent history */}
-      <View style={styles.section}>
-        <ThemedText variant="subhead" style={styles.sectionTitle}>
-          Consent history
-        </ThemedText>
+      <FormSection title="Consent history">
         <Card style={styles.card}>
           {history === null ? (
             <ThemedText variant="caption" style={styles.cardDesc}>
@@ -193,26 +200,20 @@ export default function ConsentScreen() {
             ))
           )}
         </Card>
-      </View>
+      </FormSection>
 
       {/* Retention Policy */}
-      <View style={styles.section}>
-        <ThemedText variant="subhead" style={styles.sectionTitle}>
-          How long we keep records
-        </ThemedText>
+      <FormSection title="How long we keep records">
         <Card style={styles.card}>
           <ThemedText variant="headline">How long records are stored</ThemedText>
           <ThemedText variant="caption" style={styles.cardDesc}>
             We must keep dental records for a period after your last treatment. Our privacy notice sets out how long; the draft periods are being reviewed by our legal adviser.
           </ThemedText>
         </Card>
-      </View>
+      </FormSection>
 
       {/* Export Archive */}
-      <View style={styles.section}>
-        <ThemedText variant="subhead" style={styles.sectionTitle}>
-          Right of access (SAR)
-        </ThemedText>
+      <FormSection title="Right of access (SAR)">
         <Card style={styles.card}>
           <ThemedText variant="headline">Export your dental records</ThemedText>
           <ThemedText variant="caption" style={styles.cardDesc}>
@@ -225,8 +226,8 @@ export default function ConsentScreen() {
             disabled={isExporting}
           />
         </Card>
-      </View>
-    </ScrollView>
+      </FormSection>
+    </FormFrame>
   );
 }
 
@@ -236,6 +237,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
   },
   banner: {
+    marginTop: 24,
     alignItems: "center",
     backgroundColor: colors.systemBackground,
     borderRadius: radius.lg,
@@ -271,16 +273,6 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingRight: spacing.sm,
   },
-  container: {
-    backgroundColor: colors.background,
-    flex: 1,
-  },
-  content: {
-    gap: spacing.lg,
-    paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.md,
-    paddingBottom: spacing.xxl,
-  },
   metaRow: {
     borderTopColor: colors.separator,
     borderTopWidth: 1,
@@ -290,12 +282,6 @@ const styles = StyleSheet.create({
   },
   metaText: {
     color: colors.secondaryLabel,
-  },
-  section: {
-    gap: spacing.xs,
-  },
-  sectionTitle: {
-    ...type.overline,
   },
 });
 

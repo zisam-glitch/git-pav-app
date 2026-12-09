@@ -64,3 +64,7 @@ Stacked on the documents and payment plans branch. `npx tsc --noEmit` passed. `n
 ## Profile details pass (2 December 2026)
 
 Stacked on the messages branch. `npx tsc --noEmit` passed. `npm run lint`: 0 errors, 94 warnings (down from 102). All 83 `test:all` steps passed, including 58 component suites / 330 tests. New: `profile-details.test.tsx` (7 tests) and `profile-save-errors.test.tsx` (2 tests). The emergency contact save depends on backend PR #235; the native save capture runs against a fixture that models it. Native captures are in `visual-review/profile-details-2026-12-02/`.
+
+## Profile security pass (2 December 2026)
+
+Stacked on the profile details branch. `npx tsc --noEmit` passed. `npm run lint`: 0 errors, 91 warnings (down from 94). All 83 `test:all` steps passed, including 59 component suites / 336 tests. New: `profile-security.test.tsx` (6 tests). The sessions capture depends on backend PR #237; the native capture models it with a fixture. Native captures are in `visual-review/profile-security-2026-12-02/`.

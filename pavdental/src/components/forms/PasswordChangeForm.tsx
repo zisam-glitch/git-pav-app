@@ -1,13 +1,14 @@
 import { MIN_PASSWORD_LENGTH } from "@/features/auth/password-rules";
 import { useState } from "react";
-import { View, StyleSheet, ScrollView, Alert, TouchableOpacity } from "react-native";
+import { View, StyleSheet, Alert, TouchableOpacity } from "react-native";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ThemedText } from "../themed-text";
 import { AppIcon } from "../app-icon";
 import { Input } from "../input";
 import { Button } from "../button";
-import { colors, spacing, type, radius } from "@/theme";
+import { FormFrame, FormSection } from "./form-frame";
+import { colors, spacing, radius } from "@/theme";
 
 import {
   passwordChangeSchema,
@@ -52,50 +53,49 @@ export function PasswordChangeForm({
   const handleFormSubmit = async (data: PasswordChangeFormData) => {
     try {
       await onSubmit(data);
-    } catch (error: any) {
-      Alert.alert("Error", error?.message || "Failed to change password. Please verify current password.");
+    } catch (error: unknown) {
+      Alert.alert("Error", (error instanceof Error && error.message) || "Failed to change password. Please verify current password.");
     }
   };
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <View style={styles.section}>
-        <View style={styles.labelRow}>
-          <ThemedText variant="subhead" style={styles.sectionTitle}>
-            Current credentials
-          </ThemedText>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel={showCurrent ? "Hide current password" : "Show current password"} onPress={() => setShowCurrent(!showCurrent)}>
-            <ThemedText variant="caption" style={styles.toggleShow}>
-              {showCurrent ? "Hide" : "Show"}
-            </ThemedText>
-          </TouchableOpacity>
-        </View>
-
+    <FormFrame
+      title="Change password"
+      onBack={onCancel}
+      footer={
+        <Button
+          title={isLoading ? "Updating password..." : "Update password"}
+          onPress={handleSubmit(handleFormSubmit)}
+          disabled={isLoading || !isDirty}
+          loading={isLoading}
+        />
+      }
+    >
+      <FormSection title="Current credentials">
         <Input
           placeholder="Enter current account password"
           secureTextEntry={!showCurrent}
+          rightSlot={
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={showCurrent ? "Hide current password" : "Show current password"} onPress={() => setShowCurrent(!showCurrent)} hitSlop={8}>
+              <ThemedText style={styles.toggleShow}>{showCurrent ? "Hide" : "Show"}</ThemedText>
+            </TouchableOpacity>
+          }
           error={errors.currentPassword?.message}
           value={watch("currentPassword")}
           onChangeText={(txt) => setValue("currentPassword", txt, { shouldDirty: true, shouldValidate: true })}
           editable={!isLoading}
         />
-      </View>
+      </FormSection>
 
-      <View style={styles.section}>
-        <View style={styles.labelRow}>
-          <ThemedText variant="subhead" style={styles.sectionTitle}>
-            New password
-          </ThemedText>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel={showNew ? "Hide new password" : "Show new password"} onPress={() => setShowNew(!showNew)}>
-            <ThemedText variant="caption" style={styles.toggleShow}>
-              {showNew ? "Hide" : "Show"}
-            </ThemedText>
-          </TouchableOpacity>
-        </View>
-
+      <FormSection title="New password">
         <Input
           placeholder="Create strong new password"
           secureTextEntry={!showNew}
+          rightSlot={
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={showNew ? "Hide new password" : "Show new password"} onPress={() => setShowNew(!showNew)} hitSlop={8}>
+              <ThemedText style={styles.toggleShow}>{showNew ? "Hide" : "Show"}</ThemedText>
+            </TouchableOpacity>
+          }
           error={errors.newPassword?.message}
           value={newPassword}
           onChangeText={(txt) => setValue("newPassword", txt, { shouldDirty: true, shouldValidate: true })}
@@ -124,47 +124,13 @@ export function PasswordChangeForm({
           onChangeText={(txt) => setValue("confirmPassword", txt, { shouldDirty: true, shouldValidate: true })}
           editable={!isLoading}
         />
-      </View>
+      </FormSection>
 
-      <View style={styles.actions}>
-        <Button
-          title={isLoading ? "Updating password..." : "Update password"}
-          onPress={handleSubmit(handleFormSubmit)}
-          disabled={isLoading || !isDirty}
-          loading={isLoading}
-        />
-        {onCancel ? (
-          <Button
-            title="Cancel"
-            variant="secondary"
-            onPress={onCancel}
-            disabled={isLoading}
-          />
-        ) : null}
-      </View>
-    </ScrollView>
+    </FormFrame>
   );
 }
 
 const styles = StyleSheet.create({
-  actions: {
-    gap: spacing.sm,
-    marginTop: spacing.md,
-  },
-  container: {
-    backgroundColor: colors.background,
-    flex: 1,
-  },
-  content: {
-    gap: spacing.lg,
-    padding: spacing.md,
-    paddingBottom: spacing.xxl,
-  },
-  labelRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
   reqItem: {
     alignItems: "center",
     flexDirection: "row",
@@ -188,14 +154,10 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
     padding: spacing.md,
   },
-  section: {
-    gap: spacing.sm,
-  },
-  sectionTitle: {
-    ...type.overline,
-  },
   toggleShow: {
     color: colors.ink,
+    fontSize: 14,
+    lineHeight: 20,
     fontWeight: "600",
   },
 });

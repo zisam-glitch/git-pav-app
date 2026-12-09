@@ -1,25 +1,25 @@
-import { View, StyleSheet, ScrollView, ActivityIndicator, Alert } from "react-native";
+import { View, StyleSheet, Alert } from "react-native";
 import * as Haptics from "expo-haptics";
-import { ThemedText, Button } from "@/components";
+import { Button, FormFrame, FormLoadError, FormLoading, ThemedText } from "@/components";
 import { SessionItem, SessionData } from "@/components/settings/SessionItem";
 import {
   useSessionsQuery,
   useRevokeSessionMutation,
   useRevokeAllOtherSessionsMutation,
 } from "@/features/security/security-hooks";
-import { colors, spacing, type } from "@/theme";
+import { colors, spacing } from "@/theme";
 
 export default function SessionsScreen() {
-  const { data: sessions = [], isLoading, refetch } = useSessionsQuery();
+  const { data: sessions, isLoading, isError, refetch } = useSessionsQuery();
   const revokeSession = useRevokeSessionMutation();
   const revokeAllOthers = useRevokeAllOtherSessionsMutation();
 
-  const displaySessions: SessionData[] = sessions.map((s, idx) => ({
-    ...s,
-    isCurrent: s.isCurrent ?? idx === 0,
-  }));
-
-  const hasOtherSessions = displaySessions.filter((s) => !s.isCurrent).length > 0;
+  // The server says which session is this device. Never guess: the newest one
+  // is not always this device, and signing out "all others" would then sign
+  // out the wrong ones.
+  const displaySessions: SessionData[] = sessions ?? [];
+  const currentKnown = displaySessions.some((s) => s.isCurrent);
+  const hasOtherSessions = currentKnown && displaySessions.some((s) => !s.isCurrent);
 
   const handleRevokeSingle = (sessionId: string) => {
     Alert.alert(
@@ -77,29 +77,25 @@ export default function SessionsScreen() {
   };
 
   if (isLoading) {
+    return <FormFrame title="Active sessions"><FormLoading label="Loading your sessions" /></FormFrame>;
+  }
+
+  if (isError && sessions === undefined) {
     return (
-      <View style={styles.centerContainer}>
-        <ActivityIndicator size="large" color={colors.ink} />
-      </View>
+      <FormFrame title="Active sessions">
+        <FormLoadError message="We couldn't load your sessions. Check your connection and try again." onRetry={() => refetch()} />
+      </FormFrame>
     );
   }
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <View style={styles.headerBox}>
-        <ThemedText variant="subhead" style={styles.headerSub}>
-          Devices signed in
-        </ThemedText>
-        <ThemedText variant="caption" style={styles.headerDesc}>
-          These are devices and browsers that currently have an active refresh session to your Pav Dental health record.
-        </ThemedText>
-      </View>
-
-      <View style={styles.sessionList}>
+    <FormFrame
+      title="Active sessions"
+      summary="These are devices and browsers that currently have an active refresh session to your Pav Dental health record."
+    >
+      <View style={styles.list}>
         {displaySessions.length === 0 ? (
-          <ThemedText variant="caption" style={styles.headerDesc}>
-            No active device sessions found.
-          </ThemedText>
+          <ThemedText style={styles.muted}>No active device sessions found.</ThemedText>
         ) : (
           displaySessions.map((session) => (
             <SessionItem
@@ -122,42 +118,12 @@ export default function SessionsScreen() {
           />
         </View>
       )}
-    </ScrollView>
+    </FormFrame>
   );
 }
 
 const styles = StyleSheet.create({
-  actionWrap: {
-    marginTop: spacing.md,
-  },
-  centerContainer: {
-    alignItems: "center",
-    backgroundColor: colors.background,
-    flex: 1,
-    justifyContent: "center",
-  },
-  container: {
-    backgroundColor: colors.background,
-    flex: 1,
-  },
-  content: {
-    gap: spacing.lg,
-    paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.md,
-    paddingBottom: spacing.xxl,
-  },
-  headerBox: {
-    gap: spacing.xs,
-  },
-  headerDesc: {
-    color: colors.secondaryLabel,
-    lineHeight: 18,
-  },
-  headerSub: {
-    ...type.overline,
-  },
-  sessionList: {
-    gap: spacing.sm,
-  },
+  actionWrap: { marginTop: spacing.md },
+  list: { gap: spacing.sm, marginTop: 24 },
+  muted: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
 });
-

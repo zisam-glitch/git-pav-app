@@ -52,7 +52,7 @@ export const emergencyContactSchema = z.object({
     "Child",
     "Friend",
     "Other",
-  ]),
+  ], { message: "Choose how you know this person" }),
   phone: z
     .string()
     .trim()

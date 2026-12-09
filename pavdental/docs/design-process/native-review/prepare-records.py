@@ -4,7 +4,7 @@ Run from pavdental/: python3 docs/design-process/native-review/prepare-records.p
 Simulator-only review fixture; never imported by production startup.
 """
 from pathlib import Path
-import json, sys
+import json, os, sys
 
 STATES = ['populated', 'new', 'loading', 'error', 'cached-error', 'healthy']
 state = sys.argv[1] if len(sys.argv) > 1 else ''
@@ -39,6 +39,18 @@ for i, d in enumerate(WEEK):
     weekly.append({'day': d, 'am': am, 'pm': pm, 'durationSec': 120 * (am + pm)})
 insights = {'recallDaysRemaining': 84, 'weeklyBrushing': weekly, 'plaqueIndexPercent': 18, 'bleedingPercent': 6,
             'practitionerAdvice': 'Synthetic review advice: floss the lower molars once a day.'}
+profile = {'id': 'home-redesign-existing', 'firstName': 'Alex', 'lastName': 'Morgan', 'email': 'preview@example.test', 'phone': '+44 7700 900123',
+           'dob': '1990-01-01', 'gender': 'prefer_not_to_say',
+           'address': {'line1': '1 Example Street', 'line2': None, 'city': 'London', 'postcode': 'SW1A 1AA'},
+           'emergencyContact': {'name': 'Sam Example', 'phone': '+44 7700 900456', 'relationship': None, 'alternativePhone': None},
+           'medicalHistory': {'hasAllergies': True, 'allergies': ['Latex'], 'allergyDetails': '', 'isTakingMedications': False, 'medications': [],
+                              'medicationDetails': '', 'conditions': [], 'gpSurgery': 'Example Medical Practice', 'gpDoctorName': '', 'gpPhone': '', 'notes': ''}}
+# The backend's PUT schema is strict: unknown keys are a 400 (backend/src/schemas/patients.ts).
+# Pass BEFORE_FIELDS=1 to model the backend before it stored relationship and alternative phone.
+profile_keys = ['firstName', 'lastName', 'dob', 'gender', 'addressLine1', 'addressLine2', 'city', 'postcode', 'phone', 'phoneOtp',
+                'emergencyContactName', 'emergencyContactPhone', 'emergencyContactRelationship', 'emergencyContactAlternativePhone', 'medicalHistory']
+if os.environ.get('BEFORE_FIELDS'):
+    profile_keys = [k for k in profile_keys if k not in ('emergencyContactRelationship', 'emergencyContactAlternativePhone')]
 if state == 'new':
     teeth = []
     insights = {'recallDaysRemaining': None, 'weeklyBrushing': [{'day': d, 'am': False, 'pm': False, 'durationSec': 0} for d in WEEK],
@@ -89,7 +101,9 @@ if state == 'new':
     rxs = []
     docs = []
     threads = []
-route = ("if (path === '/api/messages') body = " + json.dumps(threads) + ";\n"
+route = ("if (/^\\/api\\/patients\\/[^/]+\\/profile$/.test(path)) { const bad = Object.keys(data).filter(k => !" + json.dumps(profile_keys) + ".includes(k));"
+         " body = bad.length ? {error:'Invalid request body'} : " + json.dumps(profile) + "; if (bad.length) status = 400; }\n"
+         "if (path === '/api/messages') body = " + json.dumps(threads) + ";\n"
          " if (/^\\/api\\/messages\\/[^/]+$/.test(path) && path !== '/api/messages/meta') body = " + json.dumps(thread_page) + ";\n"
          " if (/^\\/api\\/patients\\/[^/]+\\/documents$/.test(path)) body = " + json.dumps(docs) + ";\n"
          " if (/^\\/api\\/prescriptions\\/patient\\/[^/]+$/.test(path)) body = " + json.dumps(rxs) + ";\n"
@@ -97,15 +111,16 @@ route = ("if (path === '/api/messages') body = " + json.dumps(threads) + ";\n"
          " if (/^\\/api\\/patients\\/[^/]+\\/odontogram$/.test(path)) body = " + json.dumps(teeth) + ";\n"
          " if (path === '/api/rewards/insights') body = " + json.dumps(insights) + ";\n")
 if state == 'loading':
-    route = ("if (/^\\/api\\/patients\\/[^/]+\\/(odontogram|plans|documents)$/.test(path) || /^\\/api\\/prescriptions\\/patient\\//.test(path) || path.startsWith('/api/messages') || path === '/api/rewards/insights') return new Promise(()=>{});\n")
+    route = ("if (/^\\/api\\/patients\\/[^/]+\\/(odontogram|plans|documents|profile)$/.test(path) || /^\\/api\\/prescriptions\\/patient\\//.test(path) || path.startsWith('/api/messages') || path === '/api/rewards/insights') return new Promise(()=>{});\n")
 if state == 'error':
-    route = ("if (/^\\/api\\/patients\\/[^/]+\\/(odontogram|plans|documents)$/.test(path) || /^\\/api\\/prescriptions\\/patient\\//.test(path) || path.startsWith('/api/messages') || path === '/api/rewards/insights') {status=503;body={error:'Synthetic review failure'};}\n")
+    route = ("if (/^\\/api\\/patients\\/[^/]+\\/(odontogram|plans|documents|profile)$/.test(path) || /^\\/api\\/prescriptions\\/patient\\//.test(path) || path.startsWith('/api/messages') || path === '/api/rewards/insights') {status=503;body={error:'Synthetic review failure'};}\n")
 if state == 'cached-error':
     route = ("if (/^\\/api\\/patients\\/[^/]+\\/odontogram$/.test(path) || path === '/api/rewards/insights') {recordRequests++;"
              "if(recordRequests>2){status=503;body={error:'Synthetic review failure'};}"
              "else body = path === '/api/rewards/insights' ? " + json.dumps(insights) + " : " + json.dumps(teeth) + ";}\n")
     base = 'let recordRequests=0;\n' + base
     base += "\nsetTimeout(()=>{const q=require('../src/lib/query-client').queryClient;q.invalidateQueries();},6000);\n"
+base = base.replace("if (path.includes('/profile')) body =", "if (path.includes('/profile') && !/^\\/api\\/patients\\/[^/]+\\/profile$/.test(path)) body =")
 base = base.replace("if (path === '/api/services/clinics' || path === '/api/messages') body = [];", "if (path === '/api/services/clinics') body = [];")
 marker = " if (path === '/api/rewards') body"
 assert marker in base

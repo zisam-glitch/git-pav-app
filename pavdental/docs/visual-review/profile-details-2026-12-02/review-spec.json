@@ -1,0 +1,209 @@
+{
+ "title": "Pav Dental \u00b7 Profile details comparison",
+ "buildLabel": "Native iOS prebuild shell \u00b7 iPhone 17 Pro \u00b7 iOS 26.5 \u00b7 2 December 2026",
+ "note": "Wise edit-details patterns adapted to personal information, medical history and emergency contact. References are financial; compare layout only. App screens are native captures with isolated synthetic data.",
+ "pairs": [
+  {
+   "id": "emergency-before-after",
+   "title": "Emergency contact before / after",
+   "state": "Contact with no relationship saved",
+   "note": "Before: a system header, \"Spouse / Partner\" pre-chosen although none was saved, and Cancel hidden under the tab bar. After: back circle and large title, nothing pre-chosen, and Save pinned above the tab bar.",
+   "reference": {
+    "path": "native/emergency-before.png",
+    "scale": 3,
+    "role": "Earlier native capture (before this change)"
+   },
+   "app": {
+    "path": "native/emergency.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T19:00:22Z",
+    "buildId": "records-review bundle 057a2eb805d2",
+    "sourceCapture": "emergency.png"
+   }
+  },
+  {
+   "id": "emergency-save",
+   "title": "Emergency contact save, before / after",
+   "state": "Friend chosen, Save tapped",
+   "note": "Before: every save failed with \"Could not save profile\" (the server rejected the relationship field). After: it saves, against a fixture that models backend PR #235.",
+   "reference": {
+    "path": "native/emergency-save-before.png",
+    "scale": 3,
+    "role": "Earlier native capture (before this change)"
+   },
+   "app": {
+    "path": "native/emergency-saved.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T19:00:33Z",
+    "buildId": "records-review bundle 057a2eb805d2",
+    "sourceCapture": "emergency-saved.png"
+   }
+  },
+  {
+   "id": "emergency-ref",
+   "title": "Emergency contact",
+   "state": "Form layout",
+   "note": "Wise business-details form: back circle, large title, labelled fields.",
+   "reference": {
+    "path": "references/wise-business-details.jpg",
+    "scale": 3,
+    "pixelWidth": 1180,
+    "role": "Layout reference \u00b7 Wise business details form (Mobbin fe024deb)",
+    "sourceUrl": "https://mobbin.com/screens/fe024deb-7b16-461a-8e78-33f20fbe5c13"
+   },
+   "app": {
+    "path": "native/emergency.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T19:00:22Z",
+    "buildId": "records-review bundle 057a2eb805d2",
+    "sourceCapture": "emergency.png"
+   }
+  },
+  {
+   "id": "personal-before-after",
+   "title": "Personal information before / after",
+   "state": "Existing patient",
+   "note": "Before: system header and small grey section labels. After: back circle, large title, 22/28 section headings, and Save pinned. All fields and wording unchanged.",
+   "reference": {
+    "path": "native/personal-before.png",
+    "scale": 3,
+    "role": "Earlier native capture (before this change)"
+   },
+   "app": {
+    "path": "native/personal.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T19:00:53Z",
+    "buildId": "records-review bundle 22baa9b16f13",
+    "sourceCapture": "personal.png"
+   }
+  },
+  {
+   "id": "personal-ref",
+   "title": "Personal information",
+   "state": "Form layout",
+   "note": "Wise edit-details form with section headings and a pinned Save.",
+   "reference": {
+    "path": "references/wise-edit-personal-details.jpg",
+    "scale": 3,
+    "pixelWidth": 1179,
+    "role": "Layout reference \u00b7 Wise edit personal details (Mobbin f16db631)",
+    "sourceUrl": "https://mobbin.com/screens/f16db631-ee39-4bf1-99bc-4a58eb00f421"
+   },
+   "app": {
+    "path": "native/personal.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T19:00:53Z",
+    "buildId": "records-review bundle 22baa9b16f13",
+    "sourceCapture": "personal.png"
+   }
+  },
+  {
+   "id": "personal-keyboard",
+   "title": "Personal information, typing",
+   "state": "Keyboard up, not saved",
+   "note": "Save sits on the keyboard and the field being edited stays visible.",
+   "reference": {
+    "path": "references/wise-business-details.jpg",
+    "scale": 3,
+    "pixelWidth": 1180,
+    "role": "Layout reference \u00b7 Wise business details form (Mobbin fe024deb)",
+    "sourceUrl": "https://mobbin.com/screens/fe024deb-7b16-461a-8e78-33f20fbe5c13"
+   },
+   "app": {
+    "path": "native/personal-keyboard.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T19:01:04Z",
+    "buildId": "records-review bundle 22baa9b16f13",
+    "sourceCapture": "personal-keyboard.png"
+   }
+  },
+  {
+   "id": "personal-loading",
+   "title": "Personal information, loading",
+   "state": "Profile request in flight",
+   "note": "Placeholders under the title, replacing a bare spinner with no title.",
+   "reference": {
+    "path": "references/wise-account-details.jpg",
+    "scale": 3,
+    "pixelWidth": 1179,
+    "role": "Layout reference \u00b7 Wise account details (Mobbin d3ec2182)",
+    "sourceUrl": "https://mobbin.com/screens/d3ec2182-0a47-45d7-a002-f35a6744036a"
+   },
+   "app": {
+    "path": "native/personal-loading.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T19:01:45Z",
+    "buildId": "records-review bundle cd264cd88442",
+    "sourceCapture": "personal-loading.png"
+   }
+  },
+  {
+   "id": "personal-error",
+   "title": "Personal information, initial error",
+   "state": "Request failed, nothing cached",
+   "note": "Inline alert with Try again; before there was no way to retry.",
+   "reference": {
+    "path": "references/wise-account-details.jpg",
+    "scale": 3,
+    "pixelWidth": 1179,
+    "role": "Layout reference \u00b7 Wise account details (Mobbin d3ec2182)",
+    "sourceUrl": "https://mobbin.com/screens/d3ec2182-0a47-45d7-a002-f35a6744036a"
+   },
+   "app": {
+    "path": "native/personal-error.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T19:01:50Z",
+    "buildId": "records-review bundle cd264cd88442",
+    "sourceCapture": "personal-error.png"
+   }
+  },
+  {
+   "id": "medical-before-after",
+   "title": "Medical history before / after",
+   "state": "Existing patient with a latex allergy",
+   "note": "Before: system header and small section labels. After: back circle, large title, 22/28 headings and Save pinned. Questions, options and clinical wording are unchanged.",
+   "reference": {
+    "path": "native/medical-before.png",
+    "scale": 3,
+    "role": "Earlier native capture (before this change)"
+   },
+   "app": {
+    "path": "native/medical.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T19:01:25Z",
+    "buildId": "records-review bundle 26a7ad1c5622",
+    "sourceCapture": "medical.png"
+   }
+  },
+  {
+   "id": "medical-ref",
+   "title": "Medical history",
+   "state": "Form layout",
+   "note": "Wise edit-details sections.",
+   "reference": {
+    "path": "references/wise-edit-personal-details.jpg",
+    "scale": 3,
+    "pixelWidth": 1179,
+    "role": "Layout reference \u00b7 Wise edit personal details (Mobbin f16db631)",
+    "sourceUrl": "https://mobbin.com/screens/f16db631-ee39-4bf1-99bc-4a58eb00f421"
+   },
+   "app": {
+    "path": "native/medical.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-01T19:01:25Z",
+    "buildId": "records-review bundle 26a7ad1c5622",
+    "sourceCapture": "medical.png"
+   }
+  }
+ ]
+}

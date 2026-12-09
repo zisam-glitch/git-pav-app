@@ -28,18 +28,24 @@ export default function ProfileSubLayout() {
         name="personal-info"
         options={{
           title: "Personal information",
+          // Draws its own back circle and large title (form-frame.tsx).
+          headerShown: false,
         }}
       />
       <Stack.Screen
         name="medical-history"
         options={{
           title: "Medical history",
+          // Draws its own back circle and large title (form-frame.tsx).
+          headerShown: false,
         }}
       />
       <Stack.Screen
         name="emergency-contact"
         options={{
           title: "Emergency contact",
+          // Draws its own back circle and large title (form-frame.tsx).
+          headerShown: false,
         }}
       />
       <Stack.Screen

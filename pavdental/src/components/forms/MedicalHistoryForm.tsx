@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View, StyleSheet, ScrollView, Alert, Pressable } from "react-native";
+import { View, StyleSheet, Alert, Pressable } from "react-native";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ThemedText } from "../themed-text";
@@ -8,7 +8,8 @@ import { CheckboxMark } from "../checkbox-mark";
 import { Input } from "../input";
 import { Button } from "../button";
 import { ToggleSwitch } from "../settings/ToggleSwitch";
-import { colors, spacing, type, radius } from "@/theme";
+import { FormFrame, FormSection } from "./form-frame";
+import { colors, spacing, radius } from "@/theme";
 
 import {
   medicalHistorySchema,
@@ -21,7 +22,6 @@ export interface MedicalHistoryFormProps {
   initialData?: Partial<MedicalHistoryFormData>;
   onSubmit: (data: MedicalHistoryFormData) => Promise<void>;
   isLoading?: boolean;
-  onCancel?: () => void;
 }
 
 const COMMON_ALLERGIES = [
@@ -49,7 +49,6 @@ export function MedicalHistoryForm({
   initialData,
   onSubmit,
   isLoading = false,
-  onCancel,
 }: MedicalHistoryFormProps) {
   const [hasAllergies, setHasAllergies] = useState(
     initialData?.hasAllergies ?? (initialData?.allergies && initialData.allergies.length > 0) ?? false
@@ -102,18 +101,25 @@ export function MedicalHistoryForm({
         hasAllergies,
         isTakingMedications: isTakingMeds,
       });
-    } catch (error: any) {
-      Alert.alert("Error", error?.message || "Failed to update medical history. Please try again.");
+    } catch (error: unknown) {
+      Alert.alert("Error", (error instanceof Error && error.message) || "Failed to update medical history. Please try again.");
     }
   };
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <FormFrame
+      title="Medical history"
+      footer={
+        <Button
+          title={isLoading ? "Saving clinical records..." : "Save medical history"}
+          onPress={handleSubmit(handleFormSubmit)}
+          disabled={isLoading || (!isDirty && !hasAllergies && !isTakingMeds)}
+          loading={isLoading}
+        />
+      }
+    >
       {/* Allergies Section */}
-      <View style={styles.section}>
-        <ThemedText variant="subhead" style={styles.sectionTitle}>
-          Allergies & adverse reactions
-        </ThemedText>
+      <FormSection title="Allergies & adverse reactions">
 
         <ToggleSwitch
           label="Do you have any known allergies?"
@@ -162,13 +168,10 @@ export function MedicalHistoryForm({
             />
           </View>
         ) : null}
-      </View>
+      </FormSection>
 
       {/* Medications Section */}
-      <View style={styles.section}>
-        <ThemedText variant="subhead" style={styles.sectionTitle}>
-          Current medications
-        </ThemedText>
+      <FormSection title="Current medications">
 
         <ToggleSwitch
           label="Are you taking regular medications?"
@@ -193,13 +196,10 @@ export function MedicalHistoryForm({
             />
           </View>
         ) : null}
-      </View>
+      </FormSection>
 
       {/* Medical Conditions */}
-      <View style={styles.section}>
-        <ThemedText variant="subhead" style={styles.sectionTitle}>
-          Medical conditions & clinical risk
-        </ThemedText>
+      <FormSection title="Medical conditions & clinical risk">
 
         <View style={styles.conditionsList}>
           {COMMON_CONDITIONS.map((cond) => {
@@ -220,13 +220,10 @@ export function MedicalHistoryForm({
             );
           })}
         </View>
-      </View>
+      </FormSection>
 
       {/* GP Details */}
-      <View style={styles.section}>
-        <ThemedText variant="subhead" style={styles.sectionTitle}>
-          Registered GP surgery (UK)
-        </ThemedText>
+      <FormSection title="Registered GP surgery (UK)">
 
         <Input
           label="GP surgery / practice name *"
@@ -253,13 +250,10 @@ export function MedicalHistoryForm({
           onChangeText={(txt) => setValue("gpPhone", txt, { shouldDirty: true })}
           editable={!isLoading}
         />
-      </View>
+      </FormSection>
 
       {/* Clinical Notes */}
-      <View style={styles.section}>
-        <ThemedText variant="subhead" style={styles.sectionTitle}>
-          Additional clinical notes
-        </ThemedText>
+      <FormSection title="Additional clinical notes">
 
         <Input
           label="Special requests, dental anxiety, or past surgical history"
@@ -269,34 +263,13 @@ export function MedicalHistoryForm({
           editable={!isLoading}
           multiline
         />
-      </View>
+      </FormSection>
 
-      {/* Actions */}
-      <View style={styles.actions}>
-        <Button
-          title={isLoading ? "Saving clinical records..." : "Save medical history"}
-          onPress={handleSubmit(handleFormSubmit)}
-          disabled={isLoading || (!isDirty && !hasAllergies && !isTakingMeds)}
-          loading={isLoading}
-        />
-        {onCancel ? (
-          <Button
-            title="Cancel"
-            variant="secondary"
-            onPress={onCancel}
-            disabled={isLoading}
-          />
-        ) : null}
-      </View>
-    </ScrollView>
+    </FormFrame>
   );
 }
 
 const styles = StyleSheet.create({
-  actions: {
-    gap: spacing.sm,
-    marginTop: spacing.md,
-  },
   conditionRow: {
     alignItems: "center",
     flexDirection: "row",
@@ -316,22 +289,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.systemBackground,
     borderRadius: radius.lg,
     overflow: "hidden",
-  },
-  container: {
-    backgroundColor: colors.background,
-    flex: 1,
-  },
-  content: {
-    gap: spacing.lg,
-    padding: spacing.md,
-    paddingBottom: spacing.xxl,
-  },
-  section: {
-    gap: spacing.sm,
-  },
-  sectionTitle: {
-    ...type.overline,
-    marginBottom: spacing.xs,
   },
   subContainer: {
     backgroundColor: colors.systemBackground,

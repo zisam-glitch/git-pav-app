@@ -100,7 +100,13 @@ export async function updatePatientProfile(userId: string, data: Record<string, 
     method: "PUT",
     body: JSON.stringify(data),
   });
-  if (!res.ok) throw new Error("Could not save profile");
+  if (!res.ok) {
+    // Pass on the server's own sentence (an invalid date of birth, an under-16
+    // patient), but not its generic schema message.
+    const body = (await res.json().catch(() => null)) as { error?: unknown } | null;
+    const message = typeof body?.error === "string" && !/^Invalid request/.test(body.error) ? body.error : null;
+    throw new Error(message ?? "Could not save your changes. Please try again.");
+  }
   return res.json();
 }
 

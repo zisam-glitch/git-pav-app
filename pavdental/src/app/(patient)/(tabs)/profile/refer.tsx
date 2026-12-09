@@ -1,6 +1,6 @@
 import { ukDateLabel } from "@/features/booking/uk-time";
-import { View, StyleSheet, ScrollView, Share } from "react-native";
-import { ThemedText, Card, Button, Badge, QueryState } from "@/components";
+import { View, StyleSheet, Share } from "react-native";
+import { ThemedText, Card, Button, Badge, QueryState, FormFrame, FormSection } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import {
   useReferrals,
@@ -20,7 +20,7 @@ export default function ReferScreen() {
   const query = useReferrals();
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <FormFrame title="Refer a friend">
       <QueryState
         isLoading={query.isLoading}
         isError={query.isError}
@@ -33,9 +33,7 @@ export default function ReferScreen() {
         {(data: ReferralSummary) => (
           <View style={styles.stack}>
             <Card style={styles.card}>
-              <ThemedText variant="overline" style={styles.muted}>
-                Your code
-              </ThemedText>
+              <ThemedText style={styles.label}>Your code</ThemedText>
               <ThemedText variant="largeTitle" style={styles.code} selectable accessibilityLabel={`Your code is ${data.code.split("").join(" ")}`}>
                 {data.code}
               </ThemedText>
@@ -65,10 +63,7 @@ export default function ReferScreen() {
               </ThemedText>
             </Card>
 
-            <View style={styles.stack}>
-              <ThemedText variant="overline" style={styles.muted}>
-                Your vouchers
-              </ThemedText>
+            <FormSection title="Your vouchers">
               {data.vouchers.length === 0 ? (
                 <Card style={styles.card}>
                   <ThemedText variant="subhead" style={styles.muted}>
@@ -93,11 +88,11 @@ export default function ReferScreen() {
                   </Card>
                 ))
               )}
-            </View>
+            </FormSection>
           </View>
         )}
       </QueryState>
-    </ScrollView>
+    </FormFrame>
   );
 }
 
@@ -112,15 +107,6 @@ const styles = StyleSheet.create({
     color: colors.label,
     letterSpacing: 2,
   },
-  container: {
-    backgroundColor: colors.background,
-    flex: 1,
-  },
-  content: {
-    paddingBottom: spacing.xxl,
-    paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.md,
-  },
   muted: {
     color: colors.secondaryLabel,
   },
@@ -131,5 +117,7 @@ const styles = StyleSheet.create({
   },
   stack: {
     gap: spacing.md,
+    marginTop: 24,
   },
+  label: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: colors.secondaryLabel },
 });

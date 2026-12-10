@@ -432,7 +432,10 @@ router.get("/sessions", requireAuth, async (req: AuthRequest, res: Response) => 
     },
   });
 
-  return res.json(sessions);
+  // The device asking is the one whose access token carries this session id.
+  // The app needs it to mark "This device" and to leave it out of "sign out
+  // all other devices"; the newest session is not always this one.
+  return res.json(sessions.map((session) => ({ ...session, isCurrent: session.id === req.user!.sessionId })));
 });
 
 // ─── DELETE /api/auth/sessions/:id ───────────────────────────────────────────

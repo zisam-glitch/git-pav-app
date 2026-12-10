@@ -1,0 +1,47 @@
+{
+ "title": "Pav Dental \u00b7 Booking payment comparison (review and pay)",
+ "buildLabel": "Native iOS prebuild shell \u00b7 iPhone 17 Pro \u00b7 iOS 26.5 \u00b7 3 December 2026",
+ "note": "Wise title and flat rows applied to the payment summary. References are financial; compare layout only. App screens are native captures with isolated synthetic data. Payment logic is unchanged.",
+ "pairs": [
+  {
+   "id": "summary-before-after",
+   "title": "Review and pay before / after",
+   "state": "Slot held, one child, Apple Pay offered",
+   "note": "Before: no title, three grey cards stacked above the pay buttons. After: a 32/38 \"Review and pay\" title and flat sections with 22/28 headings.",
+   "reference": {
+    "path": "native/summary-before.png",
+    "scale": 3,
+    "role": "Earlier native capture (before this change)"
+   },
+   "app": {
+    "path": "native/summary.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-03T00:00:00Z",
+    "buildId": "records-review bundle 77e66d7b3637",
+    "sourceCapture": "summary.png"
+   }
+  },
+  {
+   "id": "summary-lower",
+   "title": "Payment breakdown and policy",
+   "state": "Scrolled to the deposit",
+   "note": "Deposit due today, the balance note and the cancellation policy, with the pay buttons pinned. Wise account details shown for the flat row layout only.",
+   "reference": {
+    "path": "references/wise-account-details.jpg",
+    "scale": 3,
+    "pixelWidth": 1179,
+    "role": "Layout reference \u00b7 Wise account details (Mobbin d3ec2182)",
+    "sourceUrl": "https://mobbin.com/screens/d3ec2182-0a47-45d7-a002-f35a6744036a"
+   },
+   "app": {
+    "path": "native/summary-lower.png",
+    "scale": 3,
+    "status": "current",
+    "capturedAt": "2026-12-03T00:01:00Z",
+    "buildId": "records-review bundle 77e66d7b3637",
+    "sourceCapture": "summary-lower.png"
+   }
+  }
+ ]
+}

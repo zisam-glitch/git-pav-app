@@ -64,10 +64,10 @@ export default function BookingConfirmedScreen() {
             </View>
           )}
 
-          <ThemedText variant="largeTitle" style={styles.title}>
+          <ThemedText accessibilityRole="header" style={styles.title}>
             {isChecking ? "Verifying payment..." : isConfirmed ? "Booking confirmed!" : "Payment verification timeout"}
           </ThemedText>
-          <ThemedText variant="subhead" style={styles.subtitle}>
+          <ThemedText style={styles.subtitle}>
             {isChecking 
               ? "Your booking is held while payment is verified. This usually takes a few seconds."
               : isConfirmed
@@ -156,7 +156,8 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     color: colors.secondaryLabel,
-    lineHeight: 22,
+    fontSize: 16,
+    lineHeight: 24,
     paddingHorizontal: spacing.gutter,
     textAlign: "center",
   },
@@ -195,9 +196,5 @@ const styles = StyleSheet.create({
     height: StyleSheet.hairlineWidth,
     marginVertical: 4,
   },
-  title: {
-    color: colors.label,
-    textAlign: "center",
-    fontWeight: "700",
-  },
+  title: { color: colors.label, fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "600", textAlign: "center" },
 });

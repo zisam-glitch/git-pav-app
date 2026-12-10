@@ -24,7 +24,7 @@ appId: com.pavdental.app
 - inputText: "Tester"
 - hideKeyboard
 - tapOn: "Continue"
-- tapOn: "UK mobile number (optional)"
+- tapOn: "Mobile number (optional)"
 - inputText: "+447700900123"
 - hideKeyboard
 - tapOn: "Continue"

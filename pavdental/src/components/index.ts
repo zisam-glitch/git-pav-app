@@ -40,4 +40,5 @@ export { SwipeToStart } from "./swipe-to-start";
 export { MetricRing } from "./metric-ring";
 export { EmergencyTriageModal } from "./emergency-triage-modal";
 export { CheckboxMark } from "./checkbox-mark";
+export { CountryCodePicker } from "./country-code-picker";
 export { SegmentedControl } from "./segmented-control";

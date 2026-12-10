@@ -1,0 +1,206 @@
+{
+  "generator": "pav-native-design-match",
+  "spec": "review-spec.json",
+  "title": "Pav Dental · Appointment details comparison",
+  "buildLabel": "Native iOS prebuild shell · iPhone 17 Pro · iOS 26.5 · 2 December 2026",
+  "pairs": [
+    {
+      "id": "detail-before-after",
+      "title": "Appointment details before / after",
+      "state": "Clinic visit over 48 hours away",
+      "note": "Before: system-style header, grey cards and a small label. After: back circle, large title, the service and status, and a flat 22/28 \"Visit summary\" of Wise review rows. Fields and wording unchanged.",
+      "reference": {
+        "path": "native/detail-before.png",
+        "scale": 3,
+        "role": "Earlier native capture (before this change)",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "5985803d278e544b17eba29241edda60ebd08a95e001ef8cd0e58e08cf0f7418",
+        "url": "native/detail-before.png?v=5985803d278e"
+      },
+      "app": {
+        "path": "native/detail.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T20:18:30Z",
+        "buildId": "records-review bundle 8aaa3468ce9f",
+        "sourceCapture": "detail.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "fc6f0561ed18ead74fb33a18f1930782047713395fe306dcfebbb474e87ccbe2",
+        "url": "native/detail.png?v=fc6f0561ed18"
+      }
+    },
+    {
+      "id": "video-before-after",
+      "title": "Video consult card before / after",
+      "state": "Scrolled to the video card",
+      "note": "Before: the instructions and the waiting-room time were white text on a pale panel and could barely be read. After: dark text.",
+      "reference": {
+        "path": "native/video-before.png",
+        "scale": 3,
+        "role": "Earlier native capture (before this change)",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "809e368c5bf652399288d513fe3761931b7b3cba0e202c7a1e2ea78a2262338d",
+        "url": "native/video-before.png?v=809e368c5bf6"
+      },
+      "app": {
+        "path": "native/video.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T20:19:01Z",
+        "buildId": "records-review bundle 01f4a34279bc",
+        "sourceCapture": "video.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "eb22d002b45a369ab8700160bd2a50ba78b7a570ae5a035df7aba5a3eaa7b150",
+        "url": "native/video.png?v=eb22d002b45a"
+      }
+    },
+    {
+      "id": "soon-before-after",
+      "title": "Visit under 48 hours before / after",
+      "state": "Scrolled down",
+      "note": "Before and after keep the check-in card and the note that the visit is too close to move. The note and the card text use named styles instead of a shared white caption.",
+      "reference": {
+        "path": "native/soon-before.png",
+        "scale": 3,
+        "role": "Earlier native capture (before this change)",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "2daf1469501fafe7f6874a934e58f5268b7576de0bad4c9997d834d4f5f28762",
+        "url": "native/soon-before.png?v=2daf1469501f"
+      },
+      "app": {
+        "path": "native/soon.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T20:19:31Z",
+        "buildId": "records-review bundle 03a9f42f1fb8",
+        "sourceCapture": "soon.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "18852657d0c2118b07f8b3402dbe8a918744953a89e7368540b114d496da0471",
+        "url": "native/soon.png?v=18852657d0c2"
+      }
+    },
+    {
+      "id": "cancelled-before-after",
+      "title": "Appointment cancelled before / after",
+      "state": "£20 refund",
+      "note": "Same content. The title and \"What next?\" now use the shared type sizes.",
+      "reference": {
+        "path": "native/cancelled-before.png",
+        "scale": 3,
+        "role": "Earlier native capture (before this change)",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "7aaa136e68299a43e9586d56c57815a4f59050ea78b3d20fa342bf6c0711d0b2",
+        "url": "native/cancelled-before.png?v=7aaa136e6829"
+      },
+      "app": {
+        "path": "native/cancelled.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T20:20:32Z",
+        "buildId": "records-review bundle 33c0aa3b310e",
+        "sourceCapture": "cancelled.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "ecb07f4aac0a4381676760c5917954d91aa186b16b9437d51df76c31def7b636",
+        "url": "native/cancelled.png?v=ecb07f4aac0a"
+      }
+    },
+    {
+      "id": "reschedule-before-after",
+      "title": "Choose a new time before / after",
+      "state": "Thu 3 Dec picked (after)",
+      "note": "Before: a header bar with a small title. After: back circle and large title; the day pills and time grid are unchanged. A failed booking load is no longer reported as \"Booking not found\".",
+      "reference": {
+        "path": "native/reschedule-before.png",
+        "scale": 3,
+        "role": "Earlier native capture (before this change)",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "dda631e5710eb15b1917e4d9625e46956668a37d24b9cf251a6ef02707825e1d",
+        "url": "native/reschedule-before.png?v=dda631e5710e"
+      },
+      "app": {
+        "path": "native/reschedule.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T20:20:04Z",
+        "buildId": "records-review bundle b1ee444bda2d",
+        "sourceCapture": "reschedule.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "49150503121658b8f77a715274869f5e7f1daabf2a75f70dee30b76c75029c75",
+        "url": "native/reschedule.png?v=491505031216"
+      }
+    },
+    {
+      "id": "detail-error-before-after",
+      "title": "Appointment load failure before / after",
+      "state": "Request fails",
+      "note": "Before: no way back from this screen, only Try again. After: the back circle and title stay.",
+      "reference": {
+        "path": "native/detail-error-before.png",
+        "scale": 3,
+        "role": "Earlier native capture (before this change)",
+        "status": "unknown",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "51bee620471caa94575b710dd553477b678883f610d1bee6ff4419d5f31fca3f",
+        "url": "native/detail-error-before.png?v=51bee620471c"
+      },
+      "app": {
+        "path": "native/detail-error.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T20:21:08Z",
+        "buildId": "records-review bundle 26d1ed479718",
+        "sourceCapture": "detail-error.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "71a35182a71bfeba5c7374a8bacee69d7bf12dd4296dd50797360b0638f2fa2f",
+        "url": "native/detail-error.png?v=71a35182a71b"
+      }
+    },
+    {
+      "id": "layout-ref",
+      "title": "Review rows",
+      "state": "Reference",
+      "note": "Wise account-details rows and the business-details form header.",
+      "reference": {
+        "path": "references/wise-account-details.jpg",
+        "scale": 3,
+        "pixelWidth": 1179,
+        "role": "Layout reference · Wise account details (Mobbin d3ec2182)",
+        "sourceUrl": "https://mobbin.com/screens/d3ec2182-0a47-45d7-a002-f35a6744036a",
+        "status": "unknown",
+        "pointWidth": 393.0,
+        "sha256": "33280cf40486ddd9018bd3d12da8a8a45bcac6db16cb0e8792e86f49f49a4659",
+        "url": "references/wise-account-details.jpg?v=33280cf40486"
+      },
+      "app": {
+        "path": "native/detail.png",
+        "scale": 3,
+        "status": "current",
+        "capturedAt": "2026-12-01T20:18:30Z",
+        "buildId": "records-review bundle 8aaa3468ce9f",
+        "sourceCapture": "detail.png",
+        "pixelWidth": 1206,
+        "pointWidth": 402.0,
+        "sha256": "fc6f0561ed18ead74fb33a18f1930782047713395fe306dcfebbb474e87ccbe2",
+        "url": "native/detail.png?v=fc6f0561ed18"
+      }
+    }
+  ],
+  "details": []
+}

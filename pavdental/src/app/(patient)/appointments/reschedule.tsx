@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { View, StyleSheet, ScrollView, Pressable } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ThemedText, Button, ConfirmSheet, EmptyState, IconButton, QueryState, Toast } from "@/components";
+import { ThemedText, Button, ConfirmSheet, EmptyState, FlowHeader, FormLoadError, FormLoading, QueryState, Toast } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import { useAppointment, useRescheduleAppointmentMutation, useSlots } from "@/features/hooks/use-dental-api";
 import { TimeSlot } from "@/features/booking/booking-types";
@@ -34,7 +34,7 @@ export default function RescheduleScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { appointmentId } = useLocalSearchParams<{ appointmentId: string }>();
-  const { data: apiBooking, isLoading: loadingBooking } = useAppointment(appointmentId);
+  const { data: apiBooking, isLoading: loadingBooking, isError: bookingError, refetch: refetchBooking } = useAppointment(appointmentId);
   const moveMutation = useRescheduleAppointmentMutation();
 
   const booking = (apiBooking ?? undefined) as Booking | undefined;
@@ -58,39 +58,55 @@ export default function RescheduleScreen() {
 
   const back = () => router.back();
 
+  // Every state keeps the back circle, so no screen is a dead end.
+  const frame = (body: React.ReactNode) => (
+    <View style={[styles.container, { paddingTop: insets.top }]}>
+      <View style={styles.headerWrap}>
+        <FlowHeader insetHandled onBack={back} />
+        <ThemedText accessibilityRole="header" style={styles.title}>Choose a new time</ThemedText>
+      </View>
+      {body}
+    </View>
+  );
+
   if (loadingBooking) {
-    return <View style={styles.container} />;
+    return frame(<View style={styles.stateWrap}><FormLoading label="Loading your booking" /></View>);
+  }
+
+  // A failed load is not "not found": the booking is probably still there.
+  if (bookingError && !booking) {
+    return frame(
+      <View style={styles.stateWrap}>
+        <FormLoadError message="We couldn't load this booking. Check your connection and try again." onRetry={() => refetchBooking()} />
+      </View>
+    );
   }
 
   if (!booking) {
-    return (
-      <View style={styles.container}>
-        <EmptyState
-          illustration="notFound"
-          heading="Booking not found"
-          body="This booking may have been removed or belongs to another account."
-          actionLabel="Back"
-          onAction={back}
-          icon="calendar"
-        />
-      </View>
+    return frame(
+      <EmptyState
+        illustration="notFound"
+        heading="Booking not found"
+        body="This booking may have been removed or belongs to another account."
+        actionLabel="Back"
+        onAction={back}
+        icon="calendar"
+      />
     );
   }
 
   // A link straight to this screen for a booking that can't be moved.
   if (!allowed) {
     const tooLate = rescheduleState(booking) === "too_late";
-    return (
-      <View style={styles.container}>
-        <EmptyState
-          illustration="schedule"
-          heading="This booking can't be moved"
-          body={tooLate ? TOO_LATE_MESSAGE : "Only a confirmed clinic or video booking can be moved."}
-          actionLabel="Back to the booking"
-          onAction={back}
-          icon="calendar"
-        />
-      </View>
+    return frame(
+      <EmptyState
+        illustration="schedule"
+        heading="This booking can't be moved"
+        body={tooLate ? TOO_LATE_MESSAGE : "Only a confirmed clinic or video booking can be moved."}
+        actionLabel="Back to the booking"
+        onAction={back}
+        icon="calendar"
+      />
     );
   }
 
@@ -115,22 +131,19 @@ export default function RescheduleScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingTop: insets.top }]}>
       {toast ? <Toast message={toast.message} tone={toast.tone} onDismiss={() => setToast(null)} /> : null}
 
-      <View style={[styles.topNav, { paddingTop: Math.max(spacing.xs, insets.top) }]}>
-        <IconButton icon="arrowLeft" label="Go back" variant="soft" size={22} onPress={back} />
-        <ThemedText variant="headline" style={styles.navTitle}>
-          Choose a new time
-        </ThemedText>
-        <View style={styles.navSpacer} />
+      <View style={styles.headerWrap}>
+        <FlowHeader insetHandled onBack={back} />
+        <ThemedText accessibilityRole="header" style={styles.title}>Choose a new time</ThemedText>
       </View>
 
       <View style={styles.intro}>
-        <ThemedText variant="body" style={styles.introText}>
+        <ThemedText style={styles.introText}>
           {booking.service?.name ?? "Your visit"} is booked for {currentLine}.
         </ThemedText>
-        <ThemedText variant="caption" style={styles.muted}>
+        <ThemedText style={styles.muted}>
           Moving it is free, and your deposit stays with the booking.
         </ThemedText>
       </View>
@@ -161,7 +174,7 @@ export default function RescheduleScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <ThemedText variant="headline" style={styles.sectionHeader}>
+        <ThemedText accessibilityRole="header" style={styles.sectionHeader}>
           Free times on {ukDayLabel(dayIso)}
         </ThemedText>
         <QueryState
@@ -242,16 +255,16 @@ const styles = StyleSheet.create({
   dateTextActive: { color: colors.onAccent },
   footerBar: { backgroundColor: colors.background, paddingHorizontal: spacing.gutter, paddingVertical: spacing.sm },
   hScroll: { flexGrow: 0 },
-  intro: { gap: spacing.xxs, paddingHorizontal: spacing.gutter, paddingBottom: spacing.sm },
-  introText: { color: colors.label },
-  muted: { color: colors.secondaryLabel },
-  navSpacer: { width: 44 },
-  navTitle: { color: colors.label, fontWeight: "700" },
-  sectionHeader: { color: colors.label, fontWeight: "700" },
+  headerWrap: { paddingHorizontal: spacing.gutter },
+  intro: { gap: spacing.xxs, paddingHorizontal: spacing.gutter, paddingVertical: spacing.sm },
+  introText: { color: colors.label, fontSize: 16, lineHeight: 24 },
+  muted: { color: colors.secondaryLabel, fontSize: 14, lineHeight: 20 },
+  sectionHeader: { color: colors.label, fontSize: 22, lineHeight: 28, letterSpacing: -0.3, fontWeight: "600" },
+  stateWrap: { paddingHorizontal: spacing.gutter },
+  title: { fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "600", color: colors.label, marginTop: 16 },
   slotGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   slotItem: { alignItems: "center", backgroundColor: colors.systemBackground, borderRadius: radius.lg, justifyContent: "center", paddingVertical: spacing.md, width: "31%" },
   slotItemSelected: { backgroundColor: colors.accent, borderColor: colors.accent },
   slotTime: { color: colors.label, fontWeight: "600" },
   slotTimeSelected: { color: colors.onAccent, fontWeight: "700" },
-  topNav: { alignItems: "center", flexDirection: "row", justifyContent: "space-between", paddingHorizontal: spacing.gutter, paddingTop: spacing.xs, paddingBottom: spacing.xs },
 });

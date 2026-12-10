@@ -4,6 +4,7 @@ import { logger } from "./structured-logging";
 import { prisma } from "./prisma";
 import { isPlaceholderCredential } from "../config/placeholder";
 import { formatEmailCode } from "./email-code";
+import { openWaConfigFromEnv, sendWhatsAppText } from "./openwa";
 
 export interface SendEmailOptions {
   to: string;
@@ -95,14 +96,26 @@ export class CommunicationService {
   }
 
   async sendSms(options: SendSmsOptions): Promise<{ success: boolean; sid?: string }> {
-    if (
+    const twilioReady = Boolean(
       this.twilioSid &&
-      this.twilioToken &&
-      this.twilioFrom &&
-      !isPlaceholderCredential(this.twilioSid) &&
-      !isPlaceholderCredential(this.twilioToken) &&
-      !this.twilioSid.startsWith("mock")
-    ) {
+        this.twilioToken &&
+        this.twilioFrom &&
+        !isPlaceholderCredential(this.twilioSid) &&
+        !isPlaceholderCredential(this.twilioToken) &&
+        !this.twilioSid.startsWith("mock")
+    );
+    // A self-hosted OpenWA gateway delivers the code over WhatsApp when set up.
+    // If WhatsApp fails (gateway down, number not on WhatsApp), the code goes
+    // by SMS when Twilio has a sending number; otherwise the send fails.
+    const openWa = openWaConfigFromEnv();
+    if (openWa) {
+      if (await sendWhatsAppText(openWa, options.to, options.body)) {
+        return { success: true, sid: `openwa_${Date.now()}` };
+      }
+      if (!twilioReady) return { success: false };
+      logger.info("[CommunicationService] WhatsApp failed, sending by SMS", { to: maskPhone(options.to) });
+    }
+    if (twilioReady && this.twilioSid && this.twilioToken && this.twilioFrom) {
       try {
         const auth = Buffer.from(`${this.twilioSid}:${this.twilioToken}`).toString("base64");
         const body = new URLSearchParams({

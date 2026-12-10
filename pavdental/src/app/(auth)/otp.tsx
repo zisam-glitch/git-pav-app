@@ -126,12 +126,12 @@ export default function OtpScreen() {
             <ThemedText variant="largeTitle" style={styles.title}>
               {step === "phone"
                 ? "Verify your phone number with a code"
-                : "We just sent you an SMS"}
+                : "We just sent you a code"}
             </ThemedText>
             <ThemedText variant="subhead" style={styles.subtitle}>
               {step === "phone"
                 ? "We'll send you a code — it helps us keep your account secure."
-                : `Enter the security code we sent to\n••••••${phone.replace(/\D/g, "").slice(-4)}.`}
+                : `Enter the security code we sent by WhatsApp or text to\n••••••${phone.replace(/\D/g, "").slice(-4)}.`}
             </ThemedText>
           </View>
 

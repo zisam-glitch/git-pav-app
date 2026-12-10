@@ -25,6 +25,7 @@ import { prisma } from "../lib/prisma";
 import { otpService, rateLimiter } from "../lib/otp-service";
 import { createSession, toAuthUser } from "./auth";
 import { minResponseTime } from "../lib/response-timing";
+import { openWaConfigFromEnv } from "../lib/openwa";
 import { checkPhoneVerification, startPhoneVerification, verifyConfigFromEnv } from "../lib/twilio-verify";
 
 const router = Router();
@@ -60,7 +61,8 @@ router.post("/request", minResponseTime(), async (req: Request, res: Response) =
 
   // Twilio Verify when it's set up (no sending number needed); otherwise the
   // codes the API makes and stores itself.
-  const verify = verifyConfigFromEnv();
+  // OpenWA (WhatsApp) takes over from Twilio Verify when it is set up.
+  const verify = openWaConfigFromEnv() ? null : verifyConfigFromEnv();
   const delivered = verify
     ? await startPhoneVerification(verify, user.phone ?? cleanPhone)
     : (
@@ -105,7 +107,7 @@ router.post("/verify", async (req: Request, res: Response) => {
     return res.status(401).json({ error: "Invalid or expired code" });
   }
 
-  const verify = verifyConfigFromEnv();
+  const verify = openWaConfigFromEnv() ? null : verifyConfigFromEnv();
   const codeOk = verify
     ? await checkPhoneVerification(verify, user.phone ?? cleanPhone, code.trim())
     : await otpService.verifyOTP(user.id, code, "phone_login");

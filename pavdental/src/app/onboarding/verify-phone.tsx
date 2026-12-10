@@ -53,8 +53,8 @@ export default function VerifyPhoneScreen() {
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
         <IconButton icon="close" label="Close phone verification" variant="soft" style={authFormStyles.control} disabled={busy} onPress={() => { Keyboard.dismiss(); router.replace('/(patient)/(tabs)/home'); }} />
         <View style={styles.heading}>
-          <ThemedText variant="largeTitle" style={[authFormStyles.formTitle, styles.title]}>{sentTo ? 'We just sent you an SMS' : 'Verify your phone number'}</ThemedText>
-          <ThemedText style={styles.description}>{sentTo ? `Enter the security code we sent to ••••••${sentTo.slice(-4)}.` : 'We’ll send you a code to confirm your number.'}</ThemedText>
+          <ThemedText variant="largeTitle" style={[authFormStyles.formTitle, styles.title]}>{sentTo ? 'We just sent you a code' : 'Verify your phone number'}</ThemedText>
+          <ThemedText style={styles.description}>{sentTo ? `Enter the security code we sent by WhatsApp or text to ••••••${sentTo.slice(-4)}.` : 'We’ll send you a code to confirm your number.'}</ThemedText>
         </View>
         {sentTo ? <OtpInput variant="login" label="Phone verification code" value={code} onChange={setCode} disabled={busy} /> : <View style={styles.field}>
           <ThemedText style={styles.label}>Your phone number</ThemedText>

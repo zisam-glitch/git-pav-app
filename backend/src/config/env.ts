@@ -105,6 +105,9 @@ export function validateDeployedConfig(envName: NodeEnv, values: {
   twilioAuthToken?: string;
   twilioFromPhone?: string;
   twilioVerifyServiceSid?: string;
+  openWaUrl?: string;
+  openWaApiKey?: string;
+  openWaSessionId?: string;
   sentryDsn?: string;
   allowDevDefaults?: boolean;
 }) {
@@ -212,6 +215,9 @@ export function deployedServiceGaps(values: {
   twilioAuthToken?: string;
   twilioFromPhone?: string;
   twilioVerifyServiceSid?: string;
+  openWaUrl?: string;
+  openWaApiKey?: string;
+  openWaSessionId?: string;
   sentryDsn?: string;
 }): string[] {
   const placeholder = (value?: string) => !value || /^(mock|stub)|replace_?with|replace_me/i.test(value);
@@ -238,11 +244,15 @@ export function deployedServiceGaps(values: {
   // Without a signing key, prescriptions can't be issued; without Twilio,
   // SMS sign-in codes are never sent.
   if (placeholder(values.prescriptionSigningKey)) gaps.push("PRESCRIPTION_SIGNING_KEY");
-  if (placeholder(values.twilioAccountSid)) gaps.push("TWILIO_ACCOUNT_SID");
-  if (placeholder(values.twilioAuthToken)) gaps.push("TWILIO_AUTH_TOKEN");
-  // Phone codes need either Twilio Verify (no sending number) or a sending number.
-  if (placeholder(values.twilioFromPhone) && placeholder(values.twilioVerifyServiceSid)) {
-    gaps.push("TWILIO_VERIFY_SERVICE_SID or TWILIO_FROM_PHONE");
+  const openWaReady =
+    !placeholder(values.openWaUrl) && !placeholder(values.openWaApiKey) && !placeholder(values.openWaSessionId);
+  if (!openWaReady) {
+    if (placeholder(values.twilioAccountSid)) gaps.push("TWILIO_ACCOUNT_SID");
+    if (placeholder(values.twilioAuthToken)) gaps.push("TWILIO_AUTH_TOKEN");
+    // Phone codes need either Twilio Verify (no sending number) or a sending number.
+    if (placeholder(values.twilioFromPhone) && placeholder(values.twilioVerifyServiceSid)) {
+      gaps.push("TWILIO_VERIFY_SERVICE_SID or TWILIO_FROM_PHONE");
+    }
   }
   // OPS-04: Sentry error tracking DSN required in production
   if (placeholder(values.sentryDsn)) gaps.push("SENTRY_DSN");
@@ -268,6 +278,9 @@ function printConfigurationSummary(values: {
   twilioAuthToken?: string;
   twilioFromPhone?: string;
   twilioVerifyServiceSid?: string;
+  openWaUrl?: string;
+  openWaApiKey?: string;
+  openWaSessionId?: string;
   sentryDsn?: string;
 }) {
   console.log("╔═══════════════════════════════════════════════════════════════╗");
@@ -310,7 +323,7 @@ function printConfigurationSummary(values: {
     // Template or missing provider keys run in local mode: nothing is sent.
     const local = [
       ["email (Postmark)", values.postmarkServerToken],
-      ["SMS (Twilio)", values.twilioAccountSid],
+      ["phone codes (OpenWA or Twilio)", values.openWaApiKey ?? values.twilioAccountSid],
       ["video (Daily)", values.dailyApiKey],
     ]
       .filter(([, value]) => isPlaceholderCredential(value))
@@ -347,6 +360,9 @@ const values = {
   twilioAuthToken: readOptional("TWILIO_AUTH_TOKEN"),
   twilioFromPhone: readOptional("TWILIO_FROM_PHONE"),
   twilioVerifyServiceSid: readOptional("TWILIO_VERIFY_SERVICE_SID"),
+  openWaUrl: readOptional("OPENWA_URL"),
+  openWaApiKey: readOptional("OPENWA_API_KEY"),
+  openWaSessionId: readOptional("OPENWA_SESSION_ID"),
   sentryDsn: readOptional("SENTRY_DSN"),
   allowDevDefaults,
 };
@@ -475,6 +491,15 @@ export const env = Object.freeze({
   },
   get twilioVerifyServiceSid(): string | undefined {
     return readOptional("TWILIO_VERIFY_SERVICE_SID");
+  },
+  get openWaUrl(): string | undefined {
+    return readOptional("OPENWA_URL");
+  },
+  get openWaApiKey(): string | undefined {
+    return readOptional("OPENWA_API_KEY");
+  },
+  get openWaSessionId(): string | undefined {
+    return readOptional("OPENWA_SESSION_ID");
   },
   dailyDomain: readOptional("DAILY_DOMAIN") ?? "https://api.daily.co/v1",
   // A missing or template key (`replace_with_daily_api_key`) means video is

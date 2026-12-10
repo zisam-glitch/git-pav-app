@@ -66,6 +66,9 @@ async function main() {
     twilioAuthToken: read("TWILIO_AUTH_TOKEN"),
     twilioFromPhone: read("TWILIO_FROM_PHONE"),
     twilioVerifyServiceSid: read("TWILIO_VERIFY_SERVICE_SID"),
+    openWaUrl: read("OPENWA_URL"),
+    openWaApiKey: read("OPENWA_API_KEY"),
+    openWaSessionId: read("OPENWA_SESSION_ID"),
     sentryDsn: read("SENTRY_DSN"),
     allowDevDefaults: ["1", "true"].includes(read("ALLOW_DEV_DEFAULTS") ?? ""),
   };

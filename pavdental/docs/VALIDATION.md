@@ -76,3 +76,7 @@ Stacked on the profile security branch. `npx tsc --noEmit` passed. `npm run lint
 ## Appointment details pass (2 December 2026)
 
 Stacked on the profile preferences branch. `npx tsc --noEmit` passed. `npm run lint`: 0 errors, 88 warnings (down from 89). All 83 `test:all` steps passed, including 61 component suites / 350 tests. New: `appointment-redesign.test.tsx` (6 tests). Native captures are in `visual-review/appointment-details-2026-12-02/`. Cancelling and moving a booking were not exercised.
+
+## Booking journey part 1 (2 December 2026)
+
+Stacked on the appointment details branch. `npx tsc --noEmit` passed. `npm run lint`: 0 errors, 88 warnings. All 83 `test:all` steps passed, including 62 component suites / 356 tests. New: `booking-redesign.test.tsx` (6 tests). Native captures are in `visual-review/booking-journey-2026-12-02/`. The payment summary and confirmation were not changed or exercised.

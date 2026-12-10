@@ -1,12 +1,15 @@
 import { bookingStep } from "@/features/booking/booking-steps";
 import { View, StyleSheet, ScrollView, Pressable, Image } from "react-native";
 import { useRouter } from "expo-router";
-import { ThemedText, Card, Badge, AppIcon, FlowHeader, QueryState } from "@/components";
-import { colors, spacing, radius } from "@/theme";
+import { ThemedText, Badge, AppIcon, FlowHeader, QueryState } from "@/components";
+import { colors, spacing } from "@/theme";
 import { useBookingStore } from "@/features/booking/booking-store";
 import { Clinician } from "@/features/booking/booking-types";
 import { useClinicians } from "@/features/hooks/use-dental-api";
 
+// Wise list rows (Mobbin d0cc9388): a 48pt outlined circle, the name, the role,
+// and a separate 44pt "View profile" link, so choosing and reading about a
+// practitioner are two clear targets.
 export default function ClinicianPickerScreen() {
   const router = useRouter();
   const setClinician = useBookingStore((s) => s.setClinician);
@@ -20,7 +23,6 @@ export default function ClinicianPickerScreen() {
     router.push("/(patient)/booking/slot-picker" as any);
   };
 
-
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={styles.topNav}>
@@ -28,10 +30,10 @@ export default function ClinicianPickerScreen() {
       </View>
 
       <View style={styles.header}>
-        <ThemedText variant="largeTitle" style={styles.title}>
+        <ThemedText accessibilityRole="header" style={styles.title}>
           Select a practitioner
         </ThemedText>
-        <ThemedText variant="subhead" style={styles.sub}>
+        <ThemedText style={styles.sub}>
           Or choose 'First Available' for the earliest appointment slot.
         </ThemedText>
       </View>
@@ -41,22 +43,16 @@ export default function ClinicianPickerScreen() {
         accessibilityRole="button"
         accessibilityLabel="Any available clinician"
         onPress={() => handleSelectClinician(null)}
-        style={({ pressed }) => [{ opacity: pressed ? 0.85 : 1 }]}
+        style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}
       >
-        <Card style={styles.anyCard}>
-          <View style={styles.anyIcon}>
-            <AppIcon name="zap" size={20} color={colors.ink} />
-          </View>
-          <View style={styles.anyInfo}>
-            <ThemedText variant="headline" style={styles.anyTitle}>
-              Any practitioner (first available)
-            </ThemedText>
-            <ThemedText variant="caption" style={styles.anySub}>
-              Recommended for urgent care or fastest booking dates.
-            </ThemedText>
-          </View>
-          <AppIcon name="chevronRight" size={16} color={colors.tertiaryLabel} />
-        </Card>
+        <View style={styles.circle}>
+          <AppIcon name="zap" size={24} color={colors.ink} />
+        </View>
+        <View style={styles.info}>
+          <ThemedText style={styles.name}>Any practitioner (first available)</ThemedText>
+          <ThemedText style={styles.muted}>Recommended for urgent care or fastest booking dates.</ThemedText>
+        </View>
+        <AppIcon name="chevronRight" size={16} color={colors.tertiaryLabel} />
       </Pressable>
 
       {/* Clinicians List */}
@@ -73,67 +69,58 @@ export default function ClinicianPickerScreen() {
         emptyIcon="profile"
       >
         {(list) => (
-          <View style={styles.clinicianList}>
+          <View>
             {list.map((doc) => (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={doc.fullName}
-                key={doc.id}
-                onPress={() => handleSelectClinician(doc)}
-                style={({ pressed }) => [{ opacity: pressed ? 0.85 : 1 }]}
-              >
-                <Card style={styles.card}>
-                  <View style={styles.docRow}>
-                    {doc.photoUrl ? (
-                      <Image source={{ uri: doc.photoUrl }} style={styles.avatar} accessibilityIgnoresInvertColors />
-                    ) : (
-                      <View style={styles.avatar}>
-                        <ThemedText variant="headline" style={styles.avatarText}>
-                          {doc.fullName.replace(/^Dr\.?\s+/i, "").charAt(0) || "D"}
-                        </ThemedText>
+              <View key={doc.id} style={styles.docBlock}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={doc.fullName}
+                  onPress={() => handleSelectClinician(doc)}
+                  style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}
+                >
+                  {doc.photoUrl ? (
+                    <Image source={{ uri: doc.photoUrl }} style={styles.circle} accessibilityIgnoresInvertColors />
+                  ) : (
+                    <View style={styles.circle}>
+                      <ThemedText style={styles.avatarText}>
+                        {doc.fullName.replace(/^Dr\.?\s+/i, "").charAt(0) || "D"}
+                      </ThemedText>
+                    </View>
+                  )}
+                  <View style={styles.info}>
+                    <ThemedText style={styles.name}>{doc.fullName}</ThemedText>
+                    <ThemedText style={styles.muted}>
+                      {doc.roleTitle} · GDC {doc.gdcNumber}
+                    </ThemedText>
+                    {doc.bio ? (
+                      <ThemedText style={styles.muted} numberOfLines={2}>
+                        {doc.bio}
+                      </ThemedText>
+                    ) : null}
+                    {(doc.specialisms || []).length > 0 ? (
+                      <View style={styles.specialismsRow}>
+                        {(doc.specialisms || []).map((spec) => (
+                          <Badge key={spec} label={spec} variant="default" />
+                        ))}
                       </View>
-                    )}
-                    <View style={styles.docInfo}>
-                      <ThemedText variant="headline" style={styles.name}>
-                        {doc.fullName}
-                      </ThemedText>
-                      <ThemedText variant="caption" style={styles.role}>
-                        {doc.roleTitle} · GDC {doc.gdcNumber}
-                      </ThemedText>
-                      {doc.bio ? (
-                        <ThemedText variant="caption" style={styles.bio} numberOfLines={2}>
-                          {doc.bio}
-                        </ThemedText>
-                      ) : null}
-                    </View>
+                    ) : null}
                   </View>
-
-                  <View style={styles.specialismsRow}>
-                    {(doc.specialisms || []).map((spec) => (
-                      <Badge key={spec} label={spec} variant="default" />
-                    ))}
-                  </View>
-
-                  <Pressable
-                    accessibilityRole="link"
-                    accessibilityLabel={`View full profile for ${doc.fullName}`}
-                    onPress={() =>
-                      router.push({
-                        pathname: "/(patient)/booking/provider-profile" as never,
-                        params: { id: doc.id },
-                      })
-                    }
-                    style={({ pressed }) => [{ opacity: pressed ? 0.6 : 1 }]}
-                  >
-                    <View style={styles.profileLink}>
-                      <ThemedText variant="caption" style={styles.profileLinkText}>
-                        View profile
-                      </ThemedText>
-                      <AppIcon name="chevronRight" size={13} color={colors.ink} />
-                    </View>
-                  </Pressable>
-                </Card>
-              </Pressable>
+                  <AppIcon name="chevronRight" size={16} color={colors.tertiaryLabel} />
+                </Pressable>
+                <Pressable
+                  accessibilityRole="link"
+                  accessibilityLabel={`View full profile for ${doc.fullName}`}
+                  onPress={() =>
+                    router.push({
+                      pathname: "/(patient)/booking/provider-profile" as never,
+                      params: { id: doc.id },
+                    })
+                  }
+                  style={styles.profileLink}
+                >
+                  <ThemedText style={styles.profileLinkText}>View profile</ThemedText>
+                </Pressable>
+              </View>
             ))}
           </View>
         )}
@@ -143,63 +130,15 @@ export default function ClinicianPickerScreen() {
 }
 
 const styles = StyleSheet.create({
-  anyCard: {
+  avatarText: { fontSize: 18, lineHeight: 24, fontWeight: "600", color: colors.ink },
+  circle: {
     alignItems: "center",
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.lg,
-    borderColor: colors.separator,
-    flexDirection: "row",
-    gap: spacing.md,
-    padding: spacing.md,
-  },
-  anyIcon: {
-    alignItems: "center",
-    backgroundColor: colors.background,
-    borderRadius: radius.full,
-    height: 44,
-    justifyContent: "center",
-    width: 44,
-    borderColor: colors.separator,
+    borderColor: "#D6D6D3",
+    borderRadius: 24,
     borderWidth: 1,
-  },
-  anyInfo: {
-    flex: 1,
-    gap: 2,
-  },
-  anySub: {
-    color: colors.secondaryLabel,
-  },
-  anyTitle: {
-    color: colors.ink,
-    fontWeight: "600",
-  },
-  avatar: {
-    alignItems: "center",
-    backgroundColor: colors.inkSubtle,
-    borderRadius: radius.full,
-    height: 44,
+    height: 48,
     justifyContent: "center",
-    width: 44,
-  },
-  avatarText: {
-    color: colors.ink,
-    fontWeight: "700",
-  },
-  bio: {
-    color: colors.secondaryLabel,
-    lineHeight: 16,
-    marginTop: 2,
-  },
-  card: {
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.lg,
-    borderColor: colors.separator,
-    gap: spacing.sm,
-    padding: spacing.md,
-  },
-  clinicianList: {
-    gap: spacing.md,
-    marginTop: spacing.xs,
+    width: 48,
   },
   container: {
     backgroundColor: colors.background,
@@ -211,49 +150,25 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     paddingBottom: spacing.xxl,
   },
-  docInfo: {
-    flex: 1,
-    gap: 2,
-  },
-  docRow: {
-    flexDirection: "row",
-    gap: spacing.sm,
-  },
+  docBlock: { marginTop: spacing.xs },
   header: {
     gap: spacing.xxs,
     marginBottom: spacing.xs,
   },
-  name: {
-    color: colors.label,
-    fontWeight: "600",
-  },
-  profileLink: {
-    alignItems: "center",
-    borderTopColor: colors.separator,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingTop: spacing.xs,
-  },
-  profileLinkText: {
-    color: colors.ink,
-    fontWeight: "600",
-  },
-  role: {
-    color: colors.secondaryLabel,
-  },
+  info: { flex: 1, gap: 2 },
+  muted: { color: colors.secondaryLabel, fontSize: 14, lineHeight: 20 },
+  name: { color: colors.label, fontSize: 16, lineHeight: 22, fontWeight: "600" },
+  profileLink: { alignSelf: "flex-start", justifyContent: "center", minHeight: 44, paddingLeft: 64 },
+  profileLinkText: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "600", textDecorationLine: "underline" },
+  row: { alignItems: "flex-start", flexDirection: "row", gap: 16, minHeight: 64, paddingVertical: spacing.xs },
   specialismsRow: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: spacing.xxs,
+    marginTop: spacing.xxs,
   },
-  sub: {
-    color: colors.secondaryLabel,
-  },
-  title: {
-    color: colors.label,
-    fontWeight: "700",
-  },
+  sub: { color: colors.secondaryLabel, fontSize: 16, lineHeight: 24 },
+  title: { color: colors.label, fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "600" },
   topNav: {
     marginBottom: spacing.xs,
   },

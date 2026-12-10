@@ -10,15 +10,26 @@ import {
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { ThemedText, Input, Button, IconButton, OtpInput, bottomSpace } from "@/components";
+import {
+  ThemedText,
+  Input,
+  Button,
+  IconButton,
+  OtpInput,
+  CountryCodePicker,
+  bottomSpace,
+} from "@/components";
 import { colors, spacing, radius, controlMetrics } from "@/theme";
 import { authApi } from "@/features/auth/auth-api";
 import { authVisuals } from "@/features/auth/auth-visuals";
+import { DEFAULT_COUNTRY, toE164 } from "@/features/auth/phone-countries";
 
 export default function OtpScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const [phone, setPhone] = useState("");
+  const [country, setCountry] = useState(DEFAULT_COUNTRY);
+  const [nationalNumber, setNationalNumber] = useState("");
+  const phone = toE164(country.dial, nationalNumber);
   const [code, setCode] = useState("");
   const [step, setStep] = useState<"phone" | "code">("phone");
   const [error, setError] = useState<string | null>(null);
@@ -50,15 +61,15 @@ export default function OtpScreen() {
 
   const handleSendCode = async () => {
     if (loading) return;
-    if (!phone.trim()) {
-      setError("Please enter your UK mobile number.");
+    if (!phone) {
+      setError("Please enter your mobile number.");
       return;
     }
 
     try {
       setLoading(true);
       setError(null);
-      await authApi.requestPhoneOtp(phone.trim());
+      await authApi.requestPhoneOtp(phone);
       setCode("");
       setShowAlternatives(false);
       setStep("code");
@@ -79,7 +90,7 @@ export default function OtpScreen() {
     try {
       setLoading(true);
       setError(null);
-      await authApi.verifyPhoneOtp(phone.trim(), code.trim());
+      await authApi.verifyPhoneOtp(phone, code.trim());
       // On success, redirect is handled by auth layout listener
     } catch (err: any) {
       setError(err?.message || "Invalid or expired code. Please try again.");
@@ -150,14 +161,16 @@ export default function OtpScreen() {
                   Your phone number
                 </ThemedText>
                 <View style={styles.phoneRow}>
-                  <View
-                    style={styles.countryCode}
-                    accessibilityLabel="United Kingdom country code +44"
-                  >
-                    <ThemedText variant="body">+44</ThemedText>
-                  </View>
+                  <CountryCodePicker
+                    value={country}
+                    disabled={loading}
+                    onChange={(next) => {
+                      setCountry(next);
+                      if (error) setError(null);
+                    }}
+                  />
                   <Input
-                    accessibilityLabel="UK mobile phone"
+                    accessibilityLabel="Mobile number"
                     containerStyle={styles.phoneNumber}
                     autoFocus
                     fieldStyle={styles.phoneField}
@@ -166,9 +179,9 @@ export default function OtpScreen() {
                     keyboardType="number-pad"
                     autoComplete="tel"
                     textContentType="telephoneNumber"
-                    value={phone.replace(/^\+44\s?/, "")}
+                    value={nationalNumber}
                     onChangeText={(val) => {
-                      setPhone(val && !val.startsWith("+") ? `+44 ${val.replace(/^0/, "")}` : val);
+                      setNationalNumber(val);
                       if (error) setError(null);
                     }}
                   />
@@ -303,16 +316,6 @@ const styles = StyleSheet.create({
   phoneLabel: { color: colors.label, fontWeight: "600" },
   phoneRow: { flexDirection: "row", gap: spacing.sm },
   phoneNumber: { flex: 1 },
-  countryCode: {
-    minHeight: controlMetrics.field.height,
-    minWidth: 76,
-    borderWidth: controlMetrics.field.focusBorderWidth,
-    borderColor: colors.ink,
-    borderRadius: controlMetrics.field.radius,
-    borderCurve: "continuous",
-    alignItems: "center",
-    justifyContent: "center",
-  },
   keyboardActions: {
     paddingHorizontal: 0,
   },

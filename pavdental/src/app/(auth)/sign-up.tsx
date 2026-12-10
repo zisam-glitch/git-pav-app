@@ -12,11 +12,12 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { ThemedText, Button, IconButton, AppIcon } from '@/components';
-import { colors, spacing, radius, controlMetrics } from '@/theme';
+import { ThemedText, Button, IconButton, AppIcon, CountryCodePicker } from '@/components';
+import { colors, spacing, radius } from '@/theme';
 import { AuthInput as Input, authFormStyles, useAuthKeyboard } from '@/features/auth/auth-form';
 import { authVisuals } from '@/features/auth/auth-visuals';
 import { authApi } from '@/features/auth/auth-api';
+import { DEFAULT_COUNTRY, toE164 } from '@/features/auth/phone-countries';
 import {
   passwordLengthProblem,
   passwordMeter,
@@ -38,7 +39,9 @@ export default function SignUpScreen() {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState(params.email || '');
-  const [phone, setPhone] = useState('');
+  const [country, setCountry] = useState(DEFAULT_COUNTRY);
+  const [nationalNumber, setNationalNumber] = useState('');
+  const phone = toE164(country.dial, nationalNumber);
   const [referralCode, setReferralCode] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -103,7 +106,7 @@ export default function SignUpScreen() {
         password,
         firstName.trim(),
         lastName.trim(),
-        phone.trim() || undefined,
+        phone || undefined,
         referralCode.trim() || undefined
       );
 
@@ -261,31 +264,26 @@ export default function SignUpScreen() {
               <>
                 <View style={styles.phoneSection}>
                   <ThemedText variant="footnote" style={styles.phoneLabel}>
-                    UK mobile number (optional)
+                    Mobile number (optional)
                   </ThemedText>
                   <View style={styles.phoneRow}>
-                    <View
-                      style={styles.countryCode}
-                      accessible
-                      accessibilityLabel="Country code plus 44"
-                    >
-                      <ThemedText>+44</ThemedText>
-                    </View>
+                    <CountryCodePicker
+                      value={country}
+                      onChange={(next) => {
+                        setCountry(next);
+                        setError(null);
+                        setAlreadyRegistered(false);
+                      }}
+                    />
                     <Input
-                      accessibilityLabel="UK mobile number (optional)"
+                      accessibilityLabel="Mobile number (optional)"
                       containerStyle={styles.flex}
                       keyboardType="number-pad"
                       textContentType="telephoneNumber"
                       autoComplete="tel"
-                      value={phone.replace(/^\+44\s?/, '')}
+                      value={nationalNumber}
                       onChangeText={(value) => {
-                        setPhone(
-                          value
-                            ? value.startsWith('+')
-                              ? value
-                              : `+44${value.replace(/^0/, '')}`
-                            : ''
-                        );
+                        setNationalNumber(value);
                         setError(null);
                         setAlreadyRegistered(false);
                       }}
@@ -452,16 +450,6 @@ const styles = StyleSheet.create({
   phoneSection: { gap: spacing.xxs },
   phoneLabel: { color: colors.label, fontWeight: '600' },
   phoneRow: { flexDirection: 'row', gap: spacing.sm },
-  countryCode: {
-    width: 76,
-    minHeight: controlMetrics.field.height,
-    borderWidth: controlMetrics.field.focusBorderWidth,
-    borderColor: colors.ink,
-    borderRadius: controlMetrics.field.radius,
-    borderCurve: "continuous",
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   keyboardActions: { paddingHorizontal: 0, paddingTop: 0 },
   errorBox: {
     backgroundColor: 'transparent',

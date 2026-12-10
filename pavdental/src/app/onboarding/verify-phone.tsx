@@ -3,12 +3,21 @@ import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { Button, IconButton, OtpInput, ThemedText } from '@/components';
+import { Button, CountryCodePicker, IconButton, OtpInput, ThemedText } from '@/components';
 import { AuthInput, authFormStyles, useAuthKeyboard } from '@/features/auth/auth-form';
 import { authVisuals } from '@/features/auth/auth-visuals';
 import { accountApi } from '@/features/account/account-api';
 import { useAuthStore, useCurrentUser } from '@/features/auth/auth-store';
 import { colors, spacing } from '@/theme';
+import { DEFAULT_COUNTRY, PHONE_COUNTRIES, toE164 } from '@/features/auth/phone-countries';
+
+/** Longest calling code first, so +1 does not swallow a +1xxx number. */
+function splitStoredPhone(stored: string | null | undefined) {
+  if (!stored) return { country: DEFAULT_COUNTRY, national: '' };
+  const e164 = toE164('', stored);
+  const match = [...PHONE_COUNTRIES].sort((a, b) => b.dial.length - a.dial.length).find((c) => e164.startsWith(c.dial));
+  return match ? { country: match, national: e164.slice(match.dial.length) } : { country: DEFAULT_COUNTRY, national: stored };
+}
 
 /** Verifies the signed-in account's number; never swaps to an SMS-login session. */
 export default function VerifyPhoneScreen() {
@@ -16,7 +25,8 @@ export default function VerifyPhoneScreen() {
   const router = useRouter();
   const client = useQueryClient();
   const keyboard = useAuthKeyboard();
-  const [phone, setPhone] = useState(user?.phone ?? '');
+  const [country, setCountry] = useState(() => splitStoredPhone(user?.phone).country);
+  const [phone, setPhone] = useState(() => splitStoredPhone(user?.phone).national);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -25,9 +35,9 @@ export default function VerifyPhoneScreen() {
 
   const send = async () => {
     if (busy || !user) return;
-    const digits = phone.replace(/\D/g, '').replace(/^(44|0)/, '');
-    if (!/^7\d{9}$/.test(digits)) { setError('Enter a valid UK mobile number.'); return; }
-    const number = '+44' + digits;
+    const number = toE164(country.dial, phone);
+    const valid = country.iso === 'GB' ? /^\+447\d{9}$/.test(number) : /^\+[1-9]\d{6,14}$/.test(number);
+    if (!valid) { setError(country.iso === 'GB' ? 'Enter a valid UK mobile number.' : 'Enter a valid mobile number.'); return; }
     setBusy(true); setError(null);
     try {
       await accountApi.requestPhoneChange(user.id, number);
@@ -58,8 +68,8 @@ export default function VerifyPhoneScreen() {
         </View>
         {sentTo ? <OtpInput variant="login" label="Phone verification code" value={code} onChange={setCode} disabled={busy} /> : <View style={styles.field}>
           <ThemedText style={styles.label}>Your phone number</ThemedText>
-          <View style={styles.phoneRow}><View style={styles.country}><ThemedText>+44</ThemedText></View>
-            <AuthInput accessibilityLabel="UK mobile phone" containerStyle={styles.flex} keyboardType="phone-pad" textContentType="telephoneNumber" value={phone.replace(/^\+44\s?/, '')} onChangeText={setPhone} disabled={busy} />
+          <View style={styles.phoneRow}><CountryCodePicker value={country} onChange={(next) => { setCountry(next); setError(null); }} disabled={busy} />
+            <AuthInput accessibilityLabel="Mobile number" containerStyle={styles.flex} keyboardType="phone-pad" textContentType="telephoneNumber" value={phone} onChangeText={setPhone} disabled={busy} />
           </View>
         </View>}
         {error && <ThemedText accessibilityRole="alert" style={styles.error}>{error}</ThemedText>}
@@ -83,7 +93,6 @@ const styles = StyleSheet.create({
   title: { fontSize: 32, lineHeight: 38, letterSpacing: -0.8 }, description: { fontSize: 16, lineHeight: 24, color: colors.secondaryLabel },
   field: { gap: 8 }, label: { fontSize: 14, lineHeight: 20, fontWeight: '600' },
   phoneRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  country: { width: 68, height: 48, borderRadius: 10, borderWidth: 1, borderColor: colors.inputUnderline, alignItems: 'center', justifyContent: 'center' },
   actions: { gap: 8, marginTop: -8 }, error: { color: colors.danger, fontSize: 14, lineHeight: 20 },
   footer: { paddingHorizontal: spacing.gutter, paddingTop: spacing.sm, backgroundColor: authVisuals.canvas },
   footerOnKeyboard: { paddingHorizontal: 0, paddingTop: 0 },

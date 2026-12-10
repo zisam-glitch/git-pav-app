@@ -10,6 +10,10 @@ type Props = {
   bottomInset?: number;
   /** Shown where no map can be drawn: no web key, or Google refused it. */
   fallback: React.ReactNode;
+  /** Set false to show the area round `view.home` with no pin on it, before an address is known. */
+  pin?: boolean;
+  /** Set false for a still picture of the place: the map can't be dragged or zoomed. */
+  interactive?: boolean;
 };
 
 /**
@@ -36,7 +40,7 @@ function markerIcon(kind: "van" | "home"): string {
  * coming, and the road route (dashed straight line when there's no route).
  * The van glides between position updates instead of jumping.
  */
-export function VanTrackingMap({ view, fallback, bottomInset = 0 }: Props) {
+export function VanTrackingMap({ view, fallback, bottomInset = 0, pin = true, interactive = true }: Props) {
   const container = useRef<View>(null);
   const map = useRef<MapsMap | null>(null);
   const api = useRef<GoogleMapsApi | null>(null);
@@ -63,8 +67,8 @@ export function VanTrackingMap({ view, fallback, bottomInset = 0 }: Props) {
           // Don't zoom to street furniture when the van is parked at the door.
           maxZoom: MAP_MAX_ZOOM,
           disableDefaultUI: true,
-          zoomControl: true,
-          gestureHandling: "greedy",
+          zoomControl: interactive,
+          gestureHandling: interactive ? "greedy" : "none",
           clickableIcons: false,
           styles: [
             { featureType: "poi", stylers: [{ visibility: "off" }] },
@@ -89,7 +93,10 @@ export function VanTrackingMap({ view, fallback, bottomInset = 0 }: Props) {
     const m = map.current;
     if (state !== "ready" || !maps || !m) return;
 
-    if (!homeMarker.current) {
+    if (!pin) {
+      homeMarker.current?.setMap(null);
+      homeMarker.current = null;
+    } else if (!homeMarker.current) {
       homeMarker.current = new maps.Marker({
         map: m,
         position: toLatLng(home),
@@ -150,9 +157,11 @@ export function VanTrackingMap({ view, fallback, bottomInset = 0 }: Props) {
 
     // Frame everything in the part of the map above the sheet. With only the
     // address, frame a small area around it (about 300 m each way).
+    // With no address yet, the neighbourhood (about 4 km each way).
+    const reach = pin ? 1 : 12;
     const points = van || path.length ? [home, ...(van ? [van] : []), ...path] : [
-      { latitude: home.latitude - 0.003, longitude: home.longitude - 0.004 },
-      { latitude: home.latitude + 0.003, longitude: home.longitude + 0.004 },
+      { latitude: home.latitude - 0.003 * reach, longitude: home.longitude - 0.004 * reach },
+      { latitude: home.latitude + 0.003 * reach, longitude: home.longitude + 0.004 * reach },
     ];
     const bounds = new maps.LatLngBounds();
     points.forEach((p) => bounds.extend(toLatLng(p)));
@@ -167,6 +176,7 @@ export function VanTrackingMap({ view, fallback, bottomInset = 0 }: Props) {
     van?.longitude,
     pathKey,
     isRoadRoute,
+    pin,
     Math.round(bottomInset),
   ]);
 
@@ -185,7 +195,7 @@ export function VanTrackingMap({ view, fallback, bottomInset = 0 }: Props) {
       key="google-map"
       ref={container}
       style={styles.map}
-      accessibilityLabel={van ? "Map showing the dental van on its way to your address" : "Map showing your address"}
+      accessibilityLabel={van ? "Map showing the dental van on its way to your address" : pin ? "Map showing your address" : "Map of the area the dental van covers"}
     />
   );
 }

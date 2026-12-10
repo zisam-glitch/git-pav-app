@@ -4,7 +4,6 @@
 
 import { existsSync, readFileSync } from "fs";
 import { join } from "path";
-import { bookingStep } from "../features/booking/booking-steps";
 import { parseDob } from "../features/onboarding/dob";
 
 function assert(condition: boolean, message: string) {
@@ -18,10 +17,11 @@ function assert(condition: boolean, message: string) {
 
 console.log("\n🧹 SMALL FIXES\n");
 
-// R26
-assert(JSON.stringify(bookingStep("clinic", "time")) === JSON.stringify({ current: 4, total: 5 }), "A clinic visit counts 4 of 5 at the time picker");
-assert(JSON.stringify(bookingStep("video", "dentist")) === JSON.stringify({ current: 2, total: 4 }), "A video consult goes 1, 2, 3, 4 (no skipped step)");
-assert(JSON.stringify(bookingStep("video", "pay")) === JSON.stringify({ current: 4, total: 4 }), "A video consult ends at 4 of 4");
+// R26: the booking flow shows no step counter at all, so it cannot skip a number.
+for (const f of ["clinic-picker", "clinician-picker", "service-catalog", "slot-picker", "summary"]) {
+  const code = readFileSync(join(__dirname, "../app/(patient)/booking", `${f}.tsx`), "utf8");
+  assert(code.includes("<FlowHeader") && !/step=/.test(code), `${f} has a back button and no step bar`);
+}
 
 // R20
 const now = new Date("2026-11-10T12:00:00Z");

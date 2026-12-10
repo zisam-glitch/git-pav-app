@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pav Dental app flows: iOS and Android</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a design library page, calm and exact, like a reference you browse
+   IDEA Mobbin's app page, with every step shown as a pair: iPhone left, Android right
+   PICTURE the real screenshots, iOS simulator and a real Android phone, same synthetic data
+   COLOUR white ground, near-black ink, Pav forest #163300 and lime #9FE870 for the active state
+   TYPE Inter throughout, four sizes
+   LAYOUT laptop: sticky flow list left, flows right; phone: header, tabs, flows stacked, rows scroll sideways */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f110d);--ink:light-dark(#0e0f0c,#eef1ea);--muted:light-dark(#5d605a,#a3a89d);--line:light-dark(#e6e8e3,#262a22);--fill:light-dark(#f3f4f1,#1a1d17);--frame:light-dark(#f6f7f4,#161913);--forest:light-dark(#163300,#9fe870);--lime:#9fe870;--onlime:#163300;--warn:light-dark(#fff4d6,#2b2511);--onwarn:light-dark(#5c4300,#f2d98a);--good:light-dark(#e6f6dc,#1b2b12);--ongood:light-dark(#1f4a08,#b9eb98)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+button{font:inherit;color:inherit}
+.wrap{max-width:1480px;margin:0 auto;padding:0 max(3vw,16px)}
+header.app{padding:32px 0 0}
+.apphead{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.appicon{width:72px;height:72px;border-radius:18px;border:1px solid var(--line);flex:none;object-fit:cover}
+.apphead h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;font-weight:700}
+.apphead p{margin:4px 0 0;color:var(--muted);max-width:62ch}
+.apptitle{flex:1 1 360px}
+.stats{display:flex;gap:28px;flex-wrap:wrap}
+.stat b{display:block;font-size:22px;line-height:1.2;font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:14px}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-top:24px}
+.barin{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding-block:10px}
+.tabs{display:flex;gap:4px;background:var(--fill);border-radius:999px;padding:4px}
+.tab{border:0;background:none;padding:8px 18px;border-radius:999px;font-weight:600;font-size:15px;cursor:pointer;min-height:40px}
+.tab[aria-pressed=true],.tab[aria-selected=true]{background:var(--lime);color:var(--onlime)}
+.tab:focus-visible,.chip:focus-visible,.shot:focus-visible,.nav a:focus-visible,.lb button:focus-visible{outline:2px solid var(--forest);outline-offset:2px}
+.search{margin-left:auto;display:flex;align-items:center;gap:8px;background:var(--fill);border-radius:999px;padding:0 16px;min-height:44px;flex:1 1 220px;max-width:340px}
+.search input{border:0;background:none;font:inherit;font-size:16px;color:var(--ink);width:100%;outline:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:12px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:500;cursor:pointer;min-height:36px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:40px;padding-block:28px 64px}
+.nav{position:sticky;top:132px;align-self:start;max-height:calc(100svh - 150px);overflow:auto}
+.nav h2{font-size:13px;color:var(--muted);font-weight:600;margin:16px 0 6px}
+.nav h2:first-child{margin-top:0}
+.nav a{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;color:var(--ink);text-decoration:none;font-size:15px}
+.nav a:hover{background:var(--fill)}
+.nav a span{color:var(--muted);font-variant-numeric:tabular-nums}
+.flow{padding-bottom:40px;margin-bottom:36px;border-bottom:1px solid var(--line)}
+.flow:last-child{border-bottom:0}
+.flowhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+.flowhead h3{margin:0;font-size:24px;line-height:1.2;letter-spacing:-.01em}
+.flowhead .n{color:var(--muted);font-size:15px}
+.flow p.lede{margin:0 0 16px;color:var(--muted);max-width:70ch}
+.row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;scrollbar-width:thin}
+.step{flex:none;display:flex;align-items:flex-start;scroll-snap-align:start}
+.arrow{flex:none;width:36px;align-self:center;margin-top:-64px;color:var(--muted);display:grid;place-items:center}
+.pair{display:block;border:0;padding:0;background:none;cursor:zoom-in;text-align:left}
+.phones{display:flex;gap:8px}
+.shot{width:clamp(130px,12.5vw,176px)}
+body.one .shot{width:clamp(150px,16vw,212px)}
+.os{font-size:12px;font-weight:600;color:var(--muted);margin:0 0 6px 2px;letter-spacing:.02em}
+.phone{background:var(--frame);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.phone.ios{aspect-ratio:402/874}
+.phone.android{aspect-ratio:720/1600;border-radius:14px}
+.phone img{width:100%;height:100%;object-fit:cover;transition:transform .25s ease}
+.pair:hover .phone img{transform:scale(1.02)}
+.locked{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;text-align:center;color:var(--muted);font-size:13px;line-height:1.4}
+.locked b{color:var(--ink);font-size:14px}
+.locked svg{color:var(--forest)}
+.cap{display:flex;gap:8px;margin-top:10px;font-size:14px;line-height:1.35;max-width:368px}
+.cap b{flex:none;width:22px;height:22px;border-radius:50%;background:var(--fill);display:grid;place-items:center;font-size:12px;font-variant-numeric:tabular-nums}
+.cap span{padding-top:1px}
+.branch{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.flag{display:inline-block;margin-top:6px;font-size:12px;line-height:1.35;padding:4px 8px;border-radius:8px}
+.flag.fixed{background:var(--good);color:var(--ongood)}
+.flag.open{background:var(--warn);color:var(--onwarn)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:32px 24px;padding-block:28px 64px}
+.grid .shot{width:auto;flex:1}
+.grid .cap{max-width:none}
+.empty{color:var(--muted);padding:40px 0}
+.note{color:var(--muted);font-size:13px;padding:0 0 32px;max-width:90ch}
+.lb{position:fixed;inset:0;z-index:20;background:color-mix(in srgb,#000 84%,transparent);display:none;align-items:center;justify-content:center;gap:16px;padding:16px}
+.lb.on{display:flex}
+.lb figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:12px;max-height:100%}
+.lbpair{display:flex;gap:16px;align-items:flex-start}
+.lbpair div{display:flex;flex-direction:column;align-items:center;gap:6px;color:#c9cdc4;font-size:13px}
+.lbpair img,.lbpair .lk{max-height:calc(100svh - 140px);width:auto;max-width:42vw;border-radius:24px;background:#fff}
+.lbpair .lk{aspect-ratio:720/1600;height:calc(100svh - 140px);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:#5d605a;font-size:15px;background:#f3f4f1}
+.lb figcaption{color:#fff;text-align:center;font-size:15px}
+.lb figcaption small{display:block;color:#c9cdc4;font-size:13px}
+.lb button{border:0;background:rgba(255,255,255,.14);color:#fff;width:48px;height:48px;border-radius:50%;cursor:pointer;font-size:22px;flex:none}
+.lb button:hover{background:rgba(255,255,255,.26)}
+.lb .x{position:absolute;top:16px;right:16px}
+[hidden]{display:none!important}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.nav{display:none}}
+@media(max-width:600px){.stats{gap:20px}.search{max-width:none;margin-left:0;order:3}.lb{gap:6px}.lb button{width:40px;height:40px}.arrow{width:24px}.shot{width:132px}}
+@media(prefers-reduced-motion:reduce){.phone img{transition:none}}
+</style>
+</head>
+<body>
+<header class="app wrap">
+  <div class="apphead">
+    <img class="appicon" src="screens/app-icon.png" alt="">
+    <div class="apptitle">
+      <h1>Pav Dental: iOS and Android</h1>
+      <p>Every flow with the iPhone screen beside the Android one, captured 5 Dec 2026: iOS in the simulator, Android on a real phone (itel P673L, Android 14).</p>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+<div class="bar">
+  <div class="wrap">
+    <div class="barin">
+      <div class="tabs" role="tablist" aria-label="View">
+        <button class="tab" role="tab" id="t-flows" aria-selected="true">Flows</button>
+        <button class="tab" role="tab" id="t-screens" aria-selected="false">Screens</button>
+      </div>
+      <div class="tabs" aria-label="Platform">
+        <button class="tab plat" aria-pressed="true" data-p="both">Both</button>
+        <button class="tab plat" aria-pressed="false" data-p="ios">iOS</button>
+        <button class="tab plat" aria-pressed="false" data-p="android">Android</button>
+      </div>
+      <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search flows and screens" aria-label="Search flows and screens"></label>
+    </div>
+    <div class="chips" id="chips" aria-label="Who uses it"></div>
+  </div>
+</div>
+<main class="wrap">
+  <div class="layout" id="flowsView">
+    <nav class="nav" id="nav" aria-label="Flows"></nav>
+    <div id="flows"></div>
+  </div>
+  <div class="grid" id="screensView" hidden></div>
+  <p class="note">Synthetic data only (example names, @example.test accounts); payment, video and van states are staged, not live. Android blocks screenshots of screens that show health data (decision D-14), so those show a lock: on the phone they were checked by reading their text instead. Both sides now use screen-relative sizing (commit 8ed0323): every size follows the screen, so the 360 × 800 dp Android phone shows the iPhone 17 Pro layout at about 0.9×. Flags mark what the phone test found: green was fixed (commits a5041d7 and 9025fd5), amber is still open.</p>
+</main>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Screen viewer">
+  <button class="x" id="lbx" aria-label="Close">×</button>
+  <button id="lbp" aria-label="Previous screen">‹</button>
+  <figure><div class="lbpair" id="lbi"></div><figcaption id="lbc"></figcaption></figure>
+  <button id="lbn" aria-label="Next screen">›</button>
+</div>
+<script>
+{
+const FLOWS = [
+  {id:"getting-started", who:"Patient", name:"Getting started", lede:"From the welcome screen to a finished profile: account, email check, then onboarding: details, address, health, consents and phone.", steps:[
+    ["auth-01-welcome","Welcome"],["auth-03-sign-up","Create account"],["auth-08-verify-email","Verify email"],["auth-09-account-created","Account created"],["pat-48-onboarding-profile","Your details"],["pat-49-onboarding-address","Address"],["pat-51-onboarding-medical-history","Medical history"],["pat-50-onboarding-consents","Consents"],["pat-52-onboarding-verify-phone","Verify phone"],["pat-53-onboarding-complete","All set"]]},
+  {id:"signing-in", who:"Patient", name:"Signing in and recovery", lede:"Sign in, the one-time code, Face ID unlock, and resetting a forgotten password.", steps:[
+    ["auth-02-sign-in","Sign in"],["auth-05-otp","One-time code"],["auth-11-biometric-unlock","Unlock with passcode"],["auth-04-forgot","Forgot password",1],["auth-06-reset","Check your email",1],["auth-07-reset-password","New password",1],["auth-10-access-denied","Access denied",1]]},
+  {id:"tabs", who:"Patient", name:"Home and tabs", lede:"The four tabs and profile the patient lands on after signing in.", steps:[
+    ["pat-01-home","Home"],["pat-02-appointments","Bookings"],["pat-03-records","Records"],["pat-04-messages","Messages"],["pat-05-profile","Profile"]]},
+  {id:"booking", who:"Patient", name:"Booking a clinic visit", lede:"Pick a treatment, a clinic and a dentist, choose a time, pay the deposit and get confirmation.", steps:[
+    ["pat-28-booking-service-catalog","Choose treatment"],["pat-29-booking-clinic-picker","Choose clinic"],["pat-30-booking-clinician-picker","Choose dentist"],["pat-31-booking-provider-profile","Dentist profile"],["pat-32-booking-slot-picker","Pick a time"],["pat-33-booking-summary","Review and pay"],["pat-34-booking-confirmed","Payment still pending"]]},
+  {id:"manage", who:"Patient", name:"Managing a booking", lede:"Check in before a visit, move it to another time, or cancel it.", steps:[
+    ["pat-25-appointments-far","Booking details"],["pat-39-check-in","Check in"],["pat-27-appointments-reschedule","Reschedule"],["pat-26-appointments-cancelled","Cancelled"]]},
+  {id:"video", who:"Patient", name:"Video consultation", lede:"Triage questions and photos first, a device check, the waiting room, the call, then the summary.", steps:[
+    ["pat-40-video-intake","About your problem"],["pat-41-video-photos","Add photos"],["pat-42-video-photo-review","Check photos"],["pat-43-video-device-check","Camera and mic"],["pat-44-video-waiting","Waiting room"],["pat-45-video-call","Call"],["pat-46-video-message","Message the dentist"],["pat-47-video-summary","Consult summary"]]},
+  {id:"van", who:"Patient", name:"Requesting the mobile van", lede:"Check the postcode on a Google map, give access details, confirm, then follow the van on its road route.", steps:[
+    ["pat-59-van-service-area","Where should the van come?"],["pat-56-van-access-details","Address and parking"],["pat-57-van-confirm","Confirm and request"],["pat-60-van-live-track","Van on its way"],["pat-58-van-complete","Visit complete"],["pat-55-van-not-covered","Not covered yet",1]]},
+  {id:"records", who:"Patient", name:"Dental records", lede:"The 3D tooth chart, oral health activity, treatment plans, prescriptions, documents and payment plans.", steps:[
+    ["pat-03-records","Records"],["pat-17-records-odontogram","Tooth chart"],["pat-18-records-insights","Oral health activity"],["pat-19-records-plans","Treatment plans"],["pat-20-records-plans-example-plan-1","Plan details"],["pat-21-records-prescriptions","Prescriptions"],["pat-22-records-prescriptions-example-rx-1","Prescription"],["pat-23-records-vault","Documents"],["pat-24-records-financing","Payment plans"]]},
+  {id:"messages", who:"Patient", name:"Messages and help", lede:"The inbox with the dental emergency card, a conversation, notifications and help.", steps:[
+    ["pat-04-messages","Messages"],["pat-35-message-thread","Conversation"],["pat-37-notifications","Notifications"],["pat-36-help","Help"]]},
+  {id:"profile", who:"Patient", name:"Profile and settings", lede:"Personal details, health information, security, consent, payments, family and rewards.", steps:[
+    ["pat-05-profile","Profile"],["pat-06-profile-personal-info","Personal details"],["pat-07-profile-medical-history","Medical history"],["pat-08-profile-emergency-contact","Emergency contact"],["pat-09-profile-security","Security"],["pat-10-profile-sessions","Signed-in devices"],["pat-11-profile-consent","Consent"],["pat-12-profile-notifications","Notifications"],["pat-13-profile-payment-methods","Payment methods"],["pat-15-profile-dependants","Family"],["pat-14-profile-refer","Refer a friend"],["pat-38-perks","Rewards"],["pat-16-profile-delete-account","Delete account"]]},
+  {id:"clinician", who:"Clinician", name:"Clinician day", lede:"The dentist's schedule, inbox and patient record, then notes, the tooth chart, plans, prescriptions and the video room.", steps:[
+    ["staff-01-schedule","Schedule"],["staff-02-inbox","Inbox"],["staff-04-patient-record","Patient record"],["staff-05-appointment-notes","Visit notes"],["staff-06-odontogram-editor","Edit tooth chart"],["staff-08-treatment-plan-builder","Build a plan"],["staff-07-rx-dispense","Prescribe"],["staff-03-consult-room","Video consult room"],["staff-09-clinician-settings","Settings"]]},
+  {id:"operator", who:"Van operator", name:"Van operator shift", lede:"Go on shift, take incoming requests, drive the route, check in at the door and record the visit, even offline.", steps:[
+    ["ops-01-shift","Shift"],["ops-02-incoming","Incoming requests"],["ops-03-route","Route"],["ops-04-van-check-in","Arrive and check in"],["ops-05-offline-capture","Record the visit"],["ops-06-operator-settings","Settings"]]},
+  {id:"errors", who:"Patient", name:"Edge cases", lede:"What a patient sees for a missing page.", steps:[
+    ["pat-54-does-not-exist","Page not found"]]}
+];
+// Android screens the phone would not let us capture (FLAG_SECURE on health data).
+const LOCKED = new Set(["pat-07-profile-medical-history","pat-17-records-odontogram","pat-18-records-insights","pat-19-records-plans","pat-20-records-plans-example-plan-1","pat-21-records-prescriptions","pat-22-records-prescriptions-example-rx-1","pat-23-records-vault","pat-24-records-financing","auth-11-biometric-unlock","staff-01-schedule","staff-02-inbox","staff-03-consult-room","staff-04-patient-record","staff-05-appointment-notes","staff-06-odontogram-editor","staff-07-rx-dispense","staff-08-treatment-plan-builder","staff-09-clinician-settings"]);
+// What the Android phone test found on a screen.
+const FLAGS = {
+  "pat-33-booking-summary": ["fixed","Android: crashed here (Google Pay check before Stripe was set up). Fixed."],
+  "pat-60-van-live-track": ["open","Android: Cancel button sat under the navigation bar (fixed). Map tiles still blank: Maps key not allowed for Android."],
+  "pat-43-video-device-check": ["fixed","Android: “Internet connection” ran into the status on a narrow screen. Fixed."],
+  "auth-03-sign-up": ["fixed","Android: “Sign in” line sat on the navigation bar. Fixed in 9025fd5 (footers keep clear of the Android bar; iPhone unchanged)."]
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+const WHO = ["All","Patient","Clinician","Van operator"];
+let who = "All", q = "", plat = "both", list = [], at = 0;
+const allScreens = [];
+const seen = new Set();
+FLOWS.forEach(f => f.steps.forEach(([file, label]) => { if (!seen.has(file)) { seen.add(file); allScreens.push({file, label, flow: f}); } }));
+const androidCount = allScreens.filter(s => !LOCKED.has(s.file)).length;
+$("stats").innerHTML = [[FLOWS.length,"Flows"],[allScreens.length,"Screens"],[androidCount,"Android captures"],[LOCKED.size,"Locked on Android"]].map(([n,l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
+$("chips").innerHTML = WHO.map(w => `<button class="chip" aria-pressed="${w===who}" data-w="${esc(w)}">${esc(w)}</button>`).join("");
+const arrow = `<div class="arrow" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>`;
+const lock = `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`;
+const iosPhone = (file, label) => `<div class="shot"><p class="os">iOS</p><div class="phone ios"><img loading="lazy" src="screens/ios/${file}.jpg" alt="${esc(label)} on iOS"></div></div>`;
+const andPhone = (file, label) => `<div class="shot"><p class="os">Android</p><div class="phone android">${LOCKED.has(file) ? `<div class="locked">${lock}<b>Screenshots blocked</b>Health data: Android won't capture it. Checked on the phone by its text.</div>` : `<img loading="lazy" src="screens/android/${file}.jpg" alt="${esc(label)} on Android">`}</div></div>`;
+const flag = file => FLAGS[file] ? `<span class="flag ${FLAGS[file][0]}">${esc(FLAGS[file][1])}</span>` : "";
+const pair = (file, label, i, key, extra) => `<button class="pair" data-k="${key}" aria-label="Open ${esc(label)}"><div class="phones">${plat !== "android" ? iosPhone(file, label) : ""}${plat !== "ios" ? andPhone(file, label) : ""}</div><div class="cap">${i ? `<b>${i}</b>` : ""}<span>${esc(label)}${extra ? `<span class="branch">${esc(extra)}</span>` : ""}${flag(file)}</span></div></button>`;
+const match = (f, s) => !q || (f.name + " " + (s ? s : f.steps.map(x => x[1]).join(" "))).toLowerCase().includes(q);
+function render() {
+  document.body.classList.toggle("one", plat !== "both");
+  const flows = FLOWS.filter(f => (who === "All" || f.who === who) && match(f));
+  list = [];
+  $("flows").innerHTML = flows.length ? flows.map(f => `<section class="flow" id="${f.id}"><div class="flowhead"><h3>${esc(f.name)}</h3><span class="n">${f.steps.length} screens · ${esc(f.who)}</span></div><p class="lede">${esc(f.lede)}</p><div class="row">${f.steps.map(([file, label, branch], i) => { list.push({file, label, flow: f.name, i: i + 1, n: f.steps.length}); return `<div class="step">${i ? arrow : ""}${pair(file, label, i + 1, list.length - 1, branch ? "Other path" : "")}</div>`; }).join("")}</div></section>`).join("") : `<p class="empty">No flows match.</p>`;
+  $("nav").innerHTML = WHO.slice(1).map(w => { const fs = flows.filter(f => f.who === w); return fs.length ? `<h2>${esc(w)}</h2>` + fs.map(f => `<a href="#${f.id}">${esc(f.name)}<span>${f.steps.length}</span></a>`).join("") : ""; }).join("");
+  const screens = allScreens.filter(s => (who === "All" || s.flow.who === who) && match(s.flow, s.label));
+  const base = list.length;
+  $("screensView").innerHTML = screens.length ? screens.map((s, i) => { list.push({file: s.file, label: s.label, flow: s.flow.name, i: i + 1, n: screens.length, grid: true}); return pair(s.file, s.label, 0, base + i, s.flow.name); }).join("") : `<p class="empty">No screens match.</p>`;
+}
+function setTab(t) {
+  $("t-flows").setAttribute("aria-selected", t === "flows");
+  $("t-screens").setAttribute("aria-selected", t === "screens");
+  $("flowsView").hidden = t !== "flows";
+  $("screensView").hidden = t !== "screens";
+}
+function show(k) {
+  at = k; const s = list[k];
+  const ios = `<div><img src="screens/ios/${s.file}.jpg" alt="${esc(s.label)} on iOS">iOS</div>`;
+  const and = `<div>${LOCKED.has(s.file) ? `<span class="lk">Android blocks screenshots of this screen (health data).</span>` : `<img src="screens/android/${s.file}.jpg" alt="${esc(s.label)} on Android">`}Android</div>`;
+  $("lbi").innerHTML = (plat !== "android" ? ios : "") + (plat !== "ios" ? and : "");
+  $("lbc").innerHTML = `${esc(s.label)}<small>${esc(s.flow)} · ${s.i} of ${s.n}${FLAGS[s.file] ? " · " + esc(FLAGS[s.file][1]) : ""}</small>`;
+  $("lb").classList.add("on"); $("lbx").focus();
+}
+function step(d) {
+  const grid = !$("screensView").hidden;
+  const pool = list.map((s, k) => k).filter(k => !!list[k].grid === grid);
+  const p = pool.indexOf(at); show(pool[(p + d + pool.length) % pool.length]);
+}
+const close = () => $("lb").classList.remove("on");
+document.addEventListener("click", e => {
+  const s = e.target.closest(".pair"); if (s) return show(+s.dataset.k);
+  const c = e.target.closest(".chip"); if (c) { who = c.dataset.w; document.querySelectorAll(".chip").forEach(b => b.setAttribute("aria-pressed", b === c)); render(); return; }
+  const p = e.target.closest(".plat"); if (p) { plat = p.dataset.p; document.querySelectorAll(".plat").forEach(b => b.setAttribute("aria-pressed", b === p)); render(); }
+});
+$("t-flows").onclick = () => setTab("flows");
+$("t-screens").onclick = () => setTab("screens");
+$("q").addEventListener("input", e => { q = e.target.value.trim().toLowerCase(); render(); });
+$("lbx").onclick = close; $("lbp").onclick = () => step(-1); $("lbn").onclick = () => step(1);
+$("lb").addEventListener("click", e => { if (e.target.id === "lb") close(); });
+document.addEventListener("keydown", e => {
+  if (!$("lb").classList.contains("on")) return;
+  if (e.key === "Escape") close(); else if (e.key === "ArrowRight") step(1); else if (e.key === "ArrowLeft") step(-1);
+});
+render();
+}
+</script>
+</body>
+</html>

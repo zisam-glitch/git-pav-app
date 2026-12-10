@@ -38,8 +38,7 @@ function PlanRow({ plan }: { plan: PlanLike }) {
     <View style={styles.rowIcon}><AppIcon name="clipboard" size={24} color={colors.ink} /></View>
     <View style={styles.rowText}>
       <ThemedText style={styles.rowTitle}>{plan.title}</ThemedText>
-      <ThemedText style={styles.rowSubtitle}>{who} · {date}</ThemedText>
-      <ThemedText style={styles.rowSubtitle}>{steps} {steps === 1 ? "step" : "steps"}</ThemedText>
+      <ThemedText style={styles.rowSubtitle}>{who} · {date} · {steps} {steps === 1 ? "step" : "steps"}</ThemedText>
     </View>
     <View style={styles.trailing}>
       <ThemedText style={styles.amount}>{formatGbp(plan.totalCostPence || 0)}</ThemedText>
@@ -111,16 +110,17 @@ const styles = StyleSheet.create({
   loading: { gap: 24, marginTop: 32 },
   skeletonRow: { flexDirection: "row", gap: 16, alignItems: "center" },
   empty: { marginTop: 32 },
-  list: { marginTop: 32 },
+  list: { marginTop: 24 },
   listHeading: { flexDirection: "row", justifyContent: "space-between", borderBottomWidth: 1, borderBottomColor: colors.separator, paddingBottom: 10 },
-  row: { flexDirection: "row", alignItems: "flex-start", gap: 16, paddingVertical: 16 },
+  // Wise "Cash" balances list (Mobbin a107df4b): 72pt two-line rows, value on the right
+  row: { flexDirection: "row", alignItems: "center", gap: 16, minHeight: 72, paddingVertical: 12 },
   rowIcon: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, borderColor: "#D6D6D3", alignItems: "center", justifyContent: "center" },
-  rowText: { flex: 1, gap: 4 },
+  rowText: { flex: 1, gap: 2 },
   rowTitle: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.label },
   rowSubtitle: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
-  trailing: { alignItems: "flex-end", gap: 4, paddingTop: 1 },
+  trailing: { alignItems: "flex-end", gap: 2, maxWidth: 128 },
   amount: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.label },
-  status: { fontSize: 12, lineHeight: 18, color: colors.secondaryLabel },
+  status: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel, textAlign: "right" },
   statusOpen: { color: colors.ink, fontWeight: "600" },
   statusDeclined: { color: colors.danger },
   footnote: { marginTop: 16, borderTopWidth: 1, borderTopColor: colors.separator, paddingTop: 16 },

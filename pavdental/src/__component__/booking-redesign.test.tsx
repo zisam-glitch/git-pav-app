@@ -97,10 +97,10 @@ describe("Choose a time", () => {
       while (node && !StyleSheet.flatten(node.props.style)?.backgroundColor) node = node.parent;
       return StyleSheet.flatten(node?.props.style)?.backgroundColor;
     };
-    expect(fillColor()).not.toBe(colors.accent);
+    expect(fillColor()).not.toBe(colors.ink);
     expect(screen.getByRole("button", { name: /Choose a time slot/ })).toBeDisabled();
     await act(async () => { fireEvent.press(chip()); });
     expect(chip().props.accessibilityState).toMatchObject({ selected: true });
-    expect(fillColor()).toBe(colors.accent);
+    expect(fillColor()).toBe(colors.ink);
   });
 });

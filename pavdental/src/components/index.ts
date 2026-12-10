@@ -1,6 +1,7 @@
 // ─── Shared component barrel ──────────────────────────────────────────────────
 // Import from "@/components" everywhere — never from component sub-files directly.
 export { ThemedText } from "./themed-text";
+export { bottomSpace, useBottomSpace } from "./bottom-space";
 export { AppIcon, type AppIconName } from "./app-icon";
 export { IconButton } from "./icon-button";
 export { IconTile } from "./icon-tile";
@@ -10,7 +11,6 @@ export { SectionHeader } from "./section-header";
 export { Toast } from "./toast";
 export { ConfirmSheet } from "./confirm-sheet";
 export { Sheet } from "./sheet";
-export { ProgressPills } from "./progress-pills";
 export { FlowHeader } from "./flow-header";
 export { DetailRow } from "./detail-row";
 export { Button } from "./button";
@@ -22,6 +22,7 @@ export { Badge } from "./badge";
 export { Avatar } from "./avatar";
 export { Illustration, type IllustrationName } from "./illustrations";
 export { EmptyState } from "./empty-state";
+export { ArtCallout } from "./art-callout";
 export { ErrorState } from "./error-state";
 export { NetworkOffline } from "./network-offline";
 export { OfflineBanner } from "./offline-banner";

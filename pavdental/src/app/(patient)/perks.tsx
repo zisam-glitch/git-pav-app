@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { View, StyleSheet, ScrollView, Modal } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
-import { ThemedText, Card, Button, AppIcon, Badge, Toast, IconButton } from "@/components";
+import { ThemedText, Card, Button, AppIcon, Toast, FlowHeader, IconTile } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import { useRewards, useRedeemRewardMutation } from "@/features/hooks/use-dental-api";
 import { formatGbp } from "@/lib/money";
 
+// Layout after Neo Financial's rewards screen (Mobbin 82c6f059): a balance
+// block with a 14pt label over a large figure, then flat rows. Reward rows use
+// the Wise row (48pt outlined circle, title, detail) with a small task pill.
 // Everything here comes from the server (decisions log #14): points are
 // earned only for completed visits and spent as money off a later deposit.
 interface RewardItem {
@@ -26,7 +28,6 @@ interface Voucher {
 }
 
 export default function OralHealthPerksScreen() {
-  const router = useRouter();
   const { data: rewardsData, isLoading, isError } = useRewards();
   const redeemMutation = useRedeemRewardMutation();
   const [selectedReward, setSelectedReward] = useState<RewardItem | null>(null);
@@ -56,19 +57,9 @@ export default function OralHealthPerksScreen() {
     <SafeAreaView style={styles.safe} edges={["top"]}>
       {toast ? <Toast message={toast.message} tone={toast.tone} onDismiss={() => setToast(null)} /> : null}
 
-      <View style={styles.topNav}>
-        <IconButton
-          icon="arrowLeft"
-          label="Go back"
-          variant="soft"
-          size={22}
-          onPress={() => router.back()}
-        />
-        <ThemedText variant="headline" style={styles.navTitle}>Rewards & perks</ThemedText>
-        <View style={styles.navSpacer} />
-      </View>
-
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <FlowHeader insetHandled />
+        <ThemedText accessibilityRole="header" style={styles.title}>Rewards</ThemedText>
         {/* Points Hero Card */}
         <Card elevation="flat" style={styles.heroCard}>
           <View style={styles.heroTop}>
@@ -95,38 +86,29 @@ export default function OralHealthPerksScreen() {
         {vouchers.length > 0 && (
           <>
             <View style={styles.sectionHeader}>
-              <ThemedText variant="headline" style={styles.sectionTitle}>
+              <ThemedText accessibilityRole="header" style={styles.sectionTitle}>
                 Your vouchers
               </ThemedText>
               <ThemedText variant="caption" style={styles.sectionMuted}>
                 Choose a voucher when you pay the deposit for your next booking.
               </ThemedText>
             </View>
-            <Card elevation="flat" style={styles.vouchersCard}>
-              {vouchers.map((v, i) => (
-                <View key={v.id}>
-                  {i > 0 && <View style={styles.divider} />}
-                  <View style={styles.voucherRow}>
-                    <View style={styles.voucherLeft}>
-                      <View style={styles.voucherIconBox}>
-                        <AppIcon name="tag" size={16} color={colors.ink} />
-                      </View>
-                      <ThemedText variant="subhead" style={styles.voucherDiscount}>
-                        {formatGbp(v.discountPence)} off a deposit
-                      </ThemedText>
-                    </View>
-                    <View style={styles.promoCodePill}>
-                      <ThemedText variant="caption" style={styles.promoCodeText}>{v.voucherCode}</ThemedText>
-                    </View>
+            <View>
+              {vouchers.map((v) => (
+                <View key={v.id} style={styles.voucherRow}>
+                  <IconTile icon="tag" />
+                  <View style={styles.rowText}>
+                    <ThemedText style={styles.rowTitle}>{formatGbp(v.discountPence)} off a deposit</ThemedText>
+                    <ThemedText style={styles.rowDetail}>Code {v.voucherCode}</ThemedText>
                   </View>
                 </View>
               ))}
-            </Card>
+            </View>
           </>
         )}
 
         <View style={styles.sectionHeader}>
-          <ThemedText variant="headline" style={styles.sectionTitle}>
+          <ThemedText accessibilityRole="header" style={styles.sectionTitle}>
             Available rewards
           </ThemedText>
           <ThemedText variant="caption" style={styles.sectionMuted}>
@@ -138,31 +120,25 @@ export default function OralHealthPerksScreen() {
           {catalog.map((item) => {
             const canAfford = pointsBalance >= item.pointsCost;
             return (
-              <Card key={item.id} elevation="flat" style={styles.itemCard}>
-                <View style={styles.itemTopRow}>
-                  <Badge label={item.category} variant="info" />
-                  <ThemedText variant="headline" style={styles.pointsCostTag}>
-                    {item.pointsCost} pts
-                  </ThemedText>
+              <View key={item.id} style={styles.itemCard}>
+                <IconTile icon="gift" />
+                <View style={styles.rowText}>
+                  <View style={styles.itemTopRow}>
+                    <ThemedText style={[styles.rowTitle, styles.grow]}>{item.title}</ThemedText>
+                    <ThemedText style={styles.pointsCostTag}>{item.pointsCost} pts</ThemedText>
+                  </View>
+                  <ThemedText style={styles.rowDetail}>{item.description}</ThemedText>
+                  {/* Wise task-card pill: small, left-aligned under the text, not a full-width bar. */}
+                  <Button
+                    title={canAfford ? "Redeem voucher" : `Need ${item.pointsCost - pointsBalance} more pts`}
+                    variant={canAfford ? "primary" : "secondary"}
+                    size="sm"
+                    disabled={!canAfford}
+                    onPress={() => setSelectedReward(item)}
+                    style={styles.redeemBtn}
+                  />
                 </View>
-
-                <ThemedText variant="headline" style={styles.itemTitle}>
-                  {item.title}
-                </ThemedText>
-                <ThemedText variant="caption" style={styles.itemDesc}>
-                  {item.description}
-                </ThemedText>
-
-                <Button
-                  title={canAfford ? "Redeem voucher" : `Need ${item.pointsCost - pointsBalance} more pts`}
-                  variant={canAfford ? "primary" : "secondary"}
-                  size="sm"
-                  arrow={canAfford}
-                  disabled={!canAfford}
-                  onPress={() => setSelectedReward(item)}
-                  style={styles.redeemBtn}
-                />
-              </Card>
+              </View>
             );
           })}
         </View>
@@ -214,9 +190,7 @@ export default function OralHealthPerksScreen() {
 }
 
 const styles = StyleSheet.create({
-  catalogGrid: {
-    gap: spacing.sm,
-  },
+  catalogGrid: {},
   costNegative: {
     color: colors.danger,
     fontWeight: "700",
@@ -234,29 +208,32 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
   },
   heroLabel: {
-    color: "rgba(255, 255, 255, 0.6)",
-    fontSize: 11,
-    fontWeight: "700",
+    color: "rgba(255, 255, 255, 0.75)",
+    fontSize: 14,
+    fontWeight: "500",
+    lineHeight: 20,
   },
+  // Neo's key-value strip: a hairline over one plain line, no nested pill.
   heroNoticeRow: {
     alignItems: "center",
-    backgroundColor: "rgba(255, 255, 255, 0.1)",
-    borderRadius: radius.lg,
+    borderTopColor: "rgba(255, 255, 255, 0.18)",
+    borderTopWidth: StyleSheet.hairlineWidth,
     flexDirection: "row",
     gap: spacing.xs,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
+    paddingTop: spacing.sm,
   },
   heroNoticeText: {
     color: "rgba(255, 255, 255, 0.85)",
-    fontSize: 13,
     flex: 1,
+    fontSize: 14,
+    lineHeight: 20,
   },
   heroPoints: {
     color: colors.alwaysWhite,
-    fontSize: 34,
+    fontSize: 40,
     fontWeight: "700",
     letterSpacing: -1,
+    lineHeight: 46,
     marginVertical: 2,
   },
   heroSub: {
@@ -268,25 +245,16 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   itemCard: {
-    backgroundColor: colors.systemBackground,
-    borderCurve: "continuous",
-    borderRadius: radius.lg,
-    gap: spacing.xs,
-    padding: spacing.md,
-  },
-  itemDesc: {
-    color: colors.secondaryLabel,
-    fontSize: 13,
-    lineHeight: 18,
-  },
-  itemTitle: {
-    color: colors.label,
-    fontWeight: "700",
-    marginTop: 2,
+    alignItems: "flex-start",
+    flexDirection: "row",
+    gap: spacing.md,
+    minHeight: 72,
+    paddingVertical: spacing.sm,
   },
   itemTopRow: {
     alignItems: "center",
     flexDirection: "row",
+    gap: spacing.sm,
     justifyContent: "space-between",
   },
   modalActions: {
@@ -342,30 +310,14 @@ const styles = StyleSheet.create({
   modalValue: {
     fontWeight: "600",
   },
-  navSpacer: {
-    width: 44,
-  },
-  navTitle: {
-    color: colors.label,
-    fontWeight: "700",
-  },
   pointsCostTag: {
-    color: colors.ink,
-    fontWeight: "700",
-  },
-  promoCodePill: {
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.sm,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-  },
-  promoCodeText: {
-    color: colors.ink,
-    fontFamily: "Courier",
-    fontWeight: "700",
-    letterSpacing: 0.5,
+    color: colors.label,
+    fontSize: 16,
+    fontWeight: "600",
+    lineHeight: 22,
   },
   redeemBtn: {
+    alignSelf: "flex-start",
     marginTop: spacing.xs,
   },
   safe: {
@@ -375,58 +327,33 @@ const styles = StyleSheet.create({
   content: {
     gap: spacing.md,
     paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.md,
     paddingBottom: spacing.xxl,
   },
   sectionHeader: {
-    gap: 2,
-    marginTop: spacing.xs,
+    gap: 4,
+    marginTop: spacing.md,
   },
   sectionMuted: {
     color: colors.secondaryLabel,
-    fontSize: 13,
-    lineHeight: 18,
+    fontSize: 14,
+    lineHeight: 20,
   },
   sectionTitle: {
     color: colors.label,
-    fontWeight: "700",
-    fontSize: 17,
-  },
-  topNav: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingHorizontal: spacing.gutter,
-    paddingTop: spacing.xs,
-    paddingBottom: spacing.xs,
-  },
-  voucherDiscount: {
+    fontSize: 22,
     fontWeight: "600",
-  },
-  voucherIconBox: {
-    alignItems: "center",
-    backgroundColor: colors.background,
-    borderRadius: radius.full,
-    height: 32,
-    justifyContent: "center",
-    width: 32,
-    borderColor: colors.separator,
-    borderWidth: 1,
-  },
-  voucherLeft: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.xs,
+    letterSpacing: -0.3,
+    lineHeight: 28,
   },
   voucherRow: {
     alignItems: "center",
     flexDirection: "row",
-    justifyContent: "space-between",
-    paddingVertical: 4,
+    gap: spacing.md,
+    minHeight: 72,
   },
-  vouchersCard: {
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.lg,
-    padding: spacing.md,
-  },
+  grow: { flex: 1 },
+  rowText: { flex: 1, gap: 2 },
+  rowTitle: { color: colors.label, fontSize: 16, fontWeight: "600", lineHeight: 22 },
+  rowDetail: { color: colors.secondaryLabel, fontSize: 14, lineHeight: 20 },
+  title: { color: colors.label, fontSize: 32, fontWeight: "600", letterSpacing: -0.8, lineHeight: 38, marginTop: 4 },
 });

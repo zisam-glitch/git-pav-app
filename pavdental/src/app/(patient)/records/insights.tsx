@@ -94,10 +94,10 @@ export default function OralHealthInsightsScreen() {
 
         <View style={styles.sectionHeading}>
           <ThemedText accessibilityRole="header" style={styles.sectionTitleInline}>Brushing this week</ThemedText>
-          {week.length > 0 && <ThemedText style={styles.rowSubtitle}>
-            {adherenceRate !== null ? `${adherenceRate}% goal met` : `${logged} of ${possible} logged`}
-          </ThemedText>}
+          {week.length > 0 && adherenceRate !== null && <ThemedText style={styles.rowSubtitle}>{`${adherenceRate}% goal met`}</ThemedText>}
         </View>
+        {/* Google Health "Exercise days" (Mobbin a5cf6aaf): the week's count as one big figure */}
+        {week.length > 0 && <ThemedText style={styles.heroCount}>{logged}<ThemedText style={styles.heroUnit}>{` of ${possible} logged`}</ThemedText></ThemedText>}
         <ThemedText style={styles.rowSubtitle}>2 sessions daily (AM + PM, 2 mins each). Goal: 4 mins/day.</ThemedText>
         {week.length > 0 && <View style={styles.week}>
           <View style={styles.weekLabels} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
@@ -148,22 +148,25 @@ const styles = StyleSheet.create({
   linkTarget: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
   link: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "600", textDecorationLine: "underline" },
   loading: { gap: 16, marginTop: 32 },
-  sectionTitle: { fontSize: 22, lineHeight: 28, letterSpacing: -0.3, fontWeight: "600", marginTop: 32, marginBottom: 8 },
-  sectionHeading: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 12, marginTop: 32, marginBottom: 4 },
+  sectionTitle: { fontSize: 22, lineHeight: 28, letterSpacing: -0.3, fontWeight: "600", marginTop: 24, marginBottom: 4 },
+  sectionHeading: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 12, marginTop: 24, marginBottom: 4 },
   sectionTitleInline: { fontSize: 22, lineHeight: 28, letterSpacing: -0.3, fontWeight: "600", flexShrink: 1 },
   row: { flexDirection: "row", alignItems: "center", gap: 16, minHeight: 72, paddingVertical: 12 },
-  rowIcon: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, borderColor: "#D6D6D3", alignItems: "center", justifyContent: "center" },
+  rowIcon: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, borderColor: colors.separator, alignItems: "center", justifyContent: "center" },
   rowText: { flex: 1, gap: 2 },
-  rowTitle: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.label },
+  rowTitle: { fontSize: 16, lineHeight: 24, fontWeight: "600", color: colors.label },
   rowSubtitle: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
   pill: { minHeight: 32, paddingHorizontal: 12, borderRadius: 16, backgroundColor: colors.accentSubtle, justifyContent: "center" },
   pillLabel: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: colors.ink },
   pressed: { opacity: 0.7 },
-  week: { flexDirection: "row", alignItems: "flex-start", gap: 4, marginTop: 16, padding: 12, borderRadius: 16, backgroundColor: colors.systemBackground },
+  // The week grid sits straight on the canvas, as in the reference: no frame or panel
+  week: { flexDirection: "row", alignItems: "flex-start", gap: 4, marginTop: 16 },
+  heroCount: { fontSize: 40, lineHeight: 46, letterSpacing: -1, fontWeight: "700", color: colors.label, marginTop: 4 },
+  heroUnit: { fontSize: 18, lineHeight: 24, letterSpacing: 0, fontWeight: "600", color: colors.label },
   weekLabels: { width: 28, gap: 8 },
   weekLabel: { height: 32, lineHeight: 32, fontSize: 12, fontWeight: "600", color: colors.secondaryLabel },
   weekDay: { flex: 1, alignItems: "center", gap: 8 },
-  dot: { width: 32, height: 32, borderRadius: 16, borderWidth: 1, borderColor: "#D6D6D3", backgroundColor: colors.background, alignItems: "center", justifyContent: "center" },
+  dot: { width: 32, height: 32, borderRadius: 16, borderWidth: 1, borderColor: colors.inputUnderline, backgroundColor: colors.background, alignItems: "center", justifyContent: "center" },
   dotDone: { backgroundColor: colors.ink, borderColor: colors.ink },
   dayLabel: { fontSize: 12, lineHeight: 16, color: colors.secondaryLabel },
   today: { color: colors.ink, fontWeight: "700" },
@@ -172,7 +175,8 @@ const styles = StyleSheet.create({
   loggedRow: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 48, marginTop: 8 },
   loggedLabel: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.success },
   errorText: { fontSize: 14, lineHeight: 20, color: colors.danger, marginTop: 8 },
-  measure: { flexDirection: "row", alignItems: "center", gap: 16, minHeight: 64, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.separator },
+  // Wise label/value rows: 72pt, no dividers
+  measure: { flexDirection: "row", alignItems: "center", gap: 16, minHeight: 72, paddingVertical: 12 },
   measureValue: { fontSize: 20, lineHeight: 26, fontWeight: "600", color: colors.ink },
   advice: { fontSize: 16, lineHeight: 24, color: colors.label },
 });

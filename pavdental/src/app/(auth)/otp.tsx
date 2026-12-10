@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { ThemedText, Input, Button, IconButton, OtpInput } from "@/components";
+import { ThemedText, Input, Button, IconButton, OtpInput, bottomSpace } from "@/components";
 import { colors, spacing, radius, controlMetrics } from "@/theme";
 import { authApi } from "@/features/auth/auth-api";
 import { authVisuals } from "@/features/auth/auth-visuals";
@@ -97,7 +97,7 @@ export default function OtpScreen() {
         <ScrollView
           contentContainerStyle={[
             styles.scrollContent,
-            { paddingBottom: keyboardVisible ? spacing.xs : Math.max(spacing.lg, insets.bottom) },
+            { paddingBottom: keyboardVisible ? spacing.xs : bottomSpace(insets.bottom, spacing.lg) },
           ]}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive"
@@ -246,7 +246,7 @@ export default function OtpScreen() {
         <View
           style={[
             styles.actions,
-            { paddingBottom: keyboardVisible ? 0 : Math.max(spacing.lg, insets.bottom) },
+            { paddingBottom: keyboardVisible ? 0 : bottomSpace(insets.bottom, spacing.lg) },
             keyboardVisible && styles.keyboardActions,
           ]}
         >
@@ -355,7 +355,7 @@ const styles = StyleSheet.create({
   },
   header: {
     gap: spacing.xs,
-    marginBottom: spacing.xl,
+    marginBottom: spacing.lg,
   },
   safe: {
     backgroundColor: authVisuals.canvas,

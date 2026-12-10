@@ -1,11 +1,12 @@
 import { useState } from 'react';
+import { symptomChunks, SYMPTOM_TEXT_MAX } from '@/features/video/symptom-chunks';
 import { View, StyleSheet, ScrollView, Pressable } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { pickTriagePhoto, uploadFileName } from '@/features/video/pick-photo';
-import { ThemedText, Card, Button, AppIcon, Toast } from '@/components';
-import { colors, spacing, radius } from '@/theme';
+import { ThemedText, Button, AppIcon, Toast, bottomSpace } from '@/components';
+import { colors, radius, spacing } from '@/theme';
 import { useUploadTriagePhotoMutation, useSubmitVideoTriageMutation } from '@/features/video/use-video-queries';
 
 interface ReviewSlot {
@@ -110,14 +111,15 @@ export default function PhotoReviewScreen() {
         throw new Error(`${what} ${lastUploadError ?? 'Try again, or send without photos.'}`);
       }
 
-      const chiefComplaint = params.symptomText?.trim() || 'Intake triage review';
+      const chiefComplaint = params.symptomText?.trim().slice(0, SYMPTOM_TEXT_MAX) || 'Intake triage review';
       // Never invent a pain score: without one, go back and ask.
       if (!params.painLevel || !Number.isInteger(Number(params.painLevel))) {
         throw new Error('Please go back and choose how bad the pain is.');
       }
       const painLevelNum = Math.max(0, Math.min(10, Number(params.painLevel)));
       const symptomsList: string[] = [];
-      if (params.symptomText?.trim()) symptomsList.push(params.symptomText.trim());
+      // Long descriptions go as several entries, each within the server's limit.
+      if (params.symptomText?.trim()) symptomsList.push(...symptomChunks(params.symptomText));
       if (params.hasSwelling === 'true') symptomsList.push('Swelling');
 
       const triagePayload: Record<string, unknown> = {
@@ -161,7 +163,7 @@ export default function PhotoReviewScreen() {
 
         <View style={styles.list}>
           {slots.map((slot) => (
-            <Card key={slot.id} style={styles.rowCard}>
+            <View key={slot.id} style={styles.rowCard}>
               <View style={[styles.thumb, !slot.captured && styles.thumbEmpty]}>
                 {slot.uri ? (
                   <Image
@@ -171,15 +173,15 @@ export default function PhotoReviewScreen() {
                     accessibilityLabel={`Your photo of ${slot.label}`}
                   />
                 ) : (
-                  <AppIcon name="camera" size={22} color={colors.ink} />
+                  <AppIcon name="camera" size={24} color={colors.ink} />
                 )}
               </View>
               <View style={styles.rowInfo}>
-                <ThemedText variant="subhead" style={styles.rowTitle}>
+                <ThemedText variant="headline" style={styles.rowTitle}>
                   {slot.label}
                 </ThemedText>
                 <ThemedText
-                  variant="caption"
+                  variant="footnote"
                   style={slot.captured ? styles.rowStatusOk : styles.rowStatusPending}
                 >
                   {slot.captured ? 'Added' : 'Not added'}
@@ -191,24 +193,23 @@ export default function PhotoReviewScreen() {
                 onPress={() => retake(slot.id)}
                 style={({ pressed }) => [styles.retakeBtn, pressed && { opacity: 0.7 }]}
               >
-                <AppIcon name="refresh" size={15} color={colors.ink} />
-                <ThemedText variant="caption" style={styles.retakeText}>
+                <ThemedText variant="subhead" style={styles.retakeText}>
                   {slot.captured ? 'Replace' : 'Add'}
                 </ThemedText>
               </Pressable>
-            </Card>
+            </View>
           ))}
         </View>
 
         <View style={styles.noteRow}>
-          <AppIcon name="shield" size={14} color={colors.secondaryLabel} />
-          <ThemedText variant="caption" style={styles.noteText}>
+          <AppIcon name="shield" size={20} color={colors.secondaryLabel} />
+          <ThemedText variant="footnote" style={styles.noteText}>
             Photos are encrypted and only visible to your treating clinician.
           </ThemedText>
         </View>
       </ScrollView>
 
-      <View style={[styles.footer, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
+      <View style={[styles.footer, { paddingBottom: bottomSpace(insets.bottom, spacing.md) }]}>
         <Button
           title={slots.some((s) => s.captured) ? 'Send to your dentist' : 'Send without photos'}
           size="lg"
@@ -254,28 +255,35 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   noteRow: {
-    alignItems: 'center',
+    alignItems: 'flex-start',
     flexDirection: 'row',
-    gap: spacing.xxs,
+    gap: spacing.sm,
+    marginTop: spacing.xs,
   },
   noteText: {
     color: colors.secondaryLabel,
     flex: 1,
   },
+  // Wise's small trailing pill ("Change"): light green, 36pt, 44pt touch area.
   retakeBtn: {
     alignItems: 'center',
-    flexDirection: 'row',
-    gap: 3,
+    backgroundColor: colors.accentSubtle,
+    borderRadius: radius.full,
+    justifyContent: 'center',
+    minHeight: 36,
+    minWidth: 44,
+    paddingHorizontal: spacing.md,
   },
   retakeText: {
-    color: colors.ink,
-    fontWeight: '700',
+    color: colors.onAccent,
+    fontWeight: '600',
   },
   rowCard: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: spacing.sm,
-    padding: spacing.sm,
+    gap: spacing.md,
+    minHeight: 72,
+    paddingVertical: spacing.sm,
   },
   rowInfo: {
     flex: 1,
@@ -283,11 +291,9 @@ const styles = StyleSheet.create({
   },
   rowStatusOk: {
     color: colors.success,
-    fontWeight: '600',
   },
   rowStatusPending: {
-    color: colors.warning,
-    fontWeight: '600',
+    color: colors.secondaryLabel,
   },
   rowTitle: {
     color: colors.label,
@@ -297,21 +303,26 @@ const styles = StyleSheet.create({
   },
   thumb: {
     alignItems: 'center',
-    backgroundColor: colors.ink,
-    borderRadius: radius.lg,
-    height: 72,
+    borderColor: colors.separator,
+    borderRadius: 24,
+    borderWidth: 1,
+    height: 48,
     justifyContent: 'center',
     overflow: 'hidden',
-    width: 72,
+    width: 48,
   },
   thumbImage: {
-    height: 72,
-    width: 72,
+    height: 48,
+    width: 48,
   },
   thumbEmpty: {
-    backgroundColor: colors.inkSubtle,
+    backgroundColor: colors.background,
   },
+  // Wise large title 32/38.
   title: {
     color: colors.label,
+    fontSize: 32,
+    letterSpacing: -0.8,
+    lineHeight: 38,
   },
 });

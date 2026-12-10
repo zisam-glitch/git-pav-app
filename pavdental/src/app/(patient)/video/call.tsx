@@ -3,7 +3,7 @@ import { View, StyleSheet, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import * as Haptics from "expo-haptics";
-import { ThemedText, Card, Button, AppIcon } from "@/components";
+import { ThemedText, Card, Button, AppIcon, Illustration } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import { useRequestVideoRoomMutation } from "@/features/video/use-video-queries";
 import { NativeVideoCall, CallEndReason } from "@/features/video/native-call";
@@ -78,9 +78,9 @@ export default function VideoCallScreen() {
     <SafeAreaView style={styles.safe}>
       <View style={styles.container}>
         <View style={styles.center}>
-          <View style={styles.iconCircle}>
-            {loading ? <ActivityIndicator size="large" color={colors.ink} /> : <AppIcon name="video" size={28} color={colors.ink} />}
-          </View>
+          {/* 3D art: the video call while waiting, the error piece when it could not connect. */}
+          <Illustration name={error && !loading ? "error" : "video"} size={200} style={styles.art} />
+          {loading && !error ? <ActivityIndicator size="large" color={colors.ink} /> : null}
 
           <ThemedText variant="largeTitle" style={styles.title}>
             {copy.title}
@@ -88,7 +88,7 @@ export default function VideoCallScreen() {
 
           {copy.body ? (
             <ThemedText
-              variant="subhead"
+              variant="body"
               style={styles.subtitle}
               accessibilityRole={error ? "alert" : undefined}
             >
@@ -132,6 +132,9 @@ const styles = StyleSheet.create({
   actions: {
     gap: spacing.xs,
   },
+  art: {
+    marginBottom: spacing.sm,
+  },
   callSafe: {
     backgroundColor: "#0B0F0A",
     flex: 1,
@@ -145,18 +148,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: "space-between",
-    paddingBottom: spacing.xl,
-    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.md,
+    paddingHorizontal: spacing.gutter,
     paddingTop: spacing.lg,
-  },
-  iconCircle: {
-    alignItems: "center",
-    backgroundColor: colors.inkSubtle,
-    borderRadius: radius.xl,
-    height: 72,
-    justifyContent: "center",
-    marginBottom: spacing.xxs,
-    width: 72,
   },
   infoCard: {
     borderCurve: "continuous",
@@ -182,14 +176,16 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     color: colors.secondaryLabel,
-    lineHeight: 20,
+    lineHeight: 24,
     paddingHorizontal: spacing.gutter,
     textAlign: "center",
   },
+  // Wise centred headline: 32/38.
   title: {
     color: colors.label,
-    fontWeight: "700",
-    letterSpacing: -0.5,
+    fontSize: 32,
+    letterSpacing: -0.8,
+    lineHeight: 38,
     textAlign: "center",
   },
 });

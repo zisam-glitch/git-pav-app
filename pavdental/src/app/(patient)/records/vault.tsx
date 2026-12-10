@@ -66,7 +66,7 @@ export default function DocumentVaultScreen() {
         <ThemedText accessibilityRole="header" style={styles.title}>Documents</ThemedText>
         <ThemedText style={styles.summary}>Documents your dental team shares with you, stored encrypted.</ThemedText>
         <View style={styles.security}>
-          <AppIcon name="lock" size={20} color={colors.secondaryLabel} />
+          <AppIcon name="lock" size={16} color={colors.secondaryLabel} />
           <ThemedText style={[styles.muted, styles.flex]}>All downloads are streamed securely via encrypted, time-limited signed access.</ThemedText>
         </View>
         {isError && <View style={styles.notice}>
@@ -124,11 +124,13 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: spacing.gutter },
   title: { fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "600", marginTop: 16 },
   summary: { fontSize: 16, lineHeight: 24, color: colors.secondaryLabel, marginTop: 8 },
-  security: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 16, padding: 16, borderRadius: 16, backgroundColor: colors.systemBackground },
+  // Wise "Statements and reports" (Mobbin c89141f7) has no panel between the title
+  // and the list: the security note is a quiet inline line, not a grey card
+  security: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 12 },
   notice: { gap: 4, marginTop: 16 },
   linkTarget: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
   link: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "600", textDecorationLine: "underline" },
-  listHeading: { flexDirection: "row", justifyContent: "space-between", marginTop: 32, borderBottomWidth: 1, borderBottomColor: colors.separator, paddingBottom: 10 },
+  listHeading: { flexDirection: "row", justifyContent: "space-between", marginTop: 24, borderBottomWidth: 1, borderBottomColor: colors.separator, paddingBottom: 10 },
   row: { flexDirection: "row", alignItems: "center", gap: 16, minHeight: 72, paddingVertical: 12 },
   rowIcon: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, borderColor: "#D6D6D3", alignItems: "center", justifyContent: "center" },
   flex: { flex: 1, gap: 2 },

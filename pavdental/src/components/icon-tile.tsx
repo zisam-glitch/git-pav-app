@@ -1,5 +1,6 @@
 import { View, StyleSheet, StyleProp, ViewStyle } from "react-native";
 import { colors, radius, sizes } from "@/theme";
+import { sz } from "@/theme/scale";
 import { AppIcon, type AppIconName } from "./app-icon";
 
 interface IconTileProps {
@@ -27,7 +28,7 @@ export function IconTile({ icon, tone = "fill", size = sizes.iconTile, iconColor
     <View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={[styles.tile, { width: size, height: size, backgroundColor: t.bg, borderColor: t.border }, style]}
+      style={[styles.tile, { width: sz(size), height: sz(size), backgroundColor: t.bg, borderColor: t.border }, style]}
     >
       <AppIcon name={icon} size={Math.round(size / 2)} color={iconColor ?? t.fg} />
     </View>

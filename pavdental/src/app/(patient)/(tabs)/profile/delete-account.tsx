@@ -1,10 +1,25 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { View, StyleSheet, Alert } from "react-native";
 import { useRouter } from "expo-router";
 import * as Haptics from "expo-haptics";
-import { ThemedText, Card, Button, Input, AppIcon, FormFrame, FormSection } from "@/components";
+import { ThemedText, Card, Button, Input, AppIcon, FormFrame } from "@/components";
 import { useDeleteAccountMutation } from "@/features/account/account-hooks";
-import { colors, spacing, radius } from "@/theme";
+import { colors, spacing } from "@/theme";
+
+// Wise "Before you close your account" (Mobbin 9a6f68e0): large title, then
+// each part under a grey 14pt caption over a hairline ("Recommended actions")
+// with 16/24 body copy, and one full-width pill at the bottom, red as on
+// Wise's final "Close account" step.
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <View style={styles.group}>
+      <View style={styles.caption}>
+        <ThemedText variant="overline" accessibilityRole="header">{title}</ThemedText>
+      </View>
+      {children}
+    </View>
+  );
+}
 
 export default function DeleteAccountScreen() {
   const router = useRouter();
@@ -85,26 +100,27 @@ export default function DeleteAccountScreen() {
           />
           <Button
             title="Keep my account"
-            variant="secondary"
+            variant="ghost"
             onPress={() => router.back()}
             disabled={deleteAccount.isPending}
           />
         </View>
       }
     >
-      {/* Warning Banner */}
-      <View style={styles.warningCard}>
-        <AppIcon name="alert" size={24} color={colors.danger} />
-        <View style={styles.warningTextWrap}>
+      {/* Flat like Wise's review screens: one notice line in the danger
+          colour, then the details as a lede. No red panel. */}
+      <View style={styles.notice}>
+        <View style={styles.noticeLine}>
+          <AppIcon name="alert" size={20} color={colors.danger} />
           <ThemedText style={styles.warningTitle}>Irreversible account closure</ThemedText>
-          <ThemedText style={styles.warningSub}>
-            You'll be signed out on every device straight away. Please cancel any upcoming appointments first. We then erase your personal details within one month.
-          </ThemedText>
         </View>
+        <ThemedText style={styles.warningSub}>
+          You'll be signed out on every device straight away. Please cancel any upcoming appointments first. We then erase your personal details within one month.
+        </ThemedText>
       </View>
 
       {/* Statutory Retention Notice */}
-      <FormSection title="How long we keep dental records">
+      <Group title="How long we keep dental records">
         <Card style={styles.retentionCard}>
           <ThemedText style={styles.retentionText}>
             We must keep dental records for a period after your last treatment. Our privacy notice sets out how long; the draft periods are being reviewed by our legal adviser.
@@ -113,20 +129,20 @@ export default function DeleteAccountScreen() {
             Your login, contact details, saved cards, notifications and rewards are erased. Your dental records are kept, securely, until the retention period ends.
           </ThemedText>
         </Card>
-      </FormSection>
+      </Group>
 
       {/* Feedback / Reason */}
-      <FormSection title="Reason for leaving (optional)">
+      <Group title="Reason for leaving (optional)">
         <Input
           placeholder="Help us improve our service..."
           value={reason}
           onChangeText={setReason}
           multiline
         />
-      </FormSection>
+      </Group>
 
       {/* Confirmation Input */}
-      <FormSection title='Type "DELETE" to confirm'>
+      <Group title='Type "DELETE" to confirm'>
         <Input
           placeholder="DELETE"
           autoCapitalize="characters"
@@ -141,37 +157,40 @@ export default function DeleteAccountScreen() {
           value={password}
           onChangeText={setPassword}
         />
-      </FormSection>
+      </Group>
     </FormFrame>
   );
 }
 
 const styles = StyleSheet.create({
   actions: {
-    gap: spacing.sm,
+    gap: spacing.xxs,
+  },
+  group: { gap: spacing.sm, marginTop: spacing.lg },
+  caption: {
+    borderBottomColor: colors.separator,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingBottom: spacing.xs,
   },
   retentionCard: {
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.lg,
-    gap: spacing.xs,
-    padding: spacing.md,
-  },
-  retentionText: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
-  warningCard: {
-    marginTop: 24,
-    backgroundColor: colors.dangerSubtle,
-    borderColor: colors.danger,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    flexDirection: "row",
     gap: spacing.sm,
-    padding: spacing.md,
+    backgroundColor: "transparent",
+    borderRadius: 0,
+    padding: 0,
   },
-  warningSub: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
-  warningTextWrap: {
-    flex: 1,
-    gap: 2,
+  // Wise body under a caption: 16/24 in the label colour.
+  retentionText: { fontSize: 16, lineHeight: 24, color: colors.label },
+  notice: {
+    gap: spacing.xs,
+    marginTop: spacing.xs,
   },
-  warningTitle: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.danger },
+  noticeLine: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.xs,
+  },
+  // Wise lede 16/24.
+  warningSub: { fontSize: 16, lineHeight: 24, color: colors.secondaryLabel },
+  warningTitle: { fontSize: 16, lineHeight: 24, fontWeight: "600", color: colors.danger },
 });
 

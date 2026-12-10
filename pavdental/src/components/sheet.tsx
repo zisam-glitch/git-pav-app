@@ -3,6 +3,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, spacing } from "@/theme";
 import { ThemedText } from "./themed-text";
 import { IconButton } from "./icon-button";
+import { bottomSpace } from "./bottom-space";
 
 interface SheetProps {
   visible: boolean;
@@ -41,7 +42,7 @@ export function Sheet({ visible, onClose, title, subtitle, children, footer, con
           {children}
         </ScrollView>
         {footer ? (
-          <View style={[styles.footer, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>{footer}</View>
+          <View style={[styles.footer, { paddingBottom: bottomSpace(insets.bottom, spacing.md) }]}>{footer}</View>
         ) : null}
       </View>
     </Modal>

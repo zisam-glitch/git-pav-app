@@ -2,7 +2,7 @@ import { useEffect, useState, type ComponentProps } from "react";
 import { Image, Keyboard, StyleSheet, View, type TextStyle, type ViewStyle } from "react-native";
 import { useFonts } from "expo-font";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Input, ThemedText } from "@/components";
+import { Input, ThemedText, bottomSpace } from "@/components";
 import { colors, spacing, controlMetrics } from "@/theme";
 import { authVisuals } from "./auth-visuals";
 
@@ -18,7 +18,7 @@ export function useAuthKeyboard() {
     ];
     return () => subscriptions.forEach(subscription => subscription.remove());
   }, []);
-  return { visible, bottom: visible ? 0 : Math.max(insets.bottom, spacing.md) };
+  return { visible, bottom: visible ? 0 : bottomSpace(insets.bottom, spacing.md) };
 }
 
 /** The completed login's field geometry and native text centering. */
@@ -39,10 +39,10 @@ export function RegistrationHero({ artwork, title, children, inverse = false }: 
   const [loaded] = useFonts({ WiseHeavy: require("../../../assets/wise-sans-heavy.ttf") });
   return <View style={styles.hero}>
     <Image source={{
-      email: require("../../../assets/registration-email.png"),
-      security: require("../../../assets/registration-security.png"),
-      passcode: require("../../../assets/registration-passcode.png"),
-      profile: require("../../../assets/registration-profile.png"),
+      email: require("../../../assets/registration-email.webp"),
+      security: require("../../../assets/registration-security.webp"),
+      passcode: require("../../../assets/registration-passcode.webp"),
+      profile: require("../../../assets/registration-profile.webp"),
     }[artwork]}
       style={styles.artwork} resizeMode="contain" accessible={false} />
     <ThemedText accessibilityRole="header" accessibilityLabel={title} variant="largeTitle" style={[

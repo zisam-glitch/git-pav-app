@@ -18,6 +18,7 @@ function deployed(overrides: Record<string, unknown> = {}) {
     stripePublishableKey: "pk_live_unittestnotarealkey",
     allowedOrigins: ["https://app.example.com"],
     appUrl: "https://app.example.com",
+    apiBaseUrl: "https://api.example.com",
     postmarkServerToken: "unittest-postmark-token-not-real",
     dailyApiKey: "unittest-daily-key-not-real",
     s3BucketName: "unittest-bucket",
@@ -139,6 +140,8 @@ describe("validateDeployedConfig", () => {
   it.each([
     ["appUrl", undefined, /APP_URL/],
     ["appUrl", "http://app.example.com", /APP_URL/],
+    ["apiBaseUrl", undefined, /API_BASE_URL/],
+    ["apiBaseUrl", "http://localhost:3000", /API_BASE_URL/],
     ["postmarkServerToken", undefined, /POSTMARK_SERVER_TOKEN/],
     ["postmarkServerToken", "pm_server_token_replace_me", /POSTMARK_SERVER_TOKEN/],
     ["postmarkServerToken", "mock-token", /POSTMARK_SERVER_TOKEN/],

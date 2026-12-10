@@ -17,9 +17,9 @@ export default function ClinicianLayout() {
     <Stack
       screenOptions={stackScreenOptions}
     >
-      <Stack.Screen name="schedule" options={{ title: "Clinician daily schedule" }} />
-      <Stack.Screen name="clinician-settings" options={{ title: "Settings" }} />
-      <Stack.Screen name="inbox" options={{ title: "Clinician messages" }} />
+      <Stack.Screen name="schedule" options={{ title: "Clinician daily schedule", headerTitle: "" }} />
+      <Stack.Screen name="clinician-settings" options={{ title: "Settings", headerTitle: "" }} />
+      <Stack.Screen name="inbox" options={{ title: "Clinician messages", headerTitle: "" }} />
       <Stack.Screen name="consult-room" options={{ headerShown: false }} />
       <Stack.Screen name="rx-dispense" options={{ title: "Private prescription", headerTitle: "" }} />
       <Stack.Screen name="patient-record" options={{ title: "Patient clinical record", headerTitle: "" }} />

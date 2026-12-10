@@ -1,5 +1,9 @@
 import { Text, TextProps, StyleSheet, type TextStyle } from 'react-native';
-import { type, uiFontFamily } from '@/theme';
+import { type as baseType, uiFontFamily } from '@/theme';
+import { scaleStyles } from '@/theme/scale';
+
+// The text presets, scaled to this screen like every other size (theme/scale.ts).
+const type = scaleStyles(baseType);
 
 type TypeVariant = keyof typeof type;
 

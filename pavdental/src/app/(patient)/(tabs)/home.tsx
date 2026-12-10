@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
 import { AppIcon, EmergencyTriageModal, ErrorState, Skeleton, ThemedText, type AppIconName } from "@/components";
 import { colors, spacing } from "@/theme";
+import { sz } from "@/theme/scale";
 import { usePullToRefresh } from "@/lib/pull-to-refresh";
 import { useScreenFocused, useScreenPollInterval } from "@/lib/app-focus";
 import { safeHaptics } from "@/lib/haptics";
@@ -70,7 +71,7 @@ function OverviewCard({ title, heading, detail, icon, onPress, disabled = false,
   const [size, setSize] = useState({ width: 258, height: 208 });
   return <Pressable onLayout={({ nativeEvent: { layout } }) => setSize(previous => previous.width === layout.width && previous.height === layout.height ? previous : { width: layout.width, height: layout.height })} accessibilityRole="button" accessibilityState={{ disabled }} accessibilityLabel={[title, heading, detail].filter(Boolean).join(". ")} disabled={disabled}
     onPress={onPress} style={({ pressed }) => [styles.overviewCard, newBooking && styles.newBookingCard, pressed && styles.pressed]}>
-    {newBooking && <Svg width={size.width} height={size.height} style={StyleSheet.absoluteFill} pointerEvents="none" accessible={false}><Rect x={0.75} y={0.75} width={Math.max(0, size.width - 1.5)} height={Math.max(0, size.height - 1.5)} rx={15.25} fill="none" stroke="#E0E0E0" strokeWidth={1.5} strokeDasharray="6 6" /></Svg>}
+    {newBooking && <Svg width={size.width} height={size.height} style={StyleSheet.absoluteFill} pointerEvents="none" accessible={false}><Rect x={0.75} y={0.75} width={Math.max(0, size.width - 1.5)} height={Math.max(0, size.height - 1.5)} rx={sz(16) - 0.75} fill="none" stroke="#E0E0E0" strokeWidth={1.5} strokeDasharray="6 6" /></Svg>}
     <View style={styles.overviewTop}><View style={styles.overviewIcon}><AppIcon name={newBooking ? "plus" : icon} size={24} color={colors.label} /></View>
       <ThemedText style={styles.overviewLabel}>{title}</ThemedText>
     </View>
@@ -242,12 +243,12 @@ export default function PatientHomeScreen() {
     {dismissedDiscover.length < 6 && <View style={styles.section}>
       <SectionTitle title="Do more with Pav Dental" />
       <ScrollView testID="home-discover" horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.discoverRail} style={styles.discoverScroll} decelerationRate="fast" snapToInterval={220}>
-        {!dismissedDiscover.includes("chart") && <DiscoverCard onDismiss={() => setDismissedDiscover(previous => [...previous, "chart"])} title="Your dental chart" label="View 3D Clean Progress Chart" image={require("../../../../assets/home-dental-chart.png")} onPress={() => router.push("/(patient)/records/odontogram" as never)} />}
-        {!dismissedDiscover.includes("family") && <DiscoverCard onDismiss={() => setDismissedDiscover(previous => [...previous, "family"])} title="Care for your family" image={require("../../../../assets/home-family-care.png")} onPress={() => router.push("/(patient)/(tabs)/profile/dependants" as never)} />}
-        {!dismissedDiscover.includes("records") && <DiscoverCard onDismiss={() => setDismissedDiscover(previous => [...previous, "records"])} title="Your dental records" hint="Documents, prescriptions and treatment plans" image={require("../../../../assets/home-dental-records.png")} onPress={() => router.push("/(patient)/(tabs)/records" as never)} />}
-        {!dismissedDiscover.includes("urgent") && <DiscoverCard onDismiss={() => setDismissedDiscover(previous => [...previous, "urgent"])} title="Urgent dental help" label="Emergency dental triage" hint="Severe pain or acute swelling? Answer a few questions to see where to get help and find urgent appointments." image={require("../../../../assets/home-urgent-help.png")} onPress={() => { safeHaptics.impactAsync("medium").catch(() => {}); setShowEmergencyModal(true); }} />}
-        {!dismissedDiscover.includes("contact") && <DiscoverCard onDismiss={() => setDismissedDiscover(previous => [...previous, "contact"])} title="Help and contact" image={require("../../../../assets/home-contact.png")} onPress={() => router.push("/(patient)/help" as never)} />}
-        {!dismissedDiscover.includes("van") && <DiscoverCard onDismiss={() => setDismissedDiscover(previous => [...previous, "van"])} title="Dental van visits" image={require("../../../../assets/home-dental-van.png")} onPress={() => router.push("/(patient)/booking/service-catalog?channel=van" as never)} />}
+        {!dismissedDiscover.includes("chart") && <DiscoverCard onDismiss={() => setDismissedDiscover(previous => [...previous, "chart"])} title="Your dental chart" label="View 3D Clean Progress Chart" image={require("../../../../assets/home-dental-chart.webp")} onPress={() => router.push("/(patient)/records/odontogram" as never)} />}
+        {!dismissedDiscover.includes("family") && <DiscoverCard onDismiss={() => setDismissedDiscover(previous => [...previous, "family"])} title="Care for your family" image={require("../../../../assets/home-family-care.webp")} onPress={() => router.push("/(patient)/(tabs)/profile/dependants" as never)} />}
+        {!dismissedDiscover.includes("records") && <DiscoverCard onDismiss={() => setDismissedDiscover(previous => [...previous, "records"])} title="Your dental records" hint="Documents, prescriptions and treatment plans" image={require("../../../../assets/home-dental-records.webp")} onPress={() => router.push("/(patient)/(tabs)/records" as never)} />}
+        {!dismissedDiscover.includes("urgent") && <DiscoverCard onDismiss={() => setDismissedDiscover(previous => [...previous, "urgent"])} title="Urgent dental help" label="Emergency dental triage" hint="Severe pain or acute swelling? Answer a few questions to see where to get help and find urgent appointments." image={require("../../../../assets/home-urgent-help.webp")} onPress={() => { safeHaptics.impactAsync("medium").catch(() => {}); setShowEmergencyModal(true); }} />}
+        {!dismissedDiscover.includes("contact") && <DiscoverCard onDismiss={() => setDismissedDiscover(previous => [...previous, "contact"])} title="Help and contact" image={require("../../../../assets/home-contact.webp")} onPress={() => router.push("/(patient)/help" as never)} />}
+        {!dismissedDiscover.includes("van") && <DiscoverCard onDismiss={() => setDismissedDiscover(previous => [...previous, "van"])} title="Dental van visits" image={require("../../../../assets/home-dental-van.webp")} onPress={() => router.push("/(patient)/booking/service-catalog?channel=van" as never)} />}
       </ScrollView>
     </View>}
     <EmergencyTriageModal visible={showEmergencyModal} onClose={() => setShowEmergencyModal(false)} />

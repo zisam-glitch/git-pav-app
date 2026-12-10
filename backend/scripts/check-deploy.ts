@@ -57,6 +57,7 @@ async function main() {
     stripePublishableKey: read("STRIPE_PUBLISHABLE_KEY"),
     allowedOrigins,
     appUrl: read("APP_URL"),
+    apiBaseUrl: read("API_BASE_URL") ?? read("API_PUBLIC_URL"),
     postmarkServerToken: read("POSTMARK_SERVER_TOKEN"),
     dailyApiKey: read("DAILY_API_KEY"),
     s3BucketName: read("S3_BUCKET_NAME"),

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Badge, Button, Card, Input, ThemedText } from "@/components";
+import { AppIcon, Button, Input, ThemedText } from "@/components";
+import { ToggleSwitch } from "@/components/settings/ToggleSwitch";
 import { accountApi } from "@/features/account/account-api";
 import { useAuthStore, useCurrentUser } from "@/features/auth/auth-store";
 import { isPatient } from "@/lib/domain-enums";
@@ -68,25 +69,21 @@ export function TwoStepCard() {
     }
   };
 
+  // A flat Wise row (card controls): outlined circle icon, title, status
+  // subtitle and a switch. Flipping the switch sends the code; the switch only
+  // changes once the code is confirmed.
   return (
-    <Card style={styles.card}>
-      <View style={styles.header}>
-        <ThemedText variant="headline">Two-step sign-in</ThemedText>
-        <Badge variant={enabled ? "success" : "default"} label={enabled ? "On" : "Off"} />
-      </View>
-      <ThemedText variant="caption" style={styles.muted}>
-        When it's on, signing in also needs a code we send {sentTo}.
-      </ThemedText>
+    <View style={styles.wrap}>
+      <ToggleSwitch
+        label="Two-step sign-in"
+        description={`${enabled ? "On" : "Off"} · When it's on, signing in also needs a code we send ${sentTo}.`}
+        value={enabled}
+        disabled={busy || step !== "idle"}
+        onValueChange={() => start(enabled ? "disable-code" : "enable-code")}
+        icon={<AppIcon name="shieldCheck" size={24} color={colors.label} />}
+      />
 
-      {step === "idle" ? (
-        <Button
-          title={enabled ? "Turn off two-step sign-in" : "Turn on two-step sign-in"}
-          variant="secondary"
-          size="sm"
-          loading={busy}
-          onPress={() => start(enabled ? "disable-code" : "enable-code")}
-        />
-      ) : (
+      {step === "idle" ? null : (
         <View style={styles.form}>
           <ThemedText variant="caption" style={styles.muted}>
             We've sent a code {sentTo}.
@@ -124,25 +121,20 @@ export function TwoStepCard() {
           {notice}
         </ThemedText>
       ) : null}
-    </Card>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
+  wrap: {
     gap: spacing.xs,
-    padding: spacing.md,
   },
   error: {
     color: colors.danger,
   },
   form: {
     gap: spacing.xs,
-  },
-  header: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between",
+    paddingLeft: 64,
   },
   muted: {
     color: colors.secondaryLabel,

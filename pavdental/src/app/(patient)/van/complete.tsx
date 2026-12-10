@@ -2,8 +2,8 @@ import { View, StyleSheet, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
-import { ThemedText, Card, Button, AppIcon } from "@/components";
-import { colors, spacing, radius } from "@/theme";
+import { ThemedText, Card, Button, AppIcon, Illustration } from "@/components";
+import { colors, spacing } from "@/theme";
 import { fetchVanRequest, fetchActiveVanRequest } from "@/features/van/van-api";
 import { formatGbp } from "@/lib/money";
 
@@ -30,20 +30,19 @@ export default function VanCompleteScreen() {
       <View style={styles.container}>
         <ScrollView contentContainerStyle={styles.content}>
           <View style={styles.centerHeader}>
-            <View style={styles.checkCircle}>
-              <AppIcon name="checkCircle" size={36} color={colors.success} />
-            </View>
-            <ThemedText variant="largeTitle" style={styles.title}>
+            {/* Wise success: a large illustration in the top half, then a big centred headline. */}
+            <Illustration name="vanComplete" size={260} style={styles.art} />
+            <ThemedText variant="largeTitle" accessibilityRole="header" style={styles.title}>
               Van visit complete!
             </ThemedText>
-            <ThemedText variant="subhead" style={styles.subtitle}>
+            <ThemedText style={styles.subtitle}>
               Thank you for choosing Pav Dental. Your van visit has finished.
             </ThemedText>
           </View>
 
           {/* What the visit was booked for. What was actually done is in the clinician's notes. */}
           <Card style={styles.card}>
-            <ThemedText variant="headline" style={styles.cardTitle}>
+            <ThemedText accessibilityRole="header" style={styles.cardTitle}>
               Your visit
             </ThemedText>
             <View style={styles.treatmentRow}>
@@ -60,10 +59,10 @@ export default function VanCompleteScreen() {
           </Card>
 
           <Card style={styles.card}>
-            <ThemedText variant="headline" style={styles.cardTitle}>
+            <ThemedText accessibilityRole="header" style={styles.cardTitle}>
               Post-care & records
             </ThemedText>
-            <ThemedText variant="caption" style={styles.sub}>
+            <ThemedText variant="footnote" style={styles.sub}>
               Your clinician's notes from today will appear in your Records tab once they've been written up.
             </ThemedText>
           </Card>
@@ -90,27 +89,29 @@ export default function VanCompleteScreen() {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.systemBackground,
     gap: spacing.xs,
-    padding: spacing.md,
+    backgroundColor: "transparent",
+    borderRadius: 0,
+    padding: 0,
   },
+  // Quiet group label over a hairline, so the art and headline lead (Wise "All done")
   cardTitle: {
-    color: colors.label,
+    borderBottomColor: colors.separator,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     marginBottom: spacing.xxs,
+    paddingBottom: spacing.xs,
+    color: colors.label,
+    fontSize: 16,
+    lineHeight: 22,
+    fontWeight: "600",
+  },
+  art: {
+    marginBottom: spacing.md,
   },
   centerHeader: {
     alignItems: "center",
     gap: spacing.xs,
-    marginTop: spacing.md,
-  },
-  checkCircle: {
-    alignItems: "center",
-    backgroundColor: colors.inkSubtle,
-    borderRadius: radius.full,
-    height: 80,
-    justifyContent: "center",
-    marginBottom: spacing.xs,
-    width: 80,
+    marginTop: spacing.lg,
   },
   container: {
     flex: 1,
@@ -138,16 +139,21 @@ const styles = StyleSheet.create({
   },
   sub: {
     color: colors.secondaryLabel,
-    lineHeight: 18,
   },
   subtitle: {
     color: colors.secondaryLabel,
-    lineHeight: 20,
+    fontSize: 16,
+    lineHeight: 24,
     paddingHorizontal: spacing.gutter,
     textAlign: "center",
   },
+  // Wise's heavy success headline: bigger and tighter than a page title, centred.
   title: {
     color: colors.label,
+    fontSize: 38,
+    fontWeight: "700",
+    letterSpacing: -1.2,
+    lineHeight: 44,
     textAlign: "center",
   },
   treatmentRow: {

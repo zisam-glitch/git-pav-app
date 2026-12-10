@@ -11,8 +11,9 @@ import { normalizePrescription, type NormalizedPrescription } from "@/features/r
 
 export { normalizePrescription };
 
-// Prescriptions list. Wise activity-list rows (Mobbin dbd8e658) grouped into
-// Active and Past courses. Every value comes from the record; missing fields
+// Prescriptions list. Each prescription is an outlined card like Zocdoc's
+// Medications list (Mobbin 0a4c7d41): icon, name and status on top, a rule, then
+// how to take it. Grouped into Active and Past courses. Every value comes from the record; missing fields
 // read "Not recorded" (MC-4).
 
 function issuedLabel(rx: NormalizedPrescription): string {
@@ -28,16 +29,18 @@ function PrescriptionRow({ rx }: { rx: NormalizedPrescription }) {
   return <Pressable accessibilityRole="button"
     accessibilityLabel={`Prescription ${name}, ${status}. ${rx.dosage}, ${rx.course}. ${issuedLabel(rx)}. Open details`}
     onPress={() => router.push({ pathname: "/(patient)/records/prescriptions/[id]" as never, params: { id: rx.id } })}
-    style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-    <View style={styles.rowIcon}><AppIcon name="pill" size={24} color={colors.ink} /></View>
-    <View style={styles.rowText}>
-      <ThemedText style={styles.rowTitle}>{name}</ThemedText>
-      <ThemedText style={styles.rowSubtitle}>{rx.dosage} · {rx.course}</ThemedText>
-      <ThemedText style={styles.rowSubtitle}>{issuedLabel(rx)}</ThemedText>
+    style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
+    <View style={styles.cardHeader}>
+      <View style={styles.rowIcon}><AppIcon name="pill" size={20} color={colors.ink} /></View>
+      <ThemedText style={[styles.rowTitle, styles.rowText]}>{name}</ThemedText>
+      <View style={styles.trailing}>
+        <ThemedText style={[styles.status, rx.status === "active" && styles.statusActive]}>{status}</ThemedText>
+        <AppIcon name="chevronRight" size={16} color={colors.ink} />
+      </View>
     </View>
-    <View style={styles.trailing}>
-      <ThemedText style={[styles.status, rx.status === "active" && styles.statusActive]}>{status}</ThemedText>
-      <AppIcon name="chevronRight" size={16} color={colors.ink} />
+    <View style={styles.cardBody}>
+      <ThemedText style={styles.cardValue}>{rx.dosage} · {rx.course}</ThemedText>
+      <ThemedText style={styles.rowSubtitle}>{issuedLabel(rx)}</ThemedText>
     </View>
   </Pressable>;
 }
@@ -109,14 +112,17 @@ const styles = StyleSheet.create({
   skeletonRow: { flexDirection: "row", gap: 16, alignItems: "center" },
   empty: { marginTop: 32 },
   section: { marginTop: 32 },
-  sectionTitle: { fontSize: 22, lineHeight: 28, letterSpacing: -0.3, fontWeight: "600", marginBottom: 4 },
-  row: { flexDirection: "row", alignItems: "flex-start", gap: 16, paddingVertical: 14 },
-  rowIcon: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, borderColor: "#D6D6D3", alignItems: "center", justifyContent: "center" },
+  sectionTitle: { fontSize: 22, lineHeight: 28, letterSpacing: -0.3, fontWeight: "600", marginBottom: 12 },
+  card: { borderWidth: 1, borderColor: colors.separator, borderRadius: 12, borderCurve: "continuous", backgroundColor: colors.background, marginBottom: 12 },
+  cardHeader: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.separator },
+  cardBody: { gap: 2, paddingHorizontal: 16, paddingVertical: 12 },
+  cardValue: { fontSize: 16, lineHeight: 22, color: colors.label },
+  rowIcon: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: "#D6D6D3", alignItems: "center", justifyContent: "center" },
   rowText: { flex: 1, gap: 2 },
   rowTitle: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.label },
   rowSubtitle: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
-  trailing: { flexDirection: "row", alignItems: "center", gap: 8, paddingTop: 1 },
-  status: { fontSize: 12, lineHeight: 18, color: colors.secondaryLabel },
+  trailing: { flexDirection: "row", alignItems: "center", gap: 8 },
+  status: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
   statusActive: { color: colors.ink, fontWeight: "600" },
   pressed: { opacity: 0.7 },
 });

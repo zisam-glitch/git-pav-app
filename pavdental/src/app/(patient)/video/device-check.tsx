@@ -3,7 +3,7 @@ import { View, StyleSheet, ScrollView } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import NetInfo from "@react-native-community/netinfo";
-import { ThemedText, Button, Card, AppIcon } from "@/components";
+import { ThemedText, Button, Card, AppIcon, bottomSpace } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import { CameraCheck } from "@/features/video/camera-check";
 
@@ -46,10 +46,10 @@ export default function DeviceCheckScreen() {
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
-          <ThemedText variant="headline" style={styles.title}>
+          <ThemedText accessibilityRole="header" style={styles.title}>
             Before your video call
           </ThemedText>
-          <ThemedText variant="caption" style={styles.subtitle}>
+          <ThemedText style={styles.lede}>
             Your call runs here in the app. When it starts, allow the camera and microphone so your dentist can see and
             hear you.
           </ThemedText>
@@ -58,23 +58,25 @@ export default function DeviceCheckScreen() {
         <Card style={styles.card}>
           <View style={styles.checkItem}>
             <View style={styles.checkLeft}>
-              <AppIcon name={connection === "offline" ? "wifiOff" : "wifi"} size={18} color={colors.ink} />
-              <ThemedText variant="body">Internet connection</ThemedText>
+              <View style={styles.iconCircle}>
+                <AppIcon name={connection === "offline" ? "wifiOff" : "wifi"} size={24} color={colors.label} />
+              </View>
+              <ThemedText variant="headline" style={styles.rowTitle}>Internet connection</ThemedText>
             </View>
             <ThemedText
-              variant="caption"
+              variant="footnote"
               style={connection === "offline" ? styles.badText : connection === "checking" ? styles.subtitle : styles.okText}
             >
               {CONNECTION_LABEL[connection]}
             </ThemedText>
           </View>
           {connection === "cellular" ? (
-            <ThemedText variant="caption" style={styles.subtitle}>
+            <ThemedText variant="footnote" style={[styles.subtitle, styles.rowNote]}>
               Video uses a lot of data. Wi-Fi is better if you have it.
             </ThemedText>
           ) : null}
           {connection === "offline" ? (
-            <ThemedText variant="caption" style={styles.subtitle}>
+            <ThemedText variant="footnote" style={[styles.subtitle, styles.rowNote]}>
               Connect to Wi-Fi or mobile data to join the call.
             </ThemedText>
           ) : null}
@@ -84,18 +86,27 @@ export default function DeviceCheckScreen() {
           <CameraCheck />
         </Card>
 
+        {/* Tips as flat Wise rows with icons, not a grey panel. */}
         <View style={styles.fallbackBox}>
-          <ThemedText variant="caption" style={styles.fallbackTitle}>
+          <ThemedText accessibilityRole="header" style={styles.fallbackTitle}>
             To get the most from your call
           </ThemedText>
-          <ThemedText variant="caption" style={styles.fallbackText}>
-            Find a quiet, well-lit spot and keep your phone charged. If the video doesn't work, you can message
-            your dentist from the waiting room.
-          </ThemedText>
+          <View style={styles.tipRow}>
+            <View style={styles.iconCircle}><AppIcon name="sun" size={24} color={colors.label} /></View>
+            <ThemedText variant="body" style={styles.fallbackText}>
+              Find a quiet, well-lit spot and keep your phone charged.
+            </ThemedText>
+          </View>
+          <View style={styles.tipRow}>
+            <View style={styles.iconCircle}><AppIcon name="message" size={24} color={colors.label} /></View>
+            <ThemedText variant="body" style={styles.fallbackText}>
+              If the video doesn't work, you can message your dentist from the waiting room.
+            </ThemedText>
+          </View>
         </View>
       </ScrollView>
 
-      <View style={[styles.footer, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
+      <View style={[styles.footer, { paddingBottom: bottomSpace(insets.bottom, spacing.md) }]}>
         <Button
           title="Enter waiting room"
           size="lg"
@@ -109,19 +120,43 @@ export default function DeviceCheckScreen() {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.systemBackground,
-    padding: spacing.md,
+    backgroundColor: "transparent",
+    borderRadius: 0,
+    padding: 0,
   },
   checkItem: {
     alignItems: "center",
     flexDirection: "row",
+    gap: spacing.sm,
     justifyContent: "space-between",
-    paddingVertical: spacing.xs,
+    minHeight: 72,
+    paddingVertical: spacing.sm,
   },
   checkLeft: {
     alignItems: "center",
+    flex: 1,
     flexDirection: "row",
-    gap: spacing.sm,
+    gap: spacing.md,
+  },
+  // Wise flat row: 48pt outlined circle (1px separator) with a 24pt icon, 16pt gap.
+  iconCircle: {
+    alignItems: "center",
+    borderColor: colors.separator,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    height: 48,
+    justifyContent: "center",
+    width: 48,
+  },
+  // Wraps rather than running into the status on narrow phones.
+  rowTitle: { flexShrink: 1, lineHeight: 24 },
+  rowNote: { marginLeft: 48 + spacing.md },
+  tipRow: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.md,
+    minHeight: 72,
+    paddingVertical: spacing.sm,
   },
   container: {
     backgroundColor: colors.background,
@@ -134,18 +169,20 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xxl,
   },
   fallbackBox: {
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.lg,
-    gap: 4,
-    padding: spacing.md,
+    marginTop: spacing.md,
   },
   fallbackText: {
-    color: colors.secondaryLabel,
-    lineHeight: 16,
+    color: colors.label,
+    flex: 1,
   },
+  // Wise section heading 22/28 semibold.
   fallbackTitle: {
     color: colors.label,
-    fontWeight: "700",
+    fontSize: 22,
+    fontWeight: "600",
+    letterSpacing: -0.3,
+    lineHeight: 28,
+    marginBottom: spacing.xs,
   },
   footer: {
     backgroundColor: colors.background,
@@ -158,17 +195,22 @@ const styles = StyleSheet.create({
   },
   okText: {
     color: colors.success,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   badText: {
     color: colors.danger,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   subtitle: {
     color: colors.secondaryLabel,
   },
+  lede: { color: colors.secondaryLabel, fontSize: 16, lineHeight: 24 },
   title: {
     color: colors.label,
+    fontSize: 32,
+    lineHeight: 38,
+    letterSpacing: -0.8,
+    fontWeight: "600",
   },
 });
 

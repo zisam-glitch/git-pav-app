@@ -1,7 +1,6 @@
 import { Pressable, View, StyleSheet } from 'react-native';
-import { AppIcon, ThemedText, type AppIconName } from '@/components';
-import { colors, sizes, type } from '@/theme';
-import { authVisuals } from '@/features/auth/auth-visuals';
+import { AppIcon, IconTile, ThemedText, type AppIconName } from '@/components';
+import { colors, sizes, spacing, type } from '@/theme';
 
 export function SetupChoice({
   icon,
@@ -28,9 +27,7 @@ export function SetupChoice({
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      <View style={styles.icon}>
-        <AppIcon name={icon} size={24} color={colors.label} />
-      </View>
+      <IconTile icon={icon} tone="fill" />
       <View style={styles.copy}>
         <ThemedText style={styles.title}>{title}</ThemedText>
         {(requirement || status) && (
@@ -45,17 +42,10 @@ export function SetupChoice({
   );
 }
 const styles = StyleSheet.create({
-  row: { paddingVertical: 16, flexDirection: 'row', alignItems: 'center', gap: 16 },
+  // Wise list row: 72pt, 48pt outlined circle, 16pt gaps, 2pt title/subtitle gap.
+  row: { minHeight: sizes.row, paddingVertical: spacing.sm, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   pressed: { opacity: 0.65 },
-  icon: {
-    width: sizes.iconTile,
-    height: sizes.iconTile,
-    borderRadius: sizes.iconTile / 2,
-    backgroundColor: authVisuals.control,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  copy: { flex: 1, gap: 6 },
+  copy: { flex: 1, gap: 2 },
   title: { ...type.headline },
   requirement: { ...type.footnote },
   description: { ...type.footnote },

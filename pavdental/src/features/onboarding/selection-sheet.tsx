@@ -1,6 +1,6 @@
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { IconButton, ThemedText } from '@/components';
+import { IconButton, ThemedText, bottomSpace } from '@/components';
 import { authVisuals } from '@/features/auth/auth-visuals';
 import { colors } from '@/theme';
 
@@ -27,7 +27,7 @@ export function SelectionSheet({
       <View style={styles.scrim}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessible={false} />
         <View
-          style={[styles.sheet, { marginBottom: Math.max(insets.bottom, 12) }]}
+          style={[styles.sheet, { marginBottom: bottomSpace(insets.bottom, 12) }]}
           accessibilityViewIsModal
         >
           <View style={styles.header}>

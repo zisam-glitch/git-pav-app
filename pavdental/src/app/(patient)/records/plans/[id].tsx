@@ -7,7 +7,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as LocalAuthentication from "expo-local-authentication";
 import { safeHaptics } from "@/lib/haptics";
-import { ThemedText, Card, Button, AppIcon, ConfirmSheet, Toast, CheckboxMark, FlowHeader, Skeleton } from "@/components";
+import { ThemedText, Card, Button, AppIcon, ConfirmSheet, Toast, CheckboxMark, FlowHeader, Skeleton, bottomSpace } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import { toothLabel } from "@/features/records/tooth-number";
 import {
@@ -264,7 +264,7 @@ export default function TreatmentPlanDetailScreen() {
 
       {/* Decision footer */}
       {!decision ? (
-        <View style={[styles.footerBar, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
+        <View style={[styles.footerBar, { paddingBottom: bottomSpace(insets.bottom, spacing.md) }]}>
           <Button
             title="Review this plan"
             size="lg"
@@ -274,7 +274,7 @@ export default function TreatmentPlanDetailScreen() {
           <Button
             title="Decline"
             variant="ghost"
-            size="lg"
+            size="sm"
             style={styles.footerBtnDecline}
             onPress={() => setConfirmDecision("decline")}
           />
@@ -397,9 +397,10 @@ export default function TreatmentPlanDetailScreen() {
             {/* Authorize CTA */}
             <View style={styles.sheetFooter}>
               <Button
-                title={consentChecked ? "Confirm" : "Tick the box to confirm"}
+                title={signPlanMutation.isPending ? "Signing…" : consentChecked ? "Confirm" : "Tick the box to confirm"}
                 variant="primary"
                 size="lg"
+                loading={signPlanMutation.isPending}
                 disabled={!consentChecked}
                 onPress={handleSignPlan}
               />
@@ -450,10 +451,13 @@ const styles = StyleSheet.create({
   flex: { flex: 1, gap: 2 },
   rowTitle: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.label },
   sectionHeading: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginTop: 32, marginBottom: 4, borderBottomWidth: 1, borderBottomColor: colors.separator, paddingBottom: 10 },
-  sectionTitle: { fontSize: 22, lineHeight: 28, letterSpacing: -0.3, fontWeight: "600", color: colors.label },
-  itemRow: { flexDirection: "row", alignItems: "flex-start", gap: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.separator },
+  // Wise "Transfer details": a 14pt grey caption over the rule.
+  sectionTitle: { fontSize: 14, lineHeight: 20, fontWeight: "500", color: colors.secondaryLabel },
+  // Wise "Confirm and send" (Mobbin 5c0b1302): rows under one ruled heading, no rule
+  // between rows; the total sits after a rule of its own
+  itemRow: { flexDirection: "row", alignItems: "flex-start", gap: 16, paddingVertical: 12 },
   itemAmount: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.label },
-  totalRow: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 16, paddingVertical: 16 },
+  totalRow: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 16, paddingVertical: 16, marginTop: 4, borderTopWidth: 1, borderTopColor: colors.separator },
   totalAmount: { fontSize: 22, lineHeight: 28, fontWeight: "600", color: colors.ink },
   financeRow: { flexDirection: "row", alignItems: "center", gap: 16, minHeight: 72, paddingVertical: 12 },
   rowIcon: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, borderColor: "#D6D6D3", alignItems: "center", justifyContent: "center" },
@@ -465,18 +469,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.gutter,
     paddingBottom: spacing.xxl,
   },
+  // One full-width pill with the quieter choice under it, on a hairline footer (Wise)
   footerBar: {
     backgroundColor: colors.background,
-    flexDirection: "row",
-    gap: spacing.sm,
+    gap: spacing.xxs,
     paddingHorizontal: spacing.gutter,
     paddingVertical: spacing.sm,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.separator,
   },
   footerBtn: {
-    flex: 2,
+    alignSelf: "stretch",
   },
   footerBtnDecline: {
-    flex: 1,
+    alignSelf: "center",
   },
   muted: {
     color: colors.secondaryLabel,

@@ -1,6 +1,7 @@
 import { ukDateLabel } from "@/features/booking/uk-time";
 import { View, StyleSheet, Alert } from "react-native";
-import { ThemedText, Card, Badge, Button, AppIcon, FormFrame, FormLoadError, FormLoading, FormSection } from "@/components";
+import type { ReactNode } from "react";
+import { ThemedText, Badge, Button, AppIcon, IconTile, FormFrame, FormLoadError, FormLoading, FormSection, type AppIconName } from "@/components";
 import {
   useCurrentConsents,
   useConsentHistory,
@@ -8,7 +9,22 @@ import {
   useExportDataAccessMutation,
 } from "@/features/account/account-hooks";
 import { consentLabel } from "@/features/account/consents";
-import { colors, spacing, radius } from "@/theme";
+import { ToggleSwitch } from "@/components/settings/ToggleSwitch";
+import { colors, spacing } from "@/theme";
+
+// Layout after Wise "Security and privacy", Privacy group (Mobbin 6c152e94):
+// no grey panels, flat rows (48pt outlined circle, semibold title, 14pt grey
+// description) under 22pt group headings, and a switch where the patient can
+// change a choice.
+// A Wise chevron-rows style row: 48pt outlined circle icon, then the content.
+function ConsentRow({ icon, children }: { icon: AppIconName; children: ReactNode }) {
+  return (
+    <View style={styles.row}>
+      <IconTile icon={icon} />
+      <View style={styles.rowBody}>{children}</View>
+    </View>
+  );
+}
 
 export default function ConsentScreen() {
   const currentConsentsQuery = useCurrentConsents();
@@ -93,20 +109,20 @@ export default function ConsentScreen() {
 
   return (
     <FormFrame title="Privacy and consent">
-      <View style={styles.banner}>
-        <AppIcon name="clipboard" size={24} color={colors.ink} />
-        <View style={styles.bannerTextWrap}>
+      {/* Flat row in place of the old grey panel, as Wise lists carry no fills. */}
+      <View style={styles.rightsRow}>
+        <ConsentRow icon="clipboard">
           <ThemedText variant="headline">Your data rights (UK GDPR)</ThemedText>
-          <ThemedText variant="caption" style={styles.bannerSub}>
+          <ThemedText variant="caption" style={styles.cardDesc}>
             You have legal control over your clinical consents and data processing choices.
           </ThemedText>
-        </View>
+        </ConsentRow>
       </View>
 
       {/* Consents List */}
       <FormSection title="Active consent records">
 
-        <Card style={styles.card}>
+        <ConsentRow icon="shieldCheck">
           <View style={styles.cardHeader}>
             <ThemedText variant="headline" style={styles.cardTitle}>
               Special category health data
@@ -124,9 +140,9 @@ export default function ConsentScreen() {
               Signed: {formatDate(healthDataConsent?.grantedAt)}
             </ThemedText>
           </View>
-        </Card>
+        </ConsentRow>
 
-        <Card style={styles.card}>
+        <ConsentRow icon="stethoscope">
           <View style={styles.cardHeader}>
             <ThemedText variant="headline" style={styles.cardTitle}>
               Clinical treatment & examination
@@ -144,40 +160,22 @@ export default function ConsentScreen() {
               Signed: {formatDate(treatmentConsent?.grantedAt)}
             </ThemedText>
           </View>
-        </Card>
+        </ConsentRow>
 
-        <Card style={styles.card}>
-          <View style={styles.cardHeader}>
-            <ThemedText variant="headline" style={styles.cardTitle}>
-              Recall & preventive reminders
-            </ThemedText>
-            <Badge
-              variant={marketingOptedIn ? "success" : "default"}
-              label={marketingOptedIn ? "Opted In" : "Opted Out"}
-            />
-          </View>
-          <ThemedText variant="caption" style={styles.cardDesc}>
-            Notifications sent every 6 months to remind you when your routine dental checkup or hygiene session is due.
-          </ThemedText>
-          <Button
-            title={
-              isUpdatingMarketing
-                ? "Updating..."
-                : marketingOptedIn
-                  ? "Withdraw Marketing & Recall Consent"
-                  : "Opt In to Recall Reminders"
-            }
-            variant="secondary"
-            size="sm"
-            loading={isUpdatingMarketing}
-            onPress={handleToggleMarketingConsent}
-          />
-        </Card>
+        {/* Wise "Sync your phone contacts": a switch row, on/off is the status. */}
+        <ToggleSwitch
+          label="Recall & preventive reminders"
+          description="Notifications sent every 6 months to remind you when your routine dental checkup or hygiene session is due."
+          value={marketingOptedIn}
+          onValueChange={handleToggleMarketingConsent}
+          disabled={isUpdatingMarketing}
+          icon={<AppIcon name="bell" size={24} color={colors.label} />}
+        />
       </FormSection>
 
       {/* Consent history */}
       <FormSection title="Consent history">
-        <Card style={styles.card}>
+        <ConsentRow icon="history">
           {history === null ? (
             <ThemedText variant="caption" style={styles.cardDesc}>
               Your consent history couldn't be loaded.
@@ -199,33 +197,35 @@ export default function ConsentScreen() {
               </View>
             ))
           )}
-        </Card>
+        </ConsentRow>
       </FormSection>
 
       {/* Retention Policy */}
       <FormSection title="How long we keep records">
-        <Card style={styles.card}>
+        <ConsentRow icon="clock">
           <ThemedText variant="headline">How long records are stored</ThemedText>
           <ThemedText variant="caption" style={styles.cardDesc}>
             We must keep dental records for a period after your last treatment. Our privacy notice sets out how long; the draft periods are being reviewed by our legal adviser.
           </ThemedText>
-        </Card>
+        </ConsentRow>
       </FormSection>
 
       {/* Export Archive */}
       <FormSection title="Right of access (SAR)">
-        <Card style={styles.card}>
+        <ConsentRow icon="download">
           <ThemedText variant="headline">Export your dental records</ThemedText>
           <ThemedText variant="caption" style={styles.cardDesc}>
             Receive an authenticated data export bundle containing your treatment plans, tooth chart history, and signed consents, securely saved in Documents.
           </ThemedText>
           <Button
-            title={isExporting ? "Preparing your data..." : "Download my data"}
+            title={isExporting ? "Preparing your data…" : "Download my data"}
             variant="secondary"
+            size="sm"
             onPress={handleExportData}
-            disabled={isExporting}
+            style={styles.rowAction}
+            loading={isExporting}
           />
-        </Card>
+        </ConsentRow>
       </FormSection>
     </FormFrame>
   );
@@ -236,32 +236,28 @@ const styles = StyleSheet.create({
     gap: spacing.xxs,
     paddingVertical: spacing.xs,
   },
-  banner: {
-    marginTop: 24,
-    alignItems: "center",
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.lg,
+  rightsRow: {
+    marginTop: spacing.lg,
+  },
+  row: {
+    alignItems: "flex-start",
     flexDirection: "row",
     gap: spacing.md,
-    padding: spacing.md,
+    paddingVertical: spacing.sm,
   },
-
-  bannerSub: {
-    color: colors.secondaryLabel,
-  },
-  bannerTextWrap: {
+  rowBody: {
     flex: 1,
-    gap: 2,
+    gap: spacing.xs,
+    // Centre a one-line title on the 48pt circle.
+    paddingTop: spacing.sm,
   },
-  card: {
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.lg,
-    gap: spacing.sm,
-    padding: spacing.md,
+  rowAction: {
+    alignSelf: "flex-start",
   },
   cardDesc: {
     color: colors.secondaryLabel,
-    lineHeight: 18,
+    fontSize: 14,
+    lineHeight: 20,
   },
   cardHeader: {
     alignItems: "center",
@@ -273,12 +269,11 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingRight: spacing.sm,
   },
+  // Plain grey caption line under the description, no rule above it.
   metaRow: {
-    borderTopColor: colors.separator,
-    borderTopWidth: 1,
     flexDirection: "row",
-    justifyContent: "space-between",
-    paddingTop: spacing.xs,
+    flexWrap: "wrap",
+    gap: spacing.md,
   },
   metaText: {
     color: colors.secondaryLabel,

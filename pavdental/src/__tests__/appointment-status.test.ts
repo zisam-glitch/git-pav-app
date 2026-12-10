@@ -104,7 +104,7 @@ assert(detail.includes("appointmentBadge(booking)"), "the page uses the shared b
 // The backend can move a booking now (48 hours' notice, deposit stays). The button
 // may only appear behind the shared rule, so nobody is offered a move that is refused.
 assert(
-  !detail.includes('title="Reschedule"') || /rescheduleOffer === "allowed" \? \(\s*<Button\s+title="Reschedule"/.test(detail),
+  !detail.includes('title="Reschedule"') || /rescheduleOffer === "allowed" \? \(\s*<(?:Button|ListRow)\s+(?:inset="flush"\s+)?title="Reschedule"/.test(detail),
   "the Reschedule button only shows when the shared rule allows a move"
 );
 assert(home.includes("nextVisit("), "Home picks the next visit with the shared rule");

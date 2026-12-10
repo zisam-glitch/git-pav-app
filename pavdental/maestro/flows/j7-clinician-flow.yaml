@@ -8,7 +8,7 @@ appId: com.pavdental.app
 - tapOn: "Today"
 
 # 2. Open Patient Appointment
-- tapOn: "Patient Record"
+- tapOn: "Patient record"
 - assertVisible: "Medical History"
 
 # 3. Add Clinical Note & Chart Surfaces

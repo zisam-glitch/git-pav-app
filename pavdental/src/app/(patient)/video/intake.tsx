@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { SYMPTOM_TEXT_MAX } from "@/features/video/symptom-chunks";
 import {
   View,
   StyleSheet,
@@ -7,12 +8,14 @@ import {
   Switch,
 } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
-import { ThemedText, Input, Button, Card } from "@/components";
+import { AppIcon, ThemedText, Input, Button, useBottomSpace } from "@/components";
 import { colors, spacing, radius } from "@/theme";
 import { useVideoTriageDraft, useSaveVideoTriageDraftMutation } from "@/features/video/use-video-queries";
 import { DURATIONS, answersFromDraft, draftBody, hasAnswers } from "@/features/video/triage-draft";
 
 export default function VideoIntakeScreen() {
+  // The footer keeps clear of the iPhone home indicator and the Android navigation bar.
+  const footerBottom = useBottomSpace(spacing.sm);
   const router = useRouter();
   const { appointmentId } = useLocalSearchParams<{ appointmentId?: string }>();
   const [symptomText, setSymptomText] = useState("");
@@ -91,7 +94,7 @@ export default function VideoIntakeScreen() {
           <ThemedText variant="largeTitle" style={styles.title}>
             What's bothering you?
           </ThemedText>
-          <ThemedText variant="subhead" style={styles.subtitle}>
+          <ThemedText style={styles.subtitle}>
             Your triage answers are sent directly to the examining dentist before they connect.
           </ThemedText>
         </View>
@@ -110,6 +113,7 @@ export default function VideoIntakeScreen() {
           placeholder="e.g. Constant throbbing pain on lower right molar when drinking cold fluids"
           multiline
           numberOfLines={4}
+          maxLength={SYMPTOM_TEXT_MAX}
           containerStyle={styles.textAreaContainer}
           value={symptomText}
           onChangeText={(val) => {
@@ -121,10 +125,10 @@ export default function VideoIntakeScreen() {
 
         {/* Pain Severity Scale */}
         <View style={styles.section}>
-          <ThemedText variant="headline">
+          <ThemedText variant="fieldLabel" accessibilityRole="header">
             {painLevel === null ? "Pain severity (0 to 10)" : `Pain severity: ${painLevel} / 10`}
           </ThemedText>
-          <ThemedText variant="caption" style={styles.sub}>
+          <ThemedText variant="footnote" style={styles.sub}>
             0 = No pain, 10 = Severe, unmanageable pain
           </ThemedText>
           <View style={styles.painRow}>
@@ -141,7 +145,7 @@ export default function VideoIntakeScreen() {
                   style={[styles.painPill, selected && styles.painPillSelected]}
                 >
                   <ThemedText
-                    variant="caption"
+                    variant="headline"
                     style={[styles.painText, selected && styles.painTextSelected]}
                   >
                     {lvl}
@@ -156,7 +160,7 @@ export default function VideoIntakeScreen() {
         <View style={styles.switchCard}>
           <View style={styles.switchInfo}>
             <ThemedText variant="headline">Facial swelling or gum boil</ThemedText>
-            <ThemedText variant="caption" style={styles.sub}>
+            <ThemedText variant="footnote" style={styles.sub}>
               Is there any visible swelling on your cheek, jaw or gums?
             </ThemedText>
           </View>
@@ -166,7 +170,8 @@ export default function VideoIntakeScreen() {
               touched.current = true;
               setHasSwelling(v);
             }}
-            trackColor={{ true: colors.successFill, false: colors.inkSubtle }}
+            ios_backgroundColor={colors.switchOff}
+            trackColor={{ true: colors.switchOn, false: colors.switchOff }}
             accessibilityRole="switch"
             accessibilityLabel="Facial Swelling or Gum Boil"
           />
@@ -174,7 +179,7 @@ export default function VideoIntakeScreen() {
 
         {/* Duration */}
         <View style={styles.section}>
-          <ThemedText variant="headline">Duration of problem</ThemedText>
+          <ThemedText variant="fieldLabel" accessibilityRole="header">Duration of problem</ThemedText>
           <View style={styles.durationList}>
             {durations.map((d) => {
               const active = duration === d;
@@ -204,19 +209,22 @@ export default function VideoIntakeScreen() {
         </View>
 
         {/* What the visit is. There is no recording, so there is nothing to agree to (decision 4). */}
-        <Card style={styles.consentCard}>
-          <ThemedText variant="headline">Your video visit is not recorded</ThemedText>
-          <ThemedText variant="caption" style={styles.sub}>
-            It is a live call between you and your dentist. Your dentist will see the answers and photos you send here.
-          </ThemedText>
-        </Card>
+        {/* One inline notice, as Wise "Email us" sets its topic line: icon, then text, no panel. */}
+        <View style={styles.notice}>
+          <AppIcon name="video" size={24} color={colors.label} />
+          <View style={styles.noticeText}>
+            <ThemedText variant="headline">Your video visit is not recorded</ThemedText>
+            <ThemedText variant="footnote" style={styles.sub}>
+              It is a live call between you and your dentist. Your dentist will see the answers and photos you send here.
+            </ThemedText>
+          </View>
+        </View>
       </ScrollView>
 
       {/* Footer */}
-      <View style={styles.footer}>
+      <View style={[styles.footer, { paddingBottom: footerBottom }]}>
         <Button
           title="Add photos of your teeth"
-              arrow
           size="lg"
           onPress={handleContinue}
         />
@@ -226,9 +234,14 @@ export default function VideoIntakeScreen() {
 }
 
 const styles = StyleSheet.create({
-  consentCard: {
-    backgroundColor: colors.systemBackground,
-    padding: spacing.md,
+  notice: {
+    alignItems: "flex-start",
+    flexDirection: "row",
+    gap: spacing.md,
+  },
+  noticeText: {
+    flex: 1,
+    gap: 2,
   },
   container: {
     backgroundColor: colors.background,
@@ -240,29 +253,35 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     paddingBottom: spacing.xxl,
   },
+  // Wise selectable options: outlined 40pt pills, white fill; selected is ink with white text.
   durationItem: {
     alignItems: "center",
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.md,
-    flex: 1,
+    backgroundColor: colors.background,
+    borderColor: colors.inputUnderline,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    height: 40,
     justifyContent: "center",
-    paddingHorizontal: spacing.xs,
-    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
   },
   durationItemActive: {
-    backgroundColor: colors.accent,
+    backgroundColor: colors.ink,
+    borderColor: colors.ink,
   },
   durationList: {
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: spacing.xs,
+    marginTop: spacing.xs,
   },
   durationText: {
-    color: colors.secondaryLabel,
-    textAlign: "center",
+    color: colors.label,
+    fontSize: 14,
+    fontWeight: "600",
+    lineHeight: 20,
   },
   durationTextActive: {
-    color: colors.onAccent,
-    fontWeight: "700",
+    color: colors.onInk,
   },
   errorBox: {
     backgroundColor: colors.dangerSubtle,
@@ -280,29 +299,34 @@ const styles = StyleSheet.create({
   header: {
     gap: spacing.xxs,
   },
+  // A 0-10 scale as 48pt rounded tiles, six to a row (Visible's symptom grid),
+  // outlined like a Wise field; the chosen score fills with ink.
   painPill: {
     alignItems: "center",
-    backgroundColor: colors.inkSubtle,
+    backgroundColor: colors.background,
+    borderColor: colors.inputUnderline,
+    borderCurve: "continuous",
     borderRadius: radius.sm,
-    height: 36,
+    borderWidth: 1,
+    height: 48,
     justifyContent: "center",
-    width: 30,
+    width: 48,
   },
   painPillSelected: {
-    backgroundColor: colors.accent,
+    backgroundColor: colors.ink,
+    borderColor: colors.ink,
   },
   painRow: {
     flexDirection: "row",
-    justifyContent: "space-between",
+    flexWrap: "wrap",
+    gap: spacing.xs,
     marginTop: spacing.xs,
   },
   painText: {
     color: colors.label,
-    fontWeight: "600",
   },
   painTextSelected: {
-    color: colors.onAccent,
-    fontWeight: "700",
+    color: colors.onInk,
   },
   section: {
     gap: spacing.xs,
@@ -312,14 +336,16 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     color: colors.secondaryLabel,
+    fontSize: 16,
+    lineHeight: 24,
   },
   switchCard: {
     alignItems: "center",
-    backgroundColor: colors.systemBackground,
-    borderRadius: radius.lg,
     flexDirection: "row",
     justifyContent: "space-between",
-    padding: spacing.md,
+    backgroundColor: "transparent",
+    borderRadius: 0,
+    padding: 0,
   },
   switchInfo: {
     flex: 1,
@@ -329,8 +355,12 @@ const styles = StyleSheet.create({
   textAreaContainer: {
     minHeight: 100,
   },
+  // Wise large title 32/38.
   title: {
     color: colors.label,
+    fontSize: 32,
+    letterSpacing: -0.8,
+    lineHeight: 38,
   },
 });
 

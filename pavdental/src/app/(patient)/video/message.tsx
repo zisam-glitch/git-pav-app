@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { View, StyleSheet, KeyboardAvoidingView, Platform } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ThemedText, Button, Input, Toast, Skeleton } from "@/components";
+import { ThemedText, Button, Input, Toast, Skeleton, AppIcon, bottomSpace } from "@/components";
 import { colors, spacing } from "@/theme";
 import { useAppointmentMessageThread, useSendAppointmentMessageMutation } from "@/features/video/use-video-queries";
 
@@ -62,20 +62,33 @@ export default function VideoMessageScreen() {
       keyboardVerticalOffset={Platform.OS === "ios" ? 80 : 0}
     >
       {error ? <Toast message={error} tone="error" onDismiss={() => setError(null)} /> : null}
-      <View style={[styles.content, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
-        <ThemedText variant="title">Message your dentist</ThemedText>
-        <ThemedText variant="subhead" style={styles.muted}>
-          Write about this video visit. Your dentist will see it in the app. If this is an emergency, call 999.
-        </ThemedText>
+      {/* Laid out like Wise "Email us": title, lede, the topic line, one labelled
+          box, and the send pill pinned to the bottom. */}
+      <View style={styles.content}>
+        <View style={styles.header}>
+          <ThemedText accessibilityRole="header" style={styles.title}>Message your dentist</ThemedText>
+          <ThemedText variant="body" style={styles.lede}>
+            Write about this video visit. Your dentist will see it in the app. If this is an emergency, call 999.
+          </ThemedText>
+        </View>
+        <View style={styles.topic}>
+          <AppIcon name="message" size={24} color={colors.label} />
+          <ThemedText variant="footnote" style={styles.topicText}>
+            Your message is about: <ThemedText variant="footnote" style={styles.topicStrong}>this video visit</ThemedText>
+          </ThemedText>
+        </View>
         <Input
-          label=""
+          label="Your message"
           placeholder="Write your message…"
           value={text}
           onChangeText={setText}
           multiline
           maxLength={4000}
           accessibilityLabel="Your message to your dentist"
+          fieldStyle={styles.field}
         />
+      </View>
+      <View style={[styles.footer, { paddingBottom: bottomSpace(insets.bottom, spacing.md) }]}>
         <Button title="Send" size="lg" loading={sending} disabled={!text.trim()} onPress={send} />
       </View>
     </KeyboardAvoidingView>
@@ -83,7 +96,14 @@ export default function VideoMessageScreen() {
 }
 
 const styles = StyleSheet.create({
+  title: { color: colors.label, fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "600" },
   container: { backgroundColor: colors.background, flex: 1 },
-  content: { gap: spacing.sm, paddingHorizontal: spacing.gutter, paddingTop: spacing.md },
-  muted: { color: colors.secondaryLabel },
+  content: { flex: 1, gap: spacing.lg, paddingHorizontal: spacing.gutter, paddingTop: spacing.md },
+  field: { minHeight: 88 },
+  footer: { paddingHorizontal: spacing.gutter, paddingTop: spacing.sm },
+  header: { gap: spacing.xs },
+  lede: { color: colors.secondaryLabel, lineHeight: 24 },
+  topic: { alignItems: "center", flexDirection: "row", gap: spacing.sm, paddingHorizontal: spacing.xs },
+  topicStrong: { color: colors.label, fontWeight: "600" },
+  topicText: { color: colors.secondaryLabel, flex: 1 },
 });

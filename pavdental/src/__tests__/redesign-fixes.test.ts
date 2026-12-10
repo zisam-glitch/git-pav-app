@@ -85,7 +85,11 @@ assert(/numberOfLines=\{3\}/.test(src("components/toast.tsx")), "toast: a vouche
 assert(!/PAIN SEVERITY/.test(triage), "triage: no all-caps section label");
 
 // ─── Text on the accent green stays dark (white on #9FE870 is ~1.3:1) ────────
-assert(/slotTimeSelected: \{\s*color: colors\.onAccent/.test(src("app/(patient)/booking/slot-picker.tsx")), "slot picker: the chosen time is readable");
+// The chosen slot is filled with ink (Wise selection), so its text must be the on-ink colour.
+{
+  const slot = src("app/(patient)/booking/slot-picker.tsx");
+  assert(/slotItemSelected: \{\s*backgroundColor: colors\.ink/.test(slot) && /slotTimeSelected: \{\s*color: colors\.onInk/.test(slot), "slot picker: the chosen time is readable");
+}
 assert(/condChipTextActive: \{\s*color: colors\.onAccent/.test(src("app/(clinician)/odontogram-editor.tsx")), "chart editor: the chosen condition is readable");
 assert(!/"Verified Patient"/.test(src("app/(clinician)/appointment-notes.tsx") + src("app/(clinician)/odontogram-editor.tsx") + src("app/(clinician)/treatment-plan-builder.tsx")), "clinician editors don't invent a patient name");
 

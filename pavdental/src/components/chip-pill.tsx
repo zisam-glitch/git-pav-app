@@ -14,21 +14,21 @@ interface ChipPillProps {
   style?: StyleProp<ViewStyle>;
 }
 
-const toneMap: Record<ChipTone, { bg: string; text: string }> = {
-  // Neutral chip on the white canvas (Wise filter pills)
-  neutral: { bg: colors.inkSubtle, text: colors.label },
-  // White chip for use on neutral cards
-  fill: { bg: colors.background, text: colors.label },
-  // Selected: Wise bright green with forest text
-  ink: { bg: colors.accent, text: colors.onAccent },
-  success: { bg: colors.successSubtle, text: colors.success },
-  info: { bg: colors.infoSubtle, text: colors.info },
-  warning: { bg: colors.warningSubtle, text: colors.warning },
+const toneMap: Record<ChipTone, { bg: string; text: string; border: string }> = {
+  // Wise selectable option: outlined white pill with a 1px separator border
+  neutral: { bg: colors.background, text: colors.label, border: colors.separator },
+  // Same outlined white pill, for use on neutral cards
+  fill: { bg: colors.background, text: colors.label, border: colors.separator },
+  // Selected: Wise ink fill with white text
+  ink: { bg: colors.ink, text: colors.onInk, border: colors.ink },
+  success: { bg: colors.successSubtle, text: colors.success, border: "transparent" },
+  info: { bg: colors.infoSubtle, text: colors.info, border: "transparent" },
+  warning: { bg: colors.warningSubtle, text: colors.warning, border: "transparent" },
 };
 
 /**
  * ChipPill — capsule chip for filters, meta labels, and choice rows
- * (Wise pattern: "Send · Add money · Request" pills, filter chips).
+ * (Wise pattern: outlined 1px pill on white, ink fill when selected).
  * Pass onPress for interactive chips; without it the chip is static meta.
  */
 export function ChipPill({ label, tone = "neutral", selected, onPress, style }: ChipPillProps) {
@@ -36,7 +36,7 @@ export function ChipPill({ label, tone = "neutral", selected, onPress, style }: 
   const interactive = !!onPress;
 
   const content = (
-    <View style={[styles.base, { backgroundColor: t.bg }, style]}>
+    <View style={[styles.base, { backgroundColor: t.bg, borderColor: t.border }, style]}>
       <ThemedText variant="footnote" style={[styles.label, { color: t.text }]} numberOfLines={1}>
         {label}
       </ThemedText>
@@ -66,6 +66,7 @@ const styles = StyleSheet.create({
   base: {
     alignSelf: "flex-start",
     borderRadius: radius.full,
+    borderWidth: 1,
     justifyContent: "center",
     minHeight: 36,
     paddingHorizontal: spacing.md,

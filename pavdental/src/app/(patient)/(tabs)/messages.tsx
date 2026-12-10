@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ukDateLabel } from "@/features/booking/uk-time";
 import { usePullToRefresh } from "@/lib/pull-to-refresh";
 import { safeHaptics } from "@/lib/haptics";
-import { AppIcon, Button, EmergencyTriageModal, EmptyState, Input, Skeleton, ThemedText, Toast } from "@/components";
+import { AppIcon, ArtCallout, Button, EmergencyTriageModal, EmptyState, Input, Skeleton, ThemedText, Toast, bottomSpace } from "@/components";
 import { colors, spacing } from "@/theme";
 import { useCreateMessageThreadMutation, useMessageThreads, usePracticeHours } from "@/features/hooks/use-dental-api";
 import { useAuthKeyboard } from "@/features/auth/auth-form";
@@ -116,28 +116,22 @@ export default function MessagesScreen() {
           </View>
           <ThemedText accessibilityRole="header" style={styles.title}>Messages</ThemedText>
 
-          {/* Dental emergency symptom check */}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Check urgent dental symptoms"
+          {/* Dental emergency symptom check: Wise's referral card, painted art in place of the icon. */}
+          <ArtCallout
+            art="emergency"
+            title="Dental emergency?"
+            body="Severe pain, swelling or an injury? Call 999 or go to A&E. For urgent advice, call 111."
+            actionLabel="Check your symptoms"
             onPress={() => {
               safeHaptics.impactAsync("medium").catch(() => {});
               setShowTriage(true);
             }}
-            style={({ pressed }) => [styles.emergency, pressed && styles.pressed]}
-          >
-            <View style={styles.emergencyIcon}><AppIcon name="alert" size={20} color={colors.danger} /></View>
-            <View style={styles.flex}>
-              <ThemedText style={styles.rowTitle}>Dental emergency?</ThemedText>
-              <ThemedText style={styles.muted}>
-                Pain, swelling, or trauma? Call 999 or attend A&E for acute emergencies. For urgent advice call 111.
-              </ThemedText>
-            </View>
-            <AppIcon name="chevronRight" size={16} color={colors.ink} />
-          </Pressable>
+          />
 
           <View style={styles.search}>
-            <Input label="" placeholder="Search messages" value={query} onChangeText={setQuery} accessibilityLabel="Search messages" />
+            {/* Wise activity search (Mobbin 5dc18076): a filled grey pill with a leading magnifier */}
+            <Input label="" placeholder="Search messages" value={query} onChangeText={setQuery} accessibilityLabel="Search messages"
+              leftSlot={<AppIcon name="search" size={20} color={colors.secondaryLabel} />} fieldStyle={styles.searchField} />
           </View>
           <View style={styles.hours}>
             <AppIcon name="clock" size={16} color={colors.secondaryLabel} />
@@ -168,13 +162,11 @@ export default function MessagesScreen() {
               onPress={() => openMessage(msg)}
               style={({ pressed }) => [styles.row, pressed && styles.pressed]}
             >
-              <View style={[styles.rowIcon, unread && styles.rowIconUnread]}>
-                <AppIcon name="message" size={24} color={unread ? colors.onInk : colors.ink} />
-              </View>
+              <View style={[styles.leadDot, unread && styles.leadDotUnread]} />
               <View style={styles.flex}>
                 <View style={styles.rowTop}>
                   <ThemedText style={[styles.from, unread && styles.fromUnread]} numberOfLines={1}>{msg.from}</ThemedText>
-                  <ThemedText style={styles.small}>{ukDateLabel(new Date(msg.sentAtIso), { day: "numeric", month: "short" })}</ThemedText>
+                  <ThemedText style={styles.date}>{ukDateLabel(new Date(msg.sentAtIso), { day: "numeric", month: "short" })}</ThemedText>
                 </View>
                 <ThemedText style={[styles.subject, unread && styles.subjectUnread]} numberOfLines={1}>{msg.subject}</ThemedText>
                 <ThemedText style={styles.muted} numberOfLines={2}>{msg.preview}</ThemedText>
@@ -183,7 +175,6 @@ export default function MessagesScreen() {
                   <ThemedText style={styles.small}>Attachment</ThemedText>
                 </View> : null}
               </View>
-              {unread ? <View style={styles.unreadDot} /> : null}
             </Pressable>
           );
         }}
@@ -245,7 +236,7 @@ export default function MessagesScreen() {
             <Input label="Subject" placeholder="e.g. Question about appointment or care" value={newSubject} onChangeText={setNewSubject} />
             <Input label="Message" placeholder="Type your message here…" value={newBody} onChangeText={setNewBody} multiline maxLength={4000} />
           </ScrollView>
-          <View style={[styles.sheetFooter, { paddingBottom: keyboard.visible ? spacing.sm : Math.max(spacing.md, insets.bottom) }]}>
+          <View style={[styles.sheetFooter, { paddingBottom: keyboard.visible ? spacing.sm : bottomSpace(insets.bottom, spacing.md) }]}>
             <Button
               title={createMutation.isPending ? "Sending…" : "Send message"}
               variant="primary"
@@ -263,34 +254,35 @@ export default function MessagesScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { paddingTop: 8, paddingHorizontal: spacing.gutter, paddingBottom: 32 },
+  // Top bar row: 40pt tall like Wise's back/close circle row, action pinned top-right.
   toolbar: { height: 40, marginBottom: 16, flexDirection: "row", justifyContent: "flex-end", alignItems: "center" },
-  newButton: { minHeight: 32, borderRadius: 16, backgroundColor: colors.accent, flexDirection: "row", gap: 8, paddingHorizontal: 12, alignItems: "center", justifyContent: "center" },
+  newButton: { height: 40, borderRadius: 20, backgroundColor: colors.accent, flexDirection: "row", gap: 8, paddingLeft: 12, paddingRight: 16, alignItems: "center", justifyContent: "center" },
   newLabel: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: colors.ink },
   title: { fontSize: 32, lineHeight: 38, letterSpacing: -0.8, fontWeight: "600", color: colors.label, marginBottom: 16 },
   flex: { flex: 1, gap: 2 },
   pressed: { opacity: 0.7 },
-  emergency: { flexDirection: "row", alignItems: "center", gap: 16, padding: 16, borderRadius: 16, backgroundColor: colors.systemBackground },
-  emergencyIcon: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.dangerSubtle, alignItems: "center", justifyContent: "center" },
   search: { marginTop: 16 },
+  searchField: { borderRadius: 24, borderColor: colors.inkSubtle, backgroundColor: colors.inkSubtle },
   hours: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 12 },
   notice: { gap: 4, marginTop: 16 },
   linkTarget: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
   link: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "600", textDecorationLine: "underline" },
   listHeading: { flexDirection: "row", justifyContent: "space-between", marginTop: 32, borderBottomWidth: 1, borderBottomColor: colors.separator, paddingBottom: 10 },
   newCount: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: colors.ink },
-  row: { flexDirection: "row", alignItems: "flex-start", gap: 16, paddingVertical: 14 },
-  rowIcon: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, borderColor: "#D6D6D3", alignItems: "center", justifyContent: "center" },
-  rowIconUnread: { backgroundColor: colors.ink, borderColor: colors.ink },
+  // Wise Inbox (Mobbin bee32441): airy rows, date top-right in 14pt grey
+  row: { flexDirection: "row", alignItems: "flex-start", gap: 14, paddingVertical: 16 },
+  // Wise Inbox: a small dot leads each row, ink when unread.
+  leadDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.tertiaryLabel, marginTop: 7 },
+  leadDotUnread: { backgroundColor: colors.ink },
   rowTop: { flexDirection: "row", alignItems: "baseline", gap: 8 },
   from: { flex: 1, fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
   fromUnread: { color: colors.label, fontWeight: "600" },
   subject: { fontSize: 16, lineHeight: 22, color: colors.label },
   subjectUnread: { fontWeight: "600" },
-  rowTitle: { fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.label },
   muted: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
   small: { fontSize: 12, lineHeight: 18, color: colors.secondaryLabel },
+  date: { fontSize: 14, lineHeight: 20, color: colors.secondaryLabel },
   attachRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 4 },
-  unreadDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.ink, marginTop: 6 },
   loading: { gap: 24, marginTop: 32 },
   skeletonRow: { flexDirection: "row", gap: 16, alignItems: "center" },
   empty: { marginTop: 32 },

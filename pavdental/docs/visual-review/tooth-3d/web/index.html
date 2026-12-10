@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tooth model motion test</title>
+<style>
+body{margin:0;font:14px -apple-system,system-ui,sans-serif;background:#fff;color:#16330a;display:flex;flex-direction:column;align-items:center}
+#c{width:402px;height:360px;touch-action:none;cursor:grab}
+.row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:420px;margin:6px 0}
+button{font:inherit;font-weight:600;border:0;border-radius:18px;padding:8px 12px;background:#e9ece6;color:#16330a;cursor:pointer}
+#fps{color:#555;margin:6px}
+</style></head><body>
+<p id="fps">Press a button to move the model</p>
+<canvas id="c"></canvas>
+<div class="row"><button id="view">Next view</button><button id="bone">Bone</button><button id="closer">Mouth −</button><button id="wider">Mouth +</button><button id="all">Show all teeth</button></div>
+<div class="row" id="upper"></div><div class="row" id="lower"></div>
+<script>
+const fdi=n=>n<=8?18-(n-1):n<=16?21+(n-9):n<=24?38-(n-17):41+(n-25);
+for(let n=1;n<=32;n++){const b=document.createElement("button");b.dataset.tooth=n;b.textContent=fdi(n);document.getElementById(n<=16?"upper":"lower").append(b)}
+</script>
+<script src="demo.js"></script></body></html>

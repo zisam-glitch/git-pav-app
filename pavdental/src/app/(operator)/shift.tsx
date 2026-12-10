@@ -1,9 +1,21 @@
 import { useState, useEffect } from "react";
-import { View, StyleSheet, ScrollView, Switch, Alert } from "react-native";
+import { View, StyleSheet, ScrollView, Alert } from "react-native";
 import { useRouter } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { ThemedText, Card, Badge, Button, ErrorState, Skeleton } from "@/components";
-import { colors, spacing } from "@/theme";
+import {
+  ThemedText,
+  Badge,
+  Button,
+  ErrorState,
+  Skeleton,
+  IconButton,
+  IconTile,
+  ListRow,
+  ToggleSwitch,
+  bottomSpace,
+} from "@/components";
+import { colors, spacing, radius, sizes } from "@/theme";
 import {
   fetchCurrentShift,
   startShift,
@@ -14,9 +26,35 @@ import {
 import { useOperatorLocation } from "@/features/van/use-operator-location";
 import { useScreenPollInterval } from "@/lib/app-focus";
 import { toLabel } from "@/lib/text";
+import type { VanServiceRequest } from "@/features/van/van-types";
+
+/** Initials of a patient, or "P" when the request has no name yet. */
+function initialsFor(stop: VanServiceRequest): string {
+  const letters = [stop.patient?.firstName, stop.patient?.lastName]
+    .filter(Boolean)
+    .map((part) => (part as string)[0]?.toUpperCase())
+    .join("");
+  return letters || "P";
+}
+
+/** 48pt outlined circle with initials: the Wise list-row leading mark. Decorative. */
+function InitialCircle({ text }: { text: string }) {
+  return (
+    <View
+      style={styles.initialCircle}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <ThemedText variant="headline" style={styles.initialText}>
+        {text}
+      </ThemedText>
+    </View>
+  );
+}
 
 export default function OperatorShiftScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
   const [gpsActive, setGpsActive] = useState(false);
   const pollInterval = useScreenPollInterval(10000);
@@ -137,58 +175,58 @@ export default function OperatorShiftScreen() {
   return (
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Button
-          title="Settings and sign out"
-          variant="ghost"
-          size="sm"
-          onPress={() => router.push("/(operator)/operator-settings" as never)}
-        />
-        {/* Shift Status Header */}
-        <Card style={styles.statusCard}>
-          <View style={styles.statusRow}>
-            <View style={styles.statusTextCol}>
-              <ThemedText variant="largeTitle" style={styles.vanTitle}>
+        <View style={styles.titleRow}>
+          <ThemedText variant="largeTitle" accessibilityRole="header" style={styles.pageTitle}>
+            Dispatch
+          </ThemedText>
+          <IconButton
+            icon="profile"
+            variant="soft"
+            label="Settings and sign out"
+            onPress={() => router.push("/(operator)/operator-settings" as never)}
+          />
+        </View>
+
+        {/* Shift summary as flat rows, like a courier app's current shift:
+            the van with its status, then the on-shift switch, hairlines between. */}
+        <View style={styles.summaryPanel}>
+          <View style={styles.vanRow}>
+            <IconTile icon="truck" />
+            <View style={styles.summaryText}>
+              <ThemedText variant="headline" style={styles.vanTitle}>
                 {van?.name ?? "Van dispatch"}
               </ThemedText>
               {van?.registrationPlate && (
-                <ThemedText variant="caption" style={styles.plate}>
+                <ThemedText variant="footnote" style={styles.plate}>
                   {van.registrationPlate}
                 </ThemedText>
               )}
+              <View style={styles.badgeRow}>
+                {getStatusBadge()}
+                {gpsActive && <Badge label="GPS active" variant="info" />}
+              </View>
             </View>
-            <View style={styles.switchCol}>
-              <ThemedText variant="caption" style={styles.switchLabel}>
-                On shift
-              </ThemedText>
-              <Switch
-              value={isOnShift}
-              onValueChange={handleToggleShift}
-              disabled={startMutation.isPending || endMutation.isPending}
-              trackColor={{ false: colors.inkSubtle, true: colors.successFill }}
-              accessibilityRole="switch"
-              accessibilityLabel="On shift"
-            />
-            </View>
-          </View>
-          <View style={styles.badgeRow}>
-            {getStatusBadge()}
-            {gpsActive && <Badge label="GPS active" variant="info" />}
           </View>
           {gpsError ? (
-            <ThemedText variant="caption" style={styles.gpsWarning}>
+            <ThemedText variant="footnote" style={styles.gpsWarning}>
               {gpsError}
             </ThemedText>
           ) : null}
-        </Card>
-
-        {/* Pause / Resume Controls (only when on shift) */}
-        {isOnShift && (
-          <View style={styles.controlRow}>
-            {isOnline ? (
+          <View style={styles.panelDivider} />
+          <ToggleSwitch
+            icon={<IconTile icon="clock" />}
+            label="On shift"
+            value={isOnShift}
+            onValueChange={handleToggleShift}
+            disabled={startMutation.isPending || endMutation.isPending}
+          />
+          {/* Pause / Resume Controls (only when on shift) */}
+          {isOnShift &&
+            (isOnline ? (
               <Button
                 title="Pause new requests (busy)"
                 variant="secondary"
-                size="sm"
+                size="md"
                 loading={pauseMutation.isPending}
                 onPress={() => pauseMutation.mutate()}
               />
@@ -196,204 +234,216 @@ export default function OperatorShiftScreen() {
               <Button
                 title="Resume accepting requests"
                 variant="primary"
-                size="sm"
+                size="md"
                 loading={resumeMutation.isPending}
                 onPress={() => resumeMutation.mutate()}
               />
-            )}
-          </View>
-        )}
+            ))}
+        </View>
 
-        {/* Incoming Requests Banner */}
+        {/* Incoming requests: flat rows, each opens the incoming list */}
         {incoming.length > 0 && (
-          <Card style={styles.incomingBanner}>
-            <View style={styles.incomingRow}>
-              <ThemedText variant="headline" style={styles.incomingTitle}>
-                {incoming.length} New Request{incoming.length > 1 ? "s" : ""}
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <ThemedText variant="title" accessibilityRole="header" style={styles.sectionTitle}>
+                Incoming
               </ThemedText>
               <Button
                 title="Review"
-              arrow
+                arrow
+                variant="ghost"
                 size="sm"
                 onPress={() => router.push("/(operator)/incoming" as never)}
               />
             </View>
-          </Card>
+            <ThemedText variant="body" style={styles.lede}>
+              {incoming.length} new request{incoming.length > 1 ? "s" : ""}
+            </ThemedText>
+            <View>
+              {incoming.map((req) => {
+                const name = `${req.patient?.firstName ?? "Patient"} ${req.patient?.lastName ?? ""}`.trim();
+                const eta = req.etaSecondsSnapshot ? `~${Math.round(req.etaSecondsSnapshot / 60)} min` : null;
+                return (
+                  <ListRow
+                    key={req.id}
+                    inset="flush"
+                    title={name}
+                    subtitle={[req.service?.name, eta].filter(Boolean).join(" · ") || undefined}
+                    left={<InitialCircle text={initialsFor(req)} />}
+                    chevron
+                    onPress={() => router.push("/(operator)/incoming" as never)}
+                  />
+                );
+              })}
+            </View>
+          </View>
         )}
 
         {/* Live Queue Summary */}
-        <View style={styles.sectionHeader}>
-          <ThemedText variant="headline">
-            Live queue ({queue.length} stop{queue.length !== 1 ? "s" : ""})
-          </ThemedText>
-          {queue.length > 0 && (
-            <Button
-              title="Full queue"
-              arrow
-              variant="ghost"
-              size="sm"
-              onPress={() => router.push("/(operator)/route" as never)}
-            />
-          )}
-        </View>
-
-        {queue.length === 0 ? (
-          <Card style={styles.emptyCard}>
-            <ThemedText variant="headline" style={styles.emptyTitle}>
-              {isOnShift ? "Queue is empty" : "Shift is offline"}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <ThemedText variant="title" accessibilityRole="header" style={styles.sectionTitle}>
+              Live queue ({queue.length} stop{queue.length !== 1 ? "s" : ""})
             </ThemedText>
-            <ThemedText variant="caption" style={styles.emptyBody}>
-              {isOnShift
-                ? "Waiting for incoming patient requests in your coverage area. Keep the app open."
-                : "Toggle the switch above to start your shift and put this van online."}
-            </ThemedText>
-          </Card>
-        ) : (
-          queue.slice(0, 3).map((stop, idx) => (
-            <Card key={stop.id} style={styles.stopCard}>
-              <View style={styles.stopTopRow}>
-                <Badge label={`STOP #${idx + 1}`} variant="info" />
-                <ThemedText variant="caption" style={styles.phaseLabel}>
-                  {toLabel(stop.phase)}
-                </ThemedText>
-              </View>
-              <ThemedText variant="headline">
-                {stop.patient?.firstName} {stop.patient?.lastName}
-              </ThemedText>
-              <ThemedText variant="caption" style={styles.address}>
-                {stop.accessDetails?.addressLine1}, {stop.accessDetails?.postcode}
-              </ThemedText>
-              <ThemedText variant="caption" style={styles.service}>
-                {stop.service?.name}
-              </ThemedText>
-            </Card>
-          ))
-        )}
+            {queue.length > 0 && (
+              <Button
+                title="Full queue"
+                arrow
+                variant="ghost"
+                size="sm"
+                onPress={() => router.push("/(operator)/route" as never)}
+              />
+            )}
+          </View>
 
-        {/* Quick Navigation Links */}
-        <View style={styles.quickNav}>
-          <Button
-            title="View live queue route"
-              arrow
-            variant="secondary"
-            onPress={() => router.push("/(operator)/route" as never)}
-          />
-          {incoming.length > 0 && (
-            <Button
-              title={`View ${incoming.length} incoming request${incoming.length === 1 ? "" : "s"}`}
-              arrow
-              onPress={() => router.push("/(operator)/incoming" as never)}
-            />
+          {queue.length === 0 ? (
+            <View style={styles.emptyBlock}>
+              <ThemedText variant="headline" style={styles.emptyTitle}>
+                {isOnShift ? "Queue is empty" : "Shift is offline"}
+              </ThemedText>
+              <ThemedText variant="body" style={styles.lede}>
+                {isOnShift
+                  ? "Waiting for incoming patient requests in your coverage area. Keep the app open."
+                  : "Toggle the switch above to start your shift and put this van online."}
+              </ThemedText>
+            </View>
+          ) : (
+            <View>
+              {queue.slice(0, 3).map((stop, idx) => {
+                const name = `${stop.patient?.firstName ?? ""} ${stop.patient?.lastName ?? ""}`.trim() || "Patient";
+                const address = [stop.accessDetails?.addressLine1, stop.accessDetails?.postcode]
+                  .filter(Boolean)
+                  .join(", ");
+                // Kept short enough to read in the row: what the visit is for is on the route screen.
+                const subtitle = [
+                  `Stop ${idx + 1}`,
+                  stop.etaLabel ?? toLabel(stop.phase),
+                  address,
+                ]
+                  .filter(Boolean)
+                  .join(" · ");
+                return (
+                  <ListRow
+                    key={stop.id}
+                    inset="flush"
+                    title={name}
+                    subtitle={subtitle}
+                    left={<InitialCircle text={initialsFor(stop)} />}
+                    chevron
+                    onPress={() => router.push("/(operator)/route" as never)}
+                  />
+                );
+              })}
+            </View>
           )}
         </View>
       </ScrollView>
+
+      {/* One primary pill at the bottom (Wise); incoming is reached from its section above */}
+      <View style={[styles.footer, { paddingBottom: bottomSpace(insets.bottom, spacing.md) }]}>
+        <Button
+          title="View live queue route"
+          arrow
+          variant="primary"
+          size="lg"
+          onPress={() => router.push("/(operator)/route" as never)}
+        />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  switchCol: {
-    alignItems: "center",
-    gap: spacing.xxs,
-  },
-  switchLabel: {
-    color: colors.secondaryLabel,
-  },
-  address: {
-    color: colors.secondaryLabel,
-  },
-  gpsWarning: {
-    color: colors.warning,
-    lineHeight: 16,
-    marginTop: spacing.xs,
-  },
   badgeRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: spacing.xs,
-    marginTop: spacing.xs,
   },
   container: {
     backgroundColor: colors.background,
     flex: 1,
   },
   content: {
-    gap: spacing.md,
+    gap: spacing.lg,
     paddingHorizontal: spacing.gutter,
-    paddingVertical: spacing.md,
-    paddingBottom: spacing.xxl,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.xl,
   },
-  controlRow: {
-    flexDirection: "row",
-  },
-  emptyBody: {
-    color: colors.secondaryLabel,
-    textAlign: "center",
-  },
-  emptyCard: {
-    alignItems: "center",
-    backgroundColor: colors.systemBackground,
-    gap: spacing.xs,
-    padding: spacing.xl,
+  emptyBlock: {
+    gap: spacing.xxs,
+    paddingVertical: spacing.xs,
   },
   emptyTitle: {
     color: colors.label,
   },
-  incomingBanner: {
-    backgroundColor: colors.inkSubtle,
-    borderColor: colors.ink,
-    borderWidth: 1.5,
-    padding: spacing.md,
+  footer: {
+    backgroundColor: colors.background,
+    gap: spacing.sm,
+    paddingHorizontal: spacing.gutter,
+    paddingTop: spacing.sm,
   },
-  incomingRow: {
+  gpsWarning: {
+    color: colors.warning,
+  },
+  initialCircle: {
     alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between",
+    backgroundColor: colors.background,
+    borderColor: colors.separator,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    height: sizes.iconTile,
+    justifyContent: "center",
+    width: sizes.iconTile,
   },
-  incomingTitle: {
-    color: colors.ink,
+  initialText: {
+    color: colors.label,
   },
-  phaseLabel: {
-    color: colors.ink,
-    fontWeight: "600",
+  lede: {
+    color: colors.secondaryLabel,
+    fontSize: 16,
+    lineHeight: 24,
+  },
+  pageTitle: { flex: 1, fontSize: 32, lineHeight: 38 },
+  panelDivider: {
+    backgroundColor: colors.separator,
+    height: StyleSheet.hairlineWidth,
   },
   plate: {
     color: colors.secondaryLabel,
   },
-  quickNav: {
-    gap: spacing.sm,
-    marginTop: spacing.md,
+  section: {
+    gap: spacing.xxs,
   },
   sectionHeader: {
     alignItems: "center",
     flexDirection: "row",
     justifyContent: "space-between",
   },
-  service: {
-    color: colors.ink,
+  sectionTitle: {
+    flex: 1,
+    fontSize: 22,
     fontWeight: "600",
+    lineHeight: 28,
   },
-  statusCard: {
-    gap: spacing.sm,
-    padding: spacing.md,
-  },
-  statusRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  statusTextCol: {
-    gap: 2,
-  },
-  stopCard: {
-    backgroundColor: colors.systemBackground,
+  // No grey card: flat rows on the canvas, closed by a hairline.
+  summaryPanel: {
+    borderBottomColor: colors.separator,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     gap: spacing.xs,
-    padding: spacing.md,
+    paddingBottom: spacing.md,
   },
-  stopTopRow: {
-    alignItems: "center",
+  summaryText: {
+    flex: 1,
+    gap: spacing.xxs,
+  },
+  vanRow: {
+    alignItems: "flex-start",
     flexDirection: "row",
-    justifyContent: "space-between",
+    gap: spacing.md,
+    minHeight: sizes.row,
+    paddingVertical: spacing.sm,
   },
+  titleRow: { alignItems: "center", flexDirection: "row", justifyContent: "space-between" },
   vanTitle: {
     color: colors.label,
   },

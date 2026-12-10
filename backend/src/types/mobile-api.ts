@@ -45,6 +45,8 @@ export interface PatientProfile {
   emergencyContact: {
     name: string | null;
     phone: string | null;
+    relationship: string | null;
+    alternativePhone: string | null;
   };
   medicalHistory: string | null;
   consents: Record<string, string> | null;

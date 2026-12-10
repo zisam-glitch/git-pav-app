@@ -24,7 +24,7 @@ async function requestCode() {
   render(<OtpScreen />);
   fireEvent.changeText(screen.getByLabelText("UK mobile phone"), "+44 7700 900123");
   fireEvent.press(screen.getByRole("button", { name: "Send code" }));
-  await screen.findByText("We just sent you an SMS");
+  await screen.findByText("We just sent you a code");
 }
 
 it("keeps the original number for verification while masking it on the code screen", async () => {
@@ -42,6 +42,6 @@ it("keeps resend and change-number actions available and clears the previous cod
   expect(screen.getByRole("button", { name: "Resend code" })).toBeTruthy();
   fireEvent.press(screen.getByRole("button", { name: "Change phone number" }));
   fireEvent.press(screen.getByRole("button", { name: "Send code" }));
-  await screen.findByText("We just sent you an SMS");
+  await screen.findByText("We just sent you a code");
   expect(screen.getByLabelText("Security code, 6 digits").props.value).toBe("");
 });

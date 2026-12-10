@@ -12,7 +12,7 @@ it('leaves the required action outstanding on close or a failed code, clearing i
   fireEvent.press(screen.getByRole('button', { name: 'Close phone verification' }));
   expect(mockUpdate).not.toHaveBeenCalled();
   fireEvent.press(screen.getByRole('button', { name: 'Send code' }));
-  await screen.findByText('We just sent you an SMS');
+  await screen.findByText('We just sent you a code');
   expect(mockRequest).toHaveBeenCalledWith('synthetic', '+447700900123');
   fireEvent.changeText(screen.getByLabelText('Phone verification code, 6 digits'), '246810');
   fireEvent.press(screen.getByRole('button', { name: 'Verify phone number' }));

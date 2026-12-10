@@ -1,0 +1,93 @@
+# Pav Dental API on one server (Oracle Cloud Always Free, Arm or x86).
+#
+# Runs the API, Postgres with PostGIS, Redis, the WhatsApp gateway and Caddy
+# (HTTPS) together. Only Caddy is reachable from the internet (ports 80 and
+# 443); the WhatsApp gateway's dashboard listens on the server itself only,
+# for an SSH tunnel. Set up with setup.sh; see README.md.
+#
+# Settings come from two files that never go into git:
+#   .env             (next to this file) passwords, domain, image choice;
+#                    setup.sh writes it
+#   backend.env      the API's own settings (Stripe, email, video, storage...)
+
+name: pavdental
+
+services:
+  postgres:
+    # The official postgis/postgis image is x86 only; setup.sh picks the
+    # multi-arch imresamu/postgis build on Arm servers.
+    image: ${POSTGIS_IMAGE:-postgis/postgis:16-3.4}
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pavdental
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      POSTGRES_DB: pavdental
+    volumes:
+      - ${DATA_DIR:-/opt/pavdental/data}/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pavdental -d pavdental"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?set in .env}"]
+    volumes:
+      - ${DATA_DIR:-/opt/pavdental/data}/redis:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+
+  # Unofficial WhatsApp client for phone sign-in codes, until the official
+  # WhatsApp Business API replaces it at launch. Its login lives in /app/data.
+  openwa:
+    image: ghcr.io/rmyndharis/openwa:latest
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+    volumes:
+      - ${DATA_DIR:-/opt/pavdental/data}/openwa:/app/data
+    ports:
+      - "127.0.0.1:2785:2785"
+
+  api:
+    build: ../..
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    env_file:
+      - ${BACKEND_ENV_FILE:-/opt/pavdental/backend.env}
+    environment:
+      PORT: "3000"
+      DATABASE_URL: postgresql://pavdental:${POSTGRES_PASSWORD}@postgres:5432/pavdental?schema=public
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
+      OPENWA_URL: http://openwa:2785
+      # Caddy is the one proxy in front of the API.
+      TRUST_PROXY: "1"
+      # Pending migrations apply before the server starts; a failure stops it.
+      RUN_MIGRATIONS: "1"
+    volumes:
+      - ${DATA_DIR:-/opt/pavdental/data}/uploads:/app/uploads
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?set in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${DATA_DIR:-/opt/pavdental/data}/caddy:/data

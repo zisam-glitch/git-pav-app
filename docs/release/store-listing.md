@@ -2,7 +2,7 @@
 
 **App Name:** Pav Dental — Mobile & Clinic Care  
 **Bundle ID (iOS):** `com.pavdental.app`  
-**Package Name (Android):** `com.pavdental.app`  
+**Package Name (Android):** `com.zisam.pavdental` (updates the existing Play listing; can never change)  
 **Target Category:** Medical  
 **Age Rating:** 17+ (Medical / Treatment Information)  
 **Primary Language:** English (UK)

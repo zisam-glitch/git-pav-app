@@ -1,4 +1,4 @@
-appId: com.pavdental.app
+appId: ${APP_ID}
 ---
 # Journey J7: Clinician Daily Schedule & Clinical Notes (QA-02)
 - launchApp

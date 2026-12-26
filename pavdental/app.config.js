@@ -1,7 +1,7 @@
 // Adds build-time settings to app.json. The Google Maps keys come from the
 // build's environment (EAS: `eas env:create`), never from the repo:
 //
-//   GOOGLE_MAPS_ANDROID_API_KEY  key restricted to Android apps (com.pavdental.app)
+//   GOOGLE_MAPS_ANDROID_API_KEY  key restricted to Android apps (com.zisam.pavdental)
 //   GOOGLE_MAPS_IOS_API_KEY      key restricted to iOS apps (com.pavdental.app)
 //   GOOGLE_MAP_API               used for either platform when its own key isn't set
 //

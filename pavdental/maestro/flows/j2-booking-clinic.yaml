@@ -1,4 +1,4 @@
-appId: com.pavdental.app
+appId: ${APP_ID}
 ---
 # Journey J2: Clinic Booking & Deposit Flow (QA-02)
 - launchApp

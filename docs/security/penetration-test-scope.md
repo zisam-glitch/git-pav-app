@@ -15,7 +15,7 @@ The penetration test encompasses grey-box testing across all four applications i
 |---|---|---|---|---|
 | **Pav Dental Backend API** | REST API Gateway | `https://staging-api.pavdental.com` | YES | Auth bypass, RBAC privilege escalation, SQLi / PostGIS injection, rate-limit bypassing, tamper-chain audit verification |
 | **Pav Dental Mobile App (iOS)** | Native App (.ipa / TestFlight) | `com.pavdental.app` | YES | Biometric authentication bypass, local secure storage inspection, token extraction, deep-link injection |
-| **Pav Dental Mobile App (Android)** | Native App (.apk / Internal Track) | `com.pavdental.app` | YES | Insecure data storage, keystore analysis, intent manipulation, root detection resilience |
+| **Pav Dental Mobile App (Android)** | Native App (.apk / Internal Track) | `com.zisam.pavdental` | YES | Insecure data storage, keystore analysis, intent manipulation, root detection resilience |
 | **Admin Dashboard** | Web Application | `https://staging-admin.pavdental.com` | YES | Staff token purpose enforcement, SSRF, CSRF, unauthorized patient record queries |
 | **Public Marketing & Shop** | Web Application | `https://staging.pavdental.com` | YES | E-commerce cart manipulation, Stripe webhook forgery, auth session fixation |
 

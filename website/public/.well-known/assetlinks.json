@@ -3,9 +3,9 @@
     "relation": ["delegate_permission/common.handle_all_urls"],
     "target": {
       "namespace": "android_app",
-      "package_name": "com.pavdental.app",
+      "package_name": "com.zisam.pavdental",
       "sha256_cert_fingerprints": [
-        "FA:C6:17:45:DC:09:03:78:6F:B9:ED:E6:2A:96:2B:39:9F:73:48:F0:BB:6F:89:9B:83:32:66:75:91:03:3B:9C"
+        "3F:52:10:4A:90:D1:81:17:27:0E:16:2B:FC:21:3D:11:C9:3F:E7:9C:8A:67:09:70:9C:EF:5A:29:1A:31:8A:59"
       ]
     }
   }

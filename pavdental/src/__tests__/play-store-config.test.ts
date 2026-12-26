@@ -18,6 +18,8 @@ const read = (file: string) => fs.readFileSync(path.join(root, file), "utf-8");
 const app = JSON.parse(read("app.json")).expo;
 const eas = JSON.parse(read("eas.json"));
 
+assert(app.android.package === "com.zisam.pavdental", "updates the app that is already on Google Play");
+assert(app.android.versionCode > 4, "version code is above the one live on Google Play (4)");
 const blocked: string[] = app.android.blockedPermissions ?? [];
 assert(blocked.includes("android.permission.SYSTEM_ALERT_WINDOW"), "release builds can't draw over other apps");
 assert(

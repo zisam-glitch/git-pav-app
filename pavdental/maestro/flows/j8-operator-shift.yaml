@@ -1,4 +1,4 @@
-appId: com.pavdental.app
+appId: ${APP_ID}
 ---
 # Journey J8: Van Operator Shift & Offline Notes (QA-02)
 - launchApp

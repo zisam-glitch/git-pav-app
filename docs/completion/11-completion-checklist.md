@@ -157,7 +157,8 @@ Full steps are in [`../PRODUCTION-CHECKLIST.md`](../PRODUCTION-CHECKLIST.md).
 **Deep links and domains:**
 
 - [ ] Replace `APPLE_TEAM_ID` in `website/public/.well-known/apple-app-site-association`. **[Code]**
-- [ ] Replace the fingerprint in `assetlinks.json` with the release key's (the current one looks like a debug key). **[Code]**
+- [x] `assetlinks.json` has the Google Play signing key of `com.zisam.pavdental` (27 Dec). A phone-test APK is signed with a
+  different key, so email links open the browser in that build.
 - [ ] **Deploy this repo's website to the live domain.** `www.pavdental.com` serves a different, older build: both
   `.well-known` files come back as HTML, so deep links can't verify, and `/verify-email` returned only that site's
   page, so emailed links wouldn't work there yet. **[Ran]**

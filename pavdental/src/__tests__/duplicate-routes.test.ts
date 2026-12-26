@@ -132,6 +132,7 @@ const aasa = JSON.parse(fs.readFileSync(aasaPath, "utf-8"));
 assert(aasa.applinks?.details?.length > 0, "AASA contains applinks details");
 
 const assetlinks = JSON.parse(fs.readFileSync(assetlinksPath, "utf-8"));
-assert(assetlinks[0]?.target?.package_name === "com.pavdental.app", "assetlinks points to com.pavdental.app");
+const androidPackage = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../app.json"), "utf-8")).expo.android.package;
+assert(assetlinks[0]?.target?.package_name === androidPackage, `assetlinks points to the Android app (${androidPackage})`);
 
 console.log("\n🎉 ALL DUPLICATE ROUTE & DEEP LINK TESTS PASSED (0 FAILURES)!\n");

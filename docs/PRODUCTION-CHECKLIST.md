@@ -139,7 +139,7 @@ appointment shows as confirmed in the app and under App Appointments in the dash
 
 1. In Google Cloud, enable **Maps SDK for Android**, **Maps SDK for iOS** and **Routes API**.
 2. Create three keys, each restricted:
-   - Android: "Android apps", package `com.pavdental.app` + your signing SHA-1s (EAS keystore
+   - Android: "Android apps", package `com.zisam.pavdental` + your signing SHA-1s (EAS keystore
      and Play App Signing); API: Maps SDK for Android.
    - iOS: "iOS apps", bundle ID `com.pavdental.app`; API: Maps SDK for iOS.
    - Server: API: Routes API only (step 2, `GOOGLE_ROUTES_API_KEY`).

@@ -1,4 +1,4 @@
-appId: com.pavdental.app
+appId: ${APP_ID}
 ---
 # Journey J1: Patient Sign-Up, Sign-In, and Biometric Unlock (QA-02)
 - launchApp:

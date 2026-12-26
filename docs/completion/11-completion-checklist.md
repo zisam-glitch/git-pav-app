@@ -149,9 +149,8 @@ Full steps are in [`../PRODUCTION-CHECKLIST.md`](../PRODUCTION-CHECKLIST.md).
 
 **Mobile build:**
 
-- [ ] Run `npx eas init`. **There is no EAS project ID in `app.json` or `app.config.js`**, so no device can register
-  for push. `10-reaudit-findings.md` says it's configured, which is wrong. **[Code]**
-- [ ] Add `google-services.json` (missing) and an APNs key. **[Code]**
+- [x] The EAS project ID is in `app.json`.
+- [ ] Add `google-services.json` as the EAS file variable `GOOGLE_SERVICES_JSON` (the config now reads it), and an APNs key.
 - [ ] Set the EAS build variables: Stripe publishable key, Sentry DSN, Google Maps keys.
 - [~] Over-the-air fixes: `expo-updates` is now installed and switches on by itself once `npx eas init` adds the project ID (ADR-0005); still to prove with a preview build and `eas update`. Until then the only app rollback is a new store build. **[Code]**
 

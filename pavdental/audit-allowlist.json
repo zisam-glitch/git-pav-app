@@ -10,5 +10,17 @@
     "package": "decode-uri-component 0.2.2 (via expo-router > query-string 7)",
     "reason": "In the app bundle: Expo Router parses route and deep-link query strings with it. The risk is slow decoding (denial of service) of a crafted percent-encoded URL on the patient's own phone, not data exposure. The fix (0.5.1) is a new major version that query-string 7 doesn't support, so forcing it could break routing. Clears when Expo Router moves to a fixed query-string; recheck on each Expo SDK update.",
     "reviewBy": "2027-01-31"
+  },
+  {
+    "advisory": "GHSA-42h4-gpjh-8xhf",
+    "package": "domutils 3 (via react-native-svg > css-select 5)",
+    "reason": "In the app bundle: react-native-svg uses css-select 5 to match CSS in SVG files, and the app only draws SVGs that ship inside it. The risk is slow processing of a crafted document, not data exposure. The fix (4.1.0) is ES-module only and css-select 5 loads it with require, so forcing it could break drawing. Clears when react-native-svg updates css-select.",
+    "reviewBy": "2027-01-31"
+  },
+  {
+    "advisory": "GHSA-67qx-9g9r-35qr",
+    "package": "domutils 3 (via react-native-svg > css-select 5)",
+    "reason": "In the app bundle: react-native-svg uses css-select 5 to match CSS in SVG files, and the app only draws SVGs that ship inside it. The risk is slow processing of a crafted document, not data exposure. The fix (4.1.0) is ES-module only and css-select 5 loads it with require, so forcing it could break drawing. Clears when react-native-svg updates css-select.",
+    "reviewBy": "2027-01-31"
   }
 ]

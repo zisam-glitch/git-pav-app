@@ -20,6 +20,7 @@ import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as ComplaintsPolicyRouteImport } from './routes/complaints-policy'
 import { Route as ContactUsRouteImport } from './routes/contact-us'
 import { Route as CookiePolicyRouteImport } from './routes/cookie-policy'
+import { Route as DeleteAccountRouteImport } from './routes/delete-account'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as PetitionRouteImport } from './routes/petition'
 import { Route as PracticePolicyRouteImport } from './routes/practice-policy'
@@ -107,6 +108,11 @@ const ContactUsRoute = ContactUsRouteImport.update({
 const CookiePolicyRoute = CookiePolicyRouteImport.update({
   id: '/cookie-policy',
   path: '/cookie-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DeleteAccountRoute = DeleteAccountRouteImport.update({
+  id: '/delete-account',
+  path: '/delete-account',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FaqRoute = FaqRouteImport.update({
@@ -289,6 +295,7 @@ export interface FileRoutesByFullPath {
   '/complaints-policy': typeof ComplaintsPolicyRoute
   '/contact-us': typeof ContactUsRoute
   '/cookie-policy': typeof CookiePolicyRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/faq': typeof FaqRoute
   '/petition': typeof PetitionRoute
   '/practice-policy': typeof PracticePolicyRoute
@@ -335,6 +342,7 @@ export interface FileRoutesByTo {
   '/complaints-policy': typeof ComplaintsPolicyRoute
   '/contact-us': typeof ContactUsRoute
   '/cookie-policy': typeof CookiePolicyRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/faq': typeof FaqRoute
   '/petition': typeof PetitionRoute
   '/practice-policy': typeof PracticePolicyRoute
@@ -382,6 +390,7 @@ export interface FileRoutesById {
   '/complaints-policy': typeof ComplaintsPolicyRoute
   '/contact-us': typeof ContactUsRoute
   '/cookie-policy': typeof CookiePolicyRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/faq': typeof FaqRoute
   '/petition': typeof PetitionRoute
   '/practice-policy': typeof PracticePolicyRoute
@@ -430,6 +439,7 @@ export interface FileRouteTypes {
     | '/complaints-policy'
     | '/contact-us'
     | '/cookie-policy'
+    | '/delete-account'
     | '/faq'
     | '/petition'
     | '/practice-policy'
@@ -476,6 +486,7 @@ export interface FileRouteTypes {
     | '/complaints-policy'
     | '/contact-us'
     | '/cookie-policy'
+    | '/delete-account'
     | '/faq'
     | '/petition'
     | '/practice-policy'
@@ -522,6 +533,7 @@ export interface FileRouteTypes {
     | '/complaints-policy'
     | '/contact-us'
     | '/cookie-policy'
+    | '/delete-account'
     | '/faq'
     | '/petition'
     | '/practice-policy'
@@ -569,6 +581,7 @@ export interface RootRouteChildren {
   ComplaintsPolicyRoute: typeof ComplaintsPolicyRoute
   ContactUsRoute: typeof ContactUsRoute
   CookiePolicyRoute: typeof CookiePolicyRoute
+  DeleteAccountRoute: typeof DeleteAccountRoute
   FaqRoute: typeof FaqRoute
   PetitionRoute: typeof PetitionRoute
   PracticePolicyRoute: typeof PracticePolicyRoute
@@ -681,6 +694,13 @@ declare module '@tanstack/react-router' {
       path: '/cookie-policy'
       fullPath: '/cookie-policy'
       preLoaderRoute: typeof CookiePolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/delete-account': {
+      id: '/delete-account'
+      path: '/delete-account'
+      fullPath: '/delete-account'
+      preLoaderRoute: typeof DeleteAccountRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/faq': {
@@ -929,6 +949,7 @@ const rootRouteChildren: RootRouteChildren = {
   ComplaintsPolicyRoute: ComplaintsPolicyRoute,
   ContactUsRoute: ContactUsRoute,
   CookiePolicyRoute: CookiePolicyRoute,
+  DeleteAccountRoute: DeleteAccountRoute,
   FaqRoute: FaqRoute,
   PetitionRoute: PetitionRoute,
   PracticePolicyRoute: PracticePolicyRoute,

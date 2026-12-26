@@ -13,6 +13,7 @@ import {
   IconTile,
   ListRow,
   ToggleSwitch,
+  ConfirmSheet,
   bottomSpace,
 } from "@/components";
 import { colors, spacing, radius, sizes } from "@/theme";
@@ -80,6 +81,9 @@ export default function OperatorShiftScreen() {
     fix,
     error: gpsError,
     gpsActive: gpsHookActive,
+    needsBackgroundDisclosure,
+    acceptBackgroundDisclosure,
+    declineBackgroundDisclosure,
   } = useOperatorLocation({ enabled: isOnShift });
 
   // Keep the existing state flag in sync with the hook (existing UI reads it).
@@ -349,6 +353,18 @@ export default function OperatorShiftScreen() {
           onPress={() => router.push("/(operator)/route" as never)}
         />
       </View>
+
+      {/* Google Play: explain background location before Android asks for it */}
+      {needsBackgroundDisclosure ? (
+        <ConfirmSheet
+          title="Share the van's location during your shift?"
+          message="Pav Dental collects this phone's location to show today's patients where the van is and when it will arrive, even when the app is closed or not in use. It starts with your shift and stops when you end it. If you choose Not now, the van's location is only shared while the app is open."
+          confirmLabel="Continue"
+          cancelLabel="Not now"
+          onConfirm={() => void acceptBackgroundDisclosure()}
+          onCancel={declineBackgroundDisclosure}
+        />
+      ) : null}
     </View>
   );
 }

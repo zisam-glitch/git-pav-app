@@ -111,14 +111,15 @@ appointment shows as confirmed in the app and under App Appointments in the dash
 
 ## 5. Mobile app (EAS)
 
-1. In `pavdental/`: `npx eas init`. This writes the project ID to `app.json`, which push
-   notifications need. Until then, no device can register for push.
-2. Push credentials: upload an APNs key (Apple) and FCM credentials (`google-services.json`
-   from Firebase) with `eas credentials`.
+1. The EAS project ID is in `app.json` (added after this list was first written).
+2. Push credentials. Android needs two things from Firebase: `google-services.json`, added as an EAS
+   **file** variable called `GOOGLE_SERVICES_JSON`, and the FCM V1 service account key, uploaded with
+   `eas credentials`. iPhone needs an APNs key, also with `eas credentials`.
 3. Build-time settings per profile, with `eas env:create` (not in `eas.json`):
    `EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY` (`pk_test_` for preview, `pk_live_` for production),
-   `EXPO_PUBLIC_SENTRY_DSN`. The API URL is in `eas.json`: preview uses
-   `https://pavdental-api.onrender.com`, production `https://api.pavdental.com`. Change it if
+   `GOOGLE_MAPS_ANDROID_API_KEY`, `SENTRY_AUTH_TOKEN`. A production build stops with a list if the live
+   Stripe key, or on Android the Maps key or Firebase file, is missing (`app.config.js`). The API URL is in `eas.json`: preview uses
+   `https://pavdental-staging-api.onrender.com`, production `https://api.pavdental.com`. Change it if
    the domain decision says otherwise.
 4. Never set `EXPO_PUBLIC_DEMO_LOGIN` or `EXPO_PUBLIC_ENABLE_ROLE_SWITCHER` on a release profile.
    A test now fails if either is set in `eas.json`.

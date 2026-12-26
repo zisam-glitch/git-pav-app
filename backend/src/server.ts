@@ -16,6 +16,7 @@ import vanRoutes from "./routes/van";
 import publicVanRoutes from "./routes/public-van";
 import publicAppConfigRoutes from "./routes/public-app-config";
 import publicPoliciesRoutes from "./routes/public-policies";
+import cronRoutes from "./routes/cron";
 import vanStopsRoutes from "./routes/van-stops";
 import vanQueueRoutes from "./routes/van-queue";
 import auditRoutes from "./routes/audit";
@@ -41,6 +42,7 @@ import { auditMiddleware } from "./middleware/audit";
 import { attachOptionalAuth, requireAuth, requireRole, AuthRequest } from "./middleware/auth";
 import { errorHandler, notFoundHandler, standardResponse } from "./middleware/error-handler";
 import { buildRateLimiters, parseTrustProxy } from "./middleware/rate-limits";
+import { finishWorkAfterResponse } from "./middleware/after-response";
 import { prisma } from "./lib/prisma";
 import { redis } from "./lib/redis";
 import { env } from "./config/env";
@@ -57,6 +59,8 @@ const app = express();
 const PORT = env.port;
 // Behind a load balancer req.ip is the balancer unless the hop count is set.
 app.set("trust proxy", parseTrustProxy(env.trustProxy));
+
+if (env.isVercel) app.use(finishWorkAfterResponse);
 
 // ─── Security & parsing ───────────────────────────────────────────────────────
 app.use(helmet());
@@ -148,6 +152,9 @@ app.get("/health", livenessCheckHandler);
 app.get("/livez", livenessCheckHandler);
 app.get("/healthz", readinessCheckHandler);
 app.get("/readyz", readinessCheckHandler);
+
+// Scheduled work for hosts without timers. Refuses every call unless CRON_SECRET is set.
+app.use("/api/cron", cronRoutes);
 
 // ─── Signed Document Stream Endpoint ──────────────────────────────────────────
 app.get("/api/patients/documents/stream/*", async (req: Request, res: Response) => {
@@ -331,7 +338,10 @@ process.on("SIGTERM", onShutdownSignal("SIGTERM"));
 process.on("SIGINT", onShutdownSignal("SIGINT"));
 
 // ─── Startup ──────────────────────────────────────────────────────────────────
-if (require.main === module) {
+if (env.isVercel) {
+  // Vercel calls the exported app: no port, timers or first-admin step here.
+  initErrorTracking();
+} else if (require.main === module) {
   initErrorTracking();
   activeHttpServer = app.listen(PORT, async () => {
     logger.info(`🏥 Pav Dental API running on port ${PORT}`);

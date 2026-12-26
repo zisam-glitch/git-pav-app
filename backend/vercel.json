@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "express",
+  "regions": ["lhr1"],
+  "buildCommand": "sh scripts/vercel-build.sh",
+  "crons": [
+    { "path": "/api/cron/every-minute", "schedule": "* * * * *" },
+    { "path": "/api/cron/every-5-minutes", "schedule": "*/5 * * * *" },
+    { "path": "/api/cron/every-15-minutes", "schedule": "*/15 * * * *" },
+    { "path": "/api/cron/hourly", "schedule": "7 * * * *" },
+    { "path": "/api/cron/daily", "schedule": "20 3 * * *" }
+  ]
+}

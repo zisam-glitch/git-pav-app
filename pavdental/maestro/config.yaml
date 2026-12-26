@@ -1,5 +1,8 @@
 # Maestro global configuration for Pav Dental EAS preview & local builds
-appId: com.pavdental.app
+# Each flow takes the app id from APP_ID, because the two stores use different ones:
+#   Android: maestro test -e APP_ID=com.zisam.pavdental maestro/flows
+#   iPhone:  maestro test -e APP_ID=com.pavdental.app maestro/flows
+appId: ${APP_ID}
 name: Pav Dental Core Journey Test Suite
 tags:
   - regression

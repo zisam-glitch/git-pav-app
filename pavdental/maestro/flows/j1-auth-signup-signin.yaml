@@ -1,4 +1,4 @@
-appId: com.pavdental.app
+appId: ${APP_ID}
 ---
 # Journey J1: Patient Sign-Up, Sign-In, and Biometric Unlock (QA-02)
 - launchApp:
@@ -24,7 +24,7 @@ appId: com.pavdental.app
 - inputText: "Tester"
 - hideKeyboard
 - tapOn: "Continue"
-- tapOn: "UK mobile number (optional)"
+- tapOn: "Mobile number (optional)"
 - inputText: "+447700900123"
 - hideKeyboard
 - tapOn: "Continue"

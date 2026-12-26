@@ -1,4 +1,4 @@
-appId: com.pavdental.app
+appId: ${APP_ID}
 ---
 # Journey J5: Video Consultation Intake & Call (QA-02)
 - launchApp

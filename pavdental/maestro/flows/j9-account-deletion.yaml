@@ -1,4 +1,4 @@
-appId: com.pavdental.app
+appId: ${APP_ID}
 ---
 # Journey J9: In-App Account Deletion & GDPR Erasure (QA-02, MF-08)
 - launchApp

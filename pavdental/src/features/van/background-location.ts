@@ -47,13 +47,27 @@ if (Platform.OS !== "web") {
   });
 }
 
-/** Starts background updates; false when the operator didn't allow it. */
-export async function startShiftBackgroundLocation(): Promise<boolean> {
-  if (Platform.OS === "web") return false;
+export type BackgroundStart = "started" | "needs-disclosure" | "denied";
+
+/**
+ * Starts background updates if the operator has allowed them.
+ *
+ * Google Play requires the app to explain background location on screen, and
+ * the person to agree, before Android's own permission request. So this only
+ * asks when `disclosureAccepted` is true; otherwise it returns
+ * "needs-disclosure" and the caller shows the explanation first.
+ */
+export async function startShiftBackgroundLocation(
+  options: { disclosureAccepted: boolean } = { disclosureAccepted: false },
+): Promise<BackgroundStart> {
+  if (Platform.OS === "web") return "denied";
   let permission = await Location.getBackgroundPermissionsAsync();
-  if (!permission.granted && permission.canAskAgain) permission = await Location.requestBackgroundPermissionsAsync();
-  if (!permission.granted) return false;
-  if (await Location.hasStartedLocationUpdatesAsync(SHIFT_LOCATION_TASK)) return true;
+  if (!permission.granted && permission.canAskAgain) {
+    if (!options.disclosureAccepted) return "needs-disclosure";
+    permission = await Location.requestBackgroundPermissionsAsync();
+  }
+  if (!permission.granted) return "denied";
+  if (await Location.hasStartedLocationUpdatesAsync(SHIFT_LOCATION_TASK)) return "started";
   await Location.startLocationUpdatesAsync(SHIFT_LOCATION_TASK, {
     accuracy: Location.Accuracy.Balanced,
     timeInterval: INTERVAL_MS,
@@ -68,7 +82,7 @@ export async function startShiftBackgroundLocation(): Promise<boolean> {
       notificationColor: "#0D9488",
     },
   });
-  return true;
+  return "started";
 }
 
 export async function stopShiftBackgroundLocation(): Promise<void> {

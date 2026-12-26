@@ -2,7 +2,7 @@
  * QA-02: Maestro Device End-to-End Test Flows Guard
  * Validates that:
  * 1. Maestro flows exist for core user journeys J1–J8 (and account deletion)
- * 2. All flows target the correct appId (com.pavdental.app)
+ * 2. All flows target the correct appId (APP_ID: the stores use different ids)
  * 3. All commands are standard Maestro commands
  * 4. Referenced button labels and screen titles exist in the codebase
  */
@@ -50,7 +50,7 @@ if (existsSync(MAESTRO_DIR)) {
 
     if (flowExists) {
       const content = readFileSync(filePath, "utf8");
-      assert(`Journey ${j.id} targets com.pavdental.app`, content.includes("appId: com.pavdental.app"));
+      assert(`Journey ${j.id} takes its app id from APP_ID`, content.includes("appId: ${APP_ID}"));
       assert(`Journey ${j.id} includes launchApp command`, content.includes("launchApp"));
       assert(`Journey ${j.id} has substantive flow steps`, content.split("\n").filter((l) => l.trim().startsWith("-")).length >= 3);
     }

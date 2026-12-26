@@ -2,7 +2,7 @@
 
 **App Name:** Pav Dental — Mobile & Clinic Care  
 **Bundle ID (iOS):** `com.pavdental.app`  
-**Package Name (Android):** `com.pavdental.app`  
+**Package Name (Android):** `com.zisam.pavdental` (updates the existing Play listing; can never change)  
 **Target Category:** Medical  
 **Age Rating:** 17+ (Medical / Treatment Information)  
 **Primary Language:** English (UK)
@@ -40,13 +40,13 @@ Clinical care you can trust: All procedures and consultations are delivered excl
 
 | Platform | Permission | Rationale Displayed to User | Mandatory / Optional |
 |---|---|---|---|
-| iOS & Android | **Camera** (`NSCameraUsageDescription`, `CAMERA`) | "Pav Dental uses the camera so you can take photos of your teeth to send to your dentist." | Optional (prompted upon first photo capture during video triage) |
-| iOS & Android | **Photo Library** (`NSPhotoLibraryUsageDescription`, `READ_MEDIA_IMAGES`) | "Pav Dental needs photo library access so you can attach dental photos and clinical documents." | Optional |
-| iOS & Android | **Location (When In Use)** (`NSLocationWhenInUseUsageDescription`, `ACCESS_FINE_LOCATION`) | "Allow Pav Dental to use your location to share the mobile dental van's live position with patients and navigate to visit addresses." | Optional (used for service area check and patient dispatch) |
+| iOS & Android | **Camera** (`NSCameraUsageDescription`, `CAMERA`) | "Pav Dental uses the camera for video consultations with your dentist, and so you can take photos of your teeth to send to them." | Optional |
+| iOS & Android | **Photo Library** (`NSPhotoLibraryUsageDescription`; Android uses the system photo picker and asks for no photo permission) | "Pav Dental needs photo library access so you can attach dental photos and clinical documents." | Optional |
+| iOS & Android | **Location (When In Use)** (`NSLocationWhenInUseUsageDescription`, `ACCESS_FINE_LOCATION`) | "Pav Dental uses your location to check whether our dental van can visit you and to fill in your postcode. If you drive a Pav Dental van, it also shares the van's position with that day's patients during your shift." | Optional |
 | iOS & Android | **Location (Background / Shifts)** (`NSLocationAlwaysAndWhenInUseUsageDescription`, `ACCESS_BACKGROUND_LOCATION`) | "During a van shift, Pav Dental shares the van's position with that day's patients even when the app is in the background, so their arrival times stay accurate. It stops when you end your shift." | Optional (Operator role during active shifts only) |
 | iOS & Android | **Face ID / Biometrics** (`NSFaceIDUsageDescription`, `USE_BIOMETRIC`) | "Use Face ID to unlock your Pav Dental account" | Optional (biometric app lock) |
 | iOS & Android | **Push Notifications** (`POST_NOTIFICATIONS`) | "Receive timely appointment reminders, van arrival alerts, and care team messages." | Optional |
-| iOS & Android | **Microphone** | *Not requested.* Video consultations open in the phone's web browser (`Daily.co`). | None (permission removed) |
+| iOS & Android | **Microphone** (`NSMicrophoneUsageDescription`, `RECORD_AUDIO`) | "Pav Dental uses the microphone so your dentist can hear you during a video consultation." | Optional (video consultations only) |
 
 ---
 
@@ -68,16 +68,49 @@ Clinical care you can trust: All procedures and consultations are delivered excl
 
 ---
 
-## 4. Google Play Data Safety Declaration
+## 4. Google Play Console forms
 
-- **Data encryption in transit:** All data is encrypted in transit over HTTPS (TLS 1.3).
-- **Data deletion requests:** Users can request account deletion and export their data directly in the app under Profile > Account Security > Delete Account or Export Records.
-- **Third-party processors:**
-  - Stripe (payments)
-  - Postmark (transactional email)
-  - Twilio (SMS verification codes)
-  - Sentry (scrubbed error tracking)
-  - Expo Push / APNs / FCM (notifications)
+Drafted from the code on 27 Dec 2026. The owner must check and submit these; they are legal declarations.
+
+### Data safety
+
+- **Encrypted in transit:** yes (HTTPS).
+- **Deletion:** yes. In the app: Profile > Delete account. On the web: `/delete-account` on the website
+  (Play asks for this address; the page must be live on the public site first).
+
+| Play data type | Collected | Why | Optional |
+|---|---|---|---|
+| Name, email, phone, address, date of birth | Yes | Account, appointments, van visits | Phone and address depend on the service |
+| Health info | Yes | Medical history, chart, prescriptions, triage | Needed for care |
+| Photos | Yes | Photos of teeth the patient chooses to send | Yes |
+| Messages (in-app) | Yes | Messages with the care team | Yes |
+| Precise location | Yes | Van staff on shift; patients who tap to use their location | Yes |
+| Payment info | Handled by Stripe's SDK | Deposits and payments | Needed to pay |
+| Purchase history | Yes | Payments and refunds | No |
+| Crash logs, diagnostics | Yes | Fixing faults (Sentry, personal data scrubbed) | No |
+| Device or other IDs | Yes | Push token for reminders | Yes |
+
+Service providers acting for the practice (Stripe, Daily, Postmark, Twilio, WhatsApp code sender if used,
+Sentry, Expo and Firebase for push, hosting) are not "sharing" under Play's definition if a data
+processing agreement is in place. Confirm each one in `docs/compliance/dpa-tracker.md`.
+
+### Background location declaration
+
+- **Feature:** live van position for that day's patients while a van operator is on shift.
+- **Why background:** the operator drives with the phone locked or in a navigation app.
+- **Explanation in the app:** on the Dispatch screen, before Android's own request.
+- **Video for review:** sign in as an operator, start a shift, show the explanation, tap Continue, allow
+  "All the time", then show the patient's tracking screen moving and End shift stopping it.
+
+### Foreground services
+
+- **Location:** the shift location above.
+- **Camera and microphone:** keeps a video consultation running when the dentist or patient switches app.
+
+### Health apps declaration
+
+Declare the medical features the practice actually offers. Whether triage counts as a medical device
+is an open question for the owner's adviser (LG-06); answer it before submitting.
 
 ---
 
@@ -85,5 +118,5 @@ Clinical care you can trust: All procedures and consultations are delivered excl
 
 - **Email:** `app-review-tester@pavdental.com`
 - **Password:** [Ephemeral secure reviewer credential configured in App Store Connect / Play Console notes]
-- **Role:** Patient
+- **Role:** Patient. Give reviewers an operator account too, or they can't check background location.
 - **Reviewer Notes:** Includes explanation of mobile van dispatch, video triage flow, and clinical practitioner oversight.

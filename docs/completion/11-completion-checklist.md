@@ -149,16 +149,16 @@ Full steps are in [`../PRODUCTION-CHECKLIST.md`](../PRODUCTION-CHECKLIST.md).
 
 **Mobile build:**
 
-- [ ] Run `npx eas init`. **There is no EAS project ID in `app.json` or `app.config.js`**, so no device can register
-  for push. `10-reaudit-findings.md` says it's configured, which is wrong. **[Code]**
-- [ ] Add `google-services.json` (missing) and an APNs key. **[Code]**
+- [x] The EAS project ID is in `app.json`.
+- [ ] Add `google-services.json` as the EAS file variable `GOOGLE_SERVICES_JSON` (the config now reads it), and an APNs key.
 - [ ] Set the EAS build variables: Stripe publishable key, Sentry DSN, Google Maps keys.
 - [~] Over-the-air fixes: `expo-updates` is now installed and switches on by itself once `npx eas init` adds the project ID (ADR-0005); still to prove with a preview build and `eas update`. Until then the only app rollback is a new store build. **[Code]**
 
 **Deep links and domains:**
 
 - [ ] Replace `APPLE_TEAM_ID` in `website/public/.well-known/apple-app-site-association`. **[Code]**
-- [ ] Replace the fingerprint in `assetlinks.json` with the release key's (the current one looks like a debug key). **[Code]**
+- [x] `assetlinks.json` has the Google Play signing key of `com.zisam.pavdental` (27 Dec). A phone-test APK is signed with a
+  different key, so email links open the browser in that build.
 - [ ] **Deploy this repo's website to the live domain.** `www.pavdental.com` serves a different, older build: both
   `.well-known` files come back as HTML, so deep links can't verify, and `/verify-email` returned only that site's
   page, so emailed links wouldn't work there yet. **[Ran]**

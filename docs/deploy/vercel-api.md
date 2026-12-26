@@ -23,13 +23,13 @@ Written 27 Dec 2026. The Docker image (Render and others) still works as before;
 
 | Setting | Value |
 |---|---|
-| `NODE_ENV` | `staging` for tests, `production` for patients |
-| `DATABASE_URL` | The **transaction pooler** address, ending `?pgbouncer=true&connection_limit=5` |
+| `APP_ENV` | `staging` for tests, `production` for patients. (Vercel always sets `NODE_ENV` to production itself) |
+| `DATABASE_URL` | Not needed with the Supabase integration (`POSTGRES_PRISMA_URL` is used). Otherwise the **transaction pooler** address with `pgbouncer=true` |
 | `RUN_MIGRATIONS` | `1` |
-| `MIGRATE_DATABASE_URL` | The **direct** (or session pooler) address, used only while building |
-| `REDIS_URL` | `rediss://...` |
+| `MIGRATE_DATABASE_URL` | Not needed with the Supabase integration (`POSTGRES_URL_NON_POOLING` is used). Otherwise the direct address |
+| `ALLOW_SEED`, `SEED_DEMO_PASSWORD` | Test servers only: `demo` and a password of 12+ characters load the made-up clinic and accounts while building. The build refuses this when `APP_ENV` is production |
+| `REDIS_URL` | Set by the Upstash integration |
 | `CRON_SECRET` | Random, 32 characters or more. Without it no scheduled job runs |
-| `TRUST_PROXY` | `1` |
 | `S3_ENDPOINT`, `S3_BUCKET_NAME`, `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | From the bucket |
 | Everything else | As in [`../PRODUCTION-CHECKLIST.md`](../PRODUCTION-CHECKLIST.md) |
 

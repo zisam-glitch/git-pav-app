@@ -1,9 +1,11 @@
 import dotenv from "dotenv";
 import { isPlaceholderCredential } from "./placeholder";
+import { applyVercelSettings } from "./vercel";
 
 // Load local development settings before any module reads process.env. Production
 // deployments provide these values through their secret manager instead.
 dotenv.config();
+applyVercelSettings(process.env);
 
 // Fail closed: NODE_ENV must be set to a known value. Development defaults (and
 // mock Stripe) are only ever used for "development" and "test"; any other value,
@@ -374,7 +376,7 @@ printConfigurationSummary(values);
 validateDeployedConfig(nodeEnv, values);
 
 const LOCAL_DB_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "[::1]", "postgres"]);
-const HOSTING_PLATFORM_VARS = ["RENDER", "FLY_APP_NAME", "RAILWAY_ENVIRONMENT", "DYNO", "K_SERVICE", "AWS_EXECUTION_ENV", "KUBERNETES_SERVICE_HOST"];
+const HOSTING_PLATFORM_VARS = ["VERCEL", "RENDER", "FLY_APP_NAME", "RAILWAY_ENVIRONMENT", "DYNO", "K_SERVICE", "AWS_EXECUTION_ENV", "KUBERNETES_SERVICE_HOST"];
 
 /**
  * Mock payments confirm a booking without taking any money, so they exist for a

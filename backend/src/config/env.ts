@@ -441,6 +441,12 @@ export const env = Object.freeze({
   allowDevDefaults,
   port: parsePort(readOptional("PORT")),
   trustProxy: readOptional("TRUST_PROXY"),
+  // Set by Vercel itself. There the server is paused between requests, so timers
+  // don't run: scheduled requests to /api/cron/* do that work (routes/cron.ts).
+  isVercel: readOptional("VERCEL") === "1",
+  get cronSecret(): string | undefined {
+    return readOptional("CRON_SECRET");
+  },
   apiBaseUrl: readOptional("API_BASE_URL") ?? readOptional("API_PUBLIC_URL"),
   appUrl: readOptional("APP_URL") ?? "http://localhost:8081",
   databaseUrl: values.databaseUrl,

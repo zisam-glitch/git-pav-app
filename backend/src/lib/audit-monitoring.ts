@@ -16,57 +16,60 @@ let integrityCheckTimer: NodeJS.Timeout | null = null;
 let retentionCheckTimer: NodeJS.Timeout | null = null;
 let failureCheckTimer: NodeJS.Timeout | null = null;
 
+/** Checks the newest part of the audit hash chain and emails ops if it is broken. */
+export async function runAuditIntegrityCheck(): Promise<void> {
+  try {
+    const result = await verifyAuditIntegrity({ limit: 1000, newest: true });
+    if (!result.verified) {
+      logger.error("[AUDIT INTEGRITY] Integrity check failed", undefined, { issues: result.issues });
+      await communicationService.sendEmail({
+        to: env.opsAlertEmail,
+        subject: "[AUDIT INTEGRITY] Hash Chain Verification Failed",
+        html: `<p>Audit log integrity verification failed:</p><pre>${JSON.stringify(result.issues, null, 2)}</pre>`,
+        text: `Audit log integrity verification failed: ${JSON.stringify(result.issues)}`,
+      }).catch(() => {});
+    } else {
+      logger.info(`[AUDIT INTEGRITY] Verified ${result.checkedCount} audit logs`);
+    }
+  } catch (error) {
+    logger.error("[AUDIT INTEGRITY] Integrity check error", undefined, safeError(error));
+  }
+}
+
+export async function runAuditRetentionCheck(): Promise<void> {
+  try {
+    const result = await applyAuditRetentionPolicy(AUDIT_CONFIG.retentionDays);
+    logger.info(`[AUDIT RETENTION] ${result.message}`);
+  } catch (error) {
+    logger.error("[AUDIT RETENTION] Retention policy error", undefined, safeError(error));
+  }
+}
+
+/** Emails ops when too many audited actions failed in the last 24 hours. */
+export async function runAuditFailureCheck(): Promise<void> {
+  try {
+    const result = await checkAuditFailures();
+    if (result.thresholdExceeded) {
+      logger.error(`[AUDIT FAILURES] High failure rate detected: ${result.failureCount} failures in 24h`);
+      await communicationService.sendEmail({
+        to: env.opsAlertEmail,
+        subject: `[AUDIT FAILURES] ${result.failureCount} failures in 24h`,
+        html: `<p>Audit failure threshold exceeded: ${result.failureCount} events in 24 hours.</p>`,
+        text: `Audit failure threshold exceeded: ${result.failureCount} events in 24 hours.`,
+      }).catch(() => {});
+    }
+  } catch (error) {
+    logger.error("[AUDIT FAILURES] Failure check error", undefined, safeError(error));
+  }
+}
+
 // Schedule periodic integrity checks
 export function startAuditMonitoring() {
   logger.info("[AUDIT MONITORING] Starting audit monitoring services");
 
-  // Integrity verification every hour
-  integrityCheckTimer = setInterval(async () => {
-    try {
-      const result = await verifyAuditIntegrity({ limit: 1000, newest: true });
-      if (!result.verified) {
-        logger.error("[AUDIT INTEGRITY] Integrity check failed", undefined, { issues: result.issues });
-        await communicationService.sendEmail({
-          to: env.opsAlertEmail,
-          subject: "[AUDIT INTEGRITY] Hash Chain Verification Failed",
-          html: `<p>Audit log integrity verification failed:</p><pre>${JSON.stringify(result.issues, null, 2)}</pre>`,
-          text: `Audit log integrity verification failed: ${JSON.stringify(result.issues)}`,
-        }).catch(() => {});
-      } else {
-        logger.info(`[AUDIT INTEGRITY] Verified ${result.checkedCount} audit logs`);
-      }
-    } catch (error) {
-      logger.error("[AUDIT INTEGRITY] Integrity check error", undefined, safeError(error));
-    }
-  }, AUDIT_CONFIG.integrityCheckIntervalMs);
-
-  // Retention policy check daily
-  retentionCheckTimer = setInterval(async () => {
-    try {
-      const result = await applyAuditRetentionPolicy(AUDIT_CONFIG.retentionDays);
-      logger.info(`[AUDIT RETENTION] ${result.message}`);
-    } catch (error) {
-      logger.error("[AUDIT RETENTION] Retention policy error", undefined, safeError(error));
-    }
-  }, AUDIT_CONFIG.retentionCheckIntervalMs);
-
-  // Failure rate check every 5 minutes
-  failureCheckTimer = setInterval(async () => {
-    try {
-      const result = await checkAuditFailures();
-      if (result.thresholdExceeded) {
-        logger.error(`[AUDIT FAILURES] High failure rate detected: ${result.failureCount} failures in 24h`);
-        await communicationService.sendEmail({
-          to: env.opsAlertEmail,
-          subject: `[AUDIT FAILURES] ${result.failureCount} failures in 24h`,
-          html: `<p>Audit failure threshold exceeded: ${result.failureCount} events in 24 hours.</p>`,
-          text: `Audit failure threshold exceeded: ${result.failureCount} events in 24 hours.`,
-        }).catch(() => {});
-      }
-    } catch (error) {
-      logger.error("[AUDIT FAILURES] Failure check error", undefined, safeError(error));
-    }
-  }, AUDIT_CONFIG.failureCheckIntervalMs);
+  integrityCheckTimer = setInterval(() => void runAuditIntegrityCheck(), AUDIT_CONFIG.integrityCheckIntervalMs);
+  retentionCheckTimer = setInterval(() => void runAuditRetentionCheck(), AUDIT_CONFIG.retentionCheckIntervalMs);
+  failureCheckTimer = setInterval(() => void runAuditFailureCheck(), AUDIT_CONFIG.failureCheckIntervalMs);
 
   // Run initial checks
   runInitialChecks();

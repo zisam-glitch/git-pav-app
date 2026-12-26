@@ -23,7 +23,7 @@
       "distribution": "internal",
       "channel": "preview",
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://pavdental-staging-api.onrender.com",
+        "EXPO_PUBLIC_API_URL": "https://pv-api-test.vercel.app",
         "EXPO_PUBLIC_APP_ENV": "preview",
         "EXPO_PUBLIC_SENTRY_DSN": "https://244e918d7ab3b9c13e6cc202aaabd2c8@o4512306402885632.ingest.de.sentry.io/4512392422293584"
       }
@@ -35,7 +35,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://pavdental-staging-api.onrender.com",
+        "EXPO_PUBLIC_API_URL": "https://pv-api-test.vercel.app",
         "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       }
     },

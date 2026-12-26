@@ -163,10 +163,10 @@ assert(devEnv?.EXPO_PUBLIC_API_URL !== undefined, "Development profile has API U
 assert(previewEnv?.EXPO_PUBLIC_API_URL !== undefined, "Preview profile has API URL");
 assert(prodEnv?.EXPO_PUBLIC_API_URL !== undefined, "Production profile has API URL");
 // D-09: the brand domain is pavdental.com; the .co.uk hosts never existed.
-// Preview builds use the free staging API on Render until a staging domain
-// exists. (The earlier "pavdental-api" host is retired: it answers 5xx.)
+// Preview builds use the test API on Vercel (docs/deploy/vercel-api.md) until a
+// staging domain exists. It holds made-up patients only.
 assert(
-  previewEnv?.EXPO_PUBLIC_API_URL === "https://pavdental-staging-api.onrender.com",
+  previewEnv?.EXPO_PUBLIC_API_URL === "https://pv-api-test.vercel.app",
   `Preview profile points at the test API: ${previewEnv?.EXPO_PUBLIC_API_URL}`
 );
 assert(

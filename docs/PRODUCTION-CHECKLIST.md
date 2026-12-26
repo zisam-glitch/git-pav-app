@@ -119,7 +119,7 @@ appointment shows as confirmed in the app and under App Appointments in the dash
    `EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY` (`pk_test_` for preview, `pk_live_` for production),
    `GOOGLE_MAPS_ANDROID_API_KEY`, `SENTRY_AUTH_TOKEN`. A production build stops with a list if the live
    Stripe key, or on Android the Maps key or Firebase file, is missing (`app.config.js`). The API URL is in `eas.json`: preview uses
-   `https://pavdental-staging-api.onrender.com`, production `https://api.pavdental.com`. Change it if
+   `https://pv-api-test.vercel.app`, production `https://api.pavdental.com`. Change it if
    the domain decision says otherwise.
 4. Never set `EXPO_PUBLIC_DEMO_LOGIN` or `EXPO_PUBLIC_ENABLE_ROLE_SWITCHER` on a release profile.
    A test now fails if either is set in `eas.json`.
